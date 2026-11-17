@@ -35,7 +35,6 @@ import com.smokingtracker.ui.settings.components.SettingItem as NewSettingItem
 import com.smokingtracker.ui.settings.components.SettingItemContent as NewSettingItemContent
 import com.smokingtracker.ui.settings.components.SettingItemWithSwitch as NewSettingItemWithSwitch
 import com.smokingtracker.ui.settings.components.SwitchThumb as NewSwitchThumb
-import com.smokingtracker.ui.theme.ContainerGroupPosition
 import com.smokingtracker.util.LocaleHelper
 import org.koin.androidx.compose.koinViewModel
 
@@ -316,8 +315,7 @@ fun SettingItemWithSwitch(
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    shape: Shape = RoundedCornerShape(28.dp),
-    groupPosition: ContainerGroupPosition = ContainerGroupPosition.SINGLE
+    shape: Shape = RoundedCornerShape(28.dp)
 ) {
     NewSettingItemWithSwitch(
         icon = icon,
@@ -325,8 +323,7 @@ fun SettingItemWithSwitch(
         subtitle = subtitle,
         checked = checked,
         onCheckedChange = onCheckedChange,
-        shape = shape,
-        groupPosition = groupPosition
+        shape = shape
     )
 }
 
@@ -341,7 +338,6 @@ fun SettingItem(
     title: String,
     subtitle: String,
     shape: Shape = RoundedCornerShape(28.dp),
-    groupPosition: ContainerGroupPosition = ContainerGroupPosition.SINGLE,
     onClick: (() -> Unit)? = null
 ) {
     NewSettingItem(
@@ -349,7 +345,6 @@ fun SettingItem(
         title = title,
         subtitle = subtitle,
         shape = shape,
-        groupPosition = groupPosition,
         onClick = onClick
     )
 }

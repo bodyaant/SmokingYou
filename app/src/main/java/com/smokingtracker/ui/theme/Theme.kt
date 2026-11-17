@@ -43,13 +43,8 @@ tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-enum class ContainerGroupPosition { SINGLE, FIRST, MIDDLE, LAST }
-
 @Composable
 fun containerShape(expressive: Shape): Shape = expressive
-
-@Composable
-fun containerShape(expressive: Shape, groupPosition: ContainerGroupPosition): Shape = expressive
 
 @Composable
 fun containerGroupGap(): Dp = 4.dp

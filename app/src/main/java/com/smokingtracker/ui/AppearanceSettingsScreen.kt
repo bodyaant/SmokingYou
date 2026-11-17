@@ -58,7 +58,6 @@ import com.smokingtracker.ui.appearance.AppIconSelector
 import com.smokingtracker.ui.appearance.ColorPresetSelector
 import com.smokingtracker.ui.appearance.FontSelectionSection
 import com.smokingtracker.ui.appearance.ThemeSegmentedButton
-import com.smokingtracker.ui.theme.ContainerGroupPosition
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerGroupGap
 import com.smokingtracker.ui.theme.containerPadding
@@ -138,7 +137,7 @@ fun AppearanceSettingsScreen(
             item(key = "card_theme") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp), ContainerGroupPosition.FIRST),
+                    shape = containerShape(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp)),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
                     Column(modifier = Modifier.padding(containerPadding(20.dp, 20.dp))) {
@@ -188,7 +187,7 @@ fun AppearanceSettingsScreen(
             item(key = "card_amoled") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(8.dp), ContainerGroupPosition.MIDDLE),
+                    shape = containerShape(RoundedCornerShape(8.dp)),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
                     val isAmoledSwitchEnabled = useDarkTheme
@@ -236,7 +235,7 @@ fun AppearanceSettingsScreen(
             item(key = "card_vibration") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp), ContainerGroupPosition.LAST),
+                    shape = containerShape(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
                     Row(

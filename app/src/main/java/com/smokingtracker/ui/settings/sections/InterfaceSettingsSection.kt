@@ -16,7 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.settings.components.SettingItem
-import com.smokingtracker.ui.theme.ContainerGroupPosition
 
 fun LazyListScope.interfaceSettingsSection(
     onAppearanceClick: () -> Unit,
@@ -37,7 +36,6 @@ fun LazyListScope.interfaceSettingsSection(
             title = stringResource(R.string.settings_appearance),
             subtitle = stringResource(R.string.settings_appearance_desc),
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
-            groupPosition = ContainerGroupPosition.FIRST,
             onClick = onAppearanceClick
         )
     }
@@ -49,7 +47,6 @@ fun LazyListScope.interfaceSettingsSection(
             title = stringResource(R.string.settings_language),
             subtitle = langDisplay,
             shape = RoundedCornerShape(8.dp),
-            groupPosition = ContainerGroupPosition.MIDDLE,
             onClick = onLanguageClick
         )
     }
@@ -59,7 +56,6 @@ fun LazyListScope.interfaceSettingsSection(
             title = stringResource(R.string.settings_widgets_title),
             subtitle = stringResource(R.string.settings_widgets_desc),
             shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
-            groupPosition = ContainerGroupPosition.LAST,
             onClick = onWidgetsClick
         )
     }

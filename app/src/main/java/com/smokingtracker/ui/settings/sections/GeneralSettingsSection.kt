@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.ui.settings.components.SettingItem
-import com.smokingtracker.ui.theme.ContainerGroupPosition
 import java.util.concurrent.TimeUnit
 
 fun LazyListScope.generalSettingsSection(
@@ -62,7 +61,6 @@ fun LazyListScope.generalSettingsSection(
             title = stringResource(R.string.settings_daily_limit),
             subtitle = limitSubtitle,
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
-            groupPosition = ContainerGroupPosition.FIRST,
             onClick = onLimitClick
         )
     }
@@ -82,7 +80,6 @@ fun LazyListScope.generalSettingsSection(
             title = stringResource(R.string.settings_baseline_title),
             subtitle = baselineSubtitle,
             shape = RoundedCornerShape(8.dp),
-            groupPosition = ContainerGroupPosition.MIDDLE,
             onClick = onBaselineClick
         )
     }
@@ -95,7 +92,6 @@ fun LazyListScope.generalSettingsSection(
             title = stringResource(R.string.trigger_management_title),
             subtitle = stringResource(R.string.trigger_active_count, activeTriggerCount),
             shape = RoundedCornerShape(8.dp),
-            groupPosition = ContainerGroupPosition.MIDDLE,
             onClick = onTriggersClick
         )
     }
@@ -116,7 +112,6 @@ fun LazyListScope.generalSettingsSection(
             title = stringResource(R.string.settings_pack_params),
             subtitle = packSubtitle,
             shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
-            groupPosition = ContainerGroupPosition.LAST,
             onClick = onPackParamsClick
         )
     }

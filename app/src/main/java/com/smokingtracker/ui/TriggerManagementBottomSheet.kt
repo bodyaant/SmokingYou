@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerType
-import com.smokingtracker.ui.theme.ContainerGroupPosition
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerGroupGap
 import com.smokingtracker.ui.theme.containerShape
@@ -243,20 +242,13 @@ fun TriggerManagementBottomSheet(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(containerGroupGap())) {
                     customTriggers.forEachIndexed { index, name ->
-                        val groupPos = when {
-                            customTriggers.size == 1 -> ContainerGroupPosition.SINGLE
-                            index == 0 -> ContainerGroupPosition.FIRST
-                            index == customTriggers.lastIndex -> ContainerGroupPosition.LAST
-                            else -> ContainerGroupPosition.MIDDLE
-                        }
                         val shape = containerShape(
                             when {
                                 customTriggers.size == 1 -> RoundedCornerShape(20.dp)
                                 index == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                                 index == customTriggers.lastIndex -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
                                 else -> RoundedCornerShape(8.dp)
-                            },
-                            groupPos
+                            }
                         )
 
                         Surface(
@@ -353,18 +345,12 @@ fun TriggerManagementBottomSheet(
             Column(verticalArrangement = Arrangement.spacedBy(containerGroupGap())) {
                 standardTriggers.forEachIndexed { index, trigger ->
                     val isEnabled = !disabledDefaultTriggers.contains(trigger.key)
-                    val groupPos = when (index) {
-                        0 -> ContainerGroupPosition.FIRST
-                        standardTriggers.lastIndex -> ContainerGroupPosition.LAST
-                        else -> ContainerGroupPosition.MIDDLE
-                    }
                     val shape = containerShape(
                         when (index) {
                             0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                             standardTriggers.lastIndex -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
                             else -> RoundedCornerShape(8.dp)
-                        },
-                        groupPos
+                        }
                     )
 
                     Surface(

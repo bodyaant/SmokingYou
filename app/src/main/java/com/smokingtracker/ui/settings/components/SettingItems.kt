@@ -34,7 +34,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.smokingtracker.ui.theme.ContainerGroupPosition
 import com.smokingtracker.ui.theme.containerPadding
 import com.smokingtracker.ui.theme.containerShape
 
@@ -45,12 +44,11 @@ fun SettingItemWithSwitch(
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    shape: Shape = RoundedCornerShape(28.dp),
-    groupPosition: ContainerGroupPosition = ContainerGroupPosition.SINGLE
+    shape: Shape = RoundedCornerShape(28.dp)
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = containerShape(shape, groupPosition),
+        shape = containerShape(shape),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Row(
@@ -121,12 +119,11 @@ fun SettingItem(
     title: String,
     subtitle: String,
     shape: Shape = RoundedCornerShape(28.dp),
-    groupPosition: ContainerGroupPosition = ContainerGroupPosition.SINGLE,
     onClick: (() -> Unit)? = null
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = containerShape(shape, groupPosition),
+        shape = containerShape(shape),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         SettingItemContent(icon = icon, title = title, subtitle = subtitle, onClick = onClick)

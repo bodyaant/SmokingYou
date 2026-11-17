@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.settings.components.SettingItem
-import com.smokingtracker.ui.theme.ContainerGroupPosition
 
 fun LazyListScope.backupSettingsSection(
     onBackupClick: () -> Unit,
@@ -36,7 +35,6 @@ fun LazyListScope.backupSettingsSection(
             title = stringResource(R.string.settings_backup),
             subtitle = stringResource(R.string.backup_desc),
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
-            groupPosition = ContainerGroupPosition.FIRST,
             onClick = onBackupClick
         )
     }
@@ -46,7 +44,6 @@ fun LazyListScope.backupSettingsSection(
             title = stringResource(R.string.settings_restore),
             subtitle = stringResource(R.string.restore_desc),
             shape = RoundedCornerShape(8.dp),
-            groupPosition = ContainerGroupPosition.MIDDLE,
             onClick = onRestoreClick
         )
     }
@@ -56,7 +53,6 @@ fun LazyListScope.backupSettingsSection(
             title = stringResource(R.string.settings_reset_data),
             subtitle = stringResource(R.string.settings_reset_data_desc),
             shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
-            groupPosition = ContainerGroupPosition.LAST,
             onClick = onResetDataClick
         )
     }

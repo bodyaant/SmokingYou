@@ -13,7 +13,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.settings.components.SettingItem
-import com.smokingtracker.ui.theme.ContainerGroupPosition
 
 fun LazyListScope.notificationSettingsSection(
     ongoingNotificationEnabled: Boolean,
@@ -42,7 +41,6 @@ fun LazyListScope.notificationSettingsSection(
             title = stringResource(R.string.settings_ongoing_notification_title),
             subtitle = notifStatus,
             shape = RoundedCornerShape(24.dp),
-            groupPosition = ContainerGroupPosition.SINGLE,
             onClick = onNotificationClick
         )
     }
