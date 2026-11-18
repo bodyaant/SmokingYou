@@ -11,14 +11,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -30,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.CryptoWalletItem
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.designsystem.AppBottomSheet
 
 private data class SupportTier(
     val titleRes: Int,
@@ -43,7 +41,6 @@ private data class SupportTier(
 fun SupportBottomSheet(
     onDismissRequest: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val uriHandler = LocalUriHandler.current
     @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
@@ -89,47 +86,21 @@ fun SupportBottomSheet(
         )
     }
 
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = sheetState,
-        shape = containerShape(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
-        containerColor = if (MaterialTheme.colorScheme.surfaceContainerLow == Color.White) {
-            MaterialTheme.colorScheme.surface
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        title = stringResource(R.string.support_dev_title)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.support_dev_title),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.support_dev_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onDismissRequest) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.btn_close))
-                }
-            }
+            Text(
+                text = stringResource(R.string.support_dev_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             Row(
                 modifier = Modifier
