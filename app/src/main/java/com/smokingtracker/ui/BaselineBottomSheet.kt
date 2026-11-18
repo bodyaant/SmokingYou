@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.domain.statistics.BaselinePreviewData
 import com.smokingtracker.domain.statistics.PackYearsRiskLevel
 import com.smokingtracker.domain.statistics.SavingsCalculator
@@ -372,40 +373,12 @@ fun BaselineBottomSheet(
     }
 
     if (showDatePickerDialog) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedStartDate.coerceAtMost(System.currentTimeMillis()),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    return utcTimeMillis <= System.currentTimeMillis()
-                }
-            }
-        )
-        DatePickerDialog(
+        AppDatePickerDialog(
+            initialDateMillis = selectedStartDate,
+            onDateSelected = { selectedStartDate = it },
             onDismissRequest = { showDatePickerDialog = false },
-            shape = containerShape(RoundedCornerShape(28.dp)),
-            colors = DatePickerDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-            ),
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let {
-                            selectedStartDate = it.coerceAtMost(System.currentTimeMillis())
-                        }
-                        showDatePickerDialog = false
-                    }
-                ) {
-                    Text(stringResource(R.string.dialog_ok), fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePickerDialog = false }) {
-                    Text(stringResource(R.string.dialog_cancel), fontWeight = FontWeight.Bold)
-                }
-            }
-        ) {
-            DatePicker(state = datePickerState)
-        }
+            vibrationEnabled = vibrationEnabled,
+        )
     }
 
     if (showResetConfirmation) {

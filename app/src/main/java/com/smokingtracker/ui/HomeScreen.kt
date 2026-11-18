@@ -65,7 +65,7 @@ import com.smokingtracker.ui.home.components.HomeStatsRow
 import com.smokingtracker.ui.home.components.SwipeableEntryItem
 import com.smokingtracker.ui.home.components.HomeTopAppBar
 import com.smokingtracker.ui.home.dialogs.DailyLimitWarningDialog
-import com.smokingtracker.ui.home.dialogs.HomeDatePickerDialog
+import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.ui.home.dialogs.HomeTriggerBottomSheet
 import com.smokingtracker.ui.home.models.AppSnackbarVisuals
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
@@ -272,15 +272,14 @@ internal fun HomeScreenContent(
         }
     )
 
-    HomeDatePickerDialog(
-        visible = showDatePicker,
-        currentDateMillis = currentDateMillis,
-        vibrationEnabled = vibrationEnabled,
-        onDateSelected = { millis ->
-            currentDateMillis = millis
-        },
-        onDismiss = { showDatePicker = false }
-    )
+    if (showDatePicker) {
+        AppDatePickerDialog(
+            initialDateMillis = currentDateMillis,
+            onDateSelected = { currentDateMillis = it },
+            onDismissRequest = { showDatePicker = false },
+            vibrationEnabled = vibrationEnabled,
+        )
+    }
 
     HomeTriggerBottomSheet(
         visible = showTriggerDialog,

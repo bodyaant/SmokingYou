@@ -22,25 +22,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,8 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -64,6 +55,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.R
+import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.StatisticsData
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.StatisticsViewModel
@@ -75,8 +67,6 @@ import com.smokingtracker.ui.graph.models.ChartPeriod
 import com.smokingtracker.ui.graph.sheets.PeakSmokingHoursBottomSheet
 import com.smokingtracker.ui.graph.sheets.WeeklyComparisonBottomSheet
 import com.smokingtracker.ui.graph.triggers.TriggersTab
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -305,8 +295,6 @@ fun GraphScreenContent(
         value = statisticsManager.generateYearlyDataAsync(entries, yearlyDate)
     }
 
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
 
     var activeDatePickerTarget by rememberSaveable { mutableStateOf<String?>(null) }
     val weeklyComparison by produceState(
@@ -334,50 +322,20 @@ fun GraphScreenContent(
             "monthly" -> monthlyDate
             else -> yearlyDate
         }
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = targetCalendar.timeInMillis,
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    return utcTimeMillis <= System.currentTimeMillis()
-                }
-            }
-        )
-
-        DatePickerDialog(
-            onDismissRequest = { activeDatePickerTarget = null },
-            shape = containerShape(RoundedCornerShape(28.dp)),
-            colors = DatePickerDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-            ),
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { selectedMillis ->
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            val cal = Calendar.getInstance().apply { timeInMillis = selectedMillis }
-                            when (target) {
-                                "daily" -> dailyDate = cal
-                                "weekly" -> weeklyDate = cal
-                                "monthly" -> monthlyDate = cal
-                                "yearly" -> yearlyDate = cal
-                            }
-                        }
-                        activeDatePickerTarget = null
-                    }
-                ) {
-                    Text(stringResource(R.string.dialog_ok), fontWeight = FontWeight.Bold)
+        AppDatePickerDialog(
+            initialDateMillis = targetCalendar.timeInMillis,
+            onDateSelected = { selectedMillis ->
+                val cal = Calendar.getInstance().apply { timeInMillis = selectedMillis }
+                when (target) {
+                    "daily" -> dailyDate = cal
+                    "weekly" -> weeklyDate = cal
+                    "monthly" -> monthlyDate = cal
+                    "yearly" -> yearlyDate = cal
                 }
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    activeDatePickerTarget = null
-                }) {
-                    Text(stringResource(R.string.dialog_cancel), fontWeight = FontWeight.Bold)
-                }
-            }
-        ) {
-            DatePicker(state = datePickerState)
-        }
+            onDismissRequest = { activeDatePickerTarget = null },
+            vibrationEnabled = vibrationEnabled,
+        )
     }
 
     if (showWeeklyComparisonSheet && (weeklyComparison.thisWeekCount > 0 || weeklyComparison.lastWeekCount > 0)) {
