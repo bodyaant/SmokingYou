@@ -31,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
+import com.smokingtracker.ui.designsystem.AppBottomSheet
 
 enum class BackupRestoreState {
     CHOOSE_FILE,
@@ -267,8 +267,6 @@ private fun BackupRestoreBottomSheetTemplate(
     pickerIcon: ImageVector,
     errorMessage: String? = null
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
     val animatedCardBg by animateColorAsState(
         targetValue = when (state) {
             BackupRestoreState.DONE -> MaterialTheme.colorScheme.primaryContainer
@@ -277,24 +275,15 @@ private fun BackupRestoreBottomSheetTemplate(
         label = "cardBgColor"
     )
 
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = sheetState,
-        containerColor = if (MaterialTheme.colorScheme.surfaceContainerLow == Color.White) {
-            MaterialTheme.colorScheme.surface
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
+        // Centered icon header is this sheet's own layout, so no AppBottomSheet title.
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp, top = 8.dp)
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.primaryContainer,
