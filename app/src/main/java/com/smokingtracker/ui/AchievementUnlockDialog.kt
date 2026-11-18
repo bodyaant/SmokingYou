@@ -3,7 +3,6 @@ package com.smokingtracker.ui
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,7 +19,6 @@ import com.smokingtracker.AchievementData
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -58,9 +56,9 @@ fun AchievementUnlockDialog(
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
                 },
-            shape = containerShape(RoundedCornerShape(28.dp)),
+            shape = AlertDialogDefaults.shape,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                containerColor = AlertDialogDefaults.containerColor
             )
         ) {
             Column(
@@ -113,14 +111,9 @@ fun AchievementUnlockDialog(
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        )
                     ) {
                         Text(
                             text = stringResource(R.string.dialog_awesome),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             maxLines = 1
                         )
                     }
@@ -131,12 +124,9 @@ fun AchievementUnlockDialog(
                             onNavigateToAchievements()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.achievement_view_all),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.primary,
                             maxLines = 1
                         )
                     }
