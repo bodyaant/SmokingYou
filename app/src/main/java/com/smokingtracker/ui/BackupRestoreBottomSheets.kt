@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
+import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 
 enum class BackupRestoreState {
@@ -166,59 +167,25 @@ fun RestoreBottomSheet(
     var showRestoreConfirmDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showRestoreConfirmDialog && selectedUri != null) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showRestoreConfirmDialog = false },
-            shape = RoundedCornerShape(28.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.Restore,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(R.string.restore_dialog_title),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    textAlign = TextAlign.Center
-                )
-            },
-            text = {
-                Text(
-                    text = stringResource(R.string.restore_dialog_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showRestoreConfirmDialog = false
-                        selectedUri?.let { uri ->
-                            localState = BackupRestoreState.LOADING
-                            onRestoreData(
-                                uri,
-                                { localState = BackupRestoreState.DONE },
-                                { localState = BackupRestoreState.CHOOSE_FILE }
-                            )
-                        }
-                    },
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(stringResource(R.string.restore_start_action), fontWeight = FontWeight.Bold)
+            title = stringResource(R.string.restore_dialog_title),
+            text = stringResource(R.string.restore_dialog_desc),
+            confirmText = stringResource(R.string.restore_start_action),
+            onConfirm = {
+                showRestoreConfirmDialog = false
+                selectedUri?.let { uri ->
+                    localState = BackupRestoreState.LOADING
+                    onRestoreData(
+                        uri,
+                        { localState = BackupRestoreState.DONE },
+                        { localState = BackupRestoreState.CHOOSE_FILE }
+                    )
                 }
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { showRestoreConfirmDialog = false },
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(stringResource(R.string.backup_restore_cancel))
-                }
-            }
+            icon = Icons.Filled.Restore,
+            dismissText = stringResource(R.string.backup_restore_cancel),
+            vibrationEnabled = false
         )
     }
 

@@ -24,6 +24,7 @@ import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.BaselinePreviewData
 import com.smokingtracker.domain.statistics.PackYearsRiskLevel
 import com.smokingtracker.domain.statistics.SavingsCalculator
+import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerShape
@@ -408,27 +409,19 @@ fun BaselineBottomSheet(
     }
 
     if (showResetConfirmation) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showResetConfirmation = false },
-            title = { Text(stringResource(R.string.baseline_reset_dialog_title)) },
-            text = { Text(stringResource(R.string.baseline_reset_dialog_desc)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onClearBaseline()
-                        showResetConfirmation = false
-                        onDismissRequest()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text(stringResource(R.string.history_reset_button))
-                }
+            title = stringResource(R.string.baseline_reset_dialog_title),
+            text = stringResource(R.string.baseline_reset_dialog_desc),
+            confirmText = stringResource(R.string.history_reset_button),
+            onConfirm = {
+                onClearBaseline()
+                showResetConfirmation = false
+                onDismissRequest()
             },
-            dismissButton = {
-                TextButton(onClick = { showResetConfirmation = false }) {
-                    Text(stringResource(R.string.dialog_cancel))
-                }
-            }
+            icon = Icons.Filled.RestartAlt,
+            destructive = true,
+            vibrationEnabled = vibrationEnabled
         )
     }
 }

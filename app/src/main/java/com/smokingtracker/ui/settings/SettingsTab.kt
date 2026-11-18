@@ -256,7 +256,8 @@ fun SettingsTab(
     if (showResetDialog) {
         ResetDataDialog(
             onConfirm = onResetAllData,
-            onDismissRequest = { showResetDialog = false }
+            onDismissRequest = { showResetDialog = false },
+            vibrationEnabled = vibrationEnabled
         )
     }
 

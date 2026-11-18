@@ -35,11 +35,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerType
+import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerGroupGap
@@ -79,67 +79,19 @@ fun TriggerManagementBottomSheet(
 
     if (triggerToDelete != null) {
         val targetName = triggerToDelete!!
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { triggerToDelete = null },
-            shape = containerShape(RoundedCornerShape(28.dp)),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            icon = {
-                Surface(
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.size(52.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Filled.Delete,
-                            contentDescription = null,
-                            modifier = Modifier.size(26.dp)
-                        )
-                    }
-                }
+            title = stringResource(R.string.trigger_delete_dialog_title),
+            text = stringResource(R.string.trigger_delete_dialog_desc),
+            confirmText = stringResource(R.string.delete_entry),
+            onConfirm = {
+                HapticFeedbackHelper.performHeavyThreshold(vibrationEnabled, haptic, context)
+                onRemoveCustomTrigger(targetName)
+                triggerToDelete = null
             },
-            title = {
-                Text(
-                    text = stringResource(R.string.trigger_delete_dialog_title),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    textAlign = TextAlign.Center
-                )
-            },
-            text = {
-                Text(
-                    text = stringResource(R.string.trigger_delete_dialog_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        HapticFeedbackHelper.performHeavyThreshold(vibrationEnabled, haptic, context)
-                        onRemoveCustomTrigger(targetName)
-                        triggerToDelete = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(stringResource(R.string.delete_entry), fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                OutlinedButton(
-                    onClick = {
-                        triggerToDelete = null
-                    },
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(stringResource(R.string.dialog_cancel))
-                }
-            }
+            icon = Icons.Filled.Delete,
+            destructive = true,
+            vibrationEnabled = false
         )
     }
 
