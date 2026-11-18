@@ -1,6 +1,7 @@
 package com.smokingtracker.ui.designsystem
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -31,7 +32,6 @@ import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 
 /** Confirmation dialog modeled on DeleteConfirmationDialog; shape and container are M3 defaults. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppAlertDialog(
     onDismissRequest: () -> Unit,
@@ -42,8 +42,43 @@ fun AppAlertDialog(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     destructive: Boolean = false,
+    confirmEnabled: Boolean = true,
     dismissText: String? = stringResource(R.string.dialog_cancel),
     vibrationEnabled: Boolean = true,
+) {
+    AppAlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = title,
+        confirmText = confirmText,
+        onConfirm = onConfirm,
+        modifier = modifier,
+        icon = icon,
+        destructive = destructive,
+        confirmEnabled = confirmEnabled,
+        dismissText = dismissText,
+        vibrationEnabled = vibrationEnabled,
+    ) {
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
+}
+
+/** Same dialog with custom content (form fields etc.) and an optional neutral action left of dismiss. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun AppAlertDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    destructive: Boolean = false,
+    confirmEnabled: Boolean = true,
+    dismissText: String? = stringResource(R.string.dialog_cancel),
+    neutralText: String? = null,
+    onNeutral: () -> Unit = {},
+    vibrationEnabled: Boolean = true,
+    content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -67,11 +102,10 @@ fun AppAlertDialog(
             }
         },
         title = { Text(title, textAlign = TextAlign.Center) },
-        text = {
-            Text(text, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
-        },
+        text = content,
         confirmButton = {
             Button(
+                enabled = confirmEnabled,
                 onClick = {
                     HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                     onConfirm()
@@ -83,8 +117,13 @@ fun AppAlertDialog(
                 },
             ) { Text(confirmText) }
         },
-        dismissButton = dismissText?.let {
-            { TextButton(onClick = onDismissRequest) { Text(it) } }
+        dismissButton = if (dismissText == null && neutralText == null) null else {
+            {
+                Row {
+                    neutralText?.let { TextButton(onClick = onNeutral) { Text(it) } }
+                    dismissText?.let { TextButton(onClick = onDismissRequest) { Text(it) } }
+                }
+            }
         },
     )
 }
