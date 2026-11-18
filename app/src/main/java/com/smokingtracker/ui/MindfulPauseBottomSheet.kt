@@ -30,7 +30,7 @@ import com.smokingtracker.ui.theme.containerShape
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MindfulPauseDialog(
+fun MindfulPauseBottomSheet(
     selectedTrigger: String?,
     vibrationEnabled: Boolean = true,
     onDismiss: () -> Unit,

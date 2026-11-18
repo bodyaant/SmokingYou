@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.containerGroupGap
 import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.util.LocaleHelper
@@ -54,24 +55,16 @@ fun LanguageBottomSheet(
         "zh" to "中文"
     )
 
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        title = stringResource(R.string.language_dialog_title)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 48.dp, top = 8.dp),
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = stringResource(R.string.language_dialog_title),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
-
             languages.forEachIndexed { index, (langCode, langName) ->
                 val shape = containerShape(
                     when (index) {
