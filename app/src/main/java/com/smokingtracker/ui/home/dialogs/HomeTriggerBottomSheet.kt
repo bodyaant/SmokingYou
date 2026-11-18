@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SmokingRooms
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -35,10 +33,8 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -58,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.ui.MindfulPauseContent
+import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.home.components.getTriggerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerShape
@@ -78,26 +74,17 @@ fun HomeTriggerBottomSheet(
 ) {
     if (!visible) return
 
-    val triggerSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var isMindfulPauseActive by rememberSaveable(visible) { mutableStateOf(startInMindfulPause) }
     var currentMindfulTrigger by rememberSaveable(visible) { mutableStateOf(mindfulPauseTrigger) }
 
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
 
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = {
             isMindfulPauseActive = false
             onDismiss()
-        },
-        sheetState = triggerSheetState,
-        containerColor = if (MaterialTheme.colorScheme.surfaceContainerLow == Color.White) {
-            MaterialTheme.colorScheme.surface
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        }
     ) {
         AnimatedContent(
             targetState = isMindfulPauseActive,
@@ -129,10 +116,7 @@ fun HomeTriggerBottomSheet(
                 )
             } else {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
