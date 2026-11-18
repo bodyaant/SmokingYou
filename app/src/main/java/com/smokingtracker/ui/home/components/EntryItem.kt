@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
-import com.smokingtracker.ui.TimePickerDialog
+import com.smokingtracker.ui.designsystem.AppTimePickerDialog
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerShape
 import java.text.SimpleDateFormat
@@ -120,31 +120,22 @@ fun EntryItem(
     }
 
     if (showTimePicker) {
-        TimePickerDialog(
+        AppTimePickerDialog(
             title = stringResource(R.string.edit_entry),
             onDismissRequest = { showTimePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val newCal = Calendar.getInstance().apply { timeInMillis = entryTime }
-                        newCal.set(Calendar.HOUR_OF_DAY, timePickerState.hour)
-                        newCal.set(Calendar.MINUTE, timePickerState.minute)
-                        newCal.set(Calendar.SECOND, 0)
-                        newCal.set(Calendar.MILLISECOND, 0)
-                        if (newCal.timeInMillis > System.currentTimeMillis()) {
-                            android.widget.Toast.makeText(context, futureDateError, android.widget.Toast.LENGTH_SHORT).show()
-                        } else {
-                            onEdit(newCal.timeInMillis)
-                            showTimePicker = false
-                        }
-                    }
-                ) { Text(stringResource(R.string.dialog_ok), fontWeight = FontWeight.Bold) }
+            onConfirm = {
+                val newCal = Calendar.getInstance().apply { timeInMillis = entryTime }
+                newCal.set(Calendar.HOUR_OF_DAY, timePickerState.hour)
+                newCal.set(Calendar.MINUTE, timePickerState.minute)
+                newCal.set(Calendar.SECOND, 0)
+                newCal.set(Calendar.MILLISECOND, 0)
+                if (newCal.timeInMillis > System.currentTimeMillis()) {
+                    android.widget.Toast.makeText(context, futureDateError, android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    onEdit(newCal.timeInMillis)
+                    showTimePicker = false
+                }
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { showTimePicker = false }
-                ) { Text(stringResource(R.string.dialog_cancel), fontWeight = FontWeight.Bold) }
-            }
         ) {
             val pastelContainer = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f)
             TimePicker(

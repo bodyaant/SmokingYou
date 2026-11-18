@@ -379,17 +379,18 @@ fun AddTriggerDialog(
         focusRequester.requestFocus()
     }
 
-    AlertDialog(
+    // Success haptic is fired here, so the component's click haptic is off.
+    AppAlertDialog(
         onDismissRequest = onDismiss,
-        shape = containerShape(RoundedCornerShape(28.dp)),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        title = {
-            Text(
-                text = stringResource(R.string.trigger_new_title),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
-            )
+        title = stringResource(R.string.trigger_new_title),
+        confirmText = stringResource(R.string.dialog_ok),
+        onConfirm = {
+            HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic, context)
+            onConfirm(formattedName)
         },
-        text = {
+        confirmEnabled = isValid,
+        vibrationEnabled = false,
+    ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = nameInput,
@@ -410,7 +411,6 @@ fun AddTriggerDialog(
                             }
                         }
                     ),
-                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester),
@@ -431,30 +431,7 @@ fun AddTriggerDialog(
                     }
                 )
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic, context)
-                    onConfirm(formattedName)
-                },
-                enabled = isValid,
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(stringResource(R.string.dialog_ok), fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            OutlinedButton(
-                onClick = {
-                    onDismiss()
-                },
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(stringResource(R.string.dialog_cancel), fontWeight = FontWeight.Bold)
-            }
-        }
-    )
+    }
 }
 
 private fun getStandardTriggerIcon(trigger: TriggerType): ImageVector {

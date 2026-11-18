@@ -3,30 +3,18 @@ package com.smokingtracker.ui.statistics.dialogs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import com.smokingtracker.ui.designsystem.AppAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,30 +51,25 @@ fun SavingsGoalDialog(
     val parsedAmount = goalAmountStr.replace(',', '.').toFloatOrNull() ?: 0f
     val isGoalValid = goalName.isNotBlank() && parsedAmount.isFinite() && parsedAmount > 0f
 
-    AlertDialog(
+    AppAlertDialog(
         onDismissRequest = onDismissRequest,
-        shape = RoundedCornerShape(28.dp),
-        icon = {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Flag,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(12.dp)
-                )
+        title = stringResource(R.string.stats_financial_goal_title),
+        confirmText = stringResource(R.string.stats_save_goal),
+        onConfirm = {
+            if (isGoalValid) {
+                onSaveGoal(goalName.trim(), parsedAmount)
+                onDismissRequest()
             }
         },
-        title = {
-            Text(
-                text = stringResource(R.string.stats_financial_goal_title),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
-            )
+        icon = Icons.Filled.Flag,
+        confirmEnabled = isGoalValid,
+        neutralText = if (hasGoal) stringResource(R.string.stats_clear_goal) else null,
+        onNeutral = {
+            onSaveGoal("", 0f)
+            onDismissRequest()
         },
-        text = {
+        vibrationEnabled = false,
+    ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -126,7 +109,6 @@ fun SavingsGoalDialog(
                     label = { Text(stringResource(R.string.stats_goal_name_label)) },
                     placeholder = { Text(stringResource(R.string.stats_goal_name_hint)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -150,49 +132,8 @@ fun SavingsGoalDialog(
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    if (isGoalValid) {
-                        onSaveGoal(goalName.trim(), parsedAmount)
-                        onDismissRequest()
-                    }
-                },
-                enabled = isGoalValid,
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.stats_save_goal))
-            }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (hasGoal) {
-                    OutlinedButton(
-                        onClick = {
-                            onSaveGoal("", 0f)
-                            onDismissRequest()
-                        },
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.stats_clear_goal))
-                    }
-                }
-                TextButton(
-                    onClick = onDismissRequest,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(stringResource(R.string.dialog_cancel))
-                }
-            }
-        }
-    )
+    }
 }
