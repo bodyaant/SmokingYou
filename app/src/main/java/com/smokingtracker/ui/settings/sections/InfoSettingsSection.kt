@@ -2,7 +2,6 @@ package com.smokingtracker.ui.settings.sections
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -13,8 +12,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
-import com.smokingtracker.ui.settings.components.SettingItem
-import com.smokingtracker.ui.settings.components.SettingItemWithSwitch
+import com.smokingtracker.ui.designsystem.SettingsRow
+import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 
 fun LazyListScope.infoSettingsSection(
     checkUpdatesOnStart: Boolean,
@@ -31,31 +30,31 @@ fun LazyListScope.infoSettingsSection(
         )
     }
     item(key = "about") {
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.Info,
             title = stringResource(R.string.about_app),
-            subtitle = stringResource(R.string.about_app_desc),
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+            supporting = stringResource(R.string.about_app_desc),
+            index = 0, count = 3,
             onClick = onAboutClick
         )
     }
     item(key = "check_updates") {
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.SystemUpdate,
             title = stringResource(R.string.settings_check_updates),
-            subtitle = stringResource(R.string.settings_check_updates_desc),
-            shape = RoundedCornerShape(8.dp),
+            supporting = stringResource(R.string.settings_check_updates_desc),
+            index = 1, count = 3,
             onClick = onCheckForUpdates
         )
     }
     item(key = "check_updates_on_start") {
-        SettingItemWithSwitch(
+        SettingsSwitchRow(
             icon = Icons.Filled.SystemUpdate,
             title = stringResource(R.string.settings_check_updates_on_start),
-            subtitle = stringResource(R.string.settings_check_updates_on_start_desc),
+            supporting = stringResource(R.string.settings_check_updates_on_start_desc),
             checked = checkUpdatesOnStart,
             onCheckedChange = onCheckUpdatesOnStartChange,
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
+            index = 2, count = 3,
         )
     }
 }

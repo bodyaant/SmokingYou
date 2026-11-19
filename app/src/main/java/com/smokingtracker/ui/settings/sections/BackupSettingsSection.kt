@@ -2,7 +2,6 @@ package com.smokingtracker.ui.settings.sections
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.RestartAlt
@@ -14,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
-import com.smokingtracker.ui.settings.components.SettingItem
+import com.smokingtracker.ui.designsystem.SettingsRow
 
 fun LazyListScope.backupSettingsSection(
     onBackupClick: () -> Unit,
@@ -30,29 +29,29 @@ fun LazyListScope.backupSettingsSection(
         )
     }
     item(key = "backup") {
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.Backup,
             title = stringResource(R.string.settings_backup),
-            subtitle = stringResource(R.string.backup_desc),
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+            supporting = stringResource(R.string.backup_desc),
+            index = 0, count = 3,
             onClick = onBackupClick
         )
     }
     item(key = "restore") {
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.Restore,
             title = stringResource(R.string.settings_restore),
-            subtitle = stringResource(R.string.restore_desc),
-            shape = RoundedCornerShape(8.dp),
+            supporting = stringResource(R.string.restore_desc),
+            index = 1, count = 3,
             onClick = onRestoreClick
         )
     }
     item(key = "reset_data") {
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.RestartAlt,
             title = stringResource(R.string.settings_reset_data),
-            subtitle = stringResource(R.string.settings_reset_data_desc),
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
+            supporting = stringResource(R.string.settings_reset_data_desc),
+            index = 2, count = 3,
             onClick = onResetDataClick
         )
     }

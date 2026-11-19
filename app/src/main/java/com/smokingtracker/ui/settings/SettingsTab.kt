@@ -37,7 +37,7 @@ import com.smokingtracker.ui.settings.sections.generalSettingsSection
 import com.smokingtracker.ui.settings.sections.infoSettingsSection
 import com.smokingtracker.ui.settings.sections.interfaceSettingsSection
 import com.smokingtracker.ui.settings.sections.notificationSettingsSection
-import com.smokingtracker.ui.theme.containerGroupGap
+import androidx.compose.material3.ListItemDefaults
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -264,7 +264,7 @@ fun SettingsTab(
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp),
-        verticalArrangement = Arrangement.spacedBy(containerGroupGap())
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
         interfaceSettingsSection(
             onAppearanceClick = onNavigateToAppearance,

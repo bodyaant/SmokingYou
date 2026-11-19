@@ -2,7 +2,6 @@ package com.smokingtracker.ui.settings.sections
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.History
@@ -18,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerType
-import com.smokingtracker.ui.settings.components.SettingItem
+import com.smokingtracker.ui.designsystem.SettingsRow
 import java.util.concurrent.TimeUnit
 
 fun LazyListScope.generalSettingsSection(
@@ -56,11 +55,11 @@ fun LazyListScope.generalSettingsSection(
         } else {
             stringResource(R.string.daily_limit_off_subtitle)
         }
-        SettingItem(
+        SettingsRow(
             icon = Icons.Default.Speed,
             title = stringResource(R.string.settings_daily_limit),
-            subtitle = limitSubtitle,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+            supporting = limitSubtitle,
+            index = 0, count = 4,
             onClick = onLimitClick
         )
     }
@@ -75,11 +74,11 @@ fun LazyListScope.generalSettingsSection(
         } else {
             stringResource(R.string.settings_baseline_subtitle_off)
         }
-        SettingItem(
+        SettingsRow(
             icon = Icons.Default.History,
             title = stringResource(R.string.settings_baseline_title),
-            subtitle = baselineSubtitle,
-            shape = RoundedCornerShape(8.dp),
+            supporting = baselineSubtitle,
+            index = 1, count = 4,
             onClick = onBaselineClick
         )
     }
@@ -87,11 +86,11 @@ fun LazyListScope.generalSettingsSection(
         val activeTriggerCount = remember(customTriggers, disabledDefaultTriggers) {
             (TriggerType.allEntries().size - disabledDefaultTriggers.size) + customTriggers.size
         }
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.Psychology,
             title = stringResource(R.string.trigger_management_title),
-            subtitle = stringResource(R.string.trigger_active_count, activeTriggerCount),
-            shape = RoundedCornerShape(8.dp),
+            supporting = stringResource(R.string.trigger_active_count, activeTriggerCount),
+            index = 2, count = 4,
             onClick = onTriggersClick
         )
     }
@@ -107,11 +106,11 @@ fun LazyListScope.generalSettingsSection(
         } else {
             stringResource(R.string.settings_tap_configure)
         }
-        SettingItem(
+        SettingsRow(
             icon = Icons.Default.AccountBalanceWallet,
             title = stringResource(R.string.settings_pack_params),
-            subtitle = packSubtitle,
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
+            supporting = packSubtitle,
+            index = 3, count = 4,
             onClick = onPackParamsClick
         )
     }

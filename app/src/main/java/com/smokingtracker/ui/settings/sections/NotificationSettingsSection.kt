@@ -2,7 +2,6 @@ package com.smokingtracker.ui.settings.sections
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.MaterialTheme
@@ -12,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
-import com.smokingtracker.ui.settings.components.SettingItem
+import com.smokingtracker.ui.designsystem.SettingsRow
 
 fun LazyListScope.notificationSettingsSection(
     ongoingNotificationEnabled: Boolean,
@@ -36,11 +35,11 @@ fun LazyListScope.notificationSettingsSection(
         } else {
             stringResource(R.string.notification_status_disabled)
         }
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.Notifications,
             title = stringResource(R.string.settings_ongoing_notification_title),
-            subtitle = notifStatus,
-            shape = RoundedCornerShape(24.dp),
+            supporting = notifStatus,
+            index = 0, count = 1,
             onClick = onNotificationClick
         )
     }

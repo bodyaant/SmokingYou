@@ -2,7 +2,6 @@ package com.smokingtracker.ui.settings.sections
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.Language
@@ -15,7 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
-import com.smokingtracker.ui.settings.components.SettingItem
+import com.smokingtracker.ui.designsystem.SettingsRow
 
 fun LazyListScope.interfaceSettingsSection(
     onAppearanceClick: () -> Unit,
@@ -31,31 +30,31 @@ fun LazyListScope.interfaceSettingsSection(
         )
     }
     item(key = "appearance") {
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.Brightness4,
             title = stringResource(R.string.settings_appearance),
-            subtitle = stringResource(R.string.settings_appearance_desc),
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+            supporting = stringResource(R.string.settings_appearance_desc),
+            index = 0, count = 3,
             onClick = onAppearanceClick
         )
     }
     item(key = "language") {
         val currentPlatformLocale = LocalLocale.current.platformLocale
         val langDisplay = currentPlatformLocale.getDisplayLanguage(currentPlatformLocale).replaceFirstChar { it.uppercase() }
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.Language,
             title = stringResource(R.string.settings_language),
-            subtitle = langDisplay,
-            shape = RoundedCornerShape(8.dp),
+            supporting = langDisplay,
+            index = 1, count = 3,
             onClick = onLanguageClick
         )
     }
     item(key = "widgets") {
-        SettingItem(
+        SettingsRow(
             icon = Icons.Filled.Widgets,
             title = stringResource(R.string.settings_widgets_title),
-            subtitle = stringResource(R.string.settings_widgets_desc),
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
+            supporting = stringResource(R.string.settings_widgets_desc),
+            index = 2, count = 3,
             onClick = onWidgetsClick
         )
     }
