@@ -1,39 +1,25 @@
 package com.smokingtracker.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Brightness4
-import androidx.compose.material.icons.filled.BrightnessAuto
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -41,27 +27,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.AppearanceViewModel
 import com.smokingtracker.R
-import com.smokingtracker.data.ColorPreset
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.ui.appearance.AppIconSelector
 import com.smokingtracker.ui.appearance.ColorPresetSelector
 import com.smokingtracker.ui.appearance.FontSelectionSection
 import com.smokingtracker.ui.appearance.ThemeSegmentedButton
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerGroupGap
-import com.smokingtracker.ui.theme.containerPadding
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.theme.Spacing
 import org.koin.androidx.compose.koinViewModel
 
 typealias AppIconOption = com.smokingtracker.ui.appearance.AppIconOption
@@ -90,98 +72,42 @@ fun AppearanceSettingsScreen(
         ThemePreference.SYSTEM -> isSystemInDarkTheme()
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        // Outer Scaffold in Navigation.kt already applies system insets.
+        contentWindowInsets = WindowInsets(0),
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.settings_appearance),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                },
+            LargeFlexibleTopAppBar(
+                title = { Text(stringResource(R.string.settings_appearance)) },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        modifier = Modifier.padding(start = 12.dp),
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    ) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                ),
+                scrollBehavior = scrollBehavior,
             )
         }
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp),
-            verticalArrangement = Arrangement.spacedBy(containerGroupGap())
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues),
+            contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 120.dp),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
             item(key = "header_theme") {
-                Text(
-                    text = stringResource(R.string.settings_theme),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp, start = 8.dp)
-                )
+                SettingsSectionHeader(stringResource(R.string.settings_theme), first = true)
             }
 
             item(key = "card_theme") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Column(modifier = Modifier.padding(containerPadding(20.dp, 20.dp))) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    val themeIcon = when (themePreference) {
-                                        ThemePreference.SYSTEM -> Icons.Filled.BrightnessAuto
-                                        ThemePreference.LIGHT -> Icons.Filled.LightMode
-                                        ThemePreference.DARK -> Icons.Filled.DarkMode
-                                    }
-                                    AnimatedContent(
-                                        targetState = themeIcon,
-                                        label = "theme_header_icon"
-                                    ) { icon ->
-                                        Icon(icon, contentDescription = null)
-                                    }
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.settings_theme),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                                )
-                                Text(
-                                    stringResource(R.string.settings_theme_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        ThemeSegmentedButton(
-                            currentTheme = themePreference,
-                            onThemeChange = viewModel::updateThemePreference,
-                            vibrationEnabled = vibrationEnabled
-                        )
-                    }
+                SelectorGroup(index = 0, count = 3) {
+                    ThemeSegmentedButton(
+                        currentTheme = themePreference,
+                        onThemeChange = viewModel::updateThemePreference,
+                        vibrationEnabled = vibrationEnabled
+                    )
                 }
             }
 
@@ -216,183 +142,68 @@ fun AppearanceSettingsScreen(
             }
 
             item(key = "header_color_preset") {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.settings_color_preset),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp, start = 8.dp)
-                )
+                SettingsSectionHeader(stringResource(R.string.settings_color_preset))
             }
 
             item(key = "card_color_preset") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(24.dp)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Column(modifier = Modifier.padding(containerPadding(20.dp, 20.dp))) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.Palette, contentDescription = null)
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.settings_color_preset),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                                )
-                                val currentPresetTitle = when (colorPreset) {
-                                    ColorPreset.SYSTEM -> stringResource(R.string.color_preset_system)
-                                    ColorPreset.FOREST_SAGE -> stringResource(R.string.color_preset_sage)
-                                    ColorPreset.SUNSET_ROSE -> stringResource(R.string.color_preset_rose)
-                                    ColorPreset.OCEAN_DEEP -> stringResource(R.string.color_preset_ocean)
-                                    ColorPreset.PURPLE_NEBULA -> stringResource(R.string.color_preset_purple)
-                                    ColorPreset.AMBER_GOLD -> stringResource(R.string.color_preset_amber)
-                                    ColorPreset.CRIMSON_BERRY -> stringResource(R.string.color_preset_crimson)
-                                    ColorPreset.SLATE_MONO -> stringResource(R.string.color_preset_slate)
-                                }
-                                AnimatedContent(
-                                    targetState = currentPresetTitle,
-                                    label = "color_preset_subtitle"
-                                ) { titleText ->
-                                    Text(
-                                        text = titleText,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        ColorPresetSelector(
-                            currentPreset = colorPreset,
-                            useDarkTheme = useDarkTheme,
-                            onPresetChange = viewModel::updateColorPreset,
-                            vibrationEnabled = vibrationEnabled
-                        )
-                    }
+                SelectorGroup {
+                    ColorPresetSelector(
+                        currentPreset = colorPreset,
+                        useDarkTheme = useDarkTheme,
+                        onPresetChange = viewModel::updateColorPreset,
+                        vibrationEnabled = vibrationEnabled
+                    )
                 }
             }
 
             item(key = "header_app_icon") {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.settings_app_icon),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp, start = 8.dp)
-                )
+                SettingsSectionHeader(stringResource(R.string.settings_app_icon))
             }
 
             item(key = "card_app_icon") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(24.dp)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Column(modifier = Modifier.padding(containerPadding(20.dp, 20.dp))) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Palette,
-                                        contentDescription = null
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.settings_app_icon),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                                )
-                                Text(
-                                    stringResource(R.string.settings_app_icon_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(20.dp))
-                        AppIconSelector(
-                            currentIcon = appIcon,
-                            onIconChange = viewModel::updateAppIcon
-                        )
-                    }
+                SelectorGroup {
+                    AppIconSelector(
+                        currentIcon = appIcon,
+                        onIconChange = viewModel::updateAppIcon
+                    )
                 }
             }
 
             item(key = "header_font") {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.settings_font),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp, start = 8.dp)
-                )
+                SettingsSectionHeader(stringResource(R.string.settings_font))
             }
 
             item(key = "card_font") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(24.dp)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Column(modifier = Modifier.padding(containerPadding(20.dp, 20.dp))) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.TextFields, contentDescription = null)
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.settings_font),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                                )
-                                Text(
-                                    stringResource(R.string.settings_font_desc),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        FontSelectionSection(
-                            currentPreset = fontPreset,
-                            onPresetChange = viewModel::updateFontPreset,
-                            useCustomVariableFont = useCustomVariableFont,
-                            onUseCustomVariableFontChange = viewModel::updateUseCustomVariableFont,
-                            customFontWeight = customFontWeight,
-                            onCustomFontWeightChange = viewModel::updateCustomFontWeight,
-                            customFontWidth = customFontWidth,
-                            onCustomFontWidthChange = viewModel::updateCustomFontWidth,
-                            customFontRoundness = customFontRoundness,
-                            onCustomFontRoundnessChange = viewModel::updateCustomFontRoundness,
-                            vibrationEnabled = vibrationEnabled
-                        )
-                    }
+                SelectorGroup {
+                    FontSelectionSection(
+                        currentPreset = fontPreset,
+                        onPresetChange = viewModel::updateFontPreset,
+                        useCustomVariableFont = useCustomVariableFont,
+                        onUseCustomVariableFontChange = viewModel::updateUseCustomVariableFont,
+                        customFontWeight = customFontWeight,
+                        onCustomFontWeightChange = viewModel::updateCustomFontWeight,
+                        customFontWidth = customFontWidth,
+                        onCustomFontWidthChange = viewModel::updateCustomFontWidth,
+                        customFontRoundness = customFontRoundness,
+                        onCustomFontRoundnessChange = viewModel::updateCustomFontRoundness,
+                        vibrationEnabled = vibrationEnabled
+                    )
                 }
             }
         }
     }
 }
+
+/** Selector block shaped as one segment of a SettingsRow group, so it joins the rows next to it. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SelectorGroup(index: Int = 0, count: Int = 1, content: @Composable () -> Unit) {
+    Surface(
+        shape = ListItemDefaults.segmentedShapes(index, count).shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(Modifier.padding(Spacing.lg)) { content() }
+    }
+}
+

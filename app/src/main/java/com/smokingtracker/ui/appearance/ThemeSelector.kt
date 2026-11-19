@@ -1,6 +1,5 @@
 package com.smokingtracker.ui.appearance
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
@@ -8,7 +7,6 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.ui.designsystem.SegmentedSelector
@@ -41,6 +39,6 @@ fun ThemeSegmentedButton(
             }
         },
         vibrationEnabled = vibrationEnabled,
-        modifier = modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+        modifier = modifier,
     )
 }

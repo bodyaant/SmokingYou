@@ -26,14 +26,12 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -145,153 +143,151 @@ fun ColorPresetSelector(
     }
 
     val isSystemSelected = currentPreset == ColorPreset.SYSTEM
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-        LazyRow(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            item {
-                val systemEndR by animateDpAsState(
-                    targetValue = if (isSystemSelected) 20.dp else 6.dp,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
-                    label = "color_system_endR"
-                )
-                val systemShape = RoundedCornerShape(
-                    topStart = 20.dp,
-                    bottomStart = 20.dp,
-                    topEnd = systemEndR,
-                    bottomEnd = systemEndR
-                )
+    LazyRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        item {
+            val systemEndR by animateDpAsState(
+                targetValue = if (isSystemSelected) 20.dp else 6.dp,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+                label = "color_system_endR"
+            )
+            val systemShape = RoundedCornerShape(
+                topStart = 20.dp,
+                bottomStart = 20.dp,
+                topEnd = systemEndR,
+                bottomEnd = systemEndR
+            )
 
-                ToggleButton(
-                    checked = isSystemSelected,
-                    onCheckedChange = {
-                        if (!isSystemSelected) {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            onPresetChange(ColorPreset.SYSTEM)
-                        }
-                    },
-                    shapes = ToggleButtonShapes(systemShape, systemShape, systemShape),
-                    colors = toggleButtonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        checkedContainerColor = MaterialTheme.colorScheme.primary,
-                        checkedContentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier
-                        .height(40.dp)
-                        .widthIn(min = 40.dp)
+            ToggleButton(
+                checked = isSystemSelected,
+                onCheckedChange = {
+                    if (!isSystemSelected) {
+                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                        onPresetChange(ColorPreset.SYSTEM)
+                    }
+                },
+                shapes = ToggleButtonShapes(systemShape, systemShape, systemShape),
+                colors = toggleButtonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    checkedContainerColor = MaterialTheme.colorScheme.primary,
+                    checkedContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                modifier = Modifier
+                    .height(40.dp)
+                    .widthIn(min = 40.dp)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AnimatedContent(
-                            targetState = isSystemSelected,
-                            transitionSpec = {
-                                (fadeIn(animationSpec = tween(140)) +
-                                 scaleIn(initialScale = 0.75f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)))
-                                    .togetherWith(
-                                        fadeOut(animationSpec = tween(70)) +
-                                        scaleOut(targetScale = 0.75f, animationSpec = tween(70))
+                    AnimatedContent(
+                        targetState = isSystemSelected,
+                        transitionSpec = {
+                            (fadeIn(animationSpec = tween(140)) +
+                             scaleIn(initialScale = 0.75f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)))
+                                .togetherWith(
+                                    fadeOut(animationSpec = tween(70)) +
+                                    scaleOut(targetScale = 0.75f, animationSpec = tween(70))
+                                )
+                        },
+                        label = "color_system_icon"
+                    ) { checked ->
+                        Icon(
+                            imageVector = if (checked) Icons.Filled.Check else Icons.Filled.AutoAwesome,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.color_preset_system),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+
+        itemsIndexed(colorPresets, key = { _, item -> item.preset }) { index, item ->
+            val isChecked = currentPreset == item.preset
+            val isLast = index == colorPresets.size - 1
+
+            val startR by animateDpAsState(
+                targetValue = if (isChecked) 20.dp else 6.dp,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+                label = "color_startR_$index"
+            )
+            val endR by animateDpAsState(
+                targetValue = if (isChecked || isLast) 20.dp else 6.dp,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+                label = "color_endR_$index"
+            )
+            val itemShape = RoundedCornerShape(
+                topStart = startR,
+                bottomStart = startR,
+                topEnd = endR,
+                bottomEnd = endR
+            )
+
+            ToggleButton(
+                checked = isChecked,
+                onCheckedChange = {
+                    if (!isChecked) {
+                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                        onPresetChange(item.preset)
+                    }
+                },
+                shapes = ToggleButtonShapes(itemShape, itemShape, itemShape),
+                colors = toggleButtonColors(
+                    containerColor = item.containerColor,
+                    contentColor = item.contentColor,
+                    checkedContainerColor = item.checkedContainerColor,
+                    checkedContentColor = item.checkedContentColor
+                ),
+                modifier = Modifier
+                    .height(40.dp)
+                    .widthIn(min = 40.dp)
+            ) {
+                AnimatedContent(
+                    targetState = isChecked,
+                    transitionSpec = {
+                        (fadeIn(animationSpec = tween(150, delayMillis = 50)) +
+                         scaleIn(initialScale = 0.85f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)))
+                            .togetherWith(
+                                fadeOut(animationSpec = tween(70)) +
+                                scaleOut(targetScale = 0.85f, animationSpec = tween(70))
+                            )
+                            .using(
+                                SizeTransform(clip = false) { _, _ ->
+                                    spring(
+                                        dampingRatio = Spring.DampingRatioLowBouncy,
+                                        stiffness = Spring.StiffnessMediumLow
                                     )
-                            },
-                            label = "color_system_icon"
-                        ) { checked ->
+                                }
+                            )
+                    },
+                    label = "color_preset_content_${item.preset.name}"
+                ) { checked ->
+                    if (checked) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Icon(
-                                imageVector = if (checked) Icons.Filled.Check else Icons.Filled.AutoAwesome,
+                                imageVector = Icons.Filled.Check,
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp)
                             )
-                        }
-                        Text(
-                            text = stringResource(R.string.color_preset_system),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-
-            itemsIndexed(colorPresets, key = { _, item -> item.preset }) { index, item ->
-                val isChecked = currentPreset == item.preset
-                val isLast = index == colorPresets.size - 1
-
-                val startR by animateDpAsState(
-                    targetValue = if (isChecked) 20.dp else 6.dp,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
-                    label = "color_startR_$index"
-                )
-                val endR by animateDpAsState(
-                    targetValue = if (isChecked || isLast) 20.dp else 6.dp,
-                    animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
-                    label = "color_endR_$index"
-                )
-                val itemShape = RoundedCornerShape(
-                    topStart = startR,
-                    bottomStart = startR,
-                    topEnd = endR,
-                    bottomEnd = endR
-                )
-
-                ToggleButton(
-                    checked = isChecked,
-                    onCheckedChange = {
-                        if (!isChecked) {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            onPresetChange(item.preset)
-                        }
-                    },
-                    shapes = ToggleButtonShapes(itemShape, itemShape, itemShape),
-                    colors = toggleButtonColors(
-                        containerColor = item.containerColor,
-                        contentColor = item.contentColor,
-                        checkedContainerColor = item.checkedContainerColor,
-                        checkedContentColor = item.checkedContentColor
-                    ),
-                    modifier = Modifier
-                        .height(40.dp)
-                        .widthIn(min = 40.dp)
-                ) {
-                    AnimatedContent(
-                        targetState = isChecked,
-                        transitionSpec = {
-                            (fadeIn(animationSpec = tween(150, delayMillis = 50)) +
-                             scaleIn(initialScale = 0.85f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)))
-                                .togetherWith(
-                                    fadeOut(animationSpec = tween(70)) +
-                                    scaleOut(targetScale = 0.85f, animationSpec = tween(70))
-                                )
-                                .using(
-                                    SizeTransform(clip = false) { _, _ ->
-                                        spring(
-                                            dampingRatio = Spring.DampingRatioLowBouncy,
-                                            stiffness = Spring.StiffnessMediumLow
-                                        )
-                                    }
-                                )
-                        },
-                        label = "color_preset_content_${item.preset.name}"
-                    ) { checked ->
-                        if (checked) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = stringResource(item.nameRes),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 1
-                                )
-                            }
+                            Text(
+                                text = stringResource(item.nameRes),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
