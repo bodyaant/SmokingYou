@@ -147,9 +147,7 @@ fun DailyLimitBottomSheet(
                     DailyLimitPresetsRow(
                         currentLimit = limitValue,
                         onPresetSelected = { limitValue = it },
-                        vibrationEnabled = vibrationEnabled,
-                        haptic = haptic,
-                        context = context
+                        vibrationEnabled = vibrationEnabled
                     )
 
                     SettingsSwitchRow(

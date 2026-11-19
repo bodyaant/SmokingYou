@@ -20,6 +20,7 @@ import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.TaperingCalculator
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.designsystem.SegmentedSelector
 import kotlin.math.roundToInt
 
 @Composable
@@ -121,8 +122,6 @@ fun DailyLimitPresetsRow(
     currentLimit: Int,
     onPresetSelected: (Int) -> Unit,
     vibrationEnabled: Boolean,
-    haptic: HapticFeedback,
-    context: Context,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -136,35 +135,13 @@ fun DailyLimitPresetsRow(
             modifier = Modifier.padding(start = 4.dp)
         )
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            TaperingCalculator.PRESET_LIMITS.forEach { preset ->
-                val isSelected = currentLimit == preset
-                Surface(
-                    onClick = {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onPresetSelected(preset)
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(40.dp),
-                    shape = containerShape(RoundedCornerShape(12.dp)),
-                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                    contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = preset.toString(),
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                            )
-                        )
-                    }
-                }
-            }
-        }
+        SegmentedSelector(
+            options = TaperingCalculator.PRESET_LIMITS,
+            selected = currentLimit,
+            onSelect = onPresetSelected,
+            label = { it.toString() },
+            vibrationEnabled = vibrationEnabled,
+        )
     }
 }
 
@@ -187,35 +164,14 @@ fun TaperingIntervalSelector(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            TaperingCalculator.PRESET_INTERVALS.forEach { intervalDaysOption ->
-                val isSelected = taperingInterval == intervalDaysOption
-                Surface(
-                    onClick = {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onIntervalChanged(intervalDaysOption)
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(38.dp),
-                    shape = containerShape(RoundedCornerShape(10.dp)),
-                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(R.string.tapering_plan_pace_days, intervalDaysOption),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                            )
-                        )
-                    }
-                }
-            }
-        }
+        // A slider value between presets leaves no segment checked, as before.
+        SegmentedSelector(
+            options = TaperingCalculator.PRESET_INTERVALS,
+            selected = taperingInterval,
+            onSelect = onIntervalChanged,
+            label = { stringResource(R.string.tapering_plan_pace_days, it) },
+            vibrationEnabled = vibrationEnabled,
+        )
 
         Slider(
             value = taperingInterval.toFloat().coerceIn(

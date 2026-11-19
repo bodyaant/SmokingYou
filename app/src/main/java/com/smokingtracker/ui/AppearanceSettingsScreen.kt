@@ -178,7 +178,8 @@ fun AppearanceSettingsScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         ThemeSegmentedButton(
                             currentTheme = themePreference,
-                            onThemeChange = viewModel::updateThemePreference
+                            onThemeChange = viewModel::updateThemePreference,
+                            vibrationEnabled = vibrationEnabled
                         )
                     }
                 }
