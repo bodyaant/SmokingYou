@@ -31,6 +31,7 @@ import com.smokingtracker.ui.RestoreBottomSheet
 import com.smokingtracker.ui.TriggerManagementBottomSheet
 import com.smokingtracker.ui.WidgetSettingsBottomSheet
 import com.smokingtracker.ui.settings.dialogs.LanguageBottomSheet
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.settings.dialogs.ResetDataDialog
 import com.smokingtracker.ui.settings.sections.backupSettingsSection
 import com.smokingtracker.ui.settings.sections.generalSettingsSection
@@ -263,7 +264,7 @@ fun SettingsTab(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
         interfaceSettingsSection(

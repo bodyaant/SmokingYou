@@ -1,19 +1,14 @@
 package com.smokingtracker.ui.settings.sections
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.SettingsRow
+import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 
 fun LazyListScope.backupSettingsSection(
     onBackupClick: () -> Unit,
@@ -21,11 +16,8 @@ fun LazyListScope.backupSettingsSection(
     onResetDataClick: () -> Unit
 ) {
     item(key = "section_data") {
-        Text(
+        SettingsSectionHeader(
             text = stringResource(R.string.settings_data),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp, start = 8.dp)
         )
     }
     item(key = "backup") {

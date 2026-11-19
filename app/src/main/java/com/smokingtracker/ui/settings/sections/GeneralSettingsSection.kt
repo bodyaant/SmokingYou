@@ -1,23 +1,18 @@
 package com.smokingtracker.ui.settings.sections
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.ui.designsystem.SettingsRow
+import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import java.util.concurrent.TimeUnit
 
 fun LazyListScope.generalSettingsSection(
@@ -38,11 +33,8 @@ fun LazyListScope.generalSettingsSection(
     onPackParamsClick: () -> Unit
 ) {
     item(key = "section_goals") {
-        Text(
+        SettingsSectionHeader(
             text = stringResource(R.string.settings_section_goals),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp, start = 8.dp)
         )
     }
     item(key = "daily_limit") {

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -21,6 +22,8 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.ui.theme.AppTheme
@@ -51,6 +54,7 @@ fun SettingsRow(
         SegmentedListItem(
             onClick = onClick,
             shapes = shapes,
+            colors = rowColors(),
             enabled = enabled,
             modifier = modifier,
             leadingContent = leading,
@@ -60,6 +64,7 @@ fun SettingsRow(
     } else {
         SegmentedListItem(
             shapes = shapes,
+            colors = rowColors(),
             enabled = enabled,
             modifier = modifier,
             leadingContent = leading,
@@ -87,6 +92,7 @@ fun SettingsSwitchRow(
         checked = checked,
         onCheckedChange = onCheckedChange,
         shapes = ListItemDefaults.segmentedShapes(index, count),
+        colors = rowColors(),
         enabled = enabled,
         modifier = modifier,
         leadingContent = icon?.let { { RowIcon(it) } },
@@ -107,6 +113,29 @@ fun SettingsSwitchRow(
         },
     ) { Text(title) }
 }
+
+/** Section title above a group of [SettingsRow]s; [first] drops the top gap under the app bar. */
+@Composable
+fun SettingsSectionHeader(text: String, modifier: Modifier = Modifier, first: Boolean = false) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier
+            .padding(
+                top = if (first) Spacing.sm else Spacing.xl,
+                bottom = Spacing.sm,
+                start = Spacing.lg,
+            )
+            .semantics { heading() },
+    )
+}
+
+// Default segmented container is `surface`, same as the page, so groups would be invisible.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun rowColors(): ListItemColors =
+    ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
 
 @Composable
 private fun RowIcon(icon: ImageVector) = ContainerIcon(
