@@ -34,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.FontPreset
-import com.smokingtracker.ui.SwitchThumb
+import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerShape
 
@@ -186,42 +185,18 @@ fun FontSelectionSection(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Surface(
-                    shape = containerShape(RoundedCornerShape(20.dp)),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = stringResource(R.string.settings_custom_variable_font),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_custom_variable_font_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                            )
-                        }
-                        Switch(
-                            checked = useCustomVariableFont,
-                            onCheckedChange = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                onUseCustomVariableFontChange(it)
-                            },
-                            thumbContent = { SwitchThumb(useCustomVariableFont) }
-                        )
-                    }
-                }
+                SettingsSwitchRow(
+                    title = stringResource(R.string.settings_custom_variable_font),
+                    supporting = stringResource(R.string.settings_custom_variable_font_desc),
+                    checked = useCustomVariableFont,
+                    onCheckedChange = {
+                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                        onUseCustomVariableFontChange(it)
+                    },
+                    index = 0,
+                    count = 1,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
 
                 AnimatedContent(
                     targetState = useCustomVariableFont,

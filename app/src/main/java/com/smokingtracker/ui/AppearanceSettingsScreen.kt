@@ -37,7 +37,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.AppearanceViewModel
 import com.smokingtracker.R
 import com.smokingtracker.data.ColorPreset
@@ -185,102 +185,33 @@ fun AppearanceSettingsScreen(
             }
 
             item(key = "card_amoled") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(8.dp)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    val isAmoledSwitchEnabled = useDarkTheme
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(containerPadding(20.dp, 18.dp)),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = if (isAmoledSwitchEnabled) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.38f),
-                            contentColor = if (isAmoledSwitchEnabled) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.38f),
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.Brightness4, contentDescription = null)
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_amoled_theme),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = if (isAmoledSwitchEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_amoled_theme_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isAmoledSwitchEnabled) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                            )
-                        }
-                        Switch(
-                            checked = amoledTheme && isAmoledSwitchEnabled,
-                            enabled = isAmoledSwitchEnabled,
-                            onCheckedChange = viewModel::updateAmoledTheme,
-                            thumbContent = {
-                                SwitchThumb(amoledTheme && isAmoledSwitchEnabled)
-                            }
-                        )
-                    }
-                }
+                SettingsSwitchRow(
+                    title = stringResource(R.string.settings_amoled_theme),
+                    supporting = stringResource(R.string.settings_amoled_theme_desc),
+                    checked = amoledTheme && useDarkTheme,
+                    onCheckedChange = viewModel::updateAmoledTheme,
+                    index = 1,
+                    count = 3,
+                    icon = Icons.Filled.Brightness4,
+                    enabled = useDarkTheme,
+                )
             }
 
             item(key = "card_vibration") {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(containerPadding(20.dp, 18.dp)),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.TouchApp, contentDescription = null)
-                            }
+                SettingsSwitchRow(
+                    title = stringResource(R.string.settings_vibration),
+                    supporting = stringResource(R.string.settings_vibration_desc),
+                    checked = vibrationEnabled,
+                    onCheckedChange = { enabled ->
+                        viewModel.updateVibrationEnabled(enabled)
+                        if (enabled) {
+                            HapticFeedbackHelper.performClick(true, null, context)
                         }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_vibration),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_vibration_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                            )
-                        }
-                        Switch(
-                            checked = vibrationEnabled,
-                            onCheckedChange = { enabled ->
-                                viewModel.updateVibrationEnabled(enabled)
-                                if (enabled) {
-                                    HapticFeedbackHelper.performClick(true, null, context)
-                                }
-                            },
-                            thumbContent = {
-                                SwitchThumb(vibrationEnabled)
-                            }
-                        )
-                    }
-                }
+                    },
+                    index = 2,
+                    count = 3,
+                    icon = Icons.Filled.TouchApp,
+                )
             }
 
             item(key = "header_color_preset") {
