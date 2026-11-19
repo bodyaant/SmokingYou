@@ -6,7 +6,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.TaperingCalculator
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerShape
 
@@ -111,52 +111,21 @@ fun DailyLimitBottomSheet(
                 }
             }
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = containerShape(RoundedCornerShape(20.dp)),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            limitEnabled = !limitEnabled
-                        }
-                        .padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.daily_limit_switch_label),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = if (limitEnabled) {
-                                stringResource(R.string.daily_limit_active_subtitle, limitValue)
-                            } else {
-                                stringResource(R.string.daily_limit_off_subtitle)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (limitEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = limitEnabled,
-                        onCheckedChange = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            limitEnabled = it
-                        },
-                        thumbContent = { SwitchThumb(limitEnabled) },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                            checkedTrackColor = MaterialTheme.colorScheme.primary
-                        )
-                    )
-                }
-            }
+            SettingsSwitchRow(
+                title = stringResource(R.string.daily_limit_switch_label),
+                supporting = if (limitEnabled) {
+                    stringResource(R.string.daily_limit_active_subtitle, limitValue)
+                } else {
+                    stringResource(R.string.daily_limit_off_subtitle)
+                },
+                checked = limitEnabled,
+                onCheckedChange = {
+                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                    limitEnabled = it
+                },
+                index = 0,
+                count = 1
+            )
 
             AnimatedVisibility(
                 visible = limitEnabled,
@@ -183,156 +152,55 @@ fun DailyLimitBottomSheet(
                         context = context
                     )
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = containerShape(RoundedCornerShape(20.dp)),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    limitOnGraphEnabled = !limitOnGraphEnabled
-                                }
-                                .padding(horizontal = 18.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = if (limitOnGraphEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    contentColor = if (limitOnGraphEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(38.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Filled.BarChart,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                                Column {
-                                    Text(
-                                        text = stringResource(R.string.graph_setting_show_limit),
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.graph_setting_show_limit_desc),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Switch(
-                                checked = limitOnGraphEnabled,
-                                onCheckedChange = {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    limitOnGraphEnabled = it
-                                },
-                                thumbContent = { SwitchThumb(limitOnGraphEnabled) },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                    checkedTrackColor = MaterialTheme.colorScheme.primary
-                                )
-                            )
-                        }
-                    }
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.graph_setting_show_limit),
+                        supporting = stringResource(R.string.graph_setting_show_limit_desc),
+                        checked = limitOnGraphEnabled,
+                        onCheckedChange = {
+                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                            limitOnGraphEnabled = it
+                        },
+                        index = 0,
+                        count = 1,
+                        icon = Icons.Filled.BarChart
+                    )
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = containerShape(RoundedCornerShape(20.dp)),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Row(
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.tapering_plan_dialog_title),
+                            supporting = if (taperingEnabled) {
+                                stringResource(R.string.tapering_plan_subtitle_active, taperingInterval)
+                            } else {
+                                stringResource(R.string.tapering_plan_subtitle_off)
+                            },
+                            checked = taperingEnabled,
+                            onCheckedChange = {
+                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                taperingEnabled = it
+                            },
+                            index = 0,
+                            count = 1,
+                            icon = Icons.AutoMirrored.Filled.TrendingDown
+                        )
+
+                        AnimatedVisibility(
+                            visible = taperingEnabled,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
+                        ) {
+                            Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                        taperingEnabled = !taperingEnabled
-                                    }
-                                    .padding(horizontal = 18.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(end = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = if (taperingEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        contentColor = if (taperingEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(38.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.AutoMirrored.Filled.TrendingDown,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        }
-                                    }
-                                    Column {
-                                        Text(
-                                            text = stringResource(R.string.tapering_plan_dialog_title),
-                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = if (taperingEnabled) {
-                                                stringResource(R.string.tapering_plan_subtitle_active, taperingInterval)
-                                            } else {
-                                                stringResource(R.string.tapering_plan_subtitle_off)
-                                            },
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = if (taperingEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                                Switch(
-                                    checked = taperingEnabled,
-                                    onCheckedChange = {
-                                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                        taperingEnabled = it
-                                    },
-                                    thumbContent = { SwitchThumb(taperingEnabled) },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                        checkedTrackColor = MaterialTheme.colorScheme.primary
-                                    )
-                                )
-                            }
-
-                            AnimatedVisibility(
-                                visible = taperingEnabled,
-                                enter = expandVertically() + fadeIn(),
-                                exit = shrinkVertically() + fadeOut()
+                                    .padding(top = ListItemDefaults.SegmentedGap),
+                                shape = containerShape(RoundedCornerShape(20.dp)),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                             ) {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(start = 18.dp, end = 18.dp, bottom = 18.dp),
+                                        .padding(18.dp),
                                     verticalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
-                                    HorizontalDivider(
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                                        thickness = 1.dp
-                                    )
-
                                     TaperingIntervalSelector(
                                         taperingInterval = taperingInterval,
                                         onIntervalChanged = { taperingInterval = it },

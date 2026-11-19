@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.ui.widget.WidgetFeatureBadges
@@ -247,65 +246,18 @@ fun WidgetSettingsBottomSheet(
             WidgetFeatureBadges(selectedOption = selectedOption)
 
             if (selectedOption == WidgetOption.TIMER_3X1) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(20.dp)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                onWidgetShowResistButtonChange(!widgetShowResistButton)
-                            }
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = if (widgetShowResistButton) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = if (widgetShowResistButton) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(40.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Security,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.widget_show_resist_button_title),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = stringResource(R.string.widget_show_resist_button_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Switch(
-                            checked = widgetShowResistButton,
-                            onCheckedChange = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                onWidgetShowResistButtonChange(it)
-                            }
-                        )
-                    }
-                }
+                SettingsSwitchRow(
+                    title = stringResource(R.string.widget_show_resist_button_title),
+                    supporting = stringResource(R.string.widget_show_resist_button_desc),
+                    checked = widgetShowResistButton,
+                    onCheckedChange = {
+                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                        onWidgetShowResistButtonChange(it)
+                    },
+                    index = 0,
+                    count = 1,
+                    icon = Icons.Filled.Security
+                )
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth(),

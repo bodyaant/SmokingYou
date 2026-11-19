@@ -41,6 +41,7 @@ import com.smokingtracker.R
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerGroupGap
 import com.smokingtracker.ui.theme.containerShape
@@ -278,66 +279,19 @@ fun TriggerManagementBottomSheet(
             )
 
             val standardTriggers = TriggerType.allEntries()
-            Column(verticalArrangement = Arrangement.spacedBy(containerGroupGap())) {
+            Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                 standardTriggers.forEachIndexed { index, trigger ->
-                    val isEnabled = !disabledDefaultTriggers.contains(trigger.key)
-                    val shape = containerShape(
-                        when (index) {
-                            0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
-                            standardTriggers.lastIndex -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-                            else -> RoundedCornerShape(8.dp)
-                        }
+                    SettingsSwitchRow(
+                        title = stringResource(trigger.labelResId),
+                        checked = !disabledDefaultTriggers.contains(trigger.key),
+                        onCheckedChange = { checked ->
+                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                            onToggleDefaultTrigger(trigger.key, checked)
+                        },
+                        index = index,
+                        count = standardTriggers.size,
+                        icon = getStandardTriggerIcon(trigger)
                     )
-
-                    Surface(
-                        shape = shape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Surface(
-                                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                                    color = if (isEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                                    contentColor = if (isEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                    modifier = Modifier.size(38.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = getStandardTriggerIcon(trigger),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = stringResource(trigger.labelResId),
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = if (isEnabled) FontWeight.Bold else FontWeight.Medium
-                                    ),
-                                    color = if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                )
-                            }
-
-                            Switch(
-                                checked = isEnabled,
-                                onCheckedChange = { checked ->
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    onToggleDefaultTrigger(trigger.key, checked)
-                                }
-                            )
-                        }
-                    }
                 }
             }
         }

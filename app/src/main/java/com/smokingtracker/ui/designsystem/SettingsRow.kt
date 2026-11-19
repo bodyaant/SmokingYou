@@ -40,6 +40,7 @@ fun SettingsRow(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     supporting: String? = null,
+    enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -50,6 +51,7 @@ fun SettingsRow(
         SegmentedListItem(
             onClick = onClick,
             shapes = shapes,
+            enabled = enabled,
             modifier = modifier,
             leadingContent = leading,
             trailingContent = trailing,
@@ -58,6 +60,7 @@ fun SettingsRow(
     } else {
         SegmentedListItem(
             shapes = shapes,
+            enabled = enabled,
             modifier = modifier,
             leadingContent = leading,
             trailingContent = trailing,
@@ -78,11 +81,13 @@ fun SettingsSwitchRow(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     supporting: String? = null,
+    enabled: Boolean = true,
 ) {
     SegmentedListItem(
         checked = checked,
         onCheckedChange = onCheckedChange,
         shapes = ListItemDefaults.segmentedShapes(index, count),
+        enabled = enabled,
         modifier = modifier,
         leadingContent = icon?.let { { RowIcon(it) } },
         supportingContent = supporting?.let { { Text(it) } },
@@ -90,6 +95,7 @@ fun SettingsSwitchRow(
             Switch(
                 checked = checked,
                 onCheckedChange = null,
+                enabled = enabled,
                 thumbContent = {
                     Icon(
                         if (checked) Icons.Filled.Check else Icons.Filled.Close,

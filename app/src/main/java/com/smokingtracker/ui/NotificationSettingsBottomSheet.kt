@@ -9,7 +9,6 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -34,9 +33,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.subContainer
-import com.smokingtracker.ui.theme.containerShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,70 +106,22 @@ fun NotificationSettingsBottomSheet(
                 )
             }
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = containerShape(RoundedCornerShape(20.dp)),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { handleToggle(!enabled) }
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = if (enabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(42.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Filled.Notifications,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-                        }
-                        Column {
-                            Text(
-                                text = stringResource(R.string.settings_ongoing_notification_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = if (enabled) {
-                                    stringResource(
-                                        R.string.notification_status_enabled_format,
-                                        stringResource(if (lowPriority) R.string.notification_priority_low else R.string.notification_priority_default)
-                                    )
-                                } else {
-                                    stringResource(R.string.notification_status_disabled)
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
-
-                    Switch(
-                        checked = enabled,
-                        onCheckedChange = { handleToggle(it) },
-                        thumbContent = { SwitchThumb(enabled) },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                            checkedTrackColor = MaterialTheme.colorScheme.primary
-                        )
+            SettingsSwitchRow(
+                title = stringResource(R.string.settings_ongoing_notification_title),
+                supporting = if (enabled) {
+                    stringResource(
+                        R.string.notification_status_enabled_format,
+                        stringResource(if (lowPriority) R.string.notification_priority_low else R.string.notification_priority_default)
                     )
-                }
-            }
+                } else {
+                    stringResource(R.string.notification_status_disabled)
+                },
+                checked = enabled,
+                onCheckedChange = { handleToggle(it) },
+                index = 0,
+                count = 1,
+                icon = Icons.Filled.Notifications
+            )
 
             AnimatedVisibility(
                 visible = enabled,
@@ -266,88 +217,54 @@ fun NotificationSettingsBottomSheet(
                         }
                     }
 
-                    Surface(
-                        shape = containerShape(RoundedCornerShape(20.dp)),
-                        color = MaterialTheme.colorScheme.surfaceContainer
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 6.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            NotificationToggleRow(
-                                title = stringResource(R.string.notification_show_timer),
-                                checked = showTimer,
-                                onCheckedChange = {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    onShowTimerChange(it)
-                                }
-                            )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-                            NotificationToggleRow(
-                                title = stringResource(R.string.notification_show_progress),
-                                checked = showProgress,
-                                onCheckedChange = {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    onShowProgressChange(it)
-                                }
-                            )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-                            NotificationToggleRow(
-                                title = stringResource(R.string.notification_show_add_button),
-                                checked = showAddButton,
-                                onCheckedChange = {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    onShowAddButtonChange(it)
-                                }
-                            )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-                            NotificationToggleRow(
-                                title = stringResource(R.string.notification_show_resist_button),
-                                checked = showResistButton,
-                                onCheckedChange = {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    onShowResistButtonChange(it)
-                                }
-                            )
-                        }
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.notification_show_timer),
+                            checked = showTimer,
+                            onCheckedChange = {
+                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                onShowTimerChange(it)
+                            },
+                            index = 0,
+                            count = 4
+                        )
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.notification_show_progress),
+                            checked = showProgress,
+                            onCheckedChange = {
+                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                onShowProgressChange(it)
+                            },
+                            index = 1,
+                            count = 4
+                        )
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.notification_show_add_button),
+                            checked = showAddButton,
+                            onCheckedChange = {
+                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                onShowAddButtonChange(it)
+                            },
+                            index = 2,
+                            count = 4
+                        )
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.notification_show_resist_button),
+                            checked = showResistButton,
+                            onCheckedChange = {
+                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                onShowResistButtonChange(it)
+                            },
+                            index = 3,
+                            count = 4
+                        )
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun NotificationToggleRow(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(vertical = 7.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f).padding(end = 12.dp)
-        )
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            thumbContent = { SwitchThumb(checked) },
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                checkedTrackColor = MaterialTheme.colorScheme.primary
-            )
-        )
     }
 }
 
