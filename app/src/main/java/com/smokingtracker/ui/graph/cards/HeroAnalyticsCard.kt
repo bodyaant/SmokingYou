@@ -78,7 +78,7 @@ import com.smokingtracker.ui.components.charts.MonthCalendarHeatmap
 import com.smokingtracker.ui.components.charts.PillBarChart
 import com.smokingtracker.ui.components.charts.SmoothSplineLineChart
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
-import com.smokingtracker.ui.graph.components.HeroPeriodSelector
+import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.graph.models.ChartPeriod
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
@@ -385,13 +385,24 @@ fun HeroAnalyticsCard(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            HeroPeriodSelector(
-                selectedPeriod = selectedPeriod,
-                onPeriodSelected = {
-                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+            SegmentedSelector(
+                options = ChartPeriod.entries,
+                selected = selectedPeriod,
+                onSelect = {
                     selectedIndex = null
                     onPeriodSelected(it)
-                }
+                },
+                label = {
+                    stringResource(
+                        when (it) {
+                            ChartPeriod.DAY -> R.string.graph_period_day
+                            ChartPeriod.WEEK -> R.string.graph_period_week
+                            ChartPeriod.MONTH -> R.string.graph_period_month
+                            ChartPeriod.YEAR -> R.string.graph_period_year
+                        }
+                    )
+                },
+                vibrationEnabled = vibrationEnabled,
             )
 
             val prevInteractionSource = remember { MutableInteractionSource() }

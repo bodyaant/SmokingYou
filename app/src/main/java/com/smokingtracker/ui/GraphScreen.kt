@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -62,7 +61,7 @@ import com.smokingtracker.StatisticsViewModel
 import com.smokingtracker.data.local.SmokingEntryEntity
 import com.smokingtracker.ui.graph.cards.HeroAnalyticsCard
 import com.smokingtracker.ui.graph.cards.PeakSmokingHoursCard
-import com.smokingtracker.ui.graph.components.ExpressiveTabSelector
+import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.graph.models.ChartPeriod
 import com.smokingtracker.ui.graph.sheets.PeakSmokingHoursBottomSheet
 import com.smokingtracker.ui.graph.sheets.WeeklyComparisonBottomSheet
@@ -370,21 +369,14 @@ fun GraphScreenContent(
                         containerColor = Color.Transparent
                     ),
                 )
-                ExpressiveTabSelector(
-                    selectedTab = pagerState.currentPage,
-                    onTabSelected = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(it)
-                        }
-                    },
-                    tabs = listOf(
-                        stringResource(R.string.tab_graphs),
-                        stringResource(R.string.settings_statistics),
-                        stringResource(R.string.tab_triggers)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                val tabs = listOf(R.string.tab_graphs, R.string.settings_statistics, R.string.tab_triggers)
+                SegmentedSelector(
+                    options = tabs.indices.toList(),
+                    selected = pagerState.currentPage,
+                    onSelect = { coroutineScope.launch { pagerState.animateScrollToPage(it) } },
+                    label = { stringResource(tabs[it]) },
+                    vibrationEnabled = vibrationEnabled,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
         }

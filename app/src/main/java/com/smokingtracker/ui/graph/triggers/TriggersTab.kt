@@ -61,7 +61,7 @@ import com.smokingtracker.ui.components.triggers.cards.TriggerTrendBadge
 import com.smokingtracker.ui.components.triggers.getTriggerIcon
 import com.smokingtracker.ui.components.triggers.models.TriggerTrendType
 import com.smokingtracker.ui.components.triggers.sheets.TriggerDetailBottomSheet
-import com.smokingtracker.ui.graph.components.TriggerPeriodSelector
+import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.graph.models.TriggerPeriod
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
@@ -269,12 +269,20 @@ fun TriggersTab(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "trigger_period_selector") {
-            TriggerPeriodSelector(
-                selectedPeriod = selectedPeriod,
-                onPeriodSelected = { period ->
-                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                    selectedPeriod = period
-                }
+            SegmentedSelector(
+                options = TriggerPeriod.entries,
+                selected = selectedPeriod,
+                onSelect = { selectedPeriod = it },
+                label = {
+                    stringResource(
+                        when (it) {
+                            TriggerPeriod.ALL_TIME -> R.string.trigger_period_all
+                            TriggerPeriod.MONTH -> R.string.trigger_period_month
+                            TriggerPeriod.WEEK -> R.string.trigger_period_week
+                        }
+                    )
+                },
+                vibrationEnabled = vibrationEnabled,
             )
         }
 
