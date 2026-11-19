@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -16,12 +15,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.BackupRestoreEvent
 import com.smokingtracker.BackupRestoreUiState
@@ -31,9 +27,6 @@ import com.smokingtracker.UpdateCheckState
 import com.smokingtracker.data.FontPreset
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.ui.settings.SettingsTab
-import com.smokingtracker.ui.settings.components.SettingItem as NewSettingItem
-import com.smokingtracker.ui.settings.components.SettingItemContent as NewSettingItemContent
-import com.smokingtracker.ui.settings.components.SettingItemWithSwitch as NewSettingItemWithSwitch
 import com.smokingtracker.ui.settings.components.SwitchThumb as NewSwitchThumb
 import com.smokingtracker.util.LocaleHelper
 import org.koin.androidx.compose.koinViewModel
@@ -309,57 +302,7 @@ fun changeLanguage(context: Context, languageTag: String) {
 }
 
 @Composable
-fun SettingItemWithSwitch(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    shape: Shape = RoundedCornerShape(28.dp)
-) {
-    NewSettingItemWithSwitch(
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        shape = shape
-    )
-}
-
-@Composable
 fun SwitchThumb(checked: Boolean) {
     NewSwitchThumb(checked)
 }
 
-@Composable
-fun SettingItem(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    shape: Shape = RoundedCornerShape(28.dp),
-    onClick: (() -> Unit)? = null
-) {
-    NewSettingItem(
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        shape = shape,
-        onClick = onClick
-    )
-}
-
-@Composable
-fun SettingItemContent(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: (() -> Unit)? = null
-) {
-    NewSettingItemContent(
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        onClick = onClick
-    )
-}
