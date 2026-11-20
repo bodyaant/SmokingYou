@@ -206,26 +206,11 @@ fun SupportBottomSheet(
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp)
                 )
 
-                CryptoWalletItem(
-                    network = "USDT (TRC20)",
-                    address = usdtTrc20,
-                    iconRes = R.drawable.ic_tron,
-                    onCopy = { copyToClipboard(usdtTrc20) }
-                )
-
-                CryptoWalletItem(
-                    network = "USDT (TON)",
-                    address = usdtTon,
-                    iconRes = R.drawable.ic_ton,
-                    onCopy = { copyToClipboard(usdtTon) }
-                )
-
-                CryptoWalletItem(
-                    network = "USDT (ERC20)",
-                    address = usdtErc20,
-                    iconRes = R.drawable.ic_ethereum,
-                    onCopy = { copyToClipboard(usdtErc20) }
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                    CryptoWalletItem("USDT (TRC20)", usdtTrc20, R.drawable.ic_tron, 0, 3) { copyToClipboard(usdtTrc20) }
+                    CryptoWalletItem("USDT (TON)", usdtTon, R.drawable.ic_ton, 1, 3) { copyToClipboard(usdtTon) }
+                    CryptoWalletItem("USDT (ERC20)", usdtErc20, R.drawable.ic_ethereum, 2, 3) { copyToClipboard(usdtErc20) }
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
