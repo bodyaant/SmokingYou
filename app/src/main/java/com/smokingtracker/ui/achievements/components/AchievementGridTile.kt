@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Lock
@@ -41,14 +40,13 @@ import androidx.compose.ui.unit.sp
 import com.smokingtracker.AchievementData
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
-val achievementGridCardShape = RoundedCornerShape(22.dp)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -67,7 +65,8 @@ fun AchievementGridTile(
 
     val primaryColor = MaterialTheme.colorScheme.primary
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
-    val neonGlowBorder = remember(isUnlocked, primaryColor, tertiaryColor) {
+    val tileShape = MaterialTheme.shapes.large
+    val neonGlowBorder = remember(isUnlocked, primaryColor, tertiaryColor, tileShape) {
         if (isUnlocked) {
             Modifier.border(
                 width = 1.2.dp,
@@ -78,7 +77,7 @@ fun AchievementGridTile(
                         primaryColor.copy(alpha = 0.25f)
                     )
                 ),
-                shape = achievementGridCardShape
+                shape = tileShape
             )
         } else {
             Modifier
@@ -91,7 +90,7 @@ fun AchievementGridTile(
             onClick()
         },
         interactionSource = interactionSource,
-        shape = achievementGridCardShape,
+        shape = tileShape,
         color = if (isUnlocked) {
             MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f)
         } else {
@@ -113,7 +112,7 @@ fun AchievementGridTile(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 13.dp, bottom = 11.dp, start = 6.dp, end = 6.dp),
+                .padding(vertical = Spacing.md, horizontal = Spacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
@@ -176,13 +175,10 @@ fun AchievementGridTile(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(11.dp)
                         )
-                        Spacer(modifier = Modifier.width(3.dp))
+                        Spacer(modifier = Modifier.width(Spacing.xxs))
                         Text(
                             text = formattedDate ?: stringResource(R.string.ach_status_unlocked),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold
-                            ),
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

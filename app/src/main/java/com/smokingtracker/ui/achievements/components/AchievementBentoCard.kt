@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -32,13 +33,12 @@ import com.smokingtracker.AchievementData
 import com.smokingtracker.AchievementsManager
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
-val achievementBentoCardShape = RoundedCornerShape(24.dp)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -48,7 +48,8 @@ fun AchievementBentoCard(
     progress: AchievementsManager.AchievementProgress,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    unlockTimestamp: Long? = null
+    unlockTimestamp: Long? = null,
+    shape: Shape = MaterialTheme.shapes.large
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val bouncyState = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.90f)
@@ -59,14 +60,14 @@ fun AchievementBentoCard(
             onClick()
         },
         interactionSource = interactionSource,
-        shape = achievementBentoCardShape,
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier
             .bouncyPress(bouncyState)
             .fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(Spacing.lg),
             verticalAlignment = Alignment.CenterVertically
         ) {
             BadgeMedallion(
@@ -77,7 +78,7 @@ fun AchievementBentoCard(
                 size = 56.dp
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(Spacing.lg))
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(
@@ -104,21 +105,21 @@ fun AchievementBentoCard(
 
                     if (isUnlocked) {
                         Surface(
-                            shape = RoundedCornerShape(100),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                             contentColor = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 8.dp)
+                            modifier = Modifier.padding(start = Spacing.sm)
                         ) {
                             Text(
                                 text = stringResource(R.string.ach_status_unlocked),
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(Spacing.xxs))
 
                 Text(
                     text = if (achievement.isSecret && !isUnlocked) {
@@ -131,7 +132,7 @@ fun AchievementBentoCard(
                 )
 
                 if (isUnlocked && unlockTimestamp != null && unlockTimestamp > 0L) {
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(Spacing.xs))
                     val locale = LocalLocale.current.platformLocale
                     val formattedDate = remember(unlockTimestamp, locale) {
                         val unlockDate = Instant.ofEpochMilli(unlockTimestamp)
@@ -148,7 +149,7 @@ fun AchievementBentoCard(
                             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
                             modifier = Modifier.size(13.dp)
                         )
-                        Spacer(modifier = Modifier.width(5.dp))
+                        Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(
                             text = formattedDate,
                             style = MaterialTheme.typography.labelSmall,
@@ -158,7 +159,7 @@ fun AchievementBentoCard(
                 }
 
                 if (!isUnlocked && !achievement.isSecret) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(Spacing.md))
 
                     LinearWavyProgressIndicator(
                         progress = { progress.fraction.coerceIn(0f, 1f) },
@@ -168,7 +169,7 @@ fun AchievementBentoCard(
                         amplitude = { 1f }
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Spacing.xs))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),

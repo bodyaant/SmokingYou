@@ -1,18 +1,11 @@
 package com.smokingtracker.ui
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,12 +16,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -42,9 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.AchievementCategory
@@ -58,11 +50,12 @@ import com.smokingtracker.ui.achievements.components.AchievementHeroSection
 import com.smokingtracker.ui.achievements.components.CategoryFilterRow
 import com.smokingtracker.ui.achievements.sheets.AchievementDetailBottomSheet
 import com.smokingtracker.ui.components.entrance
+import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBack: () -> Unit) {
     val entries by viewModel.smokingEntries.collectAsStateWithLifecycle()
@@ -72,58 +65,35 @@ fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBac
 
     var isGridView by rememberSaveable { mutableStateOf(false) }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        // Outer Scaffold in Navigation.kt already applies system insets.
+        contentWindowInsets = WindowInsets(0),
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.my_achievements),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                },
+            LargeFlexibleTopAppBar(
+                title = { Text(stringResource(R.string.my_achievements)) },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        modifier = Modifier.padding(start = 12.dp),
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    ) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back))
                     }
                 },
                 actions = {
-                    FilledTonalIconButton(
-                        onClick = { isGridView = !isGridView },
-                        modifier = Modifier.padding(end = 12.dp),
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
+                    IconButton(onClick = { isGridView = !isGridView }) {
+                        Icon(
+                            imageVector = if (isGridView) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
+                            contentDescription = stringResource(if (isGridView) R.string.ach_view_list else R.string.ach_view_grid)
                         )
-                    ) {
-                        AnimatedContent(
-                            targetState = isGridView,
-                            transitionSpec = {
-                                (fadeIn(tween(180)) + scaleIn(animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy), initialScale = 0.75f))
-                                    .togetherWith(fadeOut(tween(140)) + scaleOut(animationSpec = tween(140), targetScale = 0.75f))
-                            },
-                            label = "viewModeIconTransition"
-                        ) { grid ->
-                            Icon(
-                                imageVector = if (grid) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
-                                contentDescription = stringResource(if (grid) R.string.ach_view_list else R.string.ach_view_grid)
-                            )
-                        }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                scrollBehavior = scrollBehavior,
             )
         }
     ) { paddingValues ->
         AchievementsTab(
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues),
             entries = entries,
             launches = launches,
             unlockedAchievements = unlockedAchievements,
@@ -190,11 +160,15 @@ fun AchievementsTab(
         displayedAchievements.chunked(3)
     }
 
+    // List cards form one segmented group (2dp gap); hero and filters keep a 12dp gap in both modes.
+    val itemGap = if (isGridView) Spacing.md else ListItemDefaults.SegmentedGap
+    val sectionGap = Modifier.padding(bottom = Spacing.md - itemGap)
+
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm, bottom = 120.dp),
+        verticalArrangement = Arrangement.spacedBy(itemGap)
     ) {
         item(key = "hero_section") {
             val heroKey = "hero_section"
@@ -203,7 +177,7 @@ fun AchievementsTab(
                 smokeFreeStreakDays = smokeFreeStreakDays,
                 unlockedCount = unlockedCount,
                 totalCount = allAchievements.size,
-                modifier = Modifier.entrance(
+                modifier = sectionGap.entrance(
                     index = 0,
                     alreadyAppeared = heroAppeared,
                     delayMs = 0L,
@@ -220,7 +194,7 @@ fun AchievementsTab(
                 unlockedAchievements = unlockedAchievements,
                 selectedCategory = selectedCategory,
                 onSelectCategory = { selectedCategoryName = it?.name },
-                modifier = Modifier.entrance(
+                modifier = sectionGap.entrance(
                     index = 1,
                     alreadyAppeared = filterAppeared,
                     delayMs = if (isInitialCascade) 36L else 0L,
@@ -236,7 +210,7 @@ fun AchievementsTab(
             ) { rowIndex, row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     for ((colIndex, achievement) in row.withIndex()) {
                         val itemIndex = rowIndex * 3 + colIndex
@@ -286,6 +260,7 @@ fun AchievementsTab(
                     progress = progress,
                     unlockTimestamp = achievementUnlockDates[achievement.id],
                     onClick = { detailAchievementId = achievement.id },
+                    shape = ListItemDefaults.segmentedShapes(itemIndex, displayedAchievements.size).shape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .entrance(
