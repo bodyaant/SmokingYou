@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AttachMoney
@@ -47,9 +46,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.util.Locale
 
@@ -100,13 +99,13 @@ fun MoneySavedBentoCard(
                 HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                 onClick()
             },
-        shape = containerShape(RoundedCornerShape(28.dp)),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(18.dp),
+                .padding(Spacing.lg),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
@@ -144,9 +143,9 @@ fun MoneySavedBentoCard(
                         )
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         if (hasGoal) {
                             Icon(
@@ -175,7 +174,7 @@ fun MoneySavedBentoCard(
             if (hasGoal) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Text(
                         text = savingsGoalTitle,
@@ -193,19 +192,19 @@ fun MoneySavedBentoCard(
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(
                             text = "/ $formattedTarget",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.padding(bottom = 2.dp)
+                            modifier = Modifier.padding(bottom = Spacing.xxs)
                         )
                     }
                 }
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     LinearWavyProgressIndicator(
                         progress = { animatedFill },
@@ -229,7 +228,7 @@ fun MoneySavedBentoCard(
                                 val formattedRemaining = "${String.format(locale, "%.2f", remaining)} $currencySymbol"
                                 stringResource(R.string.stats_goal_remaining_format, formattedRemaining)
                             },
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                            style = MaterialTheme.typography.labelSmall,
                             color = if (moneySaved >= savingsGoalAmount) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -250,7 +249,7 @@ fun MoneySavedBentoCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(Spacing.xxs))
                     Text(
                         text = formattedSaved,
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black),
@@ -262,7 +261,7 @@ fun MoneySavedBentoCard(
 
                 Text(
                     text = stringResource(R.string.stats_financial_goal_subtitle),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

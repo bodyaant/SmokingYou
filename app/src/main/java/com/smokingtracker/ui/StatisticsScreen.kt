@@ -3,17 +3,18 @@ package com.smokingtracker.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,10 +28,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.R
@@ -38,6 +38,7 @@ import com.smokingtracker.StatisticsData
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.StatisticsViewModel
 import com.smokingtracker.ui.components.statistics.cards.StatisticsOverviewCard
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.statistics.sections.BaselineBannerCard
 import com.smokingtracker.ui.statistics.sections.BaselineStatisticsCard
 import com.smokingtracker.ui.statistics.sections.DEFAULT_WHO_MILESTONES
@@ -54,7 +55,7 @@ import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Date
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StatisticsScreen(
     viewModel: StatisticsViewModel = koinViewModel(),
@@ -79,28 +80,20 @@ fun StatisticsScreen(
         )
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        // Outer Scaffold in Navigation.kt already applies system insets.
+        contentWindowInsets = WindowInsets(0),
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.settings_statistics),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                },
+            LargeFlexibleTopAppBar(
+                title = { Text(stringResource(R.string.settings_statistics)) },
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    ) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                scrollBehavior = scrollBehavior,
             )
         }
     ) { paddingValues ->
@@ -108,14 +101,15 @@ fun StatisticsScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(paddingValues)
+                    .consumeWindowInsets(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
                 Text(stringResource(R.string.stats_no_data), style = MaterialTheme.typography.titleMedium)
             }
         } else {
             StatisticsList(
-                modifier = Modifier.padding(paddingValues),
+                modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues),
                 stats = uiState.stats,
                 entries = uiState.entries,
                 resistedCount = uiState.resistedCount,
@@ -162,7 +156,7 @@ fun StatisticsList(
     onSaveSavingsGoal: (String, Float) -> Unit = { _, _ -> },
     onOpenBaselineSheet: () -> Unit = {},
     onNavigateToSettings: (() -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(top = 16.dp, bottom = 120.dp),
+    contentPadding: PaddingValues = PaddingValues(top = Spacing.lg, bottom = 120.dp),
     statisticsManager: StatisticsManager = koinInject()
 ) {
     val locale = LocalLocale.current.platformLocale
@@ -225,9 +219,9 @@ fun StatisticsList(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Spacing.lg),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         item(key = "stats_overview") {
             StatisticsOverviewCard(

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smokingtracker.R
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
@@ -125,7 +126,7 @@ fun StreakBentoCard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp),
+                    .padding(Spacing.lg),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -135,7 +136,7 @@ fun StreakBentoCard(
                     tint = primaryColor,
                     modifier = Modifier.size(22.dp)
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(Spacing.xxs))
                 Text(
                     text = "$currentStreakDays",
                     style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black, lineHeight = 36.sp),
@@ -148,7 +149,7 @@ fun StreakBentoCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(Spacing.xs))
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.subContainer
@@ -161,7 +162,7 @@ fun StreakBentoCard(
                         ),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
                     )
                 }
             }
