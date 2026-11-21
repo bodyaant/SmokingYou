@@ -11,7 +11,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Delete
@@ -35,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -46,6 +46,8 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,7 +57,7 @@ import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.ui.designsystem.AppTimePickerDialog
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.theme.Spacing
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -94,7 +96,8 @@ fun EntryItem(
     vibrationEnabled: Boolean = true,
     onDelete: () -> Unit = {},
     onEdit: (Long) -> Unit = {},
-    onUpdateTrigger: (String?) -> Unit = {}
+    onUpdateTrigger: (String?) -> Unit = {},
+    shape: Shape = MaterialTheme.shapes.extraLarge
 ) {
     val locale = LocalLocale.current.platformLocale
     val timeStr = remember(entryTime, locale) { SimpleDateFormat("HH:mm", locale).format(Date(entryTime)) }
@@ -183,22 +186,21 @@ fun EntryItem(
             isExpanded = !isExpanded
         },
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 5.dp),
+            .fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = cardBgColor
         ),
-        shape = containerShape(RoundedCornerShape(24.dp))
+        shape = shape
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(Spacing.md)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Surface(
                     onClick = {
@@ -212,7 +214,7 @@ fun EntryItem(
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)
                     ) {
                         Text(
                             text = timeStr,
@@ -251,15 +253,15 @@ fun EntryItem(
 
                 if (!isOverLimit || trigger != null) {
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = triggerChipBg,
                         contentColor = triggerChipContent,
                         modifier = Modifier.widthIn(max = if (isOverLimit) 105.dp else 145.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                         ) {
                             Icon(
                                 imageVector = triggerIcon,
@@ -278,15 +280,15 @@ fun EntryItem(
 
                 if (isOverLimit) {
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = colorScheme.errorContainer.copy(alpha = if (isDark) 0.45f else 0.6f),
                         contentColor = colorScheme.error,
                         modifier = Modifier.widthIn(max = 120.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Warning,
@@ -320,38 +322,30 @@ fun EntryItem(
                         }
                         Text(
                             text = intervalStr,
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.bodySmall,
                             color = if (isOverLimit) colorScheme.error.copy(alpha = 0.8f) else colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             maxLines = 1
                         )
                     } else {
                         Text(
                             text = stringResource(R.string.first_of_the_day),
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.bodySmall,
                             color = if (isOverLimit) colorScheme.error.copy(alpha = 0.85f) else accentColor.copy(alpha = 0.85f),
                             maxLines = 1
                         )
                     }
                 }
 
-                Surface(
+                IconButton(
                     onClick = {
                         isExpanded = !isExpanded
-                    },
-                    shape = CircleShape,
-                    color = colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    contentColor = colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(34.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Filled.KeyboardArrowDown,
-                            contentDescription = if (isExpanded) "Collapse" else "Expand",
-                            modifier = Modifier
-                                .size(20.dp)
-                                .graphicsLayer { rotationZ = chevronRotation }
-                        )
                     }
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = stringResource(if (isExpanded) R.string.btn_collapse else R.string.btn_expand),
+                        modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
+                    )
                 }
             }
 
@@ -372,11 +366,11 @@ fun EntryItem(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(top = Spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 2.dp),
+                        modifier = Modifier.padding(horizontal = Spacing.xxs),
                         color = colorScheme.outlineVariant.copy(alpha = 0.25f)
                     )
 
@@ -386,7 +380,7 @@ fun EntryItem(
                                 HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                                 showTimePicker = true
                             },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = colorScheme.surfaceVariant.copy(alpha = 0.45f),
                             contentColor = colorScheme.onSurfaceVariant,
                             modifier = Modifier
@@ -396,13 +390,13 @@ fun EntryItem(
                             Row(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(horizontal = 16.dp),
+                                    .padding(horizontal = Spacing.lg),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Filled.AccessTime,
@@ -418,7 +412,7 @@ fun EntryItem(
                                 }
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                                 ) {
                                     Text(
                                         text = timeStr,
@@ -439,16 +433,18 @@ fun EntryItem(
                             text = stringResource(R.string.edit_reason_label),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp)
+                            modifier = Modifier
+                                .padding(start = Spacing.xs, end = Spacing.xs, top = Spacing.xxs)
+                                .semantics { heading() }
                         )
 
                         val chunkedTriggers = remember(allTriggers) { allTriggers.chunked(2) }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             chunkedTriggers.forEach { rowTriggers ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                                 ) {
                                     rowTriggers.forEach { triggerItem ->
                                         val isSelected = trigger == triggerItem.key
@@ -461,17 +457,17 @@ fun EntryItem(
                                                     onUpdateTrigger(triggerItem.key)
                                                 }
                                             },
-                                            shape = RoundedCornerShape(16.dp),
+                                            shape = MaterialTheme.shapes.large,
                                             color = if (isSelected) colorScheme.primaryContainer else colorScheme.surfaceVariant.copy(alpha = 0.4f),
                                             contentColor = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .height(46.dp)
+                                                .height(48.dp)
                                         ) {
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxSize()
-                                                    .padding(horizontal = 10.dp),
+                                                    .padding(horizontal = Spacing.sm),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.Center
                                             ) {
@@ -481,7 +477,7 @@ fun EntryItem(
                                                     modifier = Modifier.size(18.dp),
                                                     tint = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant
                                                 )
-                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Spacer(modifier = Modifier.width(Spacing.sm))
                                                 val itemLabel = if (triggerItem.labelResId != null) stringResource(triggerItem.labelResId) else (triggerItem.customName ?: triggerItem.key)
                                                 Text(
                                                     text = itemLabel,
@@ -506,7 +502,7 @@ fun EntryItem(
 
                     Surface(
                         onClick = onDelete,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.large,
                         color = colorScheme.errorContainer.copy(alpha = 0.4f),
                         contentColor = colorScheme.error,
                         modifier = Modifier
@@ -516,7 +512,7 @@ fun EntryItem(
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = Spacing.lg),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
@@ -525,7 +521,7 @@ fun EntryItem(
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(Spacing.sm))
                             Text(
                                 text = stringResource(R.string.delete_entry),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
@@ -552,6 +548,7 @@ fun SwipeableEntryItem(
     onDelete: () -> Unit,
     onEdit: (Long) -> Unit,
     onUpdateTrigger: (String?) -> Unit,
+    shape: Shape = MaterialTheme.shapes.extraLarge,
     modifier: Modifier = Modifier
 ) {
     val windowInfo = LocalWindowInfo.current
@@ -598,8 +595,7 @@ fun SwipeableEntryItem(
 
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(vertical = 5.dp),
+                    .fillMaxSize(),
                 contentAlignment = alignment
             ) {
                 if (absOffsetDp > 6.dp) {
@@ -607,7 +603,7 @@ fun SwipeableEntryItem(
                         modifier = Modifier
                             .fillMaxHeight()
                             .width(absOffsetDp)
-                            .clip(containerShape(RoundedCornerShape(24.dp)))
+                            .clip(shape)
                             .background(MaterialTheme.colorScheme.errorContainer),
                         contentAlignment = Alignment.Center
                     ) {
@@ -636,7 +632,8 @@ fun SwipeableEntryItem(
                 onDelete()
             },
             onEdit = onEdit,
-            onUpdateTrigger = onUpdateTrigger
+            onUpdateTrigger = onUpdateTrigger,
+            shape = shape
         )
     }
 }

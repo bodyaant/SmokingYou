@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Shield
@@ -30,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.ui.home.models.AppSnackbarVisuals
 import com.smokingtracker.ui.theme.ContainerIcon
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -43,7 +42,7 @@ fun HomeSnackbarHost(
         modifier = modifier
             .padding(WindowInsets.navigationBars.asPaddingValues())
             .padding(bottom = 96.dp)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = Spacing.lg)
     ) { snackbarData ->
         val customVisuals = snackbarData.visuals as? AppSnackbarVisuals
         val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -63,7 +62,7 @@ fun HomeSnackbarHost(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight(),
-            shape = containerShape(RoundedCornerShape(20.dp)),
+            shape = MaterialTheme.shapes.largeIncreased,
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             ),
@@ -74,13 +73,13 @@ fun HomeSnackbarHost(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     modifier = Modifier.weight(1f)
                 ) {
                     ContainerIcon(
@@ -91,7 +90,7 @@ fun HomeSnackbarHost(
                     )
                     Text(
                         text = snackbarData.visuals.message,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }

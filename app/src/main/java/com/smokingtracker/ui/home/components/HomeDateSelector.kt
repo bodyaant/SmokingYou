@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
 
@@ -63,7 +64,7 @@ fun HomeDateSelector(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .padding(vertical = Spacing.sm)
             .pointerInput(canGoNext) {
                 detectHorizontalDragGestures(
                     onDragStart = { totalDragX = 0f },
@@ -84,7 +85,7 @@ fun HomeDateSelector(
                     }
                 )
             },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val prevInteractionSource = remember { MutableInteractionSource() }
@@ -135,7 +136,7 @@ fun HomeDateSelector(
                 HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                 onOpenDatePicker()
             },
-            shape = RoundedCornerShape(24.dp),
+            shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
             contentColor = MaterialTheme.colorScheme.primary,
             interactionSource = datePickerInteractionSource,
@@ -149,14 +150,14 @@ fun HomeDateSelector(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 10.dp)
+                    .padding(horizontal = Spacing.sm)
             ) {
                 Icon(
                     imageVector = Icons.Filled.DateRange,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(Spacing.xs))
                 Text(
                     text = selectedDateStr,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -165,7 +166,7 @@ fun HomeDateSelector(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(Spacing.xs))
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,

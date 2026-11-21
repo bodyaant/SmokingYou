@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -36,9 +37,9 @@ fun HomeDailyLimitSection(
     val progress = (currentCount.toFloat() / dailyLimit.toFloat()).coerceIn(0f, 1f)
     val isLimitReached = progress >= 1f
 
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(Spacing.md))
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-    Spacer(modifier = Modifier.height(10.dp))
+    Spacer(modifier = Modifier.height(Spacing.sm))
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -52,10 +53,10 @@ fun HomeDailyLimitSection(
                 modifier = Modifier.size(15.dp),
                 tint = if (isLimitReached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(Spacing.xs))
             Text(
                 text = stringResource(R.string.home_daily_limit),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -66,7 +67,7 @@ fun HomeDailyLimitSection(
         )
     }
 
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(Spacing.sm))
 
     LinearWavyProgressIndicator(
         progress = { progress },

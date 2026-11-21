@@ -54,6 +54,8 @@
     <string name="day_detail_triggers">Hauptauslöser</string>
     <string name="day_detail_no_triggers">Keine</string>
     <string name="btn_close">Schließen</string>
+    <string name="btn_expand">Erweitern</string>
+    <string name="btn_collapse">Einklappen</string>
     <string name="format_hours_minutes">%1$d Std. %2$d Min.</string>
     <string name="format_minutes_only">%1$d Min.</string>
     <string name="peak_hours_quadrant_format">%1$s • %2$s (%3$d%%)</string>

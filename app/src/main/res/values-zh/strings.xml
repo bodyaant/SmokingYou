@@ -55,6 +55,8 @@
     <string name="day_detail_triggers">主要诱因</string>
     <string name="day_detail_no_triggers">无</string>
     <string name="btn_close">关闭</string>
+    <string name="btn_expand">展开</string>
+    <string name="btn_collapse">收起</string>
     <string name="format_hours_minutes">%1$d小时%2$d分</string>
     <string name="format_minutes_only">%1$d分钟</string>
     <string name="peak_hours_quadrant_format">%1$s • %2$s (%3$d%%)</string>

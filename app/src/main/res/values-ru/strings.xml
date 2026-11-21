@@ -54,6 +54,8 @@
     <string name="day_detail_triggers">Главный триггер</string>
     <string name="day_detail_no_triggers">Нет</string>
     <string name="btn_close">Закрыть</string>
+    <string name="btn_expand">Развернуть</string>
+    <string name="btn_collapse">Свернуть</string>
     <string name="format_hours_minutes">%1$d ч %2$d мин</string>
     <string name="format_minutes_only">%1$d мин</string>
     <string name="peak_hours_quadrant_format">%1$s • %2$s (%3$d%%)</string>

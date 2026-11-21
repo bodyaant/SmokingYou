@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Shield
@@ -24,6 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -69,8 +71,7 @@ import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.ui.home.dialogs.HomeTriggerBottomSheet
 import com.smokingtracker.ui.home.models.AppSnackbarVisuals
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerPadding
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -374,6 +375,8 @@ internal fun HomeScreenContent(
     val undoStr = stringResource(R.string.undo)
 
     Scaffold(
+        // Outer Scaffold in Navigation.kt already applies system insets.
+        contentWindowInsets = WindowInsets(0),
         snackbarHost = {
             HomeSnackbarHost(hostState = snackbarHostState)
         },
@@ -385,26 +388,26 @@ internal fun HomeScreenContent(
             )
         }
     ) { paddingValues ->
-        Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+        Box(modifier = Modifier.fillMaxSize().padding(paddingValues).consumeWindowInsets(paddingValues)) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Spacing.lg),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(Spacing.md))
                 val lastSmokedTimestamp = remember(entries) { entries.maxOrNull() }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ),
-                    shape = containerShape(RoundedCornerShape(28.dp))
+                    shape = MaterialTheme.shapes.extraLarge
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(containerPadding(20.dp, 16.dp, standardHorizontal = 18.dp, standardVertical = 16.dp)),
+                            .padding(Spacing.lg),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -416,7 +419,7 @@ internal fun HomeScreenContent(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(Spacing.md))
 
                 val weeklyCount = remember(entries, currentDate, statisticsManager) {
                     statisticsManager.getWeeklyCount(entries, currentDate)
@@ -433,7 +436,7 @@ internal fun HomeScreenContent(
                     onNavigateToGraphs = onNavigateToGraphs
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(Spacing.md))
 
                 HomeDateSelector(
                     selectedDateStr = selectedDateStr,
@@ -444,7 +447,7 @@ internal fun HomeScreenContent(
                     vibrationEnabled = vibrationEnabled
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing.lg))
 
                 val selectedDateAllEntities = remember(allEntities, currentDateMillis) {
                     val currentYear = currentDate.get(Calendar.YEAR)
@@ -489,7 +492,8 @@ internal fun HomeScreenContent(
                     LazyColumn(
                         state = entriesListState,
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(bottom = 100.dp)
+                        contentPadding = PaddingValues(bottom = 100.dp),
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                     ) {
                         itemsIndexed(
                             items = selectedDateAllEntities,
@@ -533,6 +537,7 @@ internal fun HomeScreenContent(
                                 onEdit = { newTime ->
                                     viewModel?.editSmokingEntry(entity.id, entity.timestamp, newTime)
                                 },
+                                shape = ListItemDefaults.segmentedShapes(index, selectedDateAllEntities.size).shape,
                                 onUpdateTrigger = { newTrigger ->
                                     viewModel?.updateSmokingEntryTrigger(entity.id, newTrigger)
                                 }

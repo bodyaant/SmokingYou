@@ -54,6 +54,8 @@
     <string name="day_detail_triggers">Desencadenante princ.</string>
     <string name="day_detail_no_triggers">Ninguno</string>
     <string name="btn_close">Cerrar</string>
+    <string name="btn_expand">Expandir</string>
+    <string name="btn_collapse">Contraer</string>
     <string name="format_hours_minutes">%1$d h %2$d min</string>
     <string name="format_minutes_only">%1$d min</string>
     <string name="peak_hours_quadrant_format">%1$s • %2$s (%3$d%%)</string>

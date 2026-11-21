@@ -54,6 +54,8 @@
     <string name="day_detail_triggers">Ana tetikleyici</string>
     <string name="day_detail_no_triggers">Yok</string>
     <string name="btn_close">Kapat</string>
+    <string name="btn_expand">Genişlet</string>
+    <string name="btn_collapse">Daralt</string>
     <string name="format_hours_minutes">%1$d sa %2$d dk</string>
     <string name="format_minutes_only">%1$d dk</string>
     <string name="peak_hours_quadrant_format">%1$s • %2$s (%%%3$d)</string>
