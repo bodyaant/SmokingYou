@@ -131,7 +131,7 @@ fun SupportBottomSheet(
                             ) {
                                 Text(
                                     text = stringResource(tier.titleRes),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -180,7 +180,7 @@ fun SupportBottomSheet(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Boosty",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -256,7 +256,7 @@ fun MoneySavedSupportBanner(
                 }
                 Text(
                     text = stringResource(R.string.support_saved_money_title, moneySavedFormatted),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

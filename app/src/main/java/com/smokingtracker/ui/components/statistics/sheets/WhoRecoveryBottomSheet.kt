@@ -82,7 +82,7 @@ fun WhoRecoveryBottomSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.stats_sheet_who_progress_format, completedCount, milestones.size),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Surface(

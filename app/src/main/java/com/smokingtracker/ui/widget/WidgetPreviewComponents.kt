@@ -210,7 +210,7 @@ fun TimerWidgetPreview(
                 )
                 Text(
                     text = "1${stringResource(R.string.widget_unit_h)} 25${stringResource(R.string.widget_unit_m)}",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleMedium,
                     color = widgetPrimaryTextColor,
                     fontSize = 19.sp,
                     modifier = Modifier.padding(vertical = 1.dp)

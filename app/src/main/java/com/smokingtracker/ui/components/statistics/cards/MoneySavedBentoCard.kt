@@ -196,7 +196,7 @@ fun MoneySavedBentoCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "/ $formattedTarget",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.padding(bottom = 2.dp)
                         )

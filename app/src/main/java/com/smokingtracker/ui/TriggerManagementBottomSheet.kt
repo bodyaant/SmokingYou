@@ -120,7 +120,7 @@ fun TriggerManagementBottomSheet(
             ) {
                 Text(
                     text = stringResource(R.string.trigger_custom_section),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
                 if (customTriggers.isNotEmpty()) {
@@ -221,7 +221,7 @@ fun TriggerManagementBottomSheet(
                                     }
                                     Text(
                                         text = name,
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -273,7 +273,7 @@ fun TriggerManagementBottomSheet(
 
             Text(
                 text = stringResource(R.string.trigger_standard_section),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(bottom = 10.dp)
             )

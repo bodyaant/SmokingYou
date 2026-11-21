@@ -115,7 +115,7 @@ fun BaselineStatisticsCard(
                     )
                     Text(
                         text = stringResource(R.string.baseline_stats_card_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -379,7 +379,7 @@ fun BaselineBannerCard(
                 )
                 Text(
                     text = stringResource(R.string.baseline_banner_title),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

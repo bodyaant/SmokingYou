@@ -92,7 +92,7 @@ fun AchievementBentoCard(
                         } else {
                             stringResource(achievement.titleResId)
                         },
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = if (isUnlocked) {
                             MaterialTheme.colorScheme.onSurface
                         } else {

@@ -237,7 +237,7 @@ fun RegistrationScreenContent(onRegister: () -> Unit) {
                     ) {
                         Text(
                             text = stringResource(R.string.registration_button),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.titleMedium
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Icon(

@@ -203,7 +203,7 @@ fun PackSettingsBottomSheet(
                             val formattedPricePerCig = String.format(locale, "%.2f", pricePerCig)
                             Text(
                                 text = stringResource(R.string.pack_price_per_piece_format, formattedPricePerCig, currentCurrencySymbol),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -262,7 +262,7 @@ fun PackSettingsBottomSheet(
                 leadingIcon = {
                     Text(
                         text = currentCurrencySymbol,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 12.dp, end = 4.dp)
                     )
@@ -458,7 +458,7 @@ fun PackSettingsBottomSheet(
             ) {
                 Text(
                     text = stringResource(R.string.pack_save_button),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
         }

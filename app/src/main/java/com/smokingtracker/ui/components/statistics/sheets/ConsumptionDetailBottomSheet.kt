@@ -100,7 +100,7 @@ fun ConsumptionDetailBottomSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.stats_sheet_consumption_range_label),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(

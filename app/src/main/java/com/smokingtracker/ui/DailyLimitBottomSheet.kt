@@ -268,7 +268,7 @@ fun DailyLimitBottomSheet(
             ) {
                 Text(
                     text = stringResource(R.string.pack_save_button),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
         }

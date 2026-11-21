@@ -80,7 +80,7 @@ fun DayDetailCard(
                     )
                     Text(
                         text = dateFormatted,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }

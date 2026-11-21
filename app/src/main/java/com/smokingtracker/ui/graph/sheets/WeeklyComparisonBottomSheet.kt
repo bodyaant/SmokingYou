@@ -280,7 +280,7 @@ fun WeeklyComparisonBottomSheet(
                         ) {
                             Text(
                                 text = String.format(locale, "%.1f", comparison.lastWeekDailyAvg),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(

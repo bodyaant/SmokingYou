@@ -99,7 +99,7 @@ fun PeakSmokingHoursCard(
                 ) {
                     Text(
                         text = stringResource(R.string.peak_hours_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Icon(

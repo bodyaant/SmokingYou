@@ -257,7 +257,7 @@ fun TaperingCheckInBottomSheet(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.tapering_checkin_reduce_to, newLimit),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.titleMedium
                     )
                 }
 

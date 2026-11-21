@@ -266,7 +266,7 @@ fun AchievementDetailBottomSheet(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.ach_share),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.titleMedium
                             )
                         }
 
@@ -278,7 +278,7 @@ fun AchievementDetailBottomSheet(
                         ) {
                             Text(
                                 text = stringResource(R.string.ach_close),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.titleMedium
                             )
                         }
                     }
@@ -291,7 +291,7 @@ fun AchievementDetailBottomSheet(
                     ) {
                         Text(
                             text = stringResource(R.string.ach_close),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
                 }

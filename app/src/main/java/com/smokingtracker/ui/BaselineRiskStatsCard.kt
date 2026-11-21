@@ -74,7 +74,7 @@ fun BaselineRiskStatsCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.baseline_pack_years_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.titleMedium
                     )
                 }
 
@@ -126,7 +126,7 @@ fun BaselineRiskStatsCard(
                             R.string.history_cigs_count_format,
                             String.format(locale, "%,d", preview.estimatedPastCigarettes)
                         ),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -139,7 +139,7 @@ fun BaselineRiskStatsCard(
                     )
                     Text(
                         text = String.format(locale, "%,.0f %s", preview.estimatedPastCost, currencySymbol),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }

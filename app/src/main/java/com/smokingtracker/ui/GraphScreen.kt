@@ -563,7 +563,7 @@ fun GraphScreenContent(
                                 Spacer(modifier = Modifier.height(14.dp))
                                 Text(
                                     text = stringResource(R.string.stats_no_data),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center
                                 )
