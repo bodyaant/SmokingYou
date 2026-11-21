@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -37,6 +38,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -136,10 +138,15 @@ fun MoneySavedBentoCard(
                         .defaultMinSize(minWidth = if (hasGoal) 42.dp else 32.dp)
                         .then(
                             if (onGoalClick != null) {
-                                Modifier.clickable {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    onGoalClick()
-                                }
+                                Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .clickable(
+                                        onClickLabel = stringResource(R.string.stats_financial_goal_title),
+                                        role = Role.Button
+                                    ) {
+                                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                        onGoalClick()
+                                    }
                             } else Modifier
                         )
                 ) {
