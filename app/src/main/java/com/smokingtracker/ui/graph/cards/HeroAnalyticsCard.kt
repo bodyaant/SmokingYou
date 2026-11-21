@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -48,6 +47,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,6 +63,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,7 +85,7 @@ import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.graph.models.ChartPeriod
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import com.smokingtracker.ui.theme.subContainer
 import java.text.SimpleDateFormat
@@ -378,12 +381,12 @@ fun HeroAnalyticsCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = containerShape(RoundedCornerShape(28.dp)),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             SegmentedSelector(
                 options = ChartPeriod.entries,
@@ -412,102 +415,87 @@ fun HeroAnalyticsCard(
             val dateInteractionSource = remember { MutableInteractionSource() }
             val dateBouncy = rememberBouncyPress(interactionSource = dateInteractionSource, targetScale = 0.95f)
 
-            Row(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.subContainer
             ) {
-                Surface(
-                    shape = containerShape(CircleShape),
-                    color = MaterialTheme.colorScheme.subContainer
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.xxs)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                    IconButton(
+                        onClick = {
+                            prevBouncy.bounce()
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                            selectedIndex = null
+                            onPrev()
+                        },
+                        interactionSource = prevInteractionSource,
+                        modifier = Modifier.bouncyPress(prevBouncy)
                     ) {
-                        IconButton(
-                            onClick = {
-                                prevBouncy.bounce()
-                                HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
-                                selectedIndex = null
-                                onPrev()
-                            },
-                            interactionSource = prevInteractionSource,
-                            modifier = Modifier.size(36.dp).bouncyPress(prevBouncy)
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = stringResource(R.string.btn_previous),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    Surface(
+                        onClick = {
+                            dateBouncy.bounce()
+                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                            onDateClick()
+                        },
+                        interactionSource = dateInteractionSource,
+                        shape = CircleShape,
+                        color = Color.Transparent,
+                        modifier = Modifier.weight(1f).bouncyPress(dateBouncy)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
+                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                         ) {
                             Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                                contentDescription = stringResource(R.string.btn_previous),
-                                modifier = Modifier.size(18.dp)
+                                Icons.Filled.DateRange,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.primary
                             )
-                        }
-
-                        Surface(
-                            onClick = {
-                                dateBouncy.bounce()
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                onDateClick()
-                            },
-                            interactionSource = dateInteractionSource,
-                            shape = CircleShape,
-                            color = Color.Transparent,
-                            modifier = Modifier.bouncyPress(dateBouncy)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.DateRange,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = currentDateStr,
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Icon(
-                                    Icons.Filled.KeyboardArrowDown,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        IconButton(
-                            onClick = {
-                                nextBouncy.bounce()
-                                HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
-                                selectedIndex = null
-                                onNext()
-                            },
-                            enabled = canGoNext,
-                            interactionSource = nextInteractionSource,
-                            modifier = Modifier.size(36.dp).bouncyPress(nextBouncy)
-                        ) {
+                            Text(
+                                text = currentDateStr,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                             Icon(
-                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = stringResource(R.string.btn_next),
-                                modifier = Modifier.size(18.dp),
-                                tint = if (canGoNext) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                                Icons.Filled.KeyboardArrowDown,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-                }
 
-                ChartStyleSelector(
-                    selectedStyle = chartViewStyle,
-                    onStyleSelected = {
-                        selectedIndex = null
-                        chartViewStyle = it
-                    },
-                    showCalendarOption = selectedPeriod == ChartPeriod.MONTH,
-                    vibrationEnabled = vibrationEnabled
-                )
+                    IconButton(
+                        onClick = {
+                            nextBouncy.bounce()
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                            selectedIndex = null
+                            onNext()
+                        },
+                        enabled = canGoNext,
+                        interactionSource = nextInteractionSource,
+                        modifier = Modifier.bouncyPress(nextBouncy)
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = stringResource(R.string.btn_next),
+                            modifier = Modifier.size(18.dp),
+                            tint = if (canGoNext) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                        )
+                    }
+                }
             }
 
             val isItemHighlighted = selectedIndex != null && selectedIndex in currentData.indices
@@ -521,9 +509,9 @@ fun HeroAnalyticsCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     AnimatedContent(
                         targetState = displayCount,
                         transitionSpec = {
@@ -534,7 +522,7 @@ fun HeroAnalyticsCard(
                     ) { countVal ->
                         Row(
                             verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                         ) {
                             Text(
                                 text = "$countVal",
@@ -554,7 +542,7 @@ fun HeroAnalyticsCard(
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
                                 softWrap = false,
-                                modifier = Modifier.padding(bottom = 4.dp)
+                                modifier = Modifier.padding(bottom = Spacing.xs)
                             )
                         }
                     }
@@ -577,8 +565,6 @@ fun HeroAnalyticsCard(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                }
-
                 val currentBadge = when {
                     isItemHighlighted -> null
                     selectedPeriod == ChartPeriod.WEEK && weeklyComparison != null && onShowWeeklyComparison != null && (weeklyComparison.thisWeekCount > 0 || weeklyComparison.lastWeekCount > 0) -> "WEEK"
@@ -592,7 +578,8 @@ fun HeroAnalyticsCard(
                         (fadeIn(tween(180)) + scaleIn(spring(Spring.DampingRatioLowBouncy, 400f)))
                             .togetherWith(fadeOut(tween(120)) + scaleOut(targetScale = 0.85f))
                     },
-                    label = "headerBadgeAnim"
+                    label = "headerBadgeAnim",
+                    modifier = Modifier.padding(top = Spacing.xs)
                 ) { badgeKey ->
                     when (badgeKey) {
                         "WEEK" -> {
@@ -619,19 +606,25 @@ fun HeroAnalyticsCard(
                                 )
                             }
                             Surface(
-                                shape = containerShape(CircleShape),
+                                shape = CircleShape,
                                 color = badgeBg,
                                 modifier = Modifier
                                     .bouncyPress(bouncy)
-                                    .clickable(interactionSource = interactionSource, indication = null) {
+                                    .minimumInteractiveComponentSize()
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null,
+                                        role = Role.Button,
+                                        onClickLabel = badgeText
+                                    ) {
                                         HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                                         onShowWeeklyComparison?.invoke()
                                     }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                                 ) {
                                     Icon(
                                         imageVector = badgeIcon,
@@ -661,20 +654,27 @@ fun HeroAnalyticsCard(
                             val startH = hourlyDistribution!!.peakHour
                             val endH = (startH + 1) % 24
                             val peakTimeStr = String.format(locale, "%02d:00–%02d:00", startH, endH)
+                            val peakText = "${stringResource(R.string.graph_metric_peak)}: $peakTimeStr"
                             Surface(
-                                shape = containerShape(CircleShape),
+                                shape = CircleShape,
                                 color = chartPalette.primaryContainer,
                                 modifier = Modifier
                                     .bouncyPress(bouncy)
-                                    .clickable(interactionSource = interactionSource, indication = null) {
+                                    .minimumInteractiveComponentSize()
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null,
+                                        role = Role.Button,
+                                        onClickLabel = peakText
+                                    ) {
                                         HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                                         onShowPeakHours?.invoke()
                                     }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Filled.Bolt,
@@ -683,7 +683,7 @@ fun HeroAnalyticsCard(
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
-                                        text = "${stringResource(R.string.graph_metric_peak)}: $peakTimeStr",
+                                        text = peakText,
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                         color = chartPalette.onPrimaryContainer,
                                         maxLines = 1,
@@ -701,6 +701,17 @@ fun HeroAnalyticsCard(
                         else -> {}
                     }
                 }
+                }
+
+                ChartStyleSelector(
+                    selectedStyle = chartViewStyle,
+                    onStyleSelected = {
+                        selectedIndex = null
+                        chartViewStyle = it
+                    },
+                    showCalendarOption = selectedPeriod == ChartPeriod.MONTH,
+                    vibrationEnabled = vibrationEnabled
+                )
             }
 
             if (totalCount == 0 && cleanDayIndices.isEmpty()) {
@@ -728,14 +739,15 @@ fun HeroAnalyticsCard(
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(Spacing.md))
                         Text(
                             text = stringResource(R.string.graph_no_data),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.semantics { heading() }
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(Spacing.xs))
                         Text(
                             text = stringResource(R.string.graph_no_data_desc),
                             style = MaterialTheme.typography.bodySmall,
@@ -863,7 +875,7 @@ fun HeroAnalyticsCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 MetricKpiCard(
                     modifier = Modifier.weight(1f),
@@ -902,6 +914,7 @@ fun HeroAnalyticsCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MetricKpiCard(
     modifier: Modifier = Modifier,
@@ -919,18 +932,18 @@ private fun MetricKpiCard(
 
     Surface(
         modifier = modifier,
-        shape = containerShape(RoundedCornerShape(20.dp)),
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.subContainer
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
                 Surface(
                     shape = CircleShape,
@@ -965,7 +978,7 @@ private fun MetricKpiCard(
                 ) { animTitle ->
                     Text(
                         text = animTitle,
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -988,7 +1001,7 @@ private fun MetricKpiCard(
             ) { (animValue, animUnit) ->
                 Row(
                     verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Text(
                         text = animValue,
@@ -1000,9 +1013,9 @@ private fun MetricKpiCard(
                     if (animUnit.isNotEmpty()) {
                         Text(
                             text = animUnit,
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 3.dp),
+                            modifier = Modifier.padding(bottom = Spacing.xxs),
                             maxLines = 1,
                             softWrap = false
                         )

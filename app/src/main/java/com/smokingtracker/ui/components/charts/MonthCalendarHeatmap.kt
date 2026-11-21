@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.time.LocalDate
@@ -100,11 +101,11 @@ fun MonthCalendarHeatmap(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
         ) {
             dayHeaders.forEach { header ->
                 Text(
@@ -124,7 +125,7 @@ fun MonthCalendarHeatmap(
         repeat(rows) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
                 repeat(7) { colIndex ->
                     val slotIndex = it * 7 + colIndex

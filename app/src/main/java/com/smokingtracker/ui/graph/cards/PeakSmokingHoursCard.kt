@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bolt
@@ -30,7 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
@@ -40,7 +40,7 @@ import com.smokingtracker.ui.graph.sheets.toDisplayString
 import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.rememberBouncyPress
 
 @Composable
@@ -70,7 +70,7 @@ fun PeakSmokingHoursCard(
                 HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                 onClick()
             },
-        shape = containerShape(RoundedCornerShape(24.dp)),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
@@ -78,9 +78,9 @@ fun PeakSmokingHoursCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
+                .padding(Spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             ContainerIcon(
                 icon = Icons.Filled.Bolt,
@@ -90,7 +90,7 @@ fun PeakSmokingHoursCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -100,7 +100,8 @@ fun PeakSmokingHoursCard(
                     Text(
                         text = stringResource(R.string.peak_hours_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() }
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -119,7 +120,7 @@ fun PeakSmokingHoursCard(
                 } else {
                     Text(
                         text = stringResource(R.string.peak_hours_summary, periodText, distribution.peakPeriodPercent),
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -131,7 +132,7 @@ fun PeakSmokingHoursCard(
                             .height(6.dp)
                             .clip(CircleShape)
                             .background(chartPalette.surfaceContainerHighest),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)
                     ) {
                         val safeTotal = total.coerceAtLeast(1).toFloat()
                         val qCounts = listOf(

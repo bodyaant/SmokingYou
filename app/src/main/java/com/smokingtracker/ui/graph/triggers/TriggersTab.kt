@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EventBusy
@@ -29,6 +26,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Surface
@@ -36,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,7 +45,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,10 +62,11 @@ import com.smokingtracker.ui.components.triggers.getTriggerIcon
 import com.smokingtracker.ui.components.triggers.models.TriggerTrendType
 import com.smokingtracker.ui.components.triggers.sheets.TriggerDetailBottomSheet
 import com.smokingtracker.ui.designsystem.SegmentedSelector
+import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.graph.models.TriggerPeriod
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.rememberBouncyPress
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -76,7 +77,7 @@ private fun ManageTriggersCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = containerShape(RoundedCornerShape(24.dp)),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
@@ -85,9 +86,9 @@ private fun ManageTriggersCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Surface(
                 shape = MaterialShapes.Cookie9Sided.toShape(),
@@ -107,7 +108,8 @@ private fun ManageTriggersCard(
                 Text(
                     text = stringResource(R.string.trigger_manage_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     text = stringResource(R.string.trigger_manage_desc),
@@ -145,7 +147,7 @@ fun TriggersTab(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(32.dp),
+                .padding(Spacing.xxl),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -166,38 +168,35 @@ fun TriggersTab(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing.lg))
                 Text(
                     text = stringResource(R.string.triggers_no_data_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() }
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Spacing.sm))
                 Text(
                     text = stringResource(R.string.triggers_no_data_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(Spacing.xl))
                 FilledTonalButton(
                     onClick = {
                         HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                         onOpenTriggerManagement()
-                    },
-                    shape = containerShape(CircleShape)
+                    }
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Tune,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.trigger_manage_title),
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Spacer(modifier = Modifier.width(Spacing.sm))
+                    Text(text = stringResource(R.string.trigger_manage_title))
                 }
             }
         }
@@ -265,8 +264,8 @@ fun TriggersTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 120.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 120.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         item(key = "trigger_period_selector") {
             SegmentedSelector(
@@ -290,13 +289,13 @@ fun TriggersTab(
             item(key = "trigger_no_data_card") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(24.dp)),
+                    shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(28.dp),
+                            .padding(Spacing.xl),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -314,7 +313,7 @@ fun TriggersTab(
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(Spacing.md))
                         Text(
                             text = stringResource(R.string.triggers_period_no_data),
                             style = MaterialTheme.typography.bodyMedium,
@@ -366,131 +365,120 @@ fun TriggersTab(
             }
 
             item(key = "trigger_list_header") {
-                Text(
-                    text = stringResource(R.string.triggers_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                )
+                SettingsSectionHeader(text = stringResource(R.string.triggers_title))
             }
 
-            itemsIndexed(
-                items = sortedTriggers,
-                key = { _, (triggerKey, _) -> "trigger_row_$triggerKey" }
-            ) { index, (triggerKey, count) ->
-                val isFirst = index == 0
-                val isLast = index == sortedTriggers.lastIndex
-                val itemShape = containerShape(
-                    RoundedCornerShape(
-                        topStart = if (isFirst) 28.dp else 10.dp,
-                        topEnd = if (isFirst) 28.dp else 10.dp,
-                        bottomStart = if (isLast) 28.dp else 10.dp,
-                        bottomEnd = if (isLast) 28.dp else 10.dp
-                    )
-                )
+            item(key = "trigger_rows") {
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                    sortedTriggers.forEachIndexed { index, (triggerKey, count) ->
+                        key(triggerKey) {
+                            val itemShape = ListItemDefaults.segmentedShapes(index, sortedTriggers.size).shape
 
-                val triggerType = TriggerType.fromKey(triggerKey)
-                val triggerName = triggerType?.let { stringResource(it.labelResId) } ?: triggerKey
-                val percent = if (periodTotalCount > 0) count.toFloat() / periodTotalCount.toFloat() else 0f
+                            val triggerType = TriggerType.fromKey(triggerKey)
+                            val triggerName = triggerType?.let { stringResource(it.labelResId) } ?: triggerKey
+                            val percent = if (periodTotalCount > 0) count.toFloat() / periodTotalCount.toFloat() else 0f
 
-                val rowTrend = remember(triggerKey, periodTriggerCounts, previousPeriodTriggerCounts, selectedPeriod) {
-                    val cur = periodTriggerCounts[triggerKey] ?: 0
-                    val prev = previousPeriodTriggerCounts[triggerKey] ?: 0
-                    calculateTriggerTrend(cur, prev, selectedPeriod != TriggerPeriod.ALL_TIME)
-                }
+                            val rowTrend = remember(triggerKey, periodTriggerCounts, previousPeriodTriggerCounts, selectedPeriod) {
+                                val cur = periodTriggerCounts[triggerKey] ?: 0
+                                val prev = previousPeriodTriggerCounts[triggerKey] ?: 0
+                                calculateTriggerTrend(cur, prev, selectedPeriod != TriggerPeriod.ALL_TIME)
+                            }
 
-                val rowInteraction = remember { MutableInteractionSource() }
-                val rowBouncy = rememberBouncyPress(interactionSource = rowInteraction, targetScale = 0.98f)
+                            val rowInteraction = remember { MutableInteractionSource() }
+                            val rowBouncy = rememberBouncyPress(interactionSource = rowInteraction, targetScale = 0.98f)
 
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .bouncyPress(rowBouncy)
-                        .clickable(
-                            interactionSource = rowInteraction,
-                            indication = null
-                        ) {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            selectedDetailTriggerKey = triggerKey
-                        },
-                    shape = itemShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                val cookieShape = MaterialShapes.Cookie9Sided.toShape()
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(cookieShape)
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = getTriggerIcon(triggerKey),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .bouncyPress(rowBouncy)
+                                    .clickable(
+                                        interactionSource = rowInteraction,
+                                        indication = null
                                     ) {
-                                        Text(
-                                            text = triggerName,
-                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f, fill = false)
-                                        )
-                                        if (rowTrend.type != TriggerTrendType.NONE && rowTrend.type != TriggerTrendType.SAME) {
-                                            TriggerTrendBadge(trend = rowTrend)
+                                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                        selectedDetailTriggerKey = triggerKey
+                                    },
+                                shape = itemShape,
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            val cookieShape = MaterialShapes.Cookie9Sided.toShape()
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(36.dp)
+                                                    .clip(cookieShape)
+                                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = getTriggerIcon(triggerKey),
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                                                ) {
+                                                    Text(
+                                                        text = triggerName,
+                                                        style = MaterialTheme.typography.titleMedium,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f, fill = false)
+                                                    )
+                                                    if (rowTrend.type != TriggerTrendType.NONE && rowTrend.type != TriggerTrendType.SAME) {
+                                                        TriggerTrendBadge(trend = rowTrend)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.trigger_count_pattern, count, (percent * 100).toInt()),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1
+                                            )
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                                modifier = Modifier.size(18.dp)
+                                            )
                                         }
                                     }
+                                    AnimatedTriggerProgressBar(
+                                        targetProgress = percent,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(10.dp),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                    )
                                 }
                             }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.trigger_count_pattern, count, (percent * 100).toInt()),
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
-                                )
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
                         }
-                        AnimatedTriggerProgressBar(
-                            targetProgress = percent,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(10.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
                     }
                 }
             }

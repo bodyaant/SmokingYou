@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smokingtracker.R
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
@@ -172,7 +173,7 @@ fun PillBarChart(
                         }
                         Text(
                             text = "$labelVal",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                            style = MaterialTheme.typography.labelSmall,
                             color = onSurfaceVariant.copy(alpha = 0.45f),
                             modifier = Modifier.width(22.dp)
                         )
@@ -185,7 +186,7 @@ fun PillBarChart(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(barAreaHeight)
-                        .padding(start = 24.dp)
+                        .padding(start = Spacing.xl)
                 ) {
                     val y = size.height * (1f - animatedLimitRatio)
                     drawLine(
@@ -207,15 +208,15 @@ fun PillBarChart(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp)
+                    .padding(start = Spacing.xl)
                     .clipToBounds()
             ) {
                 if (isScrollable) {
                     Row(
                         modifier = Modifier
                             .horizontalScroll(scrollState)
-                            .padding(horizontal = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            .padding(horizontal = Spacing.sm),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         verticalAlignment = Alignment.Bottom
                     ) {
                         dataPoints.forEachIndexed { index, count ->
@@ -312,12 +313,11 @@ fun PillBarChart(
                                     }
                                 }
 
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(Spacing.sm))
 
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 10.sp,
                                         fontWeight = if (isSelected || isToday) FontWeight.ExtraBold else FontWeight.Medium
                                     ),
                                     color = when {
@@ -334,7 +334,7 @@ fun PillBarChart(
 
                                 Box(
                                     modifier = Modifier
-                                        .padding(top = 3.dp)
+                                        .padding(top = Spacing.xxs)
                                         .size(width = 12.dp, height = 3.dp)
                                         .clip(RoundedCornerShape(2.dp))
                                         .background(if (isToday) primaryColor else Color.Transparent)
@@ -491,7 +491,7 @@ fun PillBarChart(
                             }
                         }
 
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Spacing.sm))
 
                         if (xAxisLabels.size == dataPoints.size) {
                             Row(
@@ -511,7 +511,6 @@ fun PillBarChart(
                                         Text(
                                             text = label,
                                             style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = if (xAxisLabels.size > 7) 10.sp else 11.sp,
                                                 letterSpacing = if (xAxisLabels.size > 7) (-0.3).sp else 0.sp,
                                                 fontWeight = if (isHighlighted || isToday) FontWeight.ExtraBold else FontWeight.Medium
                                             ),
@@ -528,7 +527,7 @@ fun PillBarChart(
                                         )
                                         Box(
                                             modifier = Modifier
-                                                .padding(top = 3.dp)
+                                                .padding(top = Spacing.xxs)
                                                 .size(width = 12.dp, height = 3.dp)
                                                 .clip(RoundedCornerShape(2.dp))
                                                 .background(
@@ -542,14 +541,14 @@ fun PillBarChart(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(end = 4.dp),
+                                    .padding(end = Spacing.xs),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 xAxisLabels.forEach { label ->
                                     Text(
                                         text = label,
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = onSurfaceVariant.copy(alpha = 0.7f),
                                         maxLines = 1
                                     )

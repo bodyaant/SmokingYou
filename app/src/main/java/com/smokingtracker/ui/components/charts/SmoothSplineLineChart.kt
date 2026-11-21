@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -156,7 +157,7 @@ fun SmoothSplineLineChart(
                         }
                         Text(
                             text = "$labelVal",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                            style = MaterialTheme.typography.labelSmall,
                             color = onSurfaceVariant.copy(alpha = 0.45f),
                             modifier = Modifier.width(22.dp)
                         )
@@ -169,7 +170,7 @@ fun SmoothSplineLineChart(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(barAreaHeight)
-                        .padding(start = 24.dp)
+                        .padding(start = Spacing.xl)
                 ) {
                     val limitY = size.height * (1f - (dailyLimit.toFloat() / maxGridValue).coerceIn(0f, 1f))
                     drawLine(
@@ -185,7 +186,7 @@ fun SmoothSplineLineChart(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp)
+                    .padding(start = Spacing.xl)
                     .clipToBounds()
             ) {
                 if (isScrollable) {
@@ -313,7 +314,7 @@ fun SmoothSplineLineChart(
                             }
                         }
 
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Spacing.sm))
 
                         Row(
                             modifier = Modifier
@@ -348,7 +349,6 @@ fun SmoothSplineLineChart(
                                     Text(
                                         text = label,
                                         style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 10.sp,
                                             fontWeight = if (isHighlighted || isToday) FontWeight.ExtraBold else FontWeight.Medium
                                         ),
                                         color = when {
@@ -364,7 +364,7 @@ fun SmoothSplineLineChart(
                                     )
                                     Box(
                                         modifier = Modifier
-                                            .padding(top = 3.dp)
+                                            .padding(top = Spacing.xxs)
                                             .size(width = 12.dp, height = 3.dp)
                                             .clip(RoundedCornerShape(2.dp))
                                             .background(
@@ -524,7 +524,7 @@ fun SmoothSplineLineChart(
                             }
                         }
 
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Spacing.sm))
 
                         if (xAxisLabels.size == dataPoints.size) {
                             Row(
@@ -557,7 +557,6 @@ fun SmoothSplineLineChart(
                                         Text(
                                             text = label,
                                             style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = if (xAxisLabels.size > 7) 10.sp else 11.sp,
                                                 letterSpacing = if (xAxisLabels.size > 7) (-0.3).sp else 0.sp,
                                                 fontWeight = if (isHighlighted || isToday) FontWeight.ExtraBold else FontWeight.Medium
                                             ),
@@ -574,7 +573,7 @@ fun SmoothSplineLineChart(
                                         )
                                         Box(
                                             modifier = Modifier
-                                                .padding(top = 3.dp)
+                                                .padding(top = Spacing.xxs)
                                                 .size(width = 12.dp, height = 3.dp)
                                                 .clip(RoundedCornerShape(2.dp))
                                                 .background(
@@ -588,14 +587,14 @@ fun SmoothSplineLineChart(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(end = 4.dp),
+                                    .padding(end = Spacing.xs),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 xAxisLabels.forEach { label ->
                                     Text(
                                         text = label,
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = onSurfaceVariant.copy(alpha = 0.7f),
                                         maxLines = 1
                                     )

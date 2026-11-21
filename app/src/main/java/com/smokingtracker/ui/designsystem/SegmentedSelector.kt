@@ -43,6 +43,8 @@ fun <T> SegmentedSelector(
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
     icon: ((T) -> ImageVector)? = null,
+    // Icon only; label becomes the content description.
+    iconOnly: Boolean = false,
     vibrationEnabled: Boolean = true,
 ) {
     val context = LocalContext.current
@@ -68,11 +70,15 @@ fun <T> SegmentedSelector(
                 },
                 modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
             ) {
-                icon?.let {
-                    Icon(it(option), contentDescription = null, modifier = Modifier.size(ToggleButtonDefaults.IconSize))
-                    Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                if (iconOnly && icon != null) {
+                    Icon(icon(option), contentDescription = label(option), modifier = Modifier.size(ToggleButtonDefaults.IconSize))
+                } else {
+                    icon?.let {
+                        Icon(it(option), contentDescription = null, modifier = Modifier.size(ToggleButtonDefaults.IconSize))
+                        Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                    }
+                    Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
