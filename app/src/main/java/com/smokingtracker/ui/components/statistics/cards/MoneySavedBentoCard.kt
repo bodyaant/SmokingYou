@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -187,16 +188,25 @@ fun MoneySavedBentoCard(
                         verticalAlignment = Alignment.Bottom,
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                        val amountStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black)
+                        // One line: the amount shrinks instead of wrapping, so the square card never overflows.
                         Text(
                             text = formattedSaved,
-                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = amountStyle,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = MaterialTheme.typography.titleSmall.fontSize,
+                                maxFontSize = amountStyle.fontSize
+                            ),
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(
                             text = "/ $formattedTarget",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            maxLines = 1,
                             modifier = Modifier.padding(bottom = Spacing.xxs)
                         )
                     }
@@ -231,12 +241,15 @@ fun MoneySavedBentoCard(
                             style = MaterialTheme.typography.labelSmall,
                             color = if (moneySaved >= savingsGoalAmount) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
+                        Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(
                             text = stringResource(R.string.stats_goal_progress, goalPercent),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = secondaryColor
+                            color = secondaryColor,
+                            maxLines = 1
                         )
                     }
                 }
