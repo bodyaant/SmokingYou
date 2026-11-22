@@ -3,7 +3,6 @@ package com.smokingtracker.ui.home.components
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,12 +18,12 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -88,46 +87,24 @@ fun HomeDateSelector(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val prevInteractionSource = remember { MutableInteractionSource() }
-        val prevBouncy = rememberBouncyPress(
-            interactionSource = prevInteractionSource,
-            targetScale = 0.86f,
-            targetRotation = -12f
-        )
-
-        val nextInteractionSource = remember { MutableInteractionSource() }
-        val nextBouncy = rememberBouncyPress(
-            interactionSource = nextInteractionSource,
-            targetScale = 0.86f,
-            targetRotation = 12f
-        )
-
         val datePickerInteractionSource = remember { MutableInteractionSource() }
         val datePickerBouncy = rememberBouncyPress(
             interactionSource = datePickerInteractionSource,
             targetScale = 0.94f
         )
 
-        Surface(
+        FilledTonalIconButton(
             onClick = {
-                prevBouncy.bounce()
                 HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
                 onPreviousDay()
             },
-            shape = MaterialShapes.Cookie9Sided.toShape(),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            interactionSource = prevInteractionSource,
-            modifier = Modifier
-                .size(48.dp)
-                .bouncyPress(prevBouncy)
+            shapes = IconButtonDefaults.shapes(),
+            modifier = Modifier.size(48.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = stringResource(R.string.previous_day)
-                )
-            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = stringResource(R.string.previous_day)
+            )
         }
 
         Surface(
@@ -175,29 +152,21 @@ fun HomeDateSelector(
             }
         }
 
-        Surface(
+        FilledTonalIconButton(
             onClick = {
                 if (canGoNext) {
-                    nextBouncy.bounce()
                     HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
                     onNextDay()
                 }
             },
             enabled = canGoNext,
-            shape = MaterialShapes.Cookie9Sided.toShape(),
-            color = if (canGoNext) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = if (canGoNext) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-            interactionSource = nextInteractionSource,
-            modifier = Modifier
-                .size(48.dp)
-                .bouncyPress(nextBouncy)
+            shapes = IconButtonDefaults.shapes(),
+            modifier = Modifier.size(48.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(R.string.next_day)
-                )
-            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = stringResource(R.string.next_day)
+            )
         }
     }
 }
