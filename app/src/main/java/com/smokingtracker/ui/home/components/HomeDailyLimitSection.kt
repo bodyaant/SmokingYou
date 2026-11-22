@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SmokingRooms
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -38,8 +37,6 @@ fun HomeDailyLimitSection(
     val isLimitReached = progress >= 1f
 
     Spacer(modifier = Modifier.height(Spacing.md))
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-    Spacer(modifier = Modifier.height(Spacing.sm))
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -50,7 +47,7 @@ fun HomeDailyLimitSection(
             Icon(
                 imageVector = if (isLimitReached) Icons.Filled.Warning else Icons.Filled.SmokingRooms,
                 contentDescription = null,
-                modifier = Modifier.size(15.dp),
+                modifier = Modifier.size(16.dp),
                 tint = if (isLimitReached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.width(Spacing.xs))
