@@ -48,7 +48,6 @@ fun shouldShowBottomBar(currentRoute: String?): Boolean {
     return currentRoute != Screen.Registration.route &&
             currentRoute != Screen.About.route &&
             currentRoute != Screen.Achievements.route &&
-            currentRoute != Screen.Statistics.route &&
             currentRoute != Screen.AppearanceSettings.route
 }
 

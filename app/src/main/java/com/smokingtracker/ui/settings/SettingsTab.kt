@@ -96,7 +96,6 @@ fun SettingsTab(
     onRecordLanguageChange: (String) -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
     onNavigateToAchievements: () -> Unit = {},
-    onNavigateToStatistics: () -> Unit = {},
     onNavigateToAppearance: () -> Unit = {},
     onSaveBaseline: (Long, Int) -> Unit = { _, _ -> },
     onClearBaseline: () -> Unit = {},

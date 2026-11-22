@@ -1,42 +1,22 @@
 package com.smokingtracker.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.R
 import com.smokingtracker.StatisticsData
 import com.smokingtracker.StatisticsManager
-import com.smokingtracker.StatisticsViewModel
 import com.smokingtracker.ui.components.statistics.cards.StatisticsOverviewCard
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.statistics.sections.BaselineBannerCard
@@ -50,89 +30,9 @@ import com.smokingtracker.ui.statistics.sections.StatisticsDetailSheets
 import com.smokingtracker.ui.statistics.sections.TrackingSinceFooter
 import com.smokingtracker.ui.statistics.sections.getCurrencySymbol
 import com.smokingtracker.ui.statistics.sections.rememberStatisticsSheetState
-import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Date
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun StatisticsScreen(
-    viewModel: StatisticsViewModel = koinViewModel(),
-    onBack: () -> Unit,
-    onNavigateToSettings: (() -> Unit)? = null
-) {
-    val uiState by viewModel.statisticsUiState.collectAsStateWithLifecycle()
-    var showBaselineSheet by rememberSaveable { mutableStateOf(false) }
-
-    if (showBaselineSheet) {
-        BaselineBottomSheet(
-            hasBaseline = uiState.hasHistoricalBaseline,
-            historicalStartDate = uiState.historicalStartDate,
-            historicalDailyAvg = uiState.historicalDailyAvg,
-            packPrice = uiState.packPrice,
-            packSize = uiState.packSize,
-            currency = uiState.currency,
-            onSaveBaseline = viewModel::saveBaseline,
-            onClearBaseline = viewModel::clearHistoricalBaseline,
-            onDismissRequest = { showBaselineSheet = false },
-            vibrationEnabled = uiState.vibrationEnabled
-        )
-    }
-
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        // Outer Scaffold in Navigation.kt already applies system insets.
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.settings_statistics)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back))
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
-        }
-    ) { paddingValues ->
-        if (uiState.entries.isEmpty() && uiState.resistedCount == 0 && !uiState.hasHistoricalBaseline && uiState.baselineAnalytics == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .consumeWindowInsets(paddingValues),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(stringResource(R.string.stats_no_data), style = MaterialTheme.typography.titleMedium)
-            }
-        } else {
-            StatisticsList(
-                modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues),
-                stats = uiState.stats,
-                entries = uiState.entries,
-                resistedCount = uiState.resistedCount,
-                trackingStartMillis = uiState.firstAppLaunchDate,
-                dailyLimit = uiState.dailyLimit,
-                packPrice = uiState.packPrice,
-                packSize = uiState.packSize,
-                currency = uiState.currency,
-                baselineAnalytics = uiState.baselineAnalytics,
-                hasHistoricalBaseline = uiState.hasHistoricalBaseline,
-                vibrationEnabled = uiState.vibrationEnabled,
-                savingsGoalTitle = uiState.savingsGoalTitle,
-                savingsGoalAmount = uiState.savingsGoalAmount,
-                savingsData = uiState.savingsData,
-                intervalData = uiState.smokingIntervals,
-                onSaveSavingsGoal = viewModel::saveSavingsGoal,
-                onOpenBaselineSheet = { showBaselineSheet = true },
-                onNavigateToSettings = onNavigateToSettings,
-                statisticsManager = viewModel.statisticsManager
-            )
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

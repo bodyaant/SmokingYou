@@ -37,7 +37,6 @@ fun PersonalScreen(
     viewModel: SettingsViewModel = koinViewModel(),
     onNavigateToAbout: () -> Unit,
     onNavigateToAchievements: () -> Unit,
-    onNavigateToStatistics: () -> Unit,
     onNavigateToAppearance: () -> Unit
 ) {
     val themePreference by viewModel.themePreference.collectAsStateWithLifecycle()
@@ -146,7 +145,6 @@ fun PersonalScreen(
         onRecordLanguageChange = { tag -> viewModel.recordLanguageChange(tag) },
         onNavigateToAbout = onNavigateToAbout,
         onNavigateToAchievements = onNavigateToAchievements,
-        onNavigateToStatistics = onNavigateToStatistics,
         onNavigateToAppearance = onNavigateToAppearance,
         hasHistoricalBaseline = hasHistoricalBaseline,
         historicalStartDate = historicalStartDate,
@@ -209,7 +207,6 @@ fun PersonalScreenContent(
     onRecordLanguageChange: (String) -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
     onNavigateToAchievements: () -> Unit = {},
-    onNavigateToStatistics: () -> Unit = {},
     onNavigateToAppearance: () -> Unit = {},
     hasHistoricalBaseline: Boolean = false,
     historicalStartDate: Long = 0L,
@@ -283,7 +280,6 @@ fun PersonalScreenContent(
             onRecordLanguageChange = onRecordLanguageChange,
             onNavigateToAbout = onNavigateToAbout,
             onNavigateToAchievements = onNavigateToAchievements,
-            onNavigateToStatistics = onNavigateToStatistics,
             onNavigateToAppearance = onNavigateToAppearance,
             hasHistoricalBaseline = hasHistoricalBaseline,
             historicalStartDate = historicalStartDate,

@@ -75,7 +75,6 @@ sealed class Screen(val route: String, val titleResId: Int, val icon: ImageVecto
     data object Personal : Screen("personal", R.string.nav_personal, Icons.Filled.Settings)
     data object About : Screen("about", R.string.about_app, Icons.Filled.Info)
     data object Achievements : Screen("achievements", R.string.settings_achievements, Icons.Filled.EmojiEvents)
-    data object Statistics : Screen("statistics", R.string.settings_statistics, Icons.Filled.BarChart)
     data object AppearanceSettings : Screen("appearance_settings", R.string.settings_appearance, Icons.Filled.Brightness4)
 }
 
@@ -228,7 +227,6 @@ fun AppNavHost(
     val subScreens = setOf(
         Screen.About.route,
         Screen.Achievements.route,
-        Screen.Statistics.route,
         Screen.AppearanceSettings.route
     )
     val mainTabs = listOf(Screen.Home.route, Screen.Graph.route, Screen.Personal.route)
@@ -393,11 +391,6 @@ fun AppNavHost(
                         launchSingleTop = true
                     }
                 },
-                onNavigateToStatistics = {
-                    navController.navigate(Screen.Statistics.route) {
-                        launchSingleTop = true
-                    }
-                },
                 onNavigateToAppearance = {
                     navController.navigate(Screen.AppearanceSettings.route) {
                         launchSingleTop = true
@@ -410,19 +403,6 @@ fun AppNavHost(
         }
         composable(Screen.Achievements.route) {
             AchievementsScreen(viewModel = achievementsViewModel, onBack = { navController.navigateUp() })
-        }
-        composable(Screen.Statistics.route) {
-            StatisticsScreen(
-                viewModel = statisticsViewModel,
-                onBack = { navController.navigateUp() },
-                onNavigateToSettings = {
-                    navController.navigate(Screen.Personal.route) {
-                        popUpTo(Screen.Home.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            )
         }
         composable(Screen.AppearanceSettings.route) {
             AppearanceSettingsScreen(onBack = { navController.navigateUp() })
