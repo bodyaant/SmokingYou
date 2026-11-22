@@ -52,7 +52,7 @@ fun AchievementBentoCard(
     shape: Shape = MaterialTheme.shapes.large
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncyState = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.90f)
+    val bouncyState = rememberBouncyPress(interactionSource = interactionSource)
 
     Surface(
         onClick = {

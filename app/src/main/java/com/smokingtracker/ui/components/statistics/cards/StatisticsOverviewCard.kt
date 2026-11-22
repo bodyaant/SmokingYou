@@ -59,7 +59,7 @@ fun StatisticsOverviewCard(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.98f)
+    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.97f)
     val roundedAvg = remember(avgPerDay) {
         val rounded = Math.round(avgPerDay * 10f) / 10f
         if (rounded % 1f == 0f) rounded.toInt().toString()

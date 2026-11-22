@@ -56,7 +56,7 @@ fun StreakBentoCard(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.95f)
+    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
 
     val primaryColor = MaterialTheme.colorScheme.primary
 

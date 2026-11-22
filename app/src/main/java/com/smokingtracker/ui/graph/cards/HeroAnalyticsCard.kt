@@ -13,7 +13,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +53,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -81,9 +81,7 @@ import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.graph.models.ChartPeriod
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.rememberBouncyPress
 import com.smokingtracker.ui.theme.subContainer
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -406,13 +404,6 @@ fun HeroAnalyticsCard(
                 vibrationEnabled = vibrationEnabled,
             )
 
-            val prevInteractionSource = remember { MutableInteractionSource() }
-            val prevBouncy = rememberBouncyPress(interactionSource = prevInteractionSource, targetScale = 0.88f)
-            val nextInteractionSource = remember { MutableInteractionSource() }
-            val nextBouncy = rememberBouncyPress(interactionSource = nextInteractionSource, targetScale = 0.88f)
-            val dateInteractionSource = remember { MutableInteractionSource() }
-            val dateBouncy = rememberBouncyPress(interactionSource = dateInteractionSource, targetScale = 0.95f)
-
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = CircleShape,
@@ -424,13 +415,10 @@ fun HeroAnalyticsCard(
                 ) {
                     IconButton(
                         onClick = {
-                            prevBouncy.bounce()
                             HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
                             selectedIndex = null
                             onPrev()
-                        },
-                        interactionSource = prevInteractionSource,
-                        modifier = Modifier.bouncyPress(prevBouncy)
+                        }
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -441,14 +429,12 @@ fun HeroAnalyticsCard(
 
                     Surface(
                         onClick = {
-                            dateBouncy.bounce()
                             HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                             onDateClick()
                         },
-                        interactionSource = dateInteractionSource,
                         shape = CircleShape,
                         color = Color.Transparent,
-                        modifier = Modifier.weight(1f).bouncyPress(dateBouncy)
+                        modifier = Modifier.weight(1f)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -477,14 +463,11 @@ fun HeroAnalyticsCard(
 
                     IconButton(
                         onClick = {
-                            nextBouncy.bounce()
                             HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
                             selectedIndex = null
                             onNext()
                         },
-                        enabled = canGoNext,
-                        interactionSource = nextInteractionSource,
-                        modifier = Modifier.bouncyPress(nextBouncy)
+                        enabled = canGoNext
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -581,8 +564,6 @@ fun HeroAnalyticsCard(
                 ) { badgeKey ->
                     when (badgeKey) {
                         "WEEK" -> {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.90f)
                             val (badgeBg, badgeFg, badgeText, badgeIcon) = when (weeklyComparison!!.trend) {
                                 StatisticsManager.ComparisonTrend.DECREASED -> Quadruple(
                                     chartPalette.cleanDayContainer,
@@ -607,11 +588,9 @@ fun HeroAnalyticsCard(
                                 shape = CircleShape,
                                 color = badgeBg,
                                 modifier = Modifier
-                                    .bouncyPress(bouncy)
                                     .minimumInteractiveComponentSize()
+                                    .clip(CircleShape)
                                     .clickable(
-                                        interactionSource = interactionSource,
-                                        indication = null,
                                         role = Role.Button,
                                         onClickLabel = badgeText
                                     ) {
@@ -647,8 +626,6 @@ fun HeroAnalyticsCard(
                             }
                         }
                         "PEAK" -> {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.90f)
                             val startH = hourlyDistribution!!.peakHour
                             val endH = (startH + 1) % 24
                             val peakTimeStr = String.format(locale, "%02d:00–%02d:00", startH, endH)
@@ -657,11 +634,9 @@ fun HeroAnalyticsCard(
                                 shape = CircleShape,
                                 color = chartPalette.primaryContainer,
                                 modifier = Modifier
-                                    .bouncyPress(bouncy)
                                     .minimumInteractiveComponentSize()
+                                    .clip(CircleShape)
                                     .clickable(
-                                        interactionSource = interactionSource,
-                                        indication = null,
                                         role = Role.Button,
                                         onClickLabel = peakText
                                     ) {

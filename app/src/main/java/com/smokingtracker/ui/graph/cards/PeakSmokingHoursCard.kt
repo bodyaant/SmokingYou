@@ -53,7 +53,7 @@ fun PeakSmokingHoursCard(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.96f)
+    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.97f)
 
     val nightCount = distribution.nightCount
     val morningCount = distribution.morningCount

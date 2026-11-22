@@ -62,7 +62,7 @@ fun TopTriggerHeroCard(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.98f)
+    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.97f)
     val tipResId = remember(triggerKey) { getCopingStrategyTip(triggerKey) }
 
     Card(

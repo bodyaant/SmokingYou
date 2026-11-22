@@ -66,7 +66,7 @@ fun LifeReclaimedBentoCard(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.95f)
+    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
 
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
     val formattedLife = remember(lifeMinutes, context) {

@@ -108,7 +108,7 @@ fun TriggerTimeDistributionCard(
                     val triggerName = triggerType?.let { stringResource(it.labelResId) } ?: dominant.triggerKey ?: ""
 
                     val interactionSource = remember { MutableInteractionSource() }
-                    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.94f)
+                    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
 
                     Surface(
                         modifier = Modifier

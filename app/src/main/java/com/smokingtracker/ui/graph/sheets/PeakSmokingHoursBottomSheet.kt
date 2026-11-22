@@ -164,7 +164,7 @@ fun PeakSmokingHoursBottomSheet(
                     val isSelected = selectedQuadrant == q.index
                     val percent = ((q.count.toFloat() / total) * 100).toInt()
                     val interactionSource = remember { MutableInteractionSource() }
-                    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.92f)
+                    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
 
                     Surface(
                         modifier = Modifier

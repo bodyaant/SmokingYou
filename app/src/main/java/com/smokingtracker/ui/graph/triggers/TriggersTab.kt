@@ -2,7 +2,6 @@ package com.smokingtracker.ui.graph.triggers
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,9 +64,7 @@ import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.graph.models.TriggerPeriod
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.rememberBouncyPress
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -384,17 +381,11 @@ fun TriggersTab(
                                 calculateTriggerTrend(cur, prev, selectedPeriod != TriggerPeriod.ALL_TIME)
                             }
 
-                            val rowInteraction = remember { MutableInteractionSource() }
-                            val rowBouncy = rememberBouncyPress(interactionSource = rowInteraction, targetScale = 0.98f)
-
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .bouncyPress(rowBouncy)
-                                    .clickable(
-                                        interactionSource = rowInteraction,
-                                        indication = null
-                                    ) {
+                                    .clip(itemShape)
+                                    .clickable {
                                         HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                                         selectedDetailTriggerKey = triggerKey
                                     },

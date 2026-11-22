@@ -59,7 +59,7 @@ fun AchievementGridTile(
     unlockTimestamp: Long? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncyState = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.88f)
+    val bouncyState = rememberBouncyPress(interactionSource = interactionSource)
     val secretLockedLabel = stringResource(R.string.ach_status_secret)
     val locale = LocalLocale.current.platformLocale
 

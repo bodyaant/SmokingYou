@@ -69,7 +69,7 @@ fun MoneySavedBentoCard(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.95f)
+    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
 
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val hasGoal = savingsGoalAmount > 0f && savingsGoalTitle.isNotBlank()

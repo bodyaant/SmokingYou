@@ -1,6 +1,5 @@
 package com.smokingtracker.ui.achievements.components
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +15,6 @@ import com.smokingtracker.AchievementCategory
 import com.smokingtracker.AchievementData
 import com.smokingtracker.R
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.rememberBouncyPress
 
 @Composable
 fun CategoryFilterRow(
@@ -56,18 +53,10 @@ fun CategoryFilterRow(
                 matchingAchievements.count { unlockedAchievements.contains(it.id) }
             }
 
-            val interactionSource = remember { MutableInteractionSource() }
-            val bouncyState = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.86f)
-
             FilterChip(
                 selected = isSelected,
-                onClick = {
-                    bouncyState.bounce()
-                    onSelectCategory(category)
-                },
-                interactionSource = interactionSource,
-                label = { Text("$title ($countUnlocked/${matchingAchievements.size})") },
-                modifier = Modifier.bouncyPress(bouncyState)
+                onClick = { onSelectCategory(category) },
+                label = { Text("$title ($countUnlocked/${matchingAchievements.size})") }
             )
         }
     }

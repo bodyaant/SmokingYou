@@ -250,7 +250,7 @@ fun TriggerDetailBottomSheet(
                     val isSelected = selectedQuadrant == q.index
                     val pct = if (triggerCount > 0) ((q.count.toFloat() / triggerCount) * 100).toInt() else 0
                     val interactionSource = remember { MutableInteractionSource() }
-                    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.94f)
+                    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
 
                     Surface(
                         modifier = Modifier

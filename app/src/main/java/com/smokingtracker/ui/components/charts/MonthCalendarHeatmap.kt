@@ -39,8 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle as JavaTextStyle
@@ -204,7 +202,6 @@ private fun CalendarDayCell(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val interactionSource = remember { MutableInteractionSource() }
-    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.90f)
 
     val motion = MaterialTheme.motionScheme
     val cornerPercent by animateIntAsState(
@@ -256,7 +253,6 @@ private fun CalendarDayCell(
                 contentDescription = if (hasData && !isFuture) "$dayNumber: $count" else "$dayNumber"
                 selected = isSelected
             }
-            .bouncyPress(bouncy)
             .clickable(
                 enabled = !isFuture,
                 interactionSource = interactionSource,
