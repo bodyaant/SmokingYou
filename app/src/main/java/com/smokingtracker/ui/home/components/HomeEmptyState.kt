@@ -56,7 +56,7 @@ fun HomeEmptyState(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 88.dp, start = Spacing.xs, end = Spacing.xs)
+            .padding(horizontal = Spacing.xs)
             .pointerInput(canGoNext) {
                 detectHorizontalDragGestures(
                     onDragStart = { totalDragX = 0f },

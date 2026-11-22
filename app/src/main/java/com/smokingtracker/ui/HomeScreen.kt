@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -371,6 +373,9 @@ internal fun HomeScreenContent(
         }
     }
 
+    // Floating navbar (Navigation.kt: 68dp bar, 24dp above system nav) overlays content.
+    val navBarClearance = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 68.dp + 24.dp + Spacing.lg
+
     val undoDeleteStr = stringResource(R.string.undo_delete)
     val undoStr = stringResource(R.string.undo)
 
@@ -486,13 +491,13 @@ internal fun HomeScreenContent(
                         onPreviousDay = onPreviousDay,
                         onNextDay = onNextDay,
                         vibrationEnabled = vibrationEnabled,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).padding(bottom = navBarClearance)
                     )
                 } else {
                     LazyColumn(
                         state = entriesListState,
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(bottom = 100.dp),
+                        contentPadding = PaddingValues(bottom = navBarClearance),
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                     ) {
                         itemsIndexed(
