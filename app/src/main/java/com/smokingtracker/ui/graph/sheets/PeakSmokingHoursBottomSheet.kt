@@ -264,6 +264,7 @@ fun PeakSmokingHoursBottomSheet(
                                 val target = if (count == 0) 0.04f else (count.toFloat() / maxCount).coerceIn(0.08f, 1.0f)
                                 animFraction.animateTo(
                                     targetValue = target,
+                                    // custom: chart bar growth, staggered
                                     animationSpec = spring(
                                         dampingRatio = Spring.DampingRatioLowBouncy,
                                         stiffness = 650f

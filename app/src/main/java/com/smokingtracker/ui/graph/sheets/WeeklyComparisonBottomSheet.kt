@@ -154,6 +154,7 @@ fun WeeklyComparisonBottomSheet(
 
             val animThisWeek by animateFloatAsState(
                 targetValue = if (isAnimated) thisWeekFraction else 0.04f,
+                // custom: chart bar growth
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioLowBouncy,
                     stiffness = Spring.StiffnessLow
@@ -162,6 +163,7 @@ fun WeeklyComparisonBottomSheet(
             )
             val animLastWeek by animateFloatAsState(
                 targetValue = if (isAnimated) lastWeekFraction else 0.04f,
+                // custom: chart bar growth
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioLowBouncy,
                     stiffness = Spring.StiffnessLow

@@ -1,8 +1,6 @@
 package com.smokingtracker.ui.graph.triggers
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +21,7 @@ fun AnimatedTriggerProgressBar(
 ) {
     val animProgress = remember { Animatable(0f) }
     val animWaveScale = remember { Animatable(1f) }
+    val motion = MaterialTheme.motionScheme
 
     LaunchedEffect(targetProgress) {
         if (targetProgress > 0f) {
@@ -30,13 +29,13 @@ fun AnimatedTriggerProgressBar(
             launch {
                 animProgress.animateTo(
                     targetValue = targetProgress,
-                    animationSpec = tween(durationMillis = 1200, easing = FastOutSlowInEasing)
+                    animationSpec = motion.slowSpatialSpec()
                 )
             }
             launch {
                 animWaveScale.animateTo(
                     targetValue = 0f,
-                    animationSpec = tween(durationMillis = 1200, easing = FastOutSlowInEasing)
+                    animationSpec = motion.slowSpatialSpec()
                 )
             }
         } else {
@@ -46,10 +45,10 @@ fun AnimatedTriggerProgressBar(
     }
 
     LinearWavyProgressIndicator(
-        progress = { animProgress.value },
+        progress = { animProgress.value.coerceIn(0f, 1f) },
         modifier = modifier,
         color = color,
         trackColor = trackColor,
-        amplitude = { animWaveScale.value }
+        amplitude = { animWaveScale.value.coerceIn(0f, 1f) }
     )
 }

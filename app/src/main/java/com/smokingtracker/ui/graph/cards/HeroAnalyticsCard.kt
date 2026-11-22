@@ -3,9 +3,6 @@ package com.smokingtracker.ui.graph.cards
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -157,6 +154,7 @@ fun HeroAnalyticsCard(
     hourlyDistribution: StatisticsManager.HourlyDistributionData? = null,
     onShowPeakHours: (() -> Unit)? = null
 ) {
+    val motion = MaterialTheme.motionScheme
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val locale = LocalLocale.current.platformLocale
@@ -515,8 +513,8 @@ fun HeroAnalyticsCard(
                     AnimatedContent(
                         targetState = displayCount,
                         transitionSpec = {
-                            (fadeIn(tween(200)) + slideInVertically { it / 3 })
-                                .togetherWith(fadeOut(tween(140)) + slideOutVertically { -it / 3 })
+                            (fadeIn(motion.defaultEffectsSpec()) + slideInVertically { it / 3 })
+                                .togetherWith(fadeOut(motion.fastEffectsSpec()) + slideOutVertically { -it / 3 })
                         },
                         label = "headerCountAnim"
                     ) { countVal ->
@@ -550,8 +548,8 @@ fun HeroAnalyticsCard(
                     AnimatedContent(
                         targetState = displaySubtitle,
                         transitionSpec = {
-                            (fadeIn(tween(180)) + slideInVertically { it / 3 })
-                                .togetherWith(fadeOut(tween(120)))
+                            (fadeIn(motion.defaultEffectsSpec()) + slideInVertically { it / 3 })
+                                .togetherWith(fadeOut(motion.fastEffectsSpec()))
                         },
                         label = "headerSubtitleAnim"
                     ) { sub ->
@@ -575,8 +573,8 @@ fun HeroAnalyticsCard(
                 AnimatedContent(
                     targetState = currentBadge,
                     transitionSpec = {
-                        (fadeIn(tween(180)) + scaleIn(spring(Spring.DampingRatioLowBouncy, 400f)))
-                            .togetherWith(fadeOut(tween(120)) + scaleOut(targetScale = 0.85f))
+                        (fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec()))
+                            .togetherWith(fadeOut(motion.fastEffectsSpec()) + scaleOut(targetScale = 0.85f))
                     },
                     label = "headerBadgeAnim",
                     modifier = Modifier.padding(top = Spacing.xs)
@@ -760,8 +758,8 @@ fun HeroAnalyticsCard(
                 AnimatedContent(
                     targetState = chartViewStyle,
                     transitionSpec = {
-                        (fadeIn(tween(240)) + slideInVertically { it / 20 })
-                            .togetherWith(fadeOut(tween(140)))
+                        (fadeIn(motion.defaultEffectsSpec()) + slideInVertically { it / 20 })
+                            .togetherWith(fadeOut(motion.fastEffectsSpec()))
                     },
                     label = "chartViewStyleAnimation"
                 ) { style ->
@@ -831,8 +829,8 @@ fun HeroAnalyticsCard(
 
             AnimatedVisibility(
                 visible = selectedDayDetail != null,
-                enter = fadeIn(tween(220)) + expandVertically(spring(stiffness = Spring.StiffnessLow)),
-                exit = fadeOut(tween(150)) + shrinkVertically(spring(stiffness = Spring.StiffnessLow))
+                enter = fadeIn(motion.defaultEffectsSpec()) + expandVertically(motion.defaultSpatialSpec()),
+                exit = fadeOut(motion.fastEffectsSpec()) + shrinkVertically(motion.fastSpatialSpec())
             ) {
                 if (selectedDayDetail != null) {
                     val trigName = selectedDayDetail.topTriggerKey?.let { k ->
@@ -924,9 +922,10 @@ private fun MetricKpiCard(
     icon: ImageVector,
     tint: Color
 ) {
+    val motion = MaterialTheme.motionScheme
     val animatedTint by animateColorAsState(
         targetValue = tint,
-        animationSpec = tween(durationMillis = 250),
+        animationSpec = motion.defaultEffectsSpec(),
         label = "kpiTint"
     )
 
@@ -954,8 +953,8 @@ private fun MetricKpiCard(
                         AnimatedContent(
                             targetState = icon,
                             transitionSpec = {
-                                (fadeIn(tween(180)) + scaleIn(spring(Spring.DampingRatioLowBouncy, 400f)))
-                                    .togetherWith(fadeOut(tween(120)) + scaleOut(targetScale = 0.8f))
+                                (fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec()))
+                                    .togetherWith(fadeOut(motion.fastEffectsSpec()) + scaleOut(targetScale = 0.8f))
                             },
                             label = "kpiIconAnim"
                         ) { animIcon ->
@@ -971,8 +970,8 @@ private fun MetricKpiCard(
                 AnimatedContent(
                     targetState = title,
                     transitionSpec = {
-                        (fadeIn(tween(180)) + slideInVertically { it / 3 })
-                            .togetherWith(fadeOut(tween(120)) + slideOutVertically { -it / 3 })
+                        (fadeIn(motion.defaultEffectsSpec()) + slideInVertically { it / 3 })
+                            .togetherWith(fadeOut(motion.fastEffectsSpec()) + slideOutVertically { -it / 3 })
                     },
                     label = "kpiTitleAnim"
                 ) { animTitle ->
@@ -990,11 +989,11 @@ private fun MetricKpiCard(
                 targetState = Pair(value, unit),
                 contentAlignment = Alignment.BottomStart,
                 transitionSpec = {
-                    (fadeIn(animationSpec = tween(220, delayMillis = 30)) +
-                     slideInVertically(animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)) { it / 2 })
+                    (fadeIn(animationSpec = motion.defaultEffectsSpec()) +
+                     slideInVertically(animationSpec = motion.defaultSpatialSpec()) { it / 2 })
                         .togetherWith(
-                            fadeOut(animationSpec = tween(140)) +
-                            slideOutVertically(animationSpec = tween(140)) { -it / 2 }
+                            fadeOut(animationSpec = motion.fastEffectsSpec()) +
+                            slideOutVertically(animationSpec = motion.fastSpatialSpec()) { -it / 2 }
                         )
                 },
                 label = "kpiValueUnitAnim"
