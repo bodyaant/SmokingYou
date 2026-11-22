@@ -9,8 +9,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -78,6 +76,7 @@ fun WidgetPreviewCard(
     dailyLimit: Int,
     modifier: Modifier = Modifier
 ) {
+    val motion = MaterialTheme.motionScheme
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = containerShape(RoundedCornerShape(24.dp)),
@@ -132,8 +131,8 @@ fun WidgetPreviewCard(
             AnimatedContent(
                 targetState = selectedOption,
                 transitionSpec = {
-                    fadeIn(animationSpec = tween(220)) + scaleIn(initialScale = 0.95f, animationSpec = tween(220)) togetherWith
-                            fadeOut(animationSpec = tween(180)) + scaleOut(targetScale = 0.95f, animationSpec = tween(180))
+                    fadeIn(animationSpec = motion.defaultEffectsSpec()) + scaleIn(initialScale = 0.95f, animationSpec = motion.defaultSpatialSpec()) togetherWith
+                            fadeOut(animationSpec = motion.fastEffectsSpec()) + scaleOut(targetScale = 0.95f, animationSpec = motion.fastSpatialSpec())
                 },
                 label = "widget_preview_content"
             ) { option ->
@@ -234,12 +233,12 @@ fun TimerWidgetPreview(
             ) {
                 AnimatedVisibility(
                     visible = widgetShowResistButton,
-                    enter = fadeIn(tween(180)) + expandHorizontally(
-                        animationSpec = spring(stiffness = 500f),
+                    enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandHorizontally(
+                        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                         expandFrom = Alignment.End
                     ),
-                    exit = fadeOut(tween(140)) + shrinkHorizontally(
-                        animationSpec = spring(stiffness = 500f),
+                    exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkHorizontally(
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                         shrinkTowards = Alignment.End
                     )
                 ) {

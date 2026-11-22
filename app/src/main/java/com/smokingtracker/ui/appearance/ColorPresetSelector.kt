@@ -2,10 +2,7 @@ package com.smokingtracker.ui.appearance
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -143,6 +140,7 @@ fun ColorPresetSelector(
     }
 
     val isSystemSelected = currentPreset == ColorPreset.SYSTEM
+    val motion = MaterialTheme.motionScheme
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
@@ -153,7 +151,7 @@ fun ColorPresetSelector(
         item {
             val systemEndR by animateDpAsState(
                 targetValue = if (isSystemSelected) 20.dp else 6.dp,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = motion.fastSpatialSpec(),
                 label = "color_system_endR"
             )
             val systemShape = RoundedCornerShape(
@@ -189,11 +187,11 @@ fun ColorPresetSelector(
                     AnimatedContent(
                         targetState = isSystemSelected,
                         transitionSpec = {
-                            (fadeIn(animationSpec = tween(140)) +
-                             scaleIn(initialScale = 0.75f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)))
+                            (fadeIn(animationSpec = motion.defaultEffectsSpec()) +
+                             scaleIn(initialScale = 0.75f, animationSpec = motion.defaultSpatialSpec()))
                                 .togetherWith(
-                                    fadeOut(animationSpec = tween(70)) +
-                                    scaleOut(targetScale = 0.75f, animationSpec = tween(70))
+                                    fadeOut(animationSpec = motion.fastEffectsSpec()) +
+                                    scaleOut(targetScale = 0.75f, animationSpec = motion.fastSpatialSpec())
                                 )
                         },
                         label = "color_system_icon"
@@ -219,12 +217,12 @@ fun ColorPresetSelector(
 
             val startR by animateDpAsState(
                 targetValue = if (isChecked) 20.dp else 6.dp,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = motion.fastSpatialSpec(),
                 label = "color_startR_$index"
             )
             val endR by animateDpAsState(
                 targetValue = if (isChecked || isLast) 20.dp else 6.dp,
-                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = motion.fastSpatialSpec(),
                 label = "color_endR_$index"
             )
             val itemShape = RoundedCornerShape(
@@ -256,18 +254,15 @@ fun ColorPresetSelector(
                 AnimatedContent(
                     targetState = isChecked,
                     transitionSpec = {
-                        (fadeIn(animationSpec = tween(150, delayMillis = 50)) +
-                         scaleIn(initialScale = 0.85f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)))
+                        (fadeIn(animationSpec = motion.defaultEffectsSpec()) +
+                         scaleIn(initialScale = 0.85f, animationSpec = motion.defaultSpatialSpec()))
                             .togetherWith(
-                                fadeOut(animationSpec = tween(70)) +
-                                scaleOut(targetScale = 0.85f, animationSpec = tween(70))
+                                fadeOut(animationSpec = motion.fastEffectsSpec()) +
+                                scaleOut(targetScale = 0.85f, animationSpec = motion.fastSpatialSpec())
                             )
                             .using(
                                 SizeTransform(clip = false) { _, _ ->
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioLowBouncy,
-                                        stiffness = Spring.StiffnessMediumLow
-                                    )
+                                    motion.fastSpatialSpec()
                                 }
                             )
                     },

@@ -2,7 +2,6 @@ package com.smokingtracker.ui.appearance
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -55,6 +54,7 @@ fun FontSelectionSection(
 ) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
+    val motion = MaterialTheme.motionScheme
 
     var lastGsFlexPreset by remember {
         mutableStateOf(
@@ -116,7 +116,7 @@ fun FontSelectionSection(
 
                 AnimatedContent(
                     targetState = useCustomVariableFont,
-                    transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(200)) },
+                    transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()) },
                     label = "customFontContent"
                 ) { isCustom ->
                     if (!isCustom) {

@@ -1,8 +1,6 @@
 package com.smokingtracker.ui.appearance
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -76,7 +74,7 @@ fun AppIconSelector(
 
                     val scale by animateFloatAsState(
                         targetValue = if (isSelected) 1.1f else 1.0f,
-                        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow),
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                         label = "icon_scale_${option.preset.name}"
                     )
 
