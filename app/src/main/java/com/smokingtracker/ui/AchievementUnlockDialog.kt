@@ -35,15 +35,13 @@ fun AchievementUnlockDialog(
     }
 
     val animatedScale = remember(achievement.id) { Animatable(0.3f) }
+    val motion = MaterialTheme.motionScheme
 
     LaunchedEffect(achievement.id) {
         animatedScale.snapTo(0.3f)
         animatedScale.animateTo(
             targetValue = 1.0f,
-            animationSpec = spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessLow
-            )
+            animationSpec = motion.defaultSpatialSpec()
         )
     }
 

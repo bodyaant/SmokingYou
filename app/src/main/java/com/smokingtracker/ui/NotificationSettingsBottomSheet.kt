@@ -8,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -58,6 +57,7 @@ fun NotificationSettingsBottomSheet(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val motion = MaterialTheme.motionScheme
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -125,8 +125,8 @@ fun NotificationSettingsBottomSheet(
 
             AnimatedVisibility(
                 visible = enabled,
-                enter = expandVertically(animationSpec = tween(220)) + fadeIn(animationSpec = tween(200)),
-                exit = shrinkVertically(animationSpec = tween(200)) + fadeOut(animationSpec = tween(150))
+                enter = expandVertically(animationSpec = motion.defaultSpatialSpec()) + fadeIn(animationSpec = motion.defaultEffectsSpec()),
+                exit = shrinkVertically(animationSpec = motion.fastSpatialSpec()) + fadeOut(animationSpec = motion.fastEffectsSpec())
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -170,17 +170,17 @@ fun NotificationSettingsBottomSheet(
                                 val isSelected = lowPriority == isLow
                                 val animatedWeight by animateFloatAsState(
                                     targetValue = if (isSelected) 1.12f else 1.0f,
-                                    animationSpec = tween(200),
+                                    animationSpec = motion.fastSpatialSpec(),
                                     label = "priority_weight_$index"
                                 )
                                 val startR by animateDpAsState(
                                     targetValue = if (isSelected || index == 0) 18.dp else 8.dp,
-                                    animationSpec = tween(200),
+                                    animationSpec = motion.fastSpatialSpec(),
                                     label = "priority_startR_$index"
                                 )
                                 val endR by animateDpAsState(
                                     targetValue = if (isSelected || index == priorityOptions.size - 1) 18.dp else 8.dp,
-                                    animationSpec = tween(200),
+                                    animationSpec = motion.fastSpatialSpec(),
                                     label = "priority_endR_$index"
                                 )
 

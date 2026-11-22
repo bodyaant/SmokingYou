@@ -2,9 +2,7 @@ package com.smokingtracker.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -92,10 +90,7 @@ fun BottomNavigationBar(
                 icon = {
                     val extraHeight by animateDpAsState(
                         targetValue = if (selected) 12.dp else 0.dp,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessLow
-                        ),
+                        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                         label = "indicatorHeight"
                     )
                     Box(
@@ -114,10 +109,7 @@ fun BottomNavigationBar(
                         visible = selected,
                         enter = fadeIn() + slideInHorizontally(
                             initialOffsetX = { -15 },
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                stiffness = Spring.StiffnessLow
-                            )
+                            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()
                         ) + expandHorizontally(
                             expandFrom = Alignment.Start,
                             clip = false

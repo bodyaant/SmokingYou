@@ -1,11 +1,8 @@
 package com.smokingtracker.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -136,27 +133,18 @@ fun WidgetSettingsBottomSheet(
 
                     val animatedWeight by animateFloatAsState(
                         targetValue = if (isSelected) 1.25f else 1.0f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessLow
-                        ),
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                         label = "widget_tab_weight_$index"
                     )
 
                     val startR by animateDpAsState(
                         targetValue = if (isSelected || index == 0) 24.dp else 8.dp,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessLow
-                        ),
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                         label = "widget_tab_startR_$index"
                     )
                     val endR by animateDpAsState(
                         targetValue = if (isSelected || index == widgetOptions.size - 1) 24.dp else 8.dp,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessLow
-                        ),
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                         label = "widget_tab_endR_$index"
                     )
 
@@ -166,7 +154,7 @@ fun WidgetSettingsBottomSheet(
                         } else {
                             MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
                         },
-                        animationSpec = tween(220),
+                        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                         label = "widget_tab_container_$index"
                     )
                     val contentColor by animateColorAsState(
@@ -175,16 +163,13 @@ fun WidgetSettingsBottomSheet(
                         } else {
                             MaterialTheme.colorScheme.onSecondaryContainer
                         },
-                        animationSpec = tween(220),
+                        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                         label = "widget_tab_content_$index"
                     )
 
                     val iconScale by animateFloatAsState(
                         targetValue = if (isSelected) 1.15f else 1.0f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMediumLow
-                        ),
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                         label = "widget_tab_icon_scale_$index"
                     )
 

@@ -56,6 +56,7 @@ private val features = listOf(
 fun RegistrationScreenContent(onRegister: () -> Unit) {
     val cookie12 = MaterialShapes.Cookie12Sided.toShape()
 
+    // custom: infinite background animation, no system pattern
     val infiniteTransition = rememberInfiniteTransition(label = "background_rotation")
     val rotation by infiniteTransition.animateFloat(
         initialValue = 0f,

@@ -2,9 +2,6 @@ package com.smokingtracker.ui
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,6 +32,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -161,16 +159,17 @@ fun MainApp(viewModel: MainViewModel) {
                 .padding(bottom = 24.dp),
             contentAlignment = Alignment.BottomCenter
         ) {
+            val motion = MaterialTheme.motionScheme
             AnimatedVisibility(
                 visible = showBottomBar,
                 enter = slideInVertically(
                     initialOffsetY = { it },
-                    animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessLow)
-                ) + fadeIn(tween(300)),
+                    animationSpec = motion.defaultSpatialSpec()
+                ) + fadeIn(motion.defaultEffectsSpec()),
                 exit = slideOutVertically(
                     targetOffsetY = { it },
-                    animationSpec = tween(300)
-                ) + fadeOut(tween(300))
+                    animationSpec = motion.fastSpatialSpec()
+                ) + fadeOut(motion.fastEffectsSpec())
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -184,18 +183,18 @@ fun MainApp(viewModel: MainViewModel) {
 
                     AnimatedVisibility(
                         visible = isHomeScreen,
-                        enter = scaleIn(spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow)) +
+                        enter = scaleIn(motion.defaultSpatialSpec()) +
                                 expandHorizontally(
-                                    animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow),
+                                    animationSpec = motion.defaultSpatialSpec(),
                                     clip = false
                                 ) +
-                                fadeIn(tween(150)),
-                        exit = scaleOut(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium)) +
+                                fadeIn(motion.fastEffectsSpec()),
+                        exit = scaleOut(motion.fastSpatialSpec()) +
                                shrinkHorizontally(
-                                    animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+                                    animationSpec = motion.fastSpatialSpec(),
                                     clip = false
                                ) +
-                               fadeOut(tween(150))
+                               fadeOut(motion.fastEffectsSpec())
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Spacer(modifier = Modifier.width(10.dp))
@@ -236,7 +235,8 @@ fun AppNavHost(
         return mainTabs.indexOf(cleanRoute)
     }
 
-    val springSpec = spring<IntOffset>(dampingRatio = 0.85f, stiffness = 400f)
+    val motion = MaterialTheme.motionScheme
+    val springSpec = motion.defaultSpatialSpec<IntOffset>()
 
     NavHost(
         navController = navController,
@@ -252,7 +252,7 @@ fun AppNavHost(
                 slideIntoContainer(
                     towards = AnimatedContentTransitionScope.SlideDirection.Start,
                     animationSpec = springSpec
-                ) + fadeIn(animationSpec = tween(250))
+                ) + fadeIn(animationSpec = motion.defaultEffectsSpec())
             } else if (fromIndex != -1 && toIndex != -1 && fromIndex != toIndex) {
                 val direction = if (toIndex > fromIndex) {
                     AnimatedContentTransitionScope.SlideDirection.Start
@@ -262,9 +262,9 @@ fun AppNavHost(
                 slideIntoContainer(
                     towards = direction,
                     animationSpec = springSpec
-                ) + fadeIn(animationSpec = tween(250))
+                ) + fadeIn(animationSpec = motion.defaultEffectsSpec())
             } else {
-                fadeIn(animationSpec = tween(250)) + scaleIn(initialScale = 0.96f, animationSpec = tween(250))
+                fadeIn(animationSpec = motion.defaultEffectsSpec()) + scaleIn(initialScale = 0.96f, animationSpec = motion.defaultSpatialSpec())
             }
         },
         exitTransition = {
@@ -277,7 +277,7 @@ fun AppNavHost(
                 slideOutOfContainer(
                     towards = AnimatedContentTransitionScope.SlideDirection.Start,
                     animationSpec = springSpec
-                ) + fadeOut(animationSpec = tween(200))
+                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
             } else if (fromIndex != -1 && toIndex != -1 && fromIndex != toIndex) {
                 val direction = if (toIndex > fromIndex) {
                     AnimatedContentTransitionScope.SlideDirection.Start
@@ -287,9 +287,9 @@ fun AppNavHost(
                 slideOutOfContainer(
                     towards = direction,
                     animationSpec = springSpec
-                ) + fadeOut(animationSpec = tween(200))
+                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
             } else {
-                fadeOut(animationSpec = tween(200))
+                fadeOut(animationSpec = motion.fastEffectsSpec())
             }
         },
         popEnterTransition = {
@@ -302,7 +302,7 @@ fun AppNavHost(
                 slideIntoContainer(
                     towards = AnimatedContentTransitionScope.SlideDirection.End,
                     animationSpec = springSpec
-                ) + fadeIn(animationSpec = tween(250))
+                ) + fadeIn(animationSpec = motion.defaultEffectsSpec())
             } else if (fromIndex != -1 && toIndex != -1 && fromIndex != toIndex) {
                 val direction = if (toIndex > fromIndex) {
                     AnimatedContentTransitionScope.SlideDirection.Start
@@ -312,9 +312,9 @@ fun AppNavHost(
                 slideIntoContainer(
                     towards = direction,
                     animationSpec = springSpec
-                ) + fadeIn(animationSpec = tween(250))
+                ) + fadeIn(animationSpec = motion.defaultEffectsSpec())
             } else {
-                fadeIn(animationSpec = tween(250)) + scaleIn(initialScale = 0.96f, animationSpec = tween(250))
+                fadeIn(animationSpec = motion.defaultEffectsSpec()) + scaleIn(initialScale = 0.96f, animationSpec = motion.defaultSpatialSpec())
             }
         },
         popExitTransition = {
@@ -327,7 +327,7 @@ fun AppNavHost(
                 slideOutOfContainer(
                     towards = AnimatedContentTransitionScope.SlideDirection.End,
                     animationSpec = springSpec
-                ) + fadeOut(animationSpec = tween(200))
+                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
             } else if (fromIndex != -1 && toIndex != -1 && fromIndex != toIndex) {
                 val direction = if (toIndex > fromIndex) {
                     AnimatedContentTransitionScope.SlideDirection.Start
@@ -337,9 +337,9 @@ fun AppNavHost(
                 slideOutOfContainer(
                     towards = direction,
                     animationSpec = springSpec
-                ) + fadeOut(animationSpec = tween(200))
+                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
             } else {
-                fadeOut(animationSpec = tween(200))
+                fadeOut(animationSpec = motion.fastEffectsSpec())
             }
         }
     ) {
