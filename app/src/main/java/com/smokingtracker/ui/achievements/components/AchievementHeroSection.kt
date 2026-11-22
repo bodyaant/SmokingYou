@@ -1,8 +1,6 @@
 package com.smokingtracker.ui.achievements.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,11 +40,12 @@ fun AchievementHeroSection(
     val progressFraction = if (totalCount > 0) (unlockedCount.toFloat() / totalCount).coerceIn(0f, 1f) else 0f
     val percentage = (progressFraction * 100).toInt()
     val animProgress = remember { Animatable(0f) }
+    val motion = MaterialTheme.motionScheme
 
     LaunchedEffect(progressFraction) {
         animProgress.animateTo(
             targetValue = progressFraction,
-            animationSpec = tween(1000, easing = FastOutSlowInEasing)
+            animationSpec = motion.slowSpatialSpec()
         )
     }
 
@@ -70,7 +69,7 @@ fun AchievementHeroSection(
                     modifier = Modifier.pulse(from = 0.94f, to = 1.05f, durationMs = 1500)
                 ) {
                     CircularProgressIndicator(
-                        progress = { animProgress.value },
+                        progress = { animProgress.value.coerceIn(0f, 1f) },
                         modifier = Modifier.size(76.dp),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
@@ -119,7 +118,7 @@ fun AchievementHeroSection(
                 )
 
                 LinearWavyProgressIndicator(
-                    progress = { animProgress.value },
+                    progress = { animProgress.value.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),

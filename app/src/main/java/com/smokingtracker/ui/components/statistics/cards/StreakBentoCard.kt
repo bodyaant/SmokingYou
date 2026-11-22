@@ -1,8 +1,6 @@
 package com.smokingtracker.ui.components.statistics.cards
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -77,7 +75,7 @@ fun StreakBentoCard(
 
     val animatedProgress by animateFloatAsState(
         targetValue = tierProgress,
-        animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+        animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
         label = "streakProgress"
     )
 
@@ -109,7 +107,7 @@ fun StreakBentoCard(
                     style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                 )
 
-                val sweepAngle = animatedProgress * 360f
+                val sweepAngle = animatedProgress.coerceIn(0f, 1f) * 360f
                 if (sweepAngle > 0f) {
                     drawArc(
                         color = primaryColor,

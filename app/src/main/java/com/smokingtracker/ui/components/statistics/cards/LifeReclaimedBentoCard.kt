@@ -73,6 +73,7 @@ fun LifeReclaimedBentoCard(
         formatMinutesShort(lifeMinutes, context)
     }
 
+    // custom: infinite heart pulse / EKG
     val infiniteTransition = rememberInfiniteTransition(label = "ekgTransition")
     val heartScaleState = infiniteTransition.animateFloat(
         initialValue = 1f,

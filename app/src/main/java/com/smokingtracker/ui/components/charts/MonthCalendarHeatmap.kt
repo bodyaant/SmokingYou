@@ -1,12 +1,9 @@
 package com.smokingtracker.ui.components.charts
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -209,42 +206,34 @@ private fun CalendarDayCell(
     val interactionSource = remember { MutableInteractionSource() }
     val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.90f)
 
+    val motion = MaterialTheme.motionScheme
     val cornerPercent by animateIntAsState(
         targetValue = if (isSelected) 50 else 24,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
+        animationSpec = motion.fastSpatialSpec(),
         label = "calendarCornerPercent"
     )
 
     val scale by animateFloatAsState(
         targetValue = if (isSelected) 1.08f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
+        animationSpec = motion.fastSpatialSpec(),
         label = "calendarCellScale"
     )
 
     val cellColor by animateColorAsState(
         targetValue = targetCellColor,
-        animationSpec = tween(220),
+        animationSpec = motion.fastEffectsSpec(),
         label = "calendarCellColor"
     )
 
     val borderWidth by animateDpAsState(
         targetValue = if (isSelected) 2.dp else if (isToday) 1.2.dp else 0.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = motion.fastSpatialSpec(),
         label = "calendarBorderWidth"
     )
 
     val borderColor by animateColorAsState(
         targetValue = if (isSelected) primaryColor else if (isToday) primaryColor.copy(alpha = 0.6f) else Color.Transparent,
-        animationSpec = tween(200),
+        animationSpec = motion.fastEffectsSpec(),
         label = "calendarBorderColor"
     )
 

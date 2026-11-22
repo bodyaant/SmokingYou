@@ -95,6 +95,7 @@ fun PillBarChart(
     val rawMax = (dataPoints.maxOrNull() ?: 0).coerceAtLeast(if (isLimitApplicable) dailyLimit else 1)
     val maxY = (rawMax * 1.25f).coerceAtLeast(4f)
 
+    // custom: chart bar growth / limit line
     val barAnimations = remember(dataPoints) {
         dataPoints.map { Animatable(0.04f) }
     }

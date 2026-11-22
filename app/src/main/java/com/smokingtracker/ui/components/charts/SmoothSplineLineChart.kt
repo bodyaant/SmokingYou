@@ -93,6 +93,7 @@ fun SmoothSplineLineChart(
     val stepValue = ceil(maxY / gridLevels).toInt().coerceAtLeast(1)
     val maxGridValue = stepValue * gridLevels
 
+    // custom: chart line draw-in
     val lineAnimProgress = remember(dataPoints) { Animatable(0f) }
     LaunchedEffect(dataPoints) {
         lineAnimProgress.snapTo(0f)

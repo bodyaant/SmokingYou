@@ -3,13 +3,10 @@ package com.smokingtracker.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -223,6 +220,7 @@ fun Modifier.entrance(
 ): Modifier {
     if (alreadyAppeared) return this
 
+    val motion = MaterialTheme.motionScheme
     val alphaAnim = remember { Animatable(0f) }
     val offsetAnim = remember { Animatable(32f) }
     val scaleAnim = remember { Animatable(0.95f) }
@@ -239,17 +237,17 @@ fun Modifier.entrance(
         if (actualDelay > 0L) {
             delay(actualDelay)
         }
-        launch { alphaAnim.animateTo(1f, tween(220, easing = LinearOutSlowInEasing)) }
+        launch { alphaAnim.animateTo(1f, motion.defaultEffectsSpec()) }
         launch {
             offsetAnim.animateTo(
                 0f,
-                spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium)
+                motion.defaultSpatialSpec()
             )
         }
         launch {
             scaleAnim.animateTo(
                 1f,
-                spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+                motion.defaultSpatialSpec()
             )
             onAppeared()
         }
@@ -265,6 +263,7 @@ fun Modifier.entrance(
 
 @Composable
 fun Modifier.pulse(from: Float = 0.96f, to: Float = 1.05f, durationMs: Int = 1400): Modifier {
+    // custom: infinite pulse
     val transition = rememberInfiniteTransition(label = "pulse")
     val scale by transition.animateFloat(
         initialValue = from,
@@ -319,6 +318,7 @@ fun ConfettiBurst(
             )
         }
         progress.snapTo(0f)
+        // custom: confetti particle timeline
         progress.animateTo(1f, tween(durationMillis = 2200, easing = LinearEasing))
     }
 

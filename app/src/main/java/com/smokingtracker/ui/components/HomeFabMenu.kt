@@ -97,6 +97,7 @@ fun BoxScope.HomeFabMenuOverlay(
         val context = LocalContext.current
         val haptic = LocalHapticFeedback.current
 
+        // custom: FAB menu expand/squish/icon morph has no system pattern
         AnimatedVisibility(
             visible = isExpanded,
             enter = fadeIn(tween(150)) + scaleIn(
@@ -166,6 +167,7 @@ fun HomeFabButton(
     val squishProgress = remember { Animatable(1f) }
     var squishJob by remember { mutableStateOf<Job?>(null) }
 
+    // custom: FAB menu expand/squish/icon morph has no system pattern
     val triggerSquish: () -> Unit = {
         squishJob?.cancel()
         squishJob = scope.launch {
@@ -210,6 +212,7 @@ fun HomeFabButton(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
+            // custom: FAB menu expand/squish/icon morph has no system pattern
             AnimatedContent(
                 targetState = isExpanded,
                 transitionSpec = {

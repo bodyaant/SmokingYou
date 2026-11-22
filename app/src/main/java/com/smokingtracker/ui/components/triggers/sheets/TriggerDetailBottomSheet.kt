@@ -346,6 +346,7 @@ fun TriggerDetailBottomSheet(
                             val isSelected = hour == selectedHour
                             val inSelectedQuadrant = selectedQuadrant == null || hour in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)
 
+                            // custom: chart bar growth
                             val animFraction = remember { Animatable(0.04f) }
                             LaunchedEffect(count, maxHourlyCount) {
                                 val target = if (count == 0) 0.04f else (count.toFloat() / maxHourlyCount).coerceIn(0.08f, 1.0f)

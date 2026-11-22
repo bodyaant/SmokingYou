@@ -1,8 +1,6 @@
 package com.smokingtracker.ui.components.statistics.cards
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.text.TextAutoSize
@@ -82,11 +80,11 @@ fun MoneySavedBentoCard(
 
     val animatedFill by animateFloatAsState(
         targetValue = targetProgress,
-        animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+        animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
         label = "fillProgress"
     )
 
-    val goalPercent = (animatedFill * 100).toInt()
+    val goalPercent = (animatedFill.coerceIn(0f, 1f) * 100).toInt()
     val formattedSaved = remember(moneySaved, currencySymbol) {
         "${String.format(Locale.getDefault(), "%.2f", moneySaved)} $currencySymbol"
     }
@@ -224,7 +222,7 @@ fun MoneySavedBentoCard(
                     verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     LinearWavyProgressIndicator(
-                        progress = { animatedFill },
+                        progress = { animatedFill.coerceIn(0f, 1f) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp),
