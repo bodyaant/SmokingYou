@@ -16,13 +16,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,22 +39,6 @@ tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
-}
-
-@Composable
-fun containerShape(expressive: Shape): Shape = expressive
-
-@Composable
-fun containerGroupGap(): Dp = 4.dp
-
-@Composable
-fun containerPadding(
-    expressiveHorizontal: Dp,
-    expressiveVertical: Dp,
-    standardHorizontal: Dp = 16.dp,
-    standardVertical: Dp = 12.dp
-): PaddingValues {
-    return PaddingValues(horizontal = expressiveHorizontal, vertical = expressiveVertical)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

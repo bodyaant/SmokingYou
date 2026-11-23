@@ -72,7 +72,6 @@ import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.util.Calendar
 
@@ -189,7 +188,7 @@ fun TriggerDetailBottomSheet(
             }
 
             Surface(
-                shape = containerShape(RoundedCornerShape(18.dp)),
+                shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -264,7 +263,7 @@ fun TriggerDetailBottomSheet(
                                     selectedHour = null
                                 }
                             },
-                        shape = containerShape(RoundedCornerShape(16.dp)),
+                        shape = MaterialTheme.shapes.large,
                         color = if (isSelected) chartPalette.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
                     ) {
                         Column(
@@ -434,7 +433,7 @@ fun TriggerDetailBottomSheet(
             }
 
             Surface(
-                shape = containerShape(RoundedCornerShape(18.dp)),
+                shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {

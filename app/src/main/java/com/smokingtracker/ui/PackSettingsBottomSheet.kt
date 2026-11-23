@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
 import java.util.Locale
 
 private data class CurrencyInfo(val code: String, val symbol: String)
@@ -178,7 +177,7 @@ fun PackSettingsBottomSheet(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = containerShape(RoundedCornerShape(20.dp)),
+                shape = MaterialTheme.shapes.largeIncreased,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 )
@@ -317,7 +316,7 @@ fun PackSettingsBottomSheet(
                                     selected = isSelected
                                     role = Role.RadioButton
                                 },
-                            shape = containerShape(RoundedCornerShape(12.dp)),
+                            shape = MaterialTheme.shapes.medium,
                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                             contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                         ) {
@@ -344,7 +343,7 @@ fun PackSettingsBottomSheet(
                                 selected = isCustomSize
                                 role = Role.RadioButton
                             },
-                        shape = containerShape(RoundedCornerShape(12.dp)),
+                        shape = MaterialTheme.shapes.medium,
                         color = if (isCustomSize) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                         contentColor = if (isCustomSize) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
@@ -417,7 +416,7 @@ fun PackSettingsBottomSheet(
                                     selected = isSelected
                                     role = Role.RadioButton
                                 },
-                            shape = containerShape(RoundedCornerShape(12.dp)),
+                            shape = MaterialTheme.shapes.medium,
                             color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                             contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                         ) {

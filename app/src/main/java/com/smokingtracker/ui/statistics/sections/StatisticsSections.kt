@@ -88,261 +88,256 @@ fun BaselineStatisticsCard(
     vibrationEnabled: Boolean,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = MaterialTheme.shapes.extraLarge,
-        modifier = modifier.fillMaxWidth()
+    // Section on the screen background, tiles are the only containers (no card-in-card).
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
-        Column(
-            modifier = Modifier.padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = Spacing.xs),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+            ) {
+                ContainerIcon(
+                    icon = Icons.Filled.AutoGraph,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    backdropColor = MaterialTheme.colorScheme.primaryContainer,
+                    size = 38.dp
+                )
+                Text(
+                    text = stringResource(R.string.baseline_stats_card_title),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            IconButton(onClick = onOpenBaselineSheet) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.baseline_edit)
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = Spacing.md, vertical = Spacing.md)
+                ) {
+                    Text(
+                        text = stringResource(R.string.baseline_stats_was_label),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(Spacing.xs))
+                    Text(
+                        text = stringResource(R.string.history_cigs_count_format, baselineAnalytics.baselineDailyAvg.toString()),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            Surface(
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = Spacing.md, vertical = Spacing.md)
+                ) {
+                    Text(
+                        text = stringResource(R.string.baseline_stats_now_label),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = if (baselineAnalytics.reductionPercentage > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(Spacing.xs))
+                    Text(
+                        text = stringResource(R.string.baseline_stats_pcs_day, baselineAnalytics.currentAvg7Days),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        color = if (baselineAnalytics.reductionPercentage > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+
+        Surface(
+            shape = CircleShape,
+            color = if (baselineAnalytics.reductionPercentage > 0) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                if (baselineAnalytics.reductionPercentage > 0) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.TrendingDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Spacer(modifier = Modifier.width(Spacing.xs))
+                    Text(
+                        text = stringResource(R.string.baseline_stats_reduction_badge, baselineAnalytics.reductionPercentage),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.baseline_stats_no_reduction_badge),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        if (baselineAnalytics.totalAvoidedCigarettes > 0) {
+            Surface(
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
+                    modifier = Modifier.padding(Spacing.lg),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     ContainerIcon(
-                        icon = Icons.Filled.AutoGraph,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        backdropColor = MaterialTheme.colorScheme.primaryContainer,
-                        size = 38.dp
+                        icon = Icons.Filled.Paid,
+                        tint = MaterialTheme.colorScheme.primary,
+                        backdropColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                        size = 40.dp
                     )
-                    Text(
-                        text = stringResource(R.string.baseline_stats_card_title),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                IconButton(onClick = onOpenBaselineSheet) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = stringResource(R.string.baseline_edit)
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-            ) {
-                Surface(
-                    shape = MaterialTheme.shapes.largeIncreased,
-                    color = MaterialTheme.colorScheme.subContainer,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = Spacing.md, vertical = Spacing.md)
-                    ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.baseline_stats_was_label),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(R.string.baseline_stats_avoided_title),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary
                         )
-                        Spacer(modifier = Modifier.height(Spacing.xs))
+                        Spacer(modifier = Modifier.height(Spacing.xxs))
+                        val locale = LocalLocale.current.platformLocale
                         Text(
-                            text = stringResource(R.string.history_cigs_count_format, baselineAnalytics.baselineDailyAvg.toString()),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                            text = stringResource(
+                                R.string.baseline_stats_avoided_desc,
+                                baselineAnalytics.totalAvoidedCigarettes,
+                                String.format(locale, "%,.0f %s", baselineAnalytics.totalAvoidedMoney, currencySymbol)
+                            ),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
-
-                Surface(
-                    shape = MaterialTheme.shapes.largeIncreased,
-                    color = MaterialTheme.colorScheme.subContainer,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = Spacing.md, vertical = Spacing.md)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.baseline_stats_now_label),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = if (baselineAnalytics.reductionPercentage > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(Spacing.xs))
-                        Text(
-                            text = stringResource(R.string.baseline_stats_pcs_day, baselineAnalytics.currentAvg7Days),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                            color = if (baselineAnalytics.reductionPercentage > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
             }
+        }
 
-            Surface(
-                shape = CircleShape,
-                color = if (baselineAnalytics.reductionPercentage > 0) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHighest
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
+        val riskColor = when (baselineAnalytics.riskLevel) {
+            StatisticsManager.PackYearsRiskLevel.LOW -> MaterialTheme.colorScheme.primary
+            StatisticsManager.PackYearsRiskLevel.MODERATE -> MaterialTheme.colorScheme.tertiary
+            StatisticsManager.PackYearsRiskLevel.HIGH -> MaterialTheme.colorScheme.error
+        }
+        val riskText = when (baselineAnalytics.riskLevel) {
+            StatisticsManager.PackYearsRiskLevel.LOW -> stringResource(R.string.baseline_risk_low)
+            StatisticsManager.PackYearsRiskLevel.MODERATE -> stringResource(R.string.baseline_risk_moderate)
+            StatisticsManager.PackYearsRiskLevel.HIGH -> stringResource(R.string.baseline_risk_high)
+        }
+
+        val packYearsInteractionSource = remember { MutableInteractionSource() }
+        val packYearsBouncy = rememberBouncyPress(interactionSource = packYearsInteractionSource, targetScale = 0.97f)
+        val context = LocalContext.current
+        val haptic = LocalHapticFeedback.current
+
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .bouncyPress(packYearsBouncy)
+                .clickable(interactionSource = packYearsInteractionSource, indication = null) {
+                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                    onOpenPackYearsSheet()
+                }
+        ) {
+            Column(modifier = Modifier.padding(Spacing.lg)) {
                 Row(
-                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    if (baselineAnalytics.reductionPercentage > 0) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.TrendingDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Text(
-                            text = stringResource(R.string.baseline_stats_reduction_badge, baselineAnalytics.reductionPercentage),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(R.string.baseline_stats_no_reduction_badge),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            if (baselineAnalytics.totalAvoidedCigarettes > 0) {
-                Surface(
-                    shape = MaterialTheme.shapes.largeIncreased,
-                    color = MaterialTheme.colorScheme.subContainer,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
-                        modifier = Modifier.padding(Spacing.lg),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        modifier = Modifier.weight(1f)
                     ) {
                         ContainerIcon(
-                            icon = Icons.Filled.Paid,
-                            tint = MaterialTheme.colorScheme.primary,
-                            backdropColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                            size = 40.dp
+                            icon = Icons.Filled.MedicalServices,
+                            tint = riskColor,
+                            backdropColor = riskColor.copy(alpha = 0.15f),
+                            size = 36.dp
                         )
-                        Column(modifier = Modifier.weight(1f)) {
+                        val locale = LocalLocale.current.platformLocale
+                        Column {
                             Text(
-                                text = stringResource(R.string.baseline_stats_avoided_title),
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.height(Spacing.xxs))
-                            val locale = LocalLocale.current.platformLocale
-                            Text(
-                                text = stringResource(
-                                    R.string.baseline_stats_avoided_desc,
-                                    baselineAnalytics.totalAvoidedCigarettes,
-                                    String.format(locale, "%,.0f %s", baselineAnalytics.totalAvoidedMoney, currencySymbol)
-                                ),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                text = stringResource(R.string.baseline_pack_years_title),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                        }
-                    }
-                }
-            }
-
-            val riskColor = when (baselineAnalytics.riskLevel) {
-                StatisticsManager.PackYearsRiskLevel.LOW -> MaterialTheme.colorScheme.primary
-                StatisticsManager.PackYearsRiskLevel.MODERATE -> MaterialTheme.colorScheme.tertiary
-                StatisticsManager.PackYearsRiskLevel.HIGH -> MaterialTheme.colorScheme.error
-            }
-            val riskText = when (baselineAnalytics.riskLevel) {
-                StatisticsManager.PackYearsRiskLevel.LOW -> stringResource(R.string.baseline_risk_low)
-                StatisticsManager.PackYearsRiskLevel.MODERATE -> stringResource(R.string.baseline_risk_moderate)
-                StatisticsManager.PackYearsRiskLevel.HIGH -> stringResource(R.string.baseline_risk_high)
-            }
-
-            val packYearsInteractionSource = remember { MutableInteractionSource() }
-            val packYearsBouncy = rememberBouncyPress(interactionSource = packYearsInteractionSource, targetScale = 0.97f)
-            val context = LocalContext.current
-            val haptic = LocalHapticFeedback.current
-
-            Surface(
-                shape = MaterialTheme.shapes.largeIncreased,
-                color = MaterialTheme.colorScheme.subContainer,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .bouncyPress(packYearsBouncy)
-                    .clickable(interactionSource = packYearsInteractionSource, indication = null) {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onOpenPackYearsSheet()
-                    }
-            ) {
-                Column(modifier = Modifier.padding(Spacing.lg)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            ContainerIcon(
-                                icon = Icons.Filled.MedicalServices,
-                                tint = riskColor,
-                                backdropColor = riskColor.copy(alpha = 0.15f),
-                                size = 36.dp
+                            Text(
+                                text = "${String.format(locale, "%.1f", baselineAnalytics.packYears)} • $riskText",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = riskColor
                             )
-                            val locale = LocalLocale.current.platformLocale
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.baseline_pack_years_title),
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "${String.format(locale, "%.1f", baselineAnalytics.packYears)} • $riskText",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = riskColor
-                                )
-                            }
                         }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.size(20.dp)
-                        )
                     }
-
-                    Spacer(modifier = Modifier.height(Spacing.md))
-
-                    val locale = LocalLocale.current.platformLocale
-                    Text(
-                        text = stringResource(
-                            R.string.baseline_stats_past_summary,
-                            stringResource(R.string.baseline_years_format, baselineAnalytics.totalYearsInt),
-                            String.format(locale, "%,d", baselineAnalytics.pastCigarettes),
-                            String.format(locale, "%,.0f %s", baselineAnalytics.pastMoneySpent, currencySymbol)
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
+
+                Spacer(modifier = Modifier.height(Spacing.md))
+
+                val locale = LocalLocale.current.platformLocale
+                Text(
+                    text = stringResource(
+                        R.string.baseline_stats_past_summary,
+                        stringResource(R.string.baseline_years_format, baselineAnalytics.totalYearsInt),
+                        String.format(locale, "%,d", baselineAnalytics.pastCigarettes),
+                        String.format(locale, "%,.0f %s", baselineAnalytics.pastMoneySpent, currencySymbol)
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

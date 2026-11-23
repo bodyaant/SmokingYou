@@ -47,7 +47,6 @@ import com.smokingtracker.ui.components.triggers.calculateQuadrantDominantTrigge
 import com.smokingtracker.ui.components.triggers.getTriggerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import com.smokingtracker.ui.theme.subContainer
 
@@ -72,7 +71,7 @@ fun TriggerTimeDistributionCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = containerShape(RoundedCornerShape(28.dp)),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(
@@ -125,7 +124,7 @@ fun TriggerTimeDistributionCard(
                                     onTriggerSelected(dominant.triggerKey)
                                 }
                             },
-                        shape = containerShape(RoundedCornerShape(18.dp)),
+                        shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.subContainer
                     ) {
                         Column(

@@ -26,7 +26,6 @@ import kotlinx.coroutines.delay
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -194,23 +193,15 @@ fun MindfulPauseContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
-            ),
-            shape = containerShape(RoundedCornerShape(16.dp)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = stringResource(motivationalTips[tipIndex]),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            )
-        }
+        Text(
+            text = stringResource(motivationalTips[tipIndex]),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
 

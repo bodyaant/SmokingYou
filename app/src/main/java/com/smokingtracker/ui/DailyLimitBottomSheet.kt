@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,8 +30,9 @@ import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.TaperingCalculator
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
+import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -186,18 +186,12 @@ fun DailyLimitBottomSheet(
                             enter = expandVertically() + fadeIn(),
                             exit = shrinkVertically() + fadeOut()
                         ) {
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = ListItemDefaults.SegmentedGap),
-                                shape = containerShape(RoundedCornerShape(20.dp)),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                            ) {
-                                Column(
+                            // No wrapping card: the sheet is the container, preview blocks sit one level deep.
+                            Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                                        .padding(top = Spacing.lg),
+                                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
                                 ) {
                                     TaperingIntervalSelector(
                                         taperingInterval = taperingInterval,
@@ -217,33 +211,10 @@ fun DailyLimitBottomSheet(
 
                                     TaperingChartPreview(plan = taperingPlan)
                                 }
-                            }
                         }
                     }
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = containerShape(RoundedCornerShape(16.dp)),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Info,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.daily_limit_info_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                    SheetHint(stringResource(R.string.daily_limit_info_hint))
                 }
             }
 

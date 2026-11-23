@@ -54,7 +54,6 @@ import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.components.ConfettiBurst
 import com.smokingtracker.ui.components.pulse
-import com.smokingtracker.ui.theme.containerShape
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -187,7 +186,7 @@ fun AchievementDetailBottomSheet(
                 if (!isUnlocked && !achievement.isSecret) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = containerShape(RoundedCornerShape(20.dp)),
+                        shape = MaterialTheme.shapes.largeIncreased,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                     ) {
                         Column(

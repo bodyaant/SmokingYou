@@ -43,8 +43,6 @@ import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerGroupGap
-import com.smokingtracker.ui.theme.containerShape
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -143,7 +141,7 @@ fun TriggerManagementBottomSheet(
             if (customTriggers.isEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = containerShape(RoundedCornerShape(20.dp)),
+                    shape = MaterialTheme.shapes.largeIncreased,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer
                     )
@@ -177,16 +175,16 @@ fun TriggerManagementBottomSheet(
                     }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(containerGroupGap())) {
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                     customTriggers.forEachIndexed { index, name ->
-                        val shape = containerShape(
+                        val shape = 
                             when {
                                 customTriggers.size == 1 -> RoundedCornerShape(20.dp)
                                 index == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                                 index == customTriggers.lastIndex -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
                                 else -> RoundedCornerShape(8.dp)
                             }
-                        )
+                        
 
                         Surface(
                             shape = shape,

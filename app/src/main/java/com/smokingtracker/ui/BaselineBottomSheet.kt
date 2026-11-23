@@ -28,7 +28,7 @@ import com.smokingtracker.domain.statistics.SavingsCalculator
 import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
+import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.subContainer
 import java.text.SimpleDateFormat
 import java.util.*
@@ -132,37 +132,13 @@ fun BaselineBottomSheet(
                 }
             }
 
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                ),
-                shape = containerShape(RoundedCornerShape(18.dp)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.baseline_sheet_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+            SheetHint(stringResource(R.string.baseline_sheet_desc))
 
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ),
-                shape = containerShape(RoundedCornerShape(20.dp)),
+                shape = MaterialTheme.shapes.largeIncreased,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -235,7 +211,7 @@ fun BaselineBottomSheet(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ),
-                shape = containerShape(RoundedCornerShape(20.dp)),
+                shape = MaterialTheme.shapes.largeIncreased,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {

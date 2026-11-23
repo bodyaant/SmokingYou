@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.BaselinePreviewData
 import com.smokingtracker.domain.statistics.PackYearsRiskLevel
-import com.smokingtracker.ui.theme.containerShape
 import java.util.Locale
 
 @Composable
@@ -55,7 +54,7 @@ fun BaselineRiskStatsCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
-        shape = containerShape(RoundedCornerShape(20.dp)),
+        shape = MaterialTheme.shapes.largeIncreased,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {

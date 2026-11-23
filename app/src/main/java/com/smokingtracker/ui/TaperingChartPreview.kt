@@ -2,7 +2,6 @@ package com.smokingtracker.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Card
@@ -27,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.TaperingPlan
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.ui.theme.subContainer
 
 @Composable
@@ -44,7 +42,7 @@ fun TaperingChartPreview(
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = containerShape(RoundedCornerShape(14.dp)),
+            shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = surfaceContainerColor)
         ) {
             Row(
@@ -80,7 +78,7 @@ fun TaperingChartPreview(
         if (plan.points.isNotEmpty() && plan.initialLimit > 0) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = containerShape(RoundedCornerShape(14.dp)),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
             ) {
                 Column(

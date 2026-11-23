@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.sp
 import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.TaperingCalculator
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.ui.designsystem.SegmentedSelector
 import kotlin.math.roundToInt
 
@@ -34,7 +33,7 @@ fun DailyLimitCounterCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = containerShape(RoundedCornerShape(24.dp)),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(

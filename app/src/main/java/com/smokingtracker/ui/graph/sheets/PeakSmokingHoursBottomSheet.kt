@@ -62,7 +62,6 @@ import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.ui.theme.rememberBouncyPress
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -123,7 +122,7 @@ fun PeakSmokingHoursBottomSheet(
             }
 
             Surface(
-                shape = containerShape(RoundedCornerShape(16.dp)),
+                shape = MaterialTheme.shapes.large,
                 color = chartPalette.primaryContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -178,7 +177,7 @@ fun PeakSmokingHoursBottomSheet(
                                     selectedHour = null
                                 }
                             },
-                        shape = containerShape(RoundedCornerShape(16.dp)),
+                        shape = MaterialTheme.shapes.large,
                         color = if (isSelected) chartPalette.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                         border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, chartPalette.primary) else null
                     ) {

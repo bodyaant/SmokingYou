@@ -41,7 +41,6 @@ import com.smokingtracker.R
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.designsystem.AppBottomSheet
-import com.smokingtracker.ui.theme.containerShape
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -109,7 +108,7 @@ fun WeeklyComparisonBottomSheet(
             }
 
             Surface(
-                shape = containerShape(RoundedCornerShape(16.dp)),
+                shape = MaterialTheme.shapes.large,
                 color = badgeBg,
                 modifier = Modifier.fillMaxWidth()
             ) {

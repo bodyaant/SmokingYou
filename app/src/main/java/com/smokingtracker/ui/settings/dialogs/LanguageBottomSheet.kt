@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
-import com.smokingtracker.ui.theme.containerGroupGap
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.util.LocaleHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,13 +65,13 @@ fun LanguageBottomSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             languages.forEachIndexed { index, (langCode, langName) ->
-                val shape = containerShape(
+                val shape = 
                     when (index) {
                         0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                         languages.lastIndex -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
                         else -> RoundedCornerShape(8.dp)
                     }
-                )
+                
                 val isSelected = currentLocale == langCode
 
                 Surface(
@@ -105,7 +104,7 @@ fun LanguageBottomSheet(
                 }
 
                 if (index < languages.lastIndex) {
-                    Spacer(modifier = Modifier.height(containerGroupGap()))
+                    Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
                 }
             }
         }

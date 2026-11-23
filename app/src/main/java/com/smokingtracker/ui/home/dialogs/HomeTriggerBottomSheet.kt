@@ -56,7 +56,6 @@ import com.smokingtracker.ui.MindfulPauseContent
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.home.components.getTriggerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.containerShape
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -145,7 +144,7 @@ fun HomeTriggerBottomSheet(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(78.dp),
-                                        shape = containerShape(RoundedCornerShape(20.dp)),
+                                        shape = MaterialTheme.shapes.largeIncreased,
                                         colors = CardDefaults.cardColors(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                             contentColor = MaterialTheme.colorScheme.onSurface
@@ -192,7 +191,7 @@ fun HomeTriggerBottomSheet(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(78.dp),
-                                        shape = containerShape(RoundedCornerShape(20.dp)),
+                                        shape = MaterialTheme.shapes.largeIncreased,
                                         colors = CardDefaults.cardColors(
                                             containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
                                             contentColor = MaterialTheme.colorScheme.primary

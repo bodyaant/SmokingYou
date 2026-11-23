@@ -42,7 +42,6 @@ import com.smokingtracker.ui.components.triggers.models.TriggerTrendType
 import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import com.smokingtracker.ui.theme.subContainer
 
@@ -73,7 +72,7 @@ fun TopTriggerHeroCard(
                 HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                 onClick()
             },
-        shape = containerShape(RoundedCornerShape(28.dp)),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
@@ -187,7 +186,7 @@ fun TopTriggerHeroCard(
             }
 
             Surface(
-                shape = containerShape(RoundedCornerShape(18.dp)),
+                shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.subContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {

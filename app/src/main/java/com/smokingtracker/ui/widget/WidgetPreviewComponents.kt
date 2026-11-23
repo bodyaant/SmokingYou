@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.smokingtracker.R
-import com.smokingtracker.ui.theme.containerShape
 import com.smokingtracker.widget.CookieShapeDrawable
 
 enum class WidgetOption {
@@ -79,7 +78,7 @@ fun WidgetPreviewCard(
     val motion = MaterialTheme.motionScheme
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = containerShape(RoundedCornerShape(24.dp)),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
