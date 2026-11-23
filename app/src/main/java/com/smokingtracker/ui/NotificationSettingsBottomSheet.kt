@@ -6,8 +6,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,12 +24,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.subContainer
@@ -157,64 +155,16 @@ fun NotificationSettingsBottomSheet(
                             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                         )
 
-                        val priorityOptions = listOf(
-                            Triple(true, stringResource(R.string.notification_priority_low), Icons.Filled.NotificationsOff),
-                            Triple(false, stringResource(R.string.notification_priority_default), Icons.Filled.NotificationsActive)
+                        SegmentedSelector(
+                            options = listOf(true, false),
+                            selected = lowPriority,
+                            onSelect = onLowPriorityChange,
+                            label = {
+                                stringResource(if (it) R.string.notification_priority_low else R.string.notification_priority_default)
+                            },
+                            icon = { if (it) Icons.Filled.NotificationsOff else Icons.Filled.NotificationsActive },
+                            vibrationEnabled = vibrationEnabled,
                         )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            priorityOptions.forEachIndexed { index, (isLow, title, icon) ->
-                                val isSelected = lowPriority == isLow
-                                val animatedWeight by animateFloatAsState(
-                                    targetValue = if (isSelected) 1.12f else 1.0f,
-                                    animationSpec = motion.fastSpatialSpec(),
-                                    label = "priority_weight_$index"
-                                )
-                                val startR by animateDpAsState(
-                                    targetValue = if (isSelected || index == 0) 18.dp else 8.dp,
-                                    animationSpec = motion.fastSpatialSpec(),
-                                    label = "priority_startR_$index"
-                                )
-                                val endR by animateDpAsState(
-                                    targetValue = if (isSelected || index == priorityOptions.size - 1) 18.dp else 8.dp,
-                                    animationSpec = motion.fastSpatialSpec(),
-                                    label = "priority_endR_$index"
-                                )
-
-                                Surface(
-                                    onClick = {
-                                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                        onLowPriorityChange(isLow)
-                                    },
-                                    modifier = Modifier
-                                        .weight(animatedWeight)
-                                        .height(46.dp),
-                                    shape = RoundedCornerShape(topStart = startR, bottomStart = startR, topEnd = endR, bottomEnd = endR),
-                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                                    contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                                ) {
-                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.Center,
-                                            modifier = Modifier.padding(horizontal = 6.dp)
-                                        ) {
-                                            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(modifier = Modifier.width(8.dp))
-                                            Text(
-                                                text = title,
-                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
                     }
 
                     Column(

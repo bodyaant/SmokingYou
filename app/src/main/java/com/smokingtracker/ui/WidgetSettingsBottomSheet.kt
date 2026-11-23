@@ -1,14 +1,10 @@
 package com.smokingtracker.ui
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,20 +37,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.containerShape
@@ -119,108 +110,16 @@ fun WidgetSettingsBottomSheet(
                 }
             }
 
-            val widgetOptions = listOf(
-                Triple(WidgetOption.TIMER_3X1, stringResource(R.string.widget_tab_timer), Icons.Default.Timer),
-                Triple(WidgetOption.QUICK_ADD_1X1, stringResource(R.string.widget_tab_quick_add), Icons.Default.TouchApp)
+            SegmentedSelector(
+                options = listOf(WidgetOption.TIMER_3X1, WidgetOption.QUICK_ADD_1X1),
+                selected = selectedOption,
+                onSelect = { selectedOption = it },
+                label = {
+                    stringResource(if (it == WidgetOption.TIMER_3X1) R.string.widget_tab_timer else R.string.widget_tab_quick_add)
+                },
+                icon = { if (it == WidgetOption.TIMER_3X1) Icons.Default.Timer else Icons.Default.TouchApp },
+                vibrationEnabled = vibrationEnabled,
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                widgetOptions.forEachIndexed { index, (option, title, icon) ->
-                    val isSelected = selectedOption == option
-
-                    val animatedWeight by animateFloatAsState(
-                        targetValue = if (isSelected) 1.25f else 1.0f,
-                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                        label = "widget_tab_weight_$index"
-                    )
-
-                    val startR by animateDpAsState(
-                        targetValue = if (isSelected || index == 0) 24.dp else 8.dp,
-                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                        label = "widget_tab_startR_$index"
-                    )
-                    val endR by animateDpAsState(
-                        targetValue = if (isSelected || index == widgetOptions.size - 1) 24.dp else 8.dp,
-                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                        label = "widget_tab_endR_$index"
-                    )
-
-                    val containerColor by animateColorAsState(
-                        targetValue = if (isSelected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
-                        },
-                        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        label = "widget_tab_container_$index"
-                    )
-                    val contentColor by animateColorAsState(
-                        targetValue = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        },
-                        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        label = "widget_tab_content_$index"
-                    )
-
-                    val iconScale by animateFloatAsState(
-                        targetValue = if (isSelected) 1.15f else 1.0f,
-                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                        label = "widget_tab_icon_scale_$index"
-                    )
-
-                    Surface(
-                        onClick = {
-                            if (!isSelected) {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                selectedOption = option
-                            }
-                        },
-                        modifier = Modifier
-                            .weight(animatedWeight)
-                            .height(48.dp)
-                            .semantics {
-                                selected = isSelected
-                                role = Role.Tab
-                            },
-                        shape = RoundedCornerShape(
-                            topStart = startR,
-                            bottomStart = startR,
-                            topEnd = endR,
-                            bottomEnd = endR
-                        ),
-                        color = containerColor,
-                        contentColor = contentColor
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                                modifier = Modifier.padding(horizontal = 8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(18.dp)
-                                        .scale(iconScale)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            }
 
             WidgetPreviewCard(
                 selectedOption = selectedOption,

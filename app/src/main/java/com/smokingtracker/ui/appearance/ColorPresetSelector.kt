@@ -178,7 +178,7 @@ fun ColorPresetSelector(
                 ),
                 modifier = Modifier
                     .height(40.dp)
-                    .widthIn(min = 40.dp)
+                    .widthIn(min = 48.dp)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -249,7 +249,7 @@ fun ColorPresetSelector(
                 ),
                 modifier = Modifier
                     .height(40.dp)
-                    .widthIn(min = 40.dp)
+                    .widthIn(min = 48.dp)
             ) {
                 AnimatedContent(
                     targetState = isChecked,
