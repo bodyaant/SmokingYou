@@ -56,6 +56,8 @@ import com.smokingtracker.R
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.ui.designsystem.AppTimePickerDialog
+import com.smokingtracker.ui.theme.ResistedDark
+import com.smokingtracker.ui.theme.ResistedLight
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 import java.text.SimpleDateFormat
@@ -163,20 +165,22 @@ fun EntryItem(
         else -> Triple(colorScheme.primary, colorScheme.primaryContainer, colorScheme.onPrimaryContainer)
     }
 
+    val resisted = if (isDark) ResistedDark else ResistedLight
+
     val cardBgColor = when {
-        isResisted -> if (isDark) Color(0xFF142416) else Color(0xFFF0F7ED)
+        isResisted -> resisted.surface
         isOverLimit -> colorScheme.errorContainer.copy(alpha = if (isDark) 0.28f else 0.32f).compositeOver(colorScheme.surfaceContainer)
         else -> colorScheme.surfaceContainer
     }
 
     val timePillBg = when {
-        isResisted -> if (isDark) Color(0xFF224426) else Color(0xFFD6ECCF)
+        isResisted -> resisted.container
         isOverLimit -> colorScheme.errorContainer
         else -> accentContainer
     }
 
     val timePillContent = when {
-        isResisted -> if (isDark) Color(0xFFAFE1B3) else Color(0xFF184D20)
+        isResisted -> resisted.onContainer
         isOverLimit -> colorScheme.onErrorContainer
         else -> onAccentContainer
     }
@@ -238,14 +242,14 @@ fun EntryItem(
                 }
 
                 val triggerChipBg = when {
-                    isResisted -> if (isDark) Color(0xFF224426).copy(alpha = 0.6f) else Color(0xFFD6ECCF).copy(alpha = 0.6f)
+                    isResisted -> resisted.container.copy(alpha = 0.6f)
                     isOverLimit -> colorScheme.errorContainer.copy(alpha = if (isDark) 0.35f else 0.45f)
                     trigger != null -> accentContainer.copy(alpha = 0.35f)
                     else -> colorScheme.surfaceVariant.copy(alpha = 0.45f)
                 }
 
                 val triggerChipContent = when {
-                    isResisted -> if (isDark) Color(0xFFAFE1B3) else Color(0xFF1E5E28)
+                    isResisted -> resisted.onContainer
                     isOverLimit -> colorScheme.error
                     trigger != null -> accentColor
                     else -> colorScheme.onSurfaceVariant

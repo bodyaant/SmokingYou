@@ -71,3 +71,35 @@ val md_theme_dark_outlineVariant = Color(0xFF49454F)
 val md_theme_dark_inverseOnSurface = Color(0xFF1C1B1F)
 val md_theme_dark_inverseSurface = Color(0xFFE6E1E5)
 val md_theme_dark_inversePrimary = Color(0xFF6750A4)
+
+// Fixed semantic palettes: M3 has no success/medal roles, and these must not follow dynamic color.
+
+/** "Resisted" (mindful pause) entries and snackbar. */
+data class ResistedPalette(val surface: Color, val container: Color, val onContainer: Color)
+
+val ResistedLight = ResistedPalette(
+    surface = Color(0xFFF0F7ED),
+    container = Color(0xFFD6ECCF),
+    onContainer = Color(0xFF184D20)
+)
+val ResistedDark = ResistedPalette(
+    surface = Color(0xFF142416),
+    container = Color(0xFF224426),
+    onContainer = Color(0xFFAFE1B3)
+)
+
+/** Replaces error in charts when the theme primary is itself red. */
+val ChartWarningLight = Color(0xFFE65100)
+val ChartWarningContainerLight = Color(0xFFFFCC80)
+val ChartOnWarningContainerLight = Color(0xFF431B00)
+val ChartWarningDark = Color(0xFFFF9E40)
+val ChartWarningContainerDark = Color(0xFF5D2800)
+val ChartOnWarningContainerDark = Color(0xFFFFDCC1)
+
+/** Achievement medal gradients, start and end stops per category. */
+val MedalLoginStart = Color(0xFFFF8F00)
+val MedalLoginEnd = Color(0xFFFFB300)
+val MedalNoSmokeStart = Color(0xFF00897B)
+val MedalNoSmokeEnd = Color(0xFF26A69A)
+val MedalSecretStart = Color(0xFF7B1FA2)
+val MedalSecretEnd = Color(0xFF512DA8)

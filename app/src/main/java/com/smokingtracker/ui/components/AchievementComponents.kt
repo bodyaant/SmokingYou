@@ -46,6 +46,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toShape
+import com.smokingtracker.ui.theme.MedalLoginStart
+import com.smokingtracker.ui.theme.MedalLoginEnd
+import com.smokingtracker.ui.theme.MedalNoSmokeStart
+import com.smokingtracker.ui.theme.MedalNoSmokeEnd
+import com.smokingtracker.ui.theme.MedalSecretStart
+import com.smokingtracker.ui.theme.MedalSecretEnd
 import com.smokingtracker.ui.theme.subContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -139,22 +145,22 @@ fun badgeGradient(category: AchievementCategory, isUnlocked: Boolean): Brush {
             when (category) {
                 AchievementCategory.LOGIN -> Brush.linearGradient(
                     listOf(
-                        Color(0xFFFF8F00),
-                        Color(0xFFFFB300),
+                        MedalLoginStart,
+                        MedalLoginEnd,
                         primary
                     )
                 )
                 AchievementCategory.NO_SMOKE -> Brush.linearGradient(
                     listOf(
-                        Color(0xFF00897B),
-                        Color(0xFF26A69A),
+                        MedalNoSmokeStart,
+                        MedalNoSmokeEnd,
                         primary
                     )
                 )
                 AchievementCategory.SECRET -> Brush.linearGradient(
                     listOf(
-                        Color(0xFF7B1FA2),
-                        Color(0xFF512DA8),
+                        MedalSecretStart,
+                        MedalSecretEnd,
                         tertiary
                     )
                 )
@@ -295,6 +301,7 @@ private data class ConfettiParticle(
 fun ConfettiBurst(
     burstKey: Int,
     modifier: Modifier = Modifier,
+    // custom: confetti is decoration, independent of the theme
     colors: List<Color> = listOf(
         Color(0xFFFFC107), Color(0xFFFF5722), Color(0xFF4CAF50),
         Color(0xFF00BCD4), Color(0xFFE91E63), Color(0xFF9C27B0)

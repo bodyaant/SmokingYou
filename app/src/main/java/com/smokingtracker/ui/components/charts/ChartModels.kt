@@ -6,6 +6,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.luminance
+import com.smokingtracker.ui.theme.ChartWarningDark
+import com.smokingtracker.ui.theme.ChartWarningLight
+import com.smokingtracker.ui.theme.ChartWarningContainerDark
+import com.smokingtracker.ui.theme.ChartWarningContainerLight
+import com.smokingtracker.ui.theme.ChartOnWarningContainerDark
+import com.smokingtracker.ui.theme.ChartOnWarningContainerLight
 import com.smokingtracker.ui.theme.subContainer
 
 internal val LimitDashPathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f)
@@ -72,15 +78,15 @@ fun rememberChartColorPalette(): ChartColorPalette {
         val isRedConflict = hueDistance < 42f
 
         val effectiveError = if (isRedConflict) {
-            if (isDark) Color(0xFFFF9E40) else Color(0xFFE65100)
+            if (isDark) ChartWarningDark else ChartWarningLight
         } else error
 
         val effectiveErrorContainer = if (isRedConflict) {
-            if (isDark) Color(0xFF5D2800) else Color(0xFFFFCC80)
+            if (isDark) ChartWarningContainerDark else ChartWarningContainerLight
         } else errorContainer
 
         val effectiveOnErrorContainer = if (isRedConflict) {
-            if (isDark) Color(0xFFFFDCC1) else Color(0xFF431B00)
+            if (isDark) ChartOnWarningContainerDark else ChartOnWarningContainerLight
         } else onErrorContainer
 
         ChartColorPalette(

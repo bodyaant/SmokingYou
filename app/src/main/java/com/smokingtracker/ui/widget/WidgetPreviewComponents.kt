@@ -306,6 +306,7 @@ fun QuickAddWidgetPreview(
         horizontalArrangement = Arrangement.spacedBy(18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // custom: fake launcher icons imitate third-party apps, not theme colors
         MockLauncherIcon(iconTint = Color(0xFF5C6BC0), label = "Phone")
 
         Box(

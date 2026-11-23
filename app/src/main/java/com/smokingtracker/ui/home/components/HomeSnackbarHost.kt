@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.ui.home.models.AppSnackbarVisuals
+import com.smokingtracker.ui.theme.ResistedDark
+import com.smokingtracker.ui.theme.ResistedLight
 import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.Spacing
 
@@ -52,9 +54,9 @@ fun HomeSnackbarHost(
             MaterialTheme.colorScheme.onErrorContainer to MaterialTheme.colorScheme.errorContainer
         } else {
             if (isDark) {
-                Color(0xFFAFE1B3) to Color(0xFF224426)
+                ResistedDark.onContainer to ResistedDark.container
             } else {
-                Color(0xFF184D20) to Color(0xFFD6ECCF)
+                ResistedLight.onContainer to ResistedLight.container
             }
         }
 
