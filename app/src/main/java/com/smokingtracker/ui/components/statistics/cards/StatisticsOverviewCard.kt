@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -171,6 +172,7 @@ fun StatisticsOverviewCard(
                         label = stringResource(R.string.stats_avg_per_day),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     OverviewMetric(
                         value = "$trackingDays",
                         label = pluralStringResource(R.plurals.stats_days_plural, trackingDays, trackingDays),
@@ -189,27 +191,21 @@ private fun OverviewMetric(
     label: String,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    Column(
         modifier = modifier,
-        shape = MaterialTheme.shapes.largeIncreased,
-        color = MaterialTheme.colorScheme.subContainer
+        verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

@@ -125,7 +125,6 @@ fun SettingsSectionHeader(text: String, modifier: Modifier = Modifier, first: Bo
             .padding(
                 top = if (first) Spacing.sm else Spacing.xl,
                 bottom = Spacing.sm,
-                start = Spacing.lg,
             )
             .semantics { heading() },
     )

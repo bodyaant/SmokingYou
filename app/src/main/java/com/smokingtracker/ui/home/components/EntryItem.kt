@@ -255,12 +255,20 @@ fun EntryItem(
                     else -> colorScheme.onSurfaceVariant
                 }
 
+                // Middle slot takes the leftover width; trigger chip shrinks first, interval text and expand button keep their size.
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                ) {
                 if (!isOverLimit || trigger != null) {
                     Surface(
                         shape = MaterialTheme.shapes.medium,
                         color = triggerChipBg,
                         contentColor = triggerChipContent,
-                        modifier = Modifier.widthIn(max = if (isOverLimit) 105.dp else 145.dp)
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .widthIn(max = if (isOverLimit) 105.dp else 145.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -309,7 +317,7 @@ fun EntryItem(
                     }
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
+                }
 
                 if (!isResisted) {
                     if (prevEntryTime != null) {

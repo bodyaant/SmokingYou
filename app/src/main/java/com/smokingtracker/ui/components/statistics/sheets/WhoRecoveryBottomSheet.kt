@@ -13,13 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -71,7 +70,7 @@ fun WhoRecoveryBottomSheet(
             )
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -114,7 +113,7 @@ fun WhoRecoveryBottomSheet(
                     val progress = (timeElapsedMinutes / milestone.targetMinutes).coerceIn(0f, 1f)
 
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.large,
                         color = if (isCompleted) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -139,10 +138,9 @@ fun WhoRecoveryBottomSheet(
                                     }
                                 }
                             } else if (isActive) {
-                                ContainedLoadingIndicator(
+                                LoadingIndicator(
                                     modifier = Modifier.size(28.dp),
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.primary,
                                     polygons = indicatorPolygons
                                 )
                             } else {

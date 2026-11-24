@@ -1,6 +1,5 @@
 package com.smokingtracker.ui.achievements.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -63,26 +61,7 @@ fun AchievementGridTile(
     val secretLockedLabel = stringResource(R.string.ach_status_secret)
     val locale = LocalLocale.current.platformLocale
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val tertiaryColor = MaterialTheme.colorScheme.tertiary
     val tileShape = MaterialTheme.shapes.large
-    val neonGlowBorder = remember(isUnlocked, primaryColor, tertiaryColor, tileShape) {
-        if (isUnlocked) {
-            Modifier.border(
-                width = 1.2.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        primaryColor.copy(alpha = 0.65f),
-                        tertiaryColor.copy(alpha = 0.45f),
-                        primaryColor.copy(alpha = 0.25f)
-                    )
-                ),
-                shape = tileShape
-            )
-        } else {
-            Modifier
-        }
-    }
 
     Surface(
         onClick = {
@@ -98,7 +77,6 @@ fun AchievementGridTile(
         },
         modifier = modifier
             .bouncyPress(bouncyState)
-            .then(neonGlowBorder)
             .fillMaxWidth()
             .heightIn(min = 148.dp)
             .then(

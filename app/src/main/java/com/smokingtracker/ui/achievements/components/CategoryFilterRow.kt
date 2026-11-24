@@ -5,17 +5,22 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import com.smokingtracker.AchievementCategory
 import com.smokingtracker.AchievementData
 import com.smokingtracker.R
 import com.smokingtracker.ui.theme.Spacing
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CategoryFilterRow(
     allAchievements: List<AchievementData>,
@@ -53,11 +58,13 @@ fun CategoryFilterRow(
                 matchingAchievements.count { unlockedAchievements.contains(it.id) }
             }
 
-            FilterChip(
-                selected = isSelected,
-                onClick = { onSelectCategory(category) },
-                label = { Text("$title ($countUnlocked/${matchingAchievements.size})") }
-            )
+            ToggleButton(
+                checked = isSelected,
+                onCheckedChange = { onSelectCategory(category) },
+                modifier = Modifier.semantics { role = Role.RadioButton }
+            ) {
+                Text("$title ($countUnlocked/${matchingAchievements.size})", maxLines = 1)
+            }
         }
     }
 }
