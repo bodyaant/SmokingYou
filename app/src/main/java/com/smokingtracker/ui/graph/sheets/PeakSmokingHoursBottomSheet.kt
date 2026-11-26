@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -294,9 +295,11 @@ fun PeakSmokingHoursBottomSheet(
                                         contentDescription = String.format(locale, "%02d:00–%02d:00: %d", hour, (hour + 1) % 24, count)
                                         selected = isSelected
                                     }
+                                    // no ripple: the bar recolors on selection, which is the feedback
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
+                                        indication = null,
+                                        role = Role.Button
                                     ) {
                                         selectedHour = if (selectedHour == hour) null else hour
                                         HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)

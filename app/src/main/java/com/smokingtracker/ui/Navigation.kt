@@ -60,6 +60,7 @@ import com.smokingtracker.StatisticsViewModel
 import com.smokingtracker.ui.components.HomeFabButton
 import com.smokingtracker.ui.navigation.BottomNavigationBar
 import com.smokingtracker.ui.navigation.GlobalOverlayHost
+import com.smokingtracker.ui.navigation.NavBarDefaults
 import com.smokingtracker.ui.navigation.rememberFabAnchorCoordinates
 import com.smokingtracker.ui.navigation.shouldShowBottomBar
 import com.smokingtracker.ui.navigation.trackFabPosition
@@ -156,7 +157,7 @@ fun MainApp(viewModel: MainViewModel) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(WindowInsets.navigationBars.asPaddingValues())
-                .padding(bottom = 24.dp),
+                .padding(bottom = NavBarDefaults.BottomGap),
             contentAlignment = Alignment.BottomCenter
         ) {
             val motion = MaterialTheme.motionScheme

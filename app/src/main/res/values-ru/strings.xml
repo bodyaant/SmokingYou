@@ -54,6 +54,7 @@
     <string name="day_detail_triggers">Главный триггер</string>
     <string name="day_detail_no_triggers">Нет</string>
     <string name="btn_close">Закрыть</string>
+    <string name="btn_clear">Очистить</string>
     <string name="btn_expand">Развернуть</string>
     <string name="btn_collapse">Свернуть</string>
     <string name="format_hours_minutes">%1$d ч %2$d мин</string>
@@ -91,6 +92,7 @@
     <string name="my_achievements">Мои Достижения</string>
 
     <string name="ach_category_login">Использование приложения</string>
+    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Дни без сигарет</string>
     <string name="ach_category_secret">Секретные достижения</string>
     <string name="ach_secret_hidden_desc">Условия этого достижения засекречены...</string>
@@ -667,4 +669,12 @@
     <string name="support_saved_money_subtitle">Эти деньги не ушли на сигареты. Хотите угостить автора за полезный трекер?</string>
     <string name="support_treat_button">Угостить автора</string>
     <string name="support_payment_boosty_desc">Карты РФ, зарубежные карты, PayPal</string>
+    <string name="ach_secret_title_masked">\???</string>
+    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d сигарета</item>
+        <item quantity="few">%1$s: %2$d сигареты</item>
+        <item quantity="many">%1$s: %2$d сигарет</item>
+        <item quantity="other">%1$s: %2$d сигареты</item>
+    </plurals>
 </resources>

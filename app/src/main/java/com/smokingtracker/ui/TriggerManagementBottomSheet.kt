@@ -4,7 +4,6 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -177,14 +176,7 @@ fun TriggerManagementBottomSheet(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                     customTriggers.forEachIndexed { index, name ->
-                        val shape = 
-                            when {
-                                customTriggers.size == 1 -> RoundedCornerShape(20.dp)
-                                index == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
-                                index == customTriggers.lastIndex -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-                                else -> RoundedCornerShape(8.dp)
-                            }
-                        
+                        val shape = ListItemDefaults.segmentedShapes(index, customTriggers.size).shape
 
                         Surface(
                             shape = shape,
@@ -250,7 +242,6 @@ fun TriggerManagementBottomSheet(
                 onClick = {
                     showAddDialog = true
                 },
-                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)

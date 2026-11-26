@@ -1,7 +1,6 @@
 package com.smokingtracker.ui.graph.triggers
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -382,13 +381,11 @@ fun TriggersTab(
                             }
 
                             Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(itemShape)
-                                    .clickable {
-                                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                        selectedDetailTriggerKey = triggerKey
-                                    },
+                                onClick = {
+                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                    selectedDetailTriggerKey = triggerKey
+                                },
+                                modifier = Modifier.fillMaxWidth(),
                                 shape = itemShape,
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                             ) {

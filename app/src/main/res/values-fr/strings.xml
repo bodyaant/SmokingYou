@@ -54,6 +54,7 @@
     <string name="day_detail_triggers">Déclencheur princ.</string>
     <string name="day_detail_no_triggers">Aucun</string>
     <string name="btn_close">Fermer</string>
+    <string name="btn_clear">Effacer</string>
     <string name="btn_expand">Développer</string>
     <string name="btn_collapse">Réduire</string>
     <string name="format_hours_minutes">%1$d h %2$d min</string>
@@ -91,6 +92,7 @@
     <string name="my_achievements">Mes succès</string>
 
     <string name="ach_category_login">Assiduité d\'utilisation</string>
+    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Jours sans cigarette</string>
     <string name="ach_category_secret">Succès secrets</string>
     <string name="ach_secret_hidden_desc">Les conditions pour ce succès sont secrètes...</string>
@@ -667,4 +669,11 @@
     <string name="reset_data_dialog_title">Réinitialiser toutes les données ?</string>
     <string name="reset_data_dialog_message">Tout l\'historique de tabagisme, les statistiques, les objectifs et les succès seront définitivement supprimés. Vous reviendrez à l\'écran d\'accueil.</string>
     <string name="reset_data_dialog_confirm">Réinitialiser</string>
+    <string name="ach_secret_title_masked">\???</string>
+    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d cigarette</item>
+        <item quantity="many">%1$s: %2$d de cigarettes</item>
+        <item quantity="other">%1$s: %2$d cigarettes</item>
+    </plurals>
 </resources>

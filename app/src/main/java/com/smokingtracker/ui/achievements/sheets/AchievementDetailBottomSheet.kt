@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -113,7 +113,7 @@ fun AchievementDetailBottomSheet(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(100),
+                    shape = CircleShape,
                     color = if (isUnlocked) {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                     } else {
@@ -160,7 +160,7 @@ fun AchievementDetailBottomSheet(
                         DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(unlockDate)
                     }
                     Surface(
-                        shape = RoundedCornerShape(100),
+                        shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
@@ -250,12 +250,11 @@ fun AchievementDetailBottomSheet(
                             onClick = {
                                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, "🏆 $titleText\n$descText\n#SmokingYou")
+                                    putExtra(Intent.EXTRA_TEXT, context.getString(R.string.ach_share_text, titleText, descText))
                                 }
                                 context.startActivity(Intent.createChooser(sendIntent, null))
                             },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(16.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Share,
@@ -272,7 +271,6 @@ fun AchievementDetailBottomSheet(
                         Button(
                             onClick = onDismissRequest,
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
                             Text(
@@ -285,7 +283,6 @@ fun AchievementDetailBottomSheet(
                     Button(
                         onClick = onDismissRequest,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text(

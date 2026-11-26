@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.statistics.sections
 
+import com.smokingtracker.ui.components.statistics.currencySymbol
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -603,16 +604,7 @@ val DEFAULT_WHO_MILESTONES = listOf(
     WhoRecoveryMilestone(R.string.who_coronary_desc, R.string.who_coronary_time, 525600f)
 )
 
-fun getCurrencySymbol(currency: String): String = when (currency) {
-    "RUB" -> "₽"
-    "USD" -> "$"
-    "EUR" -> "€"
-    "GBP" -> "£"
-    "TRY" -> "₺"
-    "KZT" -> "₸"
-    "UAH" -> "₴"
-    else -> currency
-}
+fun getCurrencySymbol(currency: String): String = currencySymbol(currency)
 
 class StatisticsSheetState {
     var showLifeSheet by mutableStateOf(false)

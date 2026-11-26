@@ -41,6 +41,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.smokingtracker.ui.Screen
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
+
+/** Floating navbar geometry; screens under it reserve [Clearance] above the system nav bar. */
+object NavBarDefaults {
+    val Height = 68.dp
+    val BottomGap = Spacing.xl
+    val Clearance = Height + BottomGap
+}
 
 fun shouldShowBottomBar(currentRoute: String?): Boolean {
     return currentRoute != Screen.Registration.route &&
@@ -66,7 +74,7 @@ fun BottomNavigationBar(
         expanded = true,
         modifier = modifier
             .animateContentSize()
-            .height(68.dp),
+            .height(NavBarDefaults.Height),
         shape = RoundedCornerShape(100),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 3.dp),
         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
@@ -99,7 +107,8 @@ fun BottomNavigationBar(
                     ) {
                         Icon(
                             imageVector = screen.icon,
-                            contentDescription = stringResource(screen.titleResId),
+                            // selected item shows its label, so the icon must not repeat it
+                            contentDescription = if (selected) null else stringResource(screen.titleResId),
                             modifier = Modifier.size(24.dp)
                         )
                     }

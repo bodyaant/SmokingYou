@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.ColorPreset
@@ -213,6 +215,7 @@ fun ColorPresetSelector(
 
         itemsIndexed(colorPresets, key = { _, item -> item.preset }) { index, item ->
             val isChecked = currentPreset == item.preset
+            val presetName = stringResource(item.nameRes)
             val isLast = index == colorPresets.size - 1
 
             val startR by animateDpAsState(
@@ -250,6 +253,8 @@ fun ColorPresetSelector(
                 modifier = Modifier
                     .height(40.dp)
                     .widthIn(min = 48.dp)
+                    // unchecked swatch shows only color: give TalkBack the name
+                    .semantics { if (!isChecked) contentDescription = presetName }
             ) {
                 AnimatedContent(
                     targetState = isChecked,

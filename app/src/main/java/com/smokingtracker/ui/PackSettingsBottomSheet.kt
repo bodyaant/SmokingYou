@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -269,11 +268,11 @@ fun PackSettingsBottomSheet(
                 trailingIcon = {
                     if (priceInput.isNotEmpty()) {
                         IconButton(onClick = { priceInput = "" }) {
-                            Icon(Icons.Filled.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.btn_clear), modifier = Modifier.size(18.dp))
                         }
                     }
                 },
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 singleLine = true,
                 isError = !priceValid,
                 colors = OutlinedTextFieldDefaults.colors(
@@ -378,7 +377,7 @@ fun PackSettingsBottomSheet(
                         leadingIcon = {
                             Icon(Icons.Filled.Numbers, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.large,
                         singleLine = true,
                         isError = !sizeValid,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -452,7 +451,6 @@ fun PackSettingsBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text(

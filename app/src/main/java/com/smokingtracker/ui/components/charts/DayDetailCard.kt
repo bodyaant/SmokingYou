@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.components.charts
 
+import com.smokingtracker.ui.components.statistics.currencySymbol
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -150,19 +151,7 @@ fun DayDetailCard(
                 }
             }
 
-            val currencySymbol = remember(currency) {
-                when (currency) {
-                    "RUB" -> "₽"
-                    "USD" -> "$"
-                    "EUR" -> "€"
-                    "GBP" -> "£"
-                    "TRY" -> "₺"
-                    "KZT" -> "₸"
-                    "UAH" -> "₴"
-                    "BYN" -> "Br"
-                    else -> currency
-                }
-            }
+            val currencySymbol = remember(currency) { currencySymbol(currency) }
 
             val locale = LocalLocale.current.platformLocale
             Row(

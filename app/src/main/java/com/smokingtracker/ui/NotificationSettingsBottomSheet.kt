@@ -25,7 +25,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
@@ -335,8 +334,7 @@ private fun NotificationLivePreviewCard(
                                 )
                                 Text(
                                     text = stringResource(R.string.notification_action_add),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    fontSize = 12.sp
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
                         }
@@ -361,8 +359,7 @@ private fun NotificationLivePreviewCard(
                                 )
                                 Text(
                                     text = stringResource(R.string.notification_action_resist),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    fontSize = 12.sp
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
                         }

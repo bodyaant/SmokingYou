@@ -54,6 +54,7 @@
     <string name="day_detail_triggers">Top trigger</string>
     <string name="day_detail_no_triggers">None</string>
     <string name="btn_close">Close</string>
+    <string name="btn_clear">Clear</string>
     <string name="btn_expand">Expand</string>
     <string name="btn_collapse">Collapse</string>
     <string name="format_hours_minutes">%1$d h %2$d m</string>
@@ -91,6 +92,7 @@
     <string name="my_achievements">My Achievements</string>
 
     <string name="ach_category_login">App Usage Streak</string>
+    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Days without cigarettes</string>
     <string name="ach_category_secret">Secret Achievements</string>
     <string name="ach_secret_hidden_desc">Conditions for this achievement are secret...</string>
@@ -671,4 +673,10 @@
     <string name="support_saved_money_subtitle">These funds didn\'t go up in smoke. Consider treating the author?</string>
     <string name="support_treat_button">Treat the developer</string>
     <string name="support_payment_boosty_desc">Cards (RU/Worldwide), PayPal</string>
+    <string name="ach_secret_title_masked">\???</string>
+    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d cigarette</item>
+        <item quantity="other">%1$s: %2$d cigarettes</item>
+    </plurals>
 </resources>

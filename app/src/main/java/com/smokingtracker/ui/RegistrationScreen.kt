@@ -124,8 +124,7 @@ fun RegistrationScreenContent(onRegister: () -> Unit) {
                         .graphicsLayer {
                             scaleX = pulseScale
                             scaleY = pulseScale
-                        },
-                    shadowElevation = 4.dp
+                        }
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_launcher_foreground),
@@ -149,7 +148,7 @@ fun RegistrationScreenContent(onRegister: () -> Unit) {
                 Text(
                     text = stringResource(R.string.registration_subtitle),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
             }
@@ -202,7 +201,7 @@ fun RegistrationScreenContent(onRegister: () -> Unit) {
                 Text(
                     text = stringResource(R.string.registration_history_note),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = Spacing.md)
                 )

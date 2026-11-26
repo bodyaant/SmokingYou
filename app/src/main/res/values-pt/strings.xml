@@ -54,6 +54,7 @@
     <string name="day_detail_triggers">Gatilho princ.</string>
     <string name="day_detail_no_triggers">Nenhum</string>
     <string name="btn_close">Fechar</string>
+    <string name="btn_clear">Limpar</string>
     <string name="btn_expand">Expandir</string>
     <string name="btn_collapse">Recolher</string>
     <string name="format_hours_minutes">%1$d h %2$d min</string>
@@ -91,6 +92,7 @@
     <string name="my_achievements">Minhas conquistas</string>
 
     <string name="ach_category_login">Sequência de uso do app</string>
+    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Dias sem fumar</string>
     <string name="ach_category_secret">Conquistas secretas</string>
     <string name="ach_secret_hidden_desc">As condições para esta conquista são secretas...</string>
@@ -661,4 +663,11 @@
     <string name="reset_data_dialog_title">Redefinir todos os dados?</string>
     <string name="reset_data_dialog_message">Todo o histórico de fumo, estatísticas, metas e conquistas serão excluídos permanentemente. Você retornará à tela de boas-vindas.</string>
     <string name="reset_data_dialog_confirm">Redefinir</string>
+    <string name="ach_secret_title_masked">\???</string>
+    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d cigarro</item>
+        <item quantity="many">%1$s: %2$d de cigarros</item>
+        <item quantity="other">%1$s: %2$d cigarros</item>
+    </plurals>
 </resources>

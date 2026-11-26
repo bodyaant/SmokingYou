@@ -1,5 +1,7 @@
 package com.smokingtracker.ui.components.charts
 
+import com.smokingtracker.R
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -329,11 +331,12 @@ fun SmoothSplineLineChart(
                                 val isToday = todayIndex == index
                                 val isFuture = todayIndex != null && index > todayIndex
                                 val pointValue = dataPoints.getOrElse(index) { 0 }
+                                val pointDescription = pluralStringResource(R.plurals.chart_point_description, pointValue, label, pointValue)
                                 Column(
                                     modifier = Modifier
                                         .width(slotWidth)
                                         .semantics(mergeDescendants = true) {
-                                            contentDescription = "$label: $pointValue"
+                                            contentDescription = pointDescription
                                             selected = isHighlighted
                                         }
                                         .clickable(
@@ -537,11 +540,12 @@ fun SmoothSplineLineChart(
                                     val isToday = todayIndex == index
                                     val isFuture = todayIndex != null && index > todayIndex
                                     val pointValue = dataPoints.getOrElse(index) { 0 }
+                                    val pointDescription = pluralStringResource(R.plurals.chart_point_description, pointValue, label, pointValue)
                                     Column(
                                         modifier = Modifier
                                             .weight(1f)
                                             .semantics(mergeDescendants = true) {
-                                                contentDescription = "$label: $pointValue"
+                                                contentDescription = pointDescription
                                                 selected = isHighlighted
                                             }
                                             .clickable(

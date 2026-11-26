@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.AchievementsManager
 import com.smokingtracker.HomeFabUiAction
 import com.smokingtracker.HomeViewModel
+import com.smokingtracker.ui.navigation.NavBarDefaults
 import com.smokingtracker.R
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.data.TriggerItem
@@ -374,7 +375,7 @@ internal fun HomeScreenContent(
     }
 
     // Floating navbar (Navigation.kt: 68dp bar, 24dp above system nav) overlays content.
-    val navBarClearance = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 68.dp + 24.dp + Spacing.lg
+    val navBarClearance = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + NavBarDefaults.Clearance + Spacing.lg
 
     val undoDeleteStr = stringResource(R.string.undo_delete)
     val undoStr = stringResource(R.string.undo)

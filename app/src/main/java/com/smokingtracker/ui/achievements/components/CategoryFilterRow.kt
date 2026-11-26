@@ -63,7 +63,7 @@ fun CategoryFilterRow(
                 onCheckedChange = { onSelectCategory(category) },
                 modifier = Modifier.semantics { role = Role.RadioButton }
             ) {
-                Text("$title ($countUnlocked/${matchingAchievements.size})", maxLines = 1)
+                Text(stringResource(R.string.ach_filter_label, title, countUnlocked, matchingAchievements.size), maxLines = 1)
             }
         }
     }

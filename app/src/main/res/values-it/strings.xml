@@ -54,6 +54,7 @@
     <string name="day_detail_triggers">Fattore princ.</string>
     <string name="day_detail_no_triggers">Nessuno</string>
     <string name="btn_close">Chiudi</string>
+    <string name="btn_clear">Cancella</string>
     <string name="btn_expand">Espandi</string>
     <string name="btn_collapse">Comprimi</string>
     <string name="format_hours_minutes">%1$d h %2$d min</string>
@@ -91,6 +92,7 @@
     <string name="my_achievements">I miei obiettivi</string>
 
     <string name="ach_category_login">Serie di utilizzo app</string>
+    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Giorni senza sigarette</string>
     <string name="ach_category_secret">Obiettivi segreti</string>
     <string name="ach_secret_hidden_desc">Le condizioni per questo obiettivo sono segrete...</string>
@@ -665,4 +667,11 @@
     <string name="reset_data_dialog_title">Reimpostare tutti i dati?</string>
     <string name="reset_data_dialog_message">Tutta la cronologia del fumo, le statistiche, gli obiettivi e i traguardi verranno eliminati definitivamente. Tornerai alla schermata di benvenuto.</string>
     <string name="reset_data_dialog_confirm">Reimposta</string>
+    <string name="ach_secret_title_masked">\???</string>
+    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d sigaretta</item>
+        <item quantity="many">%1$s: %2$d di sigarette</item>
+        <item quantity="other">%1$s: %2$d sigarette</item>
+    </plurals>
 </resources>

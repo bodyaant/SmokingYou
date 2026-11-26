@@ -20,3 +20,15 @@ fun formatMinutesShort(totalMinutes: Int, context: Context): String {
         }
     }.trim()
 }
+
+fun currencySymbol(code: String): String = when (code) {
+    "RUB" -> "₽"
+    "USD" -> "$"
+    "EUR" -> "€"
+    "GBP" -> "£"
+    "TRY" -> "₺"
+    "KZT" -> "₸"
+    "UAH" -> "₴"
+    "BYN" -> "Br"
+    else -> code
+}

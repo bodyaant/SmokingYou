@@ -16,7 +16,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
@@ -234,11 +233,13 @@ private fun BackupRestoreBottomSheetTemplate(
     pickerIcon: ImageVector,
     errorMessage: String? = null
 ) {
+    val motion = MaterialTheme.motionScheme
     val animatedCardBg by animateColorAsState(
         targetValue = when (state) {
             BackupRestoreState.DONE -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surfaceContainer
         },
+        animationSpec = motion.defaultEffectsSpec(),
         label = "cardBgColor"
     )
 
@@ -254,7 +255,7 @@ private fun BackupRestoreBottomSheetTemplate(
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.largeIncreased,
                 modifier = Modifier.size(64.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -291,7 +292,7 @@ private fun BackupRestoreBottomSheetTemplate(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(MaterialTheme.shapes.extraLarge)
                     .background(animatedCardBg)
                     .clickable(
                         enabled = state == BackupRestoreState.CHOOSE_FILE,
@@ -301,7 +302,7 @@ private fun BackupRestoreBottomSheetTemplate(
             ) {
                 AnimatedContent(
                     targetState = state,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()) },
                     label = "iconTransition"
                 ) { targetState ->
                     when (targetState) {
@@ -391,7 +392,6 @@ private fun BackupRestoreBottomSheetTemplate(
                     TextButton(
                         onClick = onDismissRequest,
                         enabled = state != BackupRestoreState.LOADING,
-                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Text(stringResource(R.string.backup_restore_cancel))
                     }
@@ -409,11 +409,10 @@ private fun BackupRestoreBottomSheetTemplate(
                         }
                     },
                     enabled = state != BackupRestoreState.LOADING,
-                    shape = RoundedCornerShape(16.dp)
                 ) {
                     AnimatedContent(
                         targetState = actionButtonText,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()) },
                         label = "btnTextTransition"
                     ) { text ->
                         Text(text)

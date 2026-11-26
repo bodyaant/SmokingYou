@@ -85,7 +85,8 @@ fun BoxScope.HomeFabMenuOverlay(
                 .fillMaxSize()
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = null
+                    indication = null,
+                    onClickLabel = stringResource(R.string.close_menu)
                 ) {
                     onDismiss()
                 }

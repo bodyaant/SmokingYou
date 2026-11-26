@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,6 +60,8 @@ fun AchievementGridTile(
     val interactionSource = remember { MutableInteractionSource() }
     val bouncyState = rememberBouncyPress(interactionSource = interactionSource)
     val secretLockedLabel = stringResource(R.string.ach_status_secret)
+    val unlockedLabel = stringResource(R.string.ach_status_unlocked)
+    val inProgressLabel = stringResource(R.string.ach_status_in_progress)
     val locale = LocalLocale.current.platformLocale
 
     val tileShape = MaterialTheme.shapes.large
@@ -84,7 +87,12 @@ fun AchievementGridTile(
                     Modifier.semantics(mergeDescendants = true) {
                         contentDescription = secretLockedLabel
                     }
-                } else Modifier
+                } else {
+                    // locked/unlocked is otherwise shown only by color; progress comes from the indicator
+                    Modifier.semantics(mergeDescendants = true) {
+                        stateDescription = if (isUnlocked) unlockedLabel else inProgressLabel
+                    }
+                }
             )
     ) {
         Column(
@@ -104,7 +112,7 @@ fun AchievementGridTile(
 
             Text(
                 text = if (achievement.isSecret && !isUnlocked) {
-                    "???"
+                    stringResource(R.string.ach_secret_title_masked)
                 } else {
                     stringResource(achievement.titleResId)
                 },
@@ -166,7 +174,7 @@ fun AchievementGridTile(
                     Icon(
                         imageVector = Icons.Rounded.Lock,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(12.dp)
                     )
                 } else {

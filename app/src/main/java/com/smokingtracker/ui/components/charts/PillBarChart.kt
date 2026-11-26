@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.components.charts
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -252,7 +253,7 @@ fun PillBarChart(
                             } else if (isCleanDay) {
                                 ", $cleanDayLabel"
                             } else ""
-                            val barDescription = "$label: ${stringResource(R.string.history_cigs_count_format, count.toString())}$overLimitText"
+                            val barDescription = pluralStringResource(R.plurals.chart_point_description, count, label, count) + overLimitText
 
                             Column(
                                 modifier = Modifier
@@ -441,7 +442,7 @@ fun PillBarChart(
                                 } else if (isCleanDay) {
                                     ", $cleanDayLabel"
                                 } else ""
-                                val barDescription = "$label: ${stringResource(R.string.history_cigs_count_format, count.toString())}$overLimitText"
+                                val barDescription = pluralStringResource(R.plurals.chart_point_description, count, label, count) + overLimitText
 
                                 Column(
                                     modifier = Modifier

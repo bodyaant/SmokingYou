@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.smokingtracker.ui.navigation.NavBarDefaults
 import com.smokingtracker.ui.home.models.AppSnackbarVisuals
 import com.smokingtracker.ui.theme.ResistedDark
 import com.smokingtracker.ui.theme.ResistedLight
@@ -43,7 +44,7 @@ fun HomeSnackbarHost(
         hostState = hostState,
         modifier = modifier
             .padding(WindowInsets.navigationBars.asPaddingValues())
-            .padding(bottom = 96.dp)
+            .padding(bottom = NavBarDefaults.Clearance + Spacing.xs)
             .padding(horizontal = Spacing.lg)
     ) { snackbarData ->
         val customVisuals = snackbarData.visuals as? AppSnackbarVisuals

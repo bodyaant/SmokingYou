@@ -15,10 +15,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
@@ -143,7 +143,7 @@ fun HomeTriggerBottomSheet(
                                         },
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(78.dp),
+                                            .heightIn(min = 78.dp),
                                         shape = MaterialTheme.shapes.largeIncreased,
                                         colors = CardDefaults.cardColors(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -190,7 +190,7 @@ fun HomeTriggerBottomSheet(
                                         },
                                         modifier = Modifier
                                             .weight(1f)
-                                            .height(78.dp),
+                                            .heightIn(min = 78.dp),
                                         shape = MaterialTheme.shapes.largeIncreased,
                                         colors = CardDefaults.cardColors(
                                             containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
@@ -236,7 +236,7 @@ fun HomeTriggerBottomSheet(
                                     HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                                     onAddCustomTrigger()
                                 },
-                                shape = RoundedCornerShape(18.dp),
+                                shape = MaterialTheme.shapes.largeIncreased,
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
                                 contentColor = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.fillMaxWidth()
@@ -269,7 +269,7 @@ fun HomeTriggerBottomSheet(
                             currentMindfulTrigger = null
                             isMindfulPauseActive = true
                         },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = MaterialTheme.shapes.largeIncreased,
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.fillMaxWidth()
@@ -301,7 +301,6 @@ fun HomeTriggerBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
-                        shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary

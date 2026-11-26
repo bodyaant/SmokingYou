@@ -1,7 +1,6 @@
 package com.smokingtracker.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -181,7 +180,7 @@ fun MindfulPauseContent(
 
         Surface(
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-            shape = RoundedCornerShape(16.dp)
+            shape = MaterialTheme.shapes.large
         ) {
             Text(
                 text = if (isTimerFinished) stringResource(R.string.mindful_pause_well_done) else breathingPhaseText,
@@ -217,7 +216,6 @@ fun MindfulPauseContent(
                         secondsRemaining += 15
                     },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(imageVector = Icons.Default.MoreTime, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
@@ -237,7 +235,6 @@ fun MindfulPauseContent(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     modifier = Modifier.weight(1.2f),
-                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(stringResource(R.string.mindful_pause_already_held))
                 }
@@ -260,10 +257,7 @@ fun MindfulPauseContent(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(imageVector = Icons.Default.Shield, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))

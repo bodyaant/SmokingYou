@@ -54,6 +54,7 @@
     <string name="day_detail_triggers">Hauptauslöser</string>
     <string name="day_detail_no_triggers">Keine</string>
     <string name="btn_close">Schließen</string>
+    <string name="btn_clear">Löschen</string>
     <string name="btn_expand">Erweitern</string>
     <string name="btn_collapse">Einklappen</string>
     <string name="format_hours_minutes">%1$d Std. %2$d Min.</string>
@@ -91,6 +92,7 @@
     <string name="my_achievements">Meine Erfolge</string>
 
     <string name="ach_category_login">App-Nutzungsserie</string>
+    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Tage ohne Zigaretten</string>
     <string name="ach_category_secret">Geheime Erfolge</string>
     <string name="ach_secret_hidden_desc">Bedingungen für diesen Erfolg sind geheim...</string>
@@ -658,4 +660,10 @@
     <string name="reset_data_dialog_title">Alle Daten zurücksetzen?</string>
     <string name="reset_data_dialog_message">Der gesamte Rauchverlauf, Statistiken, Ziele und Erfolge werden unwiderruflich gelöscht. Sie kehren zum Startbildschirm zurück.</string>
     <string name="reset_data_dialog_confirm">Zurücksetzen</string>
+    <string name="ach_secret_title_masked">\???</string>
+    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d Zigarette</item>
+        <item quantity="other">%1$s: %2$d Zigaretten</item>
+    </plurals>
 </resources>

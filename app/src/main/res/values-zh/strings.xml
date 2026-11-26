@@ -55,6 +55,7 @@
     <string name="day_detail_triggers">主要诱因</string>
     <string name="day_detail_no_triggers">无</string>
     <string name="btn_close">关闭</string>
+    <string name="btn_clear">清除</string>
     <string name="btn_expand">展开</string>
     <string name="btn_collapse">收起</string>
     <string name="format_hours_minutes">%1$d小时%2$d分</string>
@@ -92,6 +93,7 @@
     <string name="my_achievements">我的成就</string>
 
     <string name="ach_category_login">连续打卡</string>
+    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">无烟天数</string>
     <string name="ach_category_secret">隐藏成就</string>
     <string name="ach_secret_hidden_desc">该成就的达成条件暂未公开...</string>
@@ -647,4 +649,9 @@
     <string name="reset_data_dialog_title">重置所有数据？</string>
     <string name="reset_data_dialog_message">所有吸烟记录、统计数据、目标和成就都将被永久删除。您将返回欢迎页面。</string>
     <string name="reset_data_dialog_confirm">重置</string>
+    <string name="ach_secret_title_masked">\???</string>
+    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
+    <plurals name="chart_point_description">
+        <item quantity="other">%1$s: %2$d 支香烟</item>
+    </plurals>
 </resources>

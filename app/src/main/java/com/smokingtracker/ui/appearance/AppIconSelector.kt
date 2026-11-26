@@ -4,7 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -83,9 +84,11 @@ fun AppIconSelector(
                         modifier = Modifier
                             .weight(1f)
                             .scale(scale)
-                            .clickable(
+                            .selectable(
+                                selected = isSelected,
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
+                                role = Role.RadioButton,
                                 onClick = { onIconChange(option.preset) }
                             )
                     ) {
@@ -104,7 +107,7 @@ fun AppIconSelector(
                         ) {
                             Image(
                                 painter = painterResource(id = option.drawableRes),
-                                contentDescription = stringResource(id = option.nameRes),
+                                contentDescription = null,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .clip(CircleShape)
