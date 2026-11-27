@@ -9,7 +9,6 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
@@ -31,6 +30,7 @@ import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.subContainer
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,9 +88,9 @@ fun NotificationSettingsBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     text = stringResource(R.string.settings_ongoing_notification_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -127,14 +127,14 @@ fun NotificationSettingsBottomSheet(
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.lg)
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = stringResource(R.string.notification_preview_title),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+                            modifier = Modifier.padding(start = Spacing.xs, bottom = Spacing.sm)
                         )
 
                         NotificationLivePreviewCard(
@@ -151,7 +151,7 @@ fun NotificationSettingsBottomSheet(
                             text = stringResource(R.string.notification_priority_label),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+                            modifier = Modifier.padding(start = Spacing.xs, bottom = Spacing.sm)
                         )
 
                         SegmentedSelector(
@@ -162,6 +162,7 @@ fun NotificationSettingsBottomSheet(
                                 stringResource(if (it) R.string.notification_priority_low else R.string.notification_priority_default)
                             },
                             icon = { if (it) Icons.Filled.NotificationsOff else Icons.Filled.NotificationsActive },
+                            itemWeight = { if (it) 1f else 1.35f },
                             vibrationEnabled = vibrationEnabled,
                         )
                     }
@@ -231,7 +232,7 @@ private fun NotificationLivePreviewCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.largeIncreased,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
@@ -239,8 +240,8 @@ private fun NotificationLivePreviewCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -312,20 +313,20 @@ private fun NotificationLivePreviewCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(top = Spacing.xxs),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     if (showAddButton) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.subContainer,
                             contentColor = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.height(34.dp)
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.md),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_cigarettebase),
@@ -342,15 +343,15 @@ private fun NotificationLivePreviewCard(
 
                     if (showResistButton) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.subContainer,
                             contentColor = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.height(34.dp)
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.md),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_crosscigarette),

@@ -47,6 +47,7 @@ fun <T> SegmentedSelector(
     // Icon only; label becomes the content description.
     iconOnly: Boolean = false,
     vibrationEnabled: Boolean = true,
+    itemWeight: (T) -> Float = { 1f },
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -71,7 +72,7 @@ fun <T> SegmentedSelector(
                 },
                 // Default unselected = surfaceContainer, same as our cards; one step up so it stays visible inside them.
                 colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
-                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+                modifier = Modifier.weight(itemWeight(option)).semantics { role = Role.RadioButton },
             ) {
                 if (iconOnly && icon != null) {
                     Icon(icon(option), contentDescription = label(option), modifier = Modifier.size(ToggleButtonDefaults.IconSize))

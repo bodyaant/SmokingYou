@@ -8,23 +8,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,9 +37,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
-import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.data.manager.GitHubRelease
 import com.smokingtracker.ui.components.markdown.MarkdownRenderer
+import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,7 +106,7 @@ fun UpdateBottomSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing.lg))
             }
 
             Surface(
@@ -118,21 +116,15 @@ fun UpdateBottomSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(top = Spacing.lg),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(
                         onClick = hideAndDismiss,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Text(
-                            text = stringResource(R.string.update_dialog_later),
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Text(text = stringResource(R.string.update_dialog_later))
                     }
 
                     Button(
@@ -144,21 +136,15 @@ fun UpdateBottomSheet(
                             }
                             hideAndDismiss()
                         },
-                        modifier = Modifier
-                            .weight(1.4f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        modifier = Modifier.weight(1.4f)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Download,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(ButtonDefaults.IconSize)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.update_dialog_download),
-                            fontWeight = FontWeight.Bold
-                        )
+                        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(text = stringResource(R.string.update_dialog_download))
                     }
                 }
             }
@@ -174,7 +160,7 @@ fun UpdateHeaderSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 20.dp),
+            .padding(bottom = Spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
@@ -192,7 +178,7 @@ fun UpdateHeaderSection(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.lg))
 
         Text(
             text = stringResource(R.string.update_dialog_title),
@@ -202,14 +188,14 @@ fun UpdateHeaderSection(
         )
 
         if (tagName.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Spacing.sm))
             Surface(
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 shape = CircleShape
             ) {
                 Text(
                     text = tagName,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     fontWeight = FontWeight.Bold

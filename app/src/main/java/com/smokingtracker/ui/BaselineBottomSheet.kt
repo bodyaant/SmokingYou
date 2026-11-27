@@ -1,11 +1,8 @@
 package com.smokingtracker.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -21,14 +18,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
-import com.smokingtracker.ui.designsystem.AppDatePickerDialog
-import com.smokingtracker.domain.statistics.BaselinePreviewData
-import com.smokingtracker.domain.statistics.PackYearsRiskLevel
 import com.smokingtracker.domain.statistics.SavingsCalculator
+import com.smokingtracker.ui.components.statistics.currencySymbol
 import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.designsystem.AppDatePickerDialog
+import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SheetHint
+import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.subContainer
 import java.text.SimpleDateFormat
 import java.util.*
@@ -51,19 +49,7 @@ fun BaselineBottomSheet(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
 
-    val currencySymbol = remember(currency) {
-        when (currency) {
-            "RUB" -> "₽"
-            "USD" -> "$"
-            "EUR" -> "€"
-            "GBP" -> "£"
-            "TRY" -> "₺"
-            "KZT" -> "₸"
-            "UAH" -> "₴"
-            "BYN" -> "Br"
-            else -> currency
-        }
-    }
+    val currencySymbol = remember(currency) { currencySymbol(currency) }
 
     val defaultStartDate = remember(historicalStartDate) {
         if (historicalStartDate > 0L) historicalStartDate else {
@@ -97,11 +83,11 @@ fun BaselineBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Surface(
@@ -118,18 +104,12 @@ fun BaselineBottomSheet(
                         )
                     }
                 }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.baseline_sheet_title),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_baseline_title),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.baseline_sheet_title),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             SheetHint(stringResource(R.string.baseline_sheet_desc))
@@ -141,7 +121,7 @@ fun BaselineBottomSheet(
                 shape = MaterialTheme.shapes.largeIncreased,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Spacing.lg)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -149,7 +129,7 @@ fun BaselineBottomSheet(
                     ) {
                         Text(
                             text = stringResource(R.string.baseline_daily_label),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f)
                         )
                         Surface(
@@ -160,12 +140,12 @@ fun BaselineBottomSheet(
                             Text(
                                 text = stringResource(R.string.history_daily_avg_unit, dailyAvg),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(Spacing.sm))
 
                     Slider(
                         value = dailyAvg.toFloat().coerceIn(1f, 50f),
@@ -180,30 +160,16 @@ fun BaselineBottomSheet(
                         steps = 48
                     )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(Spacing.xs))
 
-                    val quickPicks = listOf(10, 15, 20, 25, 30)
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        items(quickPicks, key = { it }) { pick ->
-                            val isSelected = dailyAvg == pick
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = {
-                                    dailyAvg = pick
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                },
-                                label = { Text("$pick") },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-                    }
+                    val quickPicks = remember { listOf(10, 15, 20, 25, 30) }
+                    SegmentedSelector(
+                        options = quickPicks,
+                        selected = dailyAvg,
+                        onSelect = { dailyAvg = it },
+                        label = { it.toString() },
+                        vibrationEnabled = vibrationEnabled,
+                    )
                 }
             }
 
@@ -214,12 +180,12 @@ fun BaselineBottomSheet(
                 shape = MaterialTheme.shapes.largeIncreased,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Spacing.lg)) {
                     Text(
                         text = stringResource(R.string.baseline_start_date_label),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                        style = MaterialTheme.typography.titleMedium
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Spacing.md))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -228,11 +194,11 @@ fun BaselineBottomSheet(
                     ) {
                         Surface(
                             onClick = { showDatePickerDialog = true },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.subContainer
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
@@ -241,7 +207,7 @@ fun BaselineBottomSheet(
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.width(Spacing.sm))
                                 Text(
                                     text = dateFormatter.format(Date(selectedStartDate)),
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -256,7 +222,7 @@ fun BaselineBottomSheet(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
@@ -264,7 +230,7 @@ fun BaselineBottomSheet(
                                     contentDescription = null,
                                     modifier = Modifier.size(15.dp)
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(Spacing.xs))
                                 Text(
                                     text = stringResource(
                                         R.string.baseline_years_months_format,
@@ -277,7 +243,7 @@ fun BaselineBottomSheet(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(Spacing.md))
 
                     Text(
                         text = stringResource(R.string.baseline_years_format, baselinePreview.yearsInt),
@@ -306,7 +272,7 @@ fun BaselineBottomSheet(
                 locale = locale
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Spacing.sm))
 
             Button(
                 onClick = {
@@ -314,17 +280,15 @@ fun BaselineBottomSheet(
                     HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                     onDismissRequest()
                 },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(imageVector = Icons.Default.Check, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.baseline_save_button),
-                    style = MaterialTheme.typography.titleMedium
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
                 )
+                Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                Text(text = stringResource(R.string.baseline_save_button))
             }
 
             if (hasBaseline) {
@@ -336,13 +300,10 @@ fun BaselineBottomSheet(
                     Icon(
                         imageVector = Icons.Default.DeleteOutline,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.baseline_reset_button),
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(text = stringResource(R.string.baseline_reset_button))
                 }
             }
         }

@@ -2,7 +2,6 @@ package com.smokingtracker.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material3.*
@@ -15,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.BaselinePreviewData
 import com.smokingtracker.domain.statistics.PackYearsRiskLevel
+import com.smokingtracker.ui.theme.Spacing
 import java.util.Locale
 
 @Composable
@@ -57,7 +57,7 @@ fun BaselineRiskStatsCard(
         shape = MaterialTheme.shapes.largeIncreased,
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(Spacing.lg)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -70,7 +70,7 @@ fun BaselineRiskStatsCard(
                         tint = riskColor,
                         modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(Spacing.sm))
                     Text(
                         text = stringResource(R.string.baseline_pack_years_title),
                         style = MaterialTheme.typography.titleMedium
@@ -85,12 +85,12 @@ fun BaselineRiskStatsCard(
                         text = riskText,
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = riskOnContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(Spacing.xs))
 
             Text(
                 text = stringResource(R.string.baseline_pack_years_value, preview.packYears),
@@ -98,7 +98,7 @@ fun BaselineRiskStatsCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Spacing.xs))
 
             Text(
                 text = riskDesc,
@@ -106,9 +106,9 @@ fun BaselineRiskStatsCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(Spacing.md))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(Spacing.md))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

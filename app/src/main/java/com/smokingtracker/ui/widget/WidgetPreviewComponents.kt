@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.smokingtracker.R
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.widget.CookieShapeDrawable
 
 enum class WidgetOption {
@@ -115,14 +116,14 @@ fun WidgetPreviewCard(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ) {
                     Text(
                         text = if (selectedOption == WidgetOption.TIMER_3X1) "3 × 1" else "1 × 1",
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
                     )
                 }
             }
@@ -149,8 +150,8 @@ fun WidgetPreviewCard(
             }
 
             Row(
-                modifier = Modifier.padding(top = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(top = Spacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 repeat(3) { index ->
@@ -160,7 +161,7 @@ fun WidgetPreviewCard(
                         modifier = Modifier
                             .height(4.dp)
                             .width(if (active) 14.dp else 4.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(CircleShape)
                             .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     )
                 }
@@ -182,13 +183,14 @@ fun TimerWidgetPreview(
     val widgetShieldAccentColor = colorResource(R.color.widget_shield_accent_color)
     val cookieBitmap = rememberWidgetCookieBitmap(sizeDp = 48, petals = 12)
 
+    // custom: mimics system home screen widget corner radius
     Box(
         modifier = modifier
             .fillMaxWidth()
             .shadow(12.dp, shape = RoundedCornerShape(24.dp), clip = false)
             .clip(RoundedCornerShape(24.dp))
             .background(widgetBgColor)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -308,13 +310,14 @@ fun QuickAddWidgetPreview(
         // custom: fake launcher icons imitate third-party apps, not theme colors
         MockLauncherIcon(iconTint = Color(0xFF5C6BC0), label = "Phone")
 
+        // custom: mimics system 1x1 home screen widget corner radius
         Box(
             modifier = Modifier
                 .size(72.dp)
                 .shadow(12.dp, shape = RoundedCornerShape(22.dp), clip = false)
                 .clip(RoundedCornerShape(22.dp))
                 .background(widgetBgColor)
-                .padding(4.dp),
+                .padding(Spacing.xs),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -363,6 +366,7 @@ fun MockLauncherIcon(
         verticalArrangement = Arrangement.Center,
         modifier = modifier.size(72.dp)
     ) {
+        // custom: mimics launcher adaptive app icon
         Surface(
             shape = RoundedCornerShape(18.dp),
             color = iconTint.copy(alpha = 0.25f),
@@ -414,7 +418,7 @@ fun FeatureBadge(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier
     ) {
@@ -423,7 +427,7 @@ fun FeatureBadge(
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs)
         )
     }
 }

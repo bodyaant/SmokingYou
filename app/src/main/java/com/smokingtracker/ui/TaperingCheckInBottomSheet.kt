@@ -25,8 +25,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.designsystem.SheetHint
+import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +53,7 @@ fun TaperingCheckInBottomSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Surface(
                 shape = CircleShape,
@@ -71,7 +72,7 @@ fun TaperingCheckInBottomSheet(
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
                 Text(
                     text = stringResource(R.string.tapering_checkin_celebration_title),
@@ -96,15 +97,15 @@ fun TaperingCheckInBottomSheet(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    modifier = Modifier.padding(horizontal = Spacing.sm)
                 )
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(Spacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
@@ -113,9 +114,9 @@ fun TaperingCheckInBottomSheet(
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
                 ) {
                     Column(
-                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                        modifier = Modifier.padding(vertical = Spacing.md, horizontal = Spacing.sm),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
                             text = stringResource(R.string.tapering_checkin_was),
@@ -137,7 +138,7 @@ fun TaperingCheckInBottomSheet(
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Surface(
                         shape = CircleShape,
@@ -166,9 +167,9 @@ fun TaperingCheckInBottomSheet(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Column(
-                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                        modifier = Modifier.padding(vertical = Spacing.md, horizontal = Spacing.sm),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
                             text = stringResource(R.string.tapering_checkin_new_goal),
@@ -196,7 +197,7 @@ fun TaperingCheckInBottomSheet(
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Button(
                     onClick = {
@@ -216,13 +217,10 @@ fun TaperingCheckInBottomSheet(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.TrendingDown,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.tapering_checkin_reduce_to, newLimit),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(text = stringResource(R.string.tapering_checkin_reduce_to, newLimit))
                 }
 
                 OutlinedButton(
@@ -236,10 +234,7 @@ fun TaperingCheckInBottomSheet(
                     enabled = !actionTaken,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = stringResource(R.string.tapering_checkin_keep_limit, currentLimit),
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
-                    )
+                    Text(text = stringResource(R.string.tapering_checkin_keep_limit, currentLimit))
                 }
 
                 TextButton(
@@ -251,13 +246,10 @@ fun TaperingCheckInBottomSheet(
                         }
                     },
                     enabled = !actionTaken,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = stringResource(R.string.tapering_checkin_snooze),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(text = stringResource(R.string.tapering_checkin_snooze))
                 }
             }
         }

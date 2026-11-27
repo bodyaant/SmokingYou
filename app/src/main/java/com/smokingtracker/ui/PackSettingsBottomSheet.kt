@@ -8,7 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,28 +30,27 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.ui.components.statistics.currencySymbol
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import java.util.Locale
-
-private data class CurrencyInfo(val code: String, val symbol: String)
+import com.smokingtracker.ui.theme.Spacing
 
 private val AVAILABLE_CURRENCIES = listOf(
-    CurrencyInfo("RUB", "₽"),
-    CurrencyInfo("USD", "$"),
-    CurrencyInfo("EUR", "€"),
-    CurrencyInfo("KZT", "₸"),
-    CurrencyInfo("TRY", "₺"),
-    CurrencyInfo("UAH", "₴"),
-    CurrencyInfo("GBP", "£"),
-    CurrencyInfo("BYN", "Br")
+    "RUB",
+    "USD",
+    "EUR",
+    "KZT",
+    "TRY",
+    "UAH",
+    "GBP",
+    "BYN"
 )
 
 private fun sanitizePriceInput(raw: String): String {
@@ -80,7 +79,7 @@ private fun sanitizePriceInput(raw: String): String {
     return sb.toString()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PackSettingsBottomSheet(
     packPrice: Float,
@@ -126,10 +125,13 @@ fun PackSettingsBottomSheet(
     val monthlyCost = dailyCost * 30f
 
     val currentCurrencySymbol = remember(selectedCurrency) {
-        AVAILABLE_CURRENCIES.find { it.code == selectedCurrency }?.symbol ?: selectedCurrency
+        currencySymbol(selectedCurrency)
     }
 
     val savedStr = stringResource(R.string.pack_settings_saved)
+    val customSizeLabel = stringResource(R.string.pack_size_custom)
+    val packSizeOptions = remember { listOf<Int?>(20, 25, 30, null) }
+    val motion = MaterialTheme.motionScheme
 
     AppBottomSheet(
         onDismissRequest = onDismissRequest
@@ -288,79 +290,34 @@ fun PackSettingsBottomSheet(
                 } else null
             )
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(
                     text = stringResource(R.string.pack_size_presets),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp)
+                    modifier = Modifier.padding(start = Spacing.xs)
                 )
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    standardSizes.forEach { size ->
-                        val isSelected = !isCustomSize && selectedStandardSize == size
-                        Surface(
-                            onClick = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                isCustomSize = false
-                                selectedStandardSize = size
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(42.dp)
-                                .semantics {
-                                    selected = isSelected
-                                    role = Role.RadioButton
-                                },
-                            shape = MaterialTheme.shapes.medium,
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = size.toString(),
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                )
-                            }
-                        }
-                    }
-
-                    Surface(
-                        onClick = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                SegmentedSelector(
+                    options = packSizeOptions,
+                    selected = if (isCustomSize) null else selectedStandardSize,
+                    onSelect = { size ->
+                        if (size == null) {
                             isCustomSize = true
-                        },
-                        modifier = Modifier
-                            .weight(1.2f)
-                            .height(42.dp)
-                            .semantics {
-                                selected = isCustomSize
-                                role = Role.RadioButton
-                            },
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (isCustomSize) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = if (isCustomSize) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = stringResource(R.string.pack_size_custom),
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = if (isCustomSize) FontWeight.Bold else FontWeight.Medium
-                                )
-                            )
+                        } else {
+                            isCustomSize = false
+                            selectedStandardSize = size
                         }
-                    }
-                }
+                    },
+                    label = { it?.toString() ?: customSizeLabel },
+                    itemWeight = { if (it == null) 1.5f else 1f },
+                    vibrationEnabled = vibrationEnabled,
+                )
 
                 AnimatedVisibility(
                     visible = isCustomSize,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
+                    enter = expandVertically(animationSpec = motion.defaultSpatialSpec()) + fadeIn(animationSpec = motion.defaultEffectsSpec()),
+                    exit = shrinkVertically(animationSpec = motion.fastSpatialSpec()) + fadeOut(animationSpec = motion.fastEffectsSpec())
                 ) {
                     OutlinedTextField(
                         value = customSizeInput,
@@ -372,7 +329,7 @@ fun PackSettingsBottomSheet(
                         keyboardActions = KeyboardActions(
                             onDone = { focusManager.clearFocus() }
                         ),
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                         label = { Text(stringResource(R.string.settings_pack_size)) },
                         leadingIcon = {
                             Icon(Icons.Filled.Numbers, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
@@ -390,53 +347,49 @@ fun PackSettingsBottomSheet(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(
                     text = stringResource(R.string.settings_currency),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp)
+                    modifier = Modifier.padding(start = Spacing.xs)
                 )
 
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    items(AVAILABLE_CURRENCIES, key = { it.code }) { curr ->
-                        val isSelected = selectedCurrency == curr.code
-                        Surface(
-                            onClick = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                selectedCurrency = curr.code
+                    itemsIndexed(AVAILABLE_CURRENCIES, key = { _, code -> code }) { index, code ->
+                        val isSelected = selectedCurrency == code
+                        val symbol = currencySymbol(code)
+                        ToggleButton(
+                            checked = isSelected,
+                            onCheckedChange = {
+                                if (!isSelected) {
+                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                    selectedCurrency = code
+                                }
                             },
-                            modifier = Modifier
-                                .height(40.dp)
-                                .semantics {
-                                    selected = isSelected
-                                    role = Role.RadioButton
-                                },
-                            shape = MaterialTheme.shapes.medium,
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                            shapes = when (index) {
+                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                AVAILABLE_CURRENCIES.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                            },
+                            colors = ToggleButtonDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                            ),
+                            modifier = Modifier.semantics { role = Role.RadioButton }
                         ) {
-                            Box(
-                                modifier = Modifier.padding(horizontal = 14.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "${curr.symbol} ${curr.code}",
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                    ),
-                                    maxLines = 1
-                                )
-                            }
+                            Text(
+                                text = "$symbol $code",
+                                maxLines = 1
+                            )
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Spacing.xs))
 
             Button(
                 onClick = {
@@ -448,9 +401,7 @@ fun PackSettingsBottomSheet(
                     onDismissRequest()
                 },
                 enabled = priceValid && sizeValid,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
+                modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text(

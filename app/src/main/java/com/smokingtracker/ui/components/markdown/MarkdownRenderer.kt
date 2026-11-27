@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -122,7 +121,7 @@ fun MarkdownGroupedCard(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = containerColor),
-                shape = RoundedCornerShape(20.dp)
+                shape = MaterialTheme.shapes.largeIncreased
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -268,7 +267,7 @@ fun MarkdownImageItem(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
     ) {
         AsyncImage(
@@ -280,7 +279,7 @@ fun MarkdownImageItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 350.dp)
-                .clip(RoundedCornerShape(20.dp)),
+                .clip(MaterialTheme.shapes.largeIncreased),
             contentScale = ContentScale.FillWidth
         )
     }

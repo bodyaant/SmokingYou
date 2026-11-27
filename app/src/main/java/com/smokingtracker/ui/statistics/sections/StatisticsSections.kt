@@ -132,7 +132,7 @@ fun BaselineStatisticsCard(
             horizontalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             Surface(
-                shape = MaterialTheme.shapes.extraLarge,
+                shape = MaterialTheme.shapes.largeIncreased,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier
                     .weight(1f)
@@ -158,7 +158,7 @@ fun BaselineStatisticsCard(
             }
 
             Surface(
-                shape = MaterialTheme.shapes.extraLarge,
+                shape = MaterialTheme.shapes.largeIncreased,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier
                     .weight(1f)
@@ -223,7 +223,7 @@ fun BaselineStatisticsCard(
 
         if (baselineAnalytics.totalAvoidedCigarettes > 0) {
             Surface(
-                shape = MaterialTheme.shapes.extraLarge,
+                shape = MaterialTheme.shapes.largeIncreased,
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -277,7 +277,7 @@ fun BaselineStatisticsCard(
         val haptic = LocalHapticFeedback.current
 
         Surface(
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = MaterialTheme.shapes.largeIncreased,
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier
                 .fillMaxWidth()
@@ -351,7 +351,7 @@ fun BaselineBannerCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.largeIncreased,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(Spacing.lg)) {
@@ -403,7 +403,7 @@ fun SavingsSetupWarningCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.largeIncreased,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
