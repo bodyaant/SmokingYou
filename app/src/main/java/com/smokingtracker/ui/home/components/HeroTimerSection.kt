@@ -77,6 +77,7 @@ fun HeroTimerSection(
         }
     }
 
+    // custom: infinite pulse
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val pulseAlpha by infiniteTransition.animateFloat(
         initialValue = 0.3f,

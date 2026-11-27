@@ -1,9 +1,7 @@
 package com.smokingtracker.ui.home.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -109,9 +107,10 @@ fun EntryItem(
     val haptic = LocalHapticFeedback.current
     val futureDateError = if (!LocalInspectionMode.current) stringResource(R.string.edit_future_time_error) else ""
 
+    val motion = MaterialTheme.motionScheme
     val chevronRotation by animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        animationSpec = motion.fastSpatialSpec(),
         label = "chevron_rotation"
     )
 
@@ -363,17 +362,8 @@ fun EntryItem(
 
             AnimatedVisibility(
                 visible = isExpanded,
-                enter = expandVertically(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    )
-                ) + fadeIn(),
-                exit = shrinkVertically(
-                    animationSpec = spring(
-                        stiffness = Spring.StiffnessMediumLow
-                    )
-                ) + fadeOut()
+                enter = expandVertically(animationSpec = motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+                exit = shrinkVertically(animationSpec = motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
             ) {
                 Column(
                     modifier = Modifier

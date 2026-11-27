@@ -1,7 +1,6 @@
 package com.smokingtracker.ui.home.components
 
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,8 +41,6 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.rememberBouncyPress
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -87,12 +84,6 @@ fun HomeDateSelector(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val datePickerInteractionSource = remember { MutableInteractionSource() }
-        val datePickerBouncy = rememberBouncyPress(
-            interactionSource = datePickerInteractionSource,
-            targetScale = 0.94f
-        )
-
         FilledTonalIconButton(
             onClick = {
                 HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
@@ -109,18 +100,15 @@ fun HomeDateSelector(
 
         Surface(
             onClick = {
-                datePickerBouncy.bounce()
                 HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                 onOpenDatePicker()
             },
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
             contentColor = MaterialTheme.colorScheme.primary,
-            interactionSource = datePickerInteractionSource,
             modifier = Modifier
                 .weight(1f)
                 .height(48.dp)
-                .bouncyPress(datePickerBouncy)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
