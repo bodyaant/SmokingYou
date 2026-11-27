@@ -10,15 +10,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
@@ -56,6 +59,7 @@ import com.smokingtracker.ui.MindfulPauseContent
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.home.components.getTriggerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -79,6 +83,7 @@ fun HomeTriggerBottomSheet(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
 
+    val motion = MaterialTheme.motionScheme
     AppBottomSheet(
         onDismissRequest = {
             isMindfulPauseActive = false
@@ -89,9 +94,11 @@ fun HomeTriggerBottomSheet(
             targetState = isMindfulPauseActive,
             transitionSpec = {
                 if (targetState) {
-                    (slideInHorizontally { it } + fadeIn()).togetherWith(slideOutHorizontally { -it } + fadeOut())
+                    (slideInHorizontally(motion.defaultSpatialSpec()) { it } + fadeIn(motion.defaultEffectsSpec()))
+                        .togetherWith(slideOutHorizontally(motion.fastSpatialSpec()) { -it } + fadeOut(motion.fastEffectsSpec()))
                 } else {
-                    (slideInHorizontally { -it } + fadeIn()).togetherWith(slideOutHorizontally { it } + fadeOut())
+                    (slideInHorizontally(motion.defaultSpatialSpec()) { -it } + fadeIn(motion.defaultEffectsSpec()))
+                        .togetherWith(slideOutHorizontally(motion.fastSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec()))
                 }
             },
             label = "sheet_step_anim"
@@ -115,26 +122,30 @@ fun HomeTriggerBottomSheet(
                 )
             } else {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
                         text = stringResource(R.string.trigger_dialog_title),
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
-                        modifier = Modifier.padding(bottom = 16.dp),
+                        modifier = Modifier.padding(bottom = Spacing.lg),
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
                     val chunkedTriggers = remember(activeTriggers) { activeTriggers.chunked(2) }
 
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         chunkedTriggers.forEach { rowTriggers ->
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.fillMaxWidth()
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min)
                             ) {
                                 rowTriggers.forEach { triggerItem ->
                                     Card(
@@ -143,6 +154,7 @@ fun HomeTriggerBottomSheet(
                                         },
                                         modifier = Modifier
                                             .weight(1f)
+                                            .fillMaxHeight()
                                             .heightIn(min = 78.dp),
                                         shape = MaterialTheme.shapes.largeIncreased,
                                         colors = CardDefaults.cardColors(
@@ -153,7 +165,10 @@ fun HomeTriggerBottomSheet(
                                         Column(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.Center,
-                                            modifier = Modifier.fillMaxSize().padding(8.dp)
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .weight(1f)
+                                                .padding(Spacing.sm)
                                         ) {
                                             val cShape = MaterialShapes.Cookie9Sided.toShape()
                                             Box(
@@ -170,7 +185,7 @@ fun HomeTriggerBottomSheet(
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }
-                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Spacer(modifier = Modifier.height(Spacing.xs))
                                             val labelText = if (triggerItem.labelResId != null) stringResource(triggerItem.labelResId) else (triggerItem.customName ?: triggerItem.key)
                                             Text(
                                                 text = labelText,
@@ -190,6 +205,7 @@ fun HomeTriggerBottomSheet(
                                         },
                                         modifier = Modifier
                                             .weight(1f)
+                                            .fillMaxHeight()
                                             .heightIn(min = 78.dp),
                                         shape = MaterialTheme.shapes.largeIncreased,
                                         colors = CardDefaults.cardColors(
@@ -200,7 +216,10 @@ fun HomeTriggerBottomSheet(
                                         Column(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.Center,
-                                            modifier = Modifier.fillMaxSize().padding(8.dp)
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .weight(1f)
+                                                .padding(Spacing.sm)
                                         ) {
                                             val cShape = MaterialShapes.Cookie9Sided.toShape()
                                             Box(
@@ -298,9 +317,7 @@ fun HomeTriggerBottomSheet(
                         onClick = {
                             onSelectTrigger(null)
                         },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary

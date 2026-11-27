@@ -2,12 +2,12 @@ package com.smokingtracker.ui.appearance
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,17 +17,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonColors
-import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,12 +38,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.ColorPreset
+import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 
 data class ColorPresetOption(
     val preset: ColorPreset,
@@ -144,25 +150,11 @@ fun ColorPresetSelector(
     val isSystemSelected = currentPreset == ColorPreset.SYSTEM
     val motion = MaterialTheme.motionScheme
     LazyRow(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         verticalAlignment = Alignment.CenterVertically
     ) {
         item {
-            val systemEndR by animateDpAsState(
-                targetValue = if (isSystemSelected) 20.dp else 6.dp,
-                animationSpec = motion.fastSpatialSpec(),
-                label = "color_system_endR"
-            )
-            val systemShape = RoundedCornerShape(
-                topStart = 20.dp,
-                bottomStart = 20.dp,
-                topEnd = systemEndR,
-                bottomEnd = systemEndR
-            )
-
             ToggleButton(
                 checked = isSystemSelected,
                 onCheckedChange = {
@@ -171,7 +163,7 @@ fun ColorPresetSelector(
                         onPresetChange(ColorPreset.SYSTEM)
                     }
                 },
-                shapes = ToggleButtonShapes(systemShape, systemShape, systemShape),
+                shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                 colors = toggleButtonColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -179,11 +171,12 @@ fun ColorPresetSelector(
                     checkedContentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
-                    .height(40.dp)
+                    .height(48.dp)
                     .widthIn(min = 48.dp)
+                    .semantics { role = Role.RadioButton }
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(ToggleButtonDefaults.IconSpacing),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AnimatedContent(
@@ -201,7 +194,7 @@ fun ColorPresetSelector(
                         Icon(
                             imageVector = if (checked) Icons.Filled.Check else Icons.Filled.AutoAwesome,
                             contentDescription = null,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(ToggleButtonDefaults.IconSize)
                         )
                     }
                     Text(
@@ -218,23 +211,6 @@ fun ColorPresetSelector(
             val presetName = stringResource(item.nameRes)
             val isLast = index == colorPresets.size - 1
 
-            val startR by animateDpAsState(
-                targetValue = if (isChecked) 20.dp else 6.dp,
-                animationSpec = motion.fastSpatialSpec(),
-                label = "color_startR_$index"
-            )
-            val endR by animateDpAsState(
-                targetValue = if (isChecked || isLast) 20.dp else 6.dp,
-                animationSpec = motion.fastSpatialSpec(),
-                label = "color_endR_$index"
-            )
-            val itemShape = RoundedCornerShape(
-                topStart = startR,
-                bottomStart = startR,
-                topEnd = endR,
-                bottomEnd = endR
-            )
-
             ToggleButton(
                 checked = isChecked,
                 onCheckedChange = {
@@ -243,7 +219,11 @@ fun ColorPresetSelector(
                         onPresetChange(item.preset)
                     }
                 },
-                shapes = ToggleButtonShapes(itemShape, itemShape, itemShape),
+                shapes = if (isLast) {
+                    ButtonGroupDefaults.connectedTrailingButtonShapes()
+                } else {
+                    ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
                 colors = toggleButtonColors(
                     containerColor = item.containerColor,
                     contentColor = item.contentColor,
@@ -251,10 +231,13 @@ fun ColorPresetSelector(
                     checkedContentColor = item.checkedContentColor
                 ),
                 modifier = Modifier
-                    .height(40.dp)
+                    .height(48.dp)
                     .widthIn(min = 48.dp)
                     // unchecked swatch shows only color: give TalkBack the name
-                    .semantics { if (!isChecked) contentDescription = presetName }
+                    .semantics {
+                        role = Role.RadioButton
+                        if (!isChecked) contentDescription = presetName
+                    }
             ) {
                 AnimatedContent(
                     targetState = isChecked,
@@ -275,16 +258,16 @@ fun ColorPresetSelector(
                 ) { checked ->
                     if (checked) {
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(ToggleButtonDefaults.IconSpacing),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Check,
                                 contentDescription = null,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(ToggleButtonDefaults.IconSize)
                             )
                             Text(
-                                text = stringResource(item.nameRes),
+                                text = presetName,
                                 style = MaterialTheme.typography.labelLarge,
                                 maxLines = 1
                             )
@@ -292,6 +275,21 @@ fun ColorPresetSelector(
                     }
                 }
             }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ColorPresetSelectorPreview() {
+    AppTheme {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            ColorPresetSelector(
+                currentPreset = ColorPreset.FOREST_SAGE,
+                useDarkTheme = isSystemInDarkTheme(),
+                onPresetChange = {},
+                modifier = Modifier.padding(Spacing.lg),
+            )
         }
     }
 }

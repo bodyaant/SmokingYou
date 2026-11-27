@@ -21,6 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +57,7 @@ fun SettingsRow(
             shapes = shapes,
             colors = rowColors(),
             enabled = enabled,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = modifier,
             leadingContent = leading,
             trailingContent = trailing,
@@ -66,6 +68,7 @@ fun SettingsRow(
             shapes = shapes,
             colors = rowColors(),
             enabled = enabled,
+            verticalAlignment = Alignment.CenterVertically,
             modifier = modifier,
             leadingContent = leading,
             trailingContent = trailing,
@@ -94,6 +97,7 @@ fun SettingsSwitchRow(
         shapes = ListItemDefaults.segmentedShapes(index, count),
         colors = rowColors(),
         enabled = enabled,
+        verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
         leadingContent = icon?.let { { RowIcon(it) } },
         supportingContent = supporting?.let { { Text(it) } },
@@ -161,6 +165,7 @@ private fun SettingsRowPreview() {
             )
             SettingsSwitchRow(
                 title = "Vibration",
+                supporting = "Vibrate on touches, button presses, and interactions across the app",
                 checked = false,
                 onCheckedChange = {},
                 index = 1, count = 3,

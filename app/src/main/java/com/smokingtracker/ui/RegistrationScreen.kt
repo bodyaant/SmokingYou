@@ -222,6 +222,7 @@ private fun OnboardingFeatureItem(
     SegmentedListItem(
         shapes = ListItemDefaults.segmentedShapes(index, count),
         colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        verticalAlignment = Alignment.CenterVertically,
         leadingContent = {
             ContainerIcon(
                 icon = icon,

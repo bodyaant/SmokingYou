@@ -53,6 +53,11 @@ private val UriSaver = Saver<Uri?, String>(
     restore = { it.toUri() }
 )
 
+private fun BackupRestoreUiState.errorMessageOr(fallback: String): String? =
+    (this as? BackupRestoreUiState.Error)?.let { err ->
+        err.message?.takeIf { it.isNotBlank() } ?: fallback
+    }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BackupBottomSheet(
@@ -71,7 +76,7 @@ fun BackupBottomSheet(
         is BackupRestoreUiState.Error -> BackupRestoreState.CHOOSE_FILE
         is BackupRestoreUiState.Idle -> localState
     }
-    val errorMessage = (operationState as? BackupRestoreUiState.Error)?.message
+    val errorMessage = operationState.errorMessageOr(stringResource(R.string.backup_error))
 
     val backupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -143,7 +148,7 @@ fun RestoreBottomSheet(
         is BackupRestoreUiState.Error -> BackupRestoreState.CHOOSE_FILE
         is BackupRestoreUiState.Idle -> localState
     }
-    val errorMessage = (operationState as? BackupRestoreUiState.Error)?.message
+    val errorMessage = operationState.errorMessageOr(stringResource(R.string.restore_error))
 
     val restoreLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -243,8 +248,22 @@ private fun BackupRestoreBottomSheetTemplate(
         label = "cardBgColor"
     )
 
+    val currentState by rememberUpdatedState(state)
+    val isDismissible = state != BackupRestoreState.LOADING
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { target ->
+            target != SheetValue.Hidden || currentState != BackupRestoreState.LOADING
+        }
+    )
+
     AppBottomSheet(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = { if (isDismissible) onDismissRequest() },
+        sheetState = sheetState,
+        properties = ModalBottomSheetProperties(
+            shouldDismissOnBackPress = isDismissible,
+            shouldDismissOnClickOutside = isDismissible,
+        ),
     ) {
         // Centered icon header is this sheet's own layout, so no AppBottomSheet title.
         Column(

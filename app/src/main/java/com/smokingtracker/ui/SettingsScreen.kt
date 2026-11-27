@@ -2,7 +2,6 @@ package com.smokingtracker.ui
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -13,14 +12,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.smokingtracker.BackupRestoreEvent
 import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
 import com.smokingtracker.SettingsViewModel
@@ -65,35 +61,6 @@ fun PersonalScreen(
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
     val backupOperationState by viewModel.backupOperationState.collectAsStateWithLifecycle()
     val restoreOperationState by viewModel.restoreOperationState.collectAsStateWithLifecycle()
-
-    val context = LocalContext.current
-    val backupSuccessStr = stringResource(R.string.backup_success)
-    val backupErrorStr = stringResource(R.string.backup_error)
-    val restoreSuccessStr = stringResource(R.string.restore_success)
-    val restoreErrorStr = stringResource(R.string.restore_error)
-
-    LaunchedEffect(viewModel) {
-        viewModel.backupRestoreEvents.collect { event ->
-            when (event) {
-                is BackupRestoreEvent.BackupSuccess -> {
-                    Toast.makeText(context, backupSuccessStr, Toast.LENGTH_SHORT).show()
-                }
-                is BackupRestoreEvent.BackupError -> {
-                    val detail = event.message?.takeIf { it.isNotBlank() }
-                    val msg = if (detail != null) "$backupErrorStr: $detail" else backupErrorStr
-                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                }
-                is BackupRestoreEvent.RestoreSuccess -> {
-                    Toast.makeText(context, restoreSuccessStr, Toast.LENGTH_SHORT).show()
-                }
-                is BackupRestoreEvent.RestoreError -> {
-                    val detail = event.message?.takeIf { it.isNotBlank() }
-                    val msg = if (detail != null) "$restoreErrorStr: $detail" else restoreErrorStr
-                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-    }
 
     PersonalScreenContent(
         themePreference = themePreference,
