@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,11 +41,13 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.MoneySavedSupportBanner
 import com.smokingtracker.ui.components.SupportBottomSheet
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.theme.Spacing
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,8 +99,9 @@ fun MoneySavedBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Surface(
                 shape = MaterialTheme.shapes.largeIncreased,
@@ -104,19 +109,21 @@ fun MoneySavedBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xl),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Text(
                         text = "${String.format(locale, "%.2f", moneySaved)} $currencySymbol",
                         style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black),
-                        color = MaterialTheme.colorScheme.secondary
+                        color = MaterialTheme.colorScheme.secondary,
+                        textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.stats_sheet_money_current),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -127,8 +134,8 @@ fun MoneySavedBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -137,7 +144,7 @@ fun MoneySavedBottomSheet(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Flag,
@@ -160,7 +167,7 @@ fun MoneySavedBottomSheet(
                                     text = stringResource(R.string.stats_goal_progress, goalPercent),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
                                 )
                             }
                         }
@@ -196,7 +203,7 @@ fun MoneySavedBottomSheet(
                             }
                         },
                         label = { Text(stringResource(R.string.stats_goal_amount_label)) },
-                        trailingIcon = { Text(currencySymbol, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp)) },
+                        trailingIcon = { Text(currencySymbol, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = Spacing.md)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         shape = MaterialTheme.shapes.large,
@@ -208,7 +215,7 @@ fun MoneySavedBottomSheet(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Button(
                             onClick = {
@@ -217,11 +224,10 @@ fun MoneySavedBottomSheet(
                                 }
                             },
                             enabled = isGoalValid,
-                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                             Text(stringResource(R.string.stats_save_goal))
                         }
 
@@ -231,11 +237,10 @@ fun MoneySavedBottomSheet(
                                     goalName = ""
                                     goalAmountStr = ""
                                     onSaveSavingsGoal("", 0f)
-                                },
-                                shape = MaterialTheme.shapes.large
+                                }
                             ) {
-                                Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(Icons.Filled.DeleteOutline, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                                Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                                 Text(stringResource(R.string.stats_clear_goal))
                             }
                         }
@@ -243,33 +248,33 @@ fun MoneySavedBottomSheet(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(
                     text = stringResource(R.string.stats_sheet_money_projections_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Surface(
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.padding(Spacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Text(
                             text = stringResource(R.string.stats_sheet_money_month, String.format(locale, "%.1f %s", monthlyProj, currencySymbol)),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         Text(
                             text = stringResource(R.string.stats_sheet_money_half_year, String.format(locale, "%.1f %s", halfYearProj, currencySymbol)),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         Text(
                             text = stringResource(R.string.stats_sheet_money_year, String.format(locale, "%.1f %s", yearProj, currencySymbol)),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -279,7 +284,7 @@ fun MoneySavedBottomSheet(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     text = stringResource(R.string.stats_sheet_money_tip_title),
                     style = MaterialTheme.typography.titleMedium,
@@ -299,8 +304,6 @@ fun MoneySavedBottomSheet(
                     onTreatClick = { showSupportSheet = true }
                 )
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 

@@ -2,12 +2,11 @@ package com.smokingtracker.ui.components.statistics.sheets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -18,10 +17,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SheetHint
+import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,22 +30,27 @@ fun PackYearsBottomSheet(
     riskLevel: StatisticsManager.PackYearsRiskLevel,
     onDismissRequest: () -> Unit
 ) {
-    val (riskColor, riskTitleRes, riskDescRes) = when (riskLevel) {
+    val (riskColor, riskContainer, riskOnContainer) = when (riskLevel) {
         StatisticsManager.PackYearsRiskLevel.LOW -> Triple(
             MaterialTheme.colorScheme.primary,
-            R.string.baseline_risk_low,
-            R.string.baseline_risk_low_desc
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer
         )
         StatisticsManager.PackYearsRiskLevel.MODERATE -> Triple(
             MaterialTheme.colorScheme.tertiary,
-            R.string.baseline_risk_moderate,
-            R.string.baseline_risk_moderate_desc
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer
         )
         StatisticsManager.PackYearsRiskLevel.HIGH -> Triple(
             MaterialTheme.colorScheme.error,
-            R.string.baseline_risk_high,
-            R.string.baseline_risk_high_desc
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer
         )
+    }
+    val (riskTitleRes, riskDescRes) = when (riskLevel) {
+        StatisticsManager.PackYearsRiskLevel.LOW -> R.string.baseline_risk_low to R.string.baseline_risk_low_desc
+        StatisticsManager.PackYearsRiskLevel.MODERATE -> R.string.baseline_risk_moderate to R.string.baseline_risk_moderate_desc
+        StatisticsManager.PackYearsRiskLevel.HIGH -> R.string.baseline_risk_high to R.string.baseline_risk_high_desc
     }
 
     AppBottomSheet(
@@ -54,8 +59,10 @@ fun PackYearsBottomSheet(
     ) {
         val locale = LocalLocale.current.platformLocale
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Surface(
                 shape = MaterialTheme.shapes.largeIncreased,
@@ -63,30 +70,30 @@ fun PackYearsBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xl),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Text(
                         text = String.format(locale, "%.1f", packYears),
                         style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Black),
                         color = riskColor
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
                     Surface(
                         shape = CircleShape,
-                        color = riskColor.copy(alpha = 0.18f)
+                        color = riskContainer
                     ) {
                         Text(
                             text = stringResource(riskTitleRes),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
-                            color = riskColor,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = riskOnContainer,
+                            modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
                         )
                     }
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     text = stringResource(R.string.stats_sheet_pack_years_calc_title),
                     style = MaterialTheme.typography.titleMedium,
@@ -99,20 +106,7 @@ fun PackYearsBottomSheet(
                 )
             }
 
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(riskDescRes),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
+            SheetHint(stringResource(riskDescRes))
         }
     }
 }
