@@ -11,19 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Brightness4
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smokingtracker.ui.designsystem.AppTopAppBar
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.AppearanceViewModel
@@ -44,6 +41,8 @@ import com.smokingtracker.ui.appearance.FontSelectionSection
 import com.smokingtracker.ui.appearance.ThemeSegmentedButton
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import org.koin.androidx.compose.koinViewModel
 
 typealias AppIconOption = com.smokingtracker.ui.appearance.AppIconOption
@@ -57,6 +56,7 @@ fun AppearanceSettingsScreen(
     val themePreference by viewModel.themePreference.collectAsStateWithLifecycle()
     val fontPreset by viewModel.fontPreset.collectAsStateWithLifecycle()
     val amoledTheme by viewModel.amoledTheme.collectAsStateWithLifecycle()
+    val expressiveNavBar by viewModel.expressiveNavBar.collectAsStateWithLifecycle()
     val colorPreset by viewModel.colorPreset.collectAsStateWithLifecycle()
     val appIcon by viewModel.appIcon.collectAsStateWithLifecycle()
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
@@ -78,13 +78,9 @@ fun AppearanceSettingsScreen(
         // Outer Scaffold in Navigation.kt already applies system insets.
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.settings_appearance)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back))
-                    }
-                },
+            AppTopAppBar(
+                title = stringResource(R.string.settings_appearance),
+                onBack = onBack,
                 scrollBehavior = scrollBehavior,
             )
         }
@@ -94,7 +90,12 @@ fun AppearanceSettingsScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .consumeWindowInsets(paddingValues),
-            contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 120.dp),
+            contentPadding = PaddingValues(
+            start = Spacing.lg,
+            end = Spacing.lg,
+            top = Spacing.lg,
+            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + Spacing.xxl,
+        ),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
             item(key = "header_theme") {
@@ -146,14 +147,31 @@ fun AppearanceSettingsScreen(
             }
 
             item(key = "card_color_preset") {
-                SelectorGroup {
+                SelectorGroup(
+                    index = 0,
+                    count = 2,
+                    contentPadding = PaddingValues(vertical = Spacing.lg),
+                ) {
                     ColorPresetSelector(
                         currentPreset = colorPreset,
                         useDarkTheme = useDarkTheme,
                         onPresetChange = viewModel::updateColorPreset,
-                        vibrationEnabled = vibrationEnabled
+                        vibrationEnabled = vibrationEnabled,
+                        contentPadding = PaddingValues(horizontal = Spacing.lg)
                     )
                 }
+            }
+
+            item(key = "card_expressive_navbar") {
+                SettingsSwitchRow(
+                    title = stringResource(R.string.settings_expressive_navbar),
+                    supporting = stringResource(R.string.settings_expressive_navbar_desc),
+                    checked = expressiveNavBar,
+                    onCheckedChange = viewModel::updateExpressiveNavBar,
+                    index = 1,
+                    count = 2,
+                    icon = Icons.Filled.Palette,
+                )
             }
 
             item(key = "header_app_icon") {
@@ -164,7 +182,8 @@ fun AppearanceSettingsScreen(
                 SelectorGroup {
                     AppIconSelector(
                         currentIcon = appIcon,
-                        onIconChange = viewModel::updateAppIcon
+                        onIconChange = viewModel::updateAppIcon,
+                        vibrationEnabled = vibrationEnabled
                     )
                 }
             }
@@ -174,21 +193,21 @@ fun AppearanceSettingsScreen(
             }
 
             item(key = "card_font") {
-                SelectorGroup {
-                    FontSelectionSection(
-                        currentPreset = fontPreset,
-                        onPresetChange = viewModel::updateFontPreset,
-                        useCustomVariableFont = useCustomVariableFont,
-                        onUseCustomVariableFontChange = viewModel::updateUseCustomVariableFont,
-                        customFontWeight = customFontWeight,
-                        onCustomFontWeightChange = viewModel::updateCustomFontWeight,
-                        customFontWidth = customFontWidth,
-                        onCustomFontWidthChange = viewModel::updateCustomFontWidth,
-                        customFontRoundness = customFontRoundness,
-                        onCustomFontRoundnessChange = viewModel::updateCustomFontRoundness,
-                        vibrationEnabled = vibrationEnabled
-                    )
-                }
+                FontSelectionSection(
+                    currentPreset = fontPreset,
+                    onFamilyPresetChange = viewModel::updateFontPreset,
+                    onBuiltInPresetSelect = viewModel::selectBuiltInFontPreset,
+                    useCustomVariableFont = useCustomVariableFont,
+                    onUseCustomVariableFontChange = viewModel::updateUseCustomVariableFont,
+                    customFontWeight = customFontWeight,
+                    onCustomFontWeightChange = viewModel::updateCustomFontWeight,
+                    customFontWidth = customFontWidth,
+                    onCustomFontWidthChange = viewModel::updateCustomFontWidth,
+                    customFontRoundness = customFontRoundness,
+                    onCustomFontRoundnessChange = viewModel::updateCustomFontRoundness,
+                    onResetCustomFont = viewModel::resetCustomFontToPreset,
+                    vibrationEnabled = vibrationEnabled
+                )
             }
         }
     }
@@ -197,13 +216,18 @@ fun AppearanceSettingsScreen(
 /** Selector block shaped as one segment of a SettingsRow group, so it joins the rows next to it. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SelectorGroup(index: Int = 0, count: Int = 1, content: @Composable () -> Unit) {
+private fun SelectorGroup(
+    index: Int = 0,
+    count: Int = 1,
+    contentPadding: PaddingValues = PaddingValues(Spacing.lg),
+    content: @Composable () -> Unit
+) {
     Surface(
         shape = ListItemDefaults.segmentedShapes(index, count).shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Box(Modifier.padding(Spacing.lg)) { content() }
+        Box(Modifier.padding(contentPadding)) { content() }
     }
 }
 
