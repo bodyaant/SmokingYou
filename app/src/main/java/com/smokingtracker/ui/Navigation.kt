@@ -1,41 +1,37 @@
 package com.smokingtracker.ui
 
-import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Brightness4
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,370 +39,287 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.scene.Scene
+import androidx.navigation3.ui.NavDisplay
 import com.smokingtracker.AchievementsViewModel
 import com.smokingtracker.HomeViewModel
 import com.smokingtracker.MainViewModel
-import com.smokingtracker.R
 import com.smokingtracker.StatisticsViewModel
-import com.smokingtracker.ui.components.HomeFabButton
+import com.smokingtracker.ui.components.HomeFabMenu
+import com.smokingtracker.ui.navigation.AppRoute
 import com.smokingtracker.ui.navigation.BottomNavigationBar
 import com.smokingtracker.ui.navigation.GlobalOverlayHost
+import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import com.smokingtracker.ui.navigation.NavBarDefaults
-import com.smokingtracker.ui.navigation.rememberFabAnchorCoordinates
+import com.smokingtracker.ui.navigation.Navigator
+import com.smokingtracker.ui.navigation.rememberNavigationState
 import com.smokingtracker.ui.navigation.shouldShowBottomBar
-import com.smokingtracker.ui.navigation.trackFabPosition
-import com.smokingtracker.ui.navigation.trackRootSize
 import org.koin.androidx.compose.koinViewModel
 
-sealed class Screen(val route: String, val titleResId: Int, val icon: ImageVector) {
-    data object Registration : Screen("registration", R.string.registration_title, Icons.Filled.Home)
-    data object Home : Screen("home", R.string.nav_home, Icons.Filled.Home)
-    data object Graph : Screen("graph", R.string.analytics_title, Icons.Filled.BarChart)
-    data object Personal : Screen("personal", R.string.nav_personal, Icons.Filled.Settings)
-    data object About : Screen("about", R.string.about_app, Icons.Filled.Info)
-    data object Achievements : Screen("achievements", R.string.settings_achievements, Icons.Filled.EmojiEvents)
-    data object AppearanceSettings : Screen("appearance_settings", R.string.settings_appearance, Icons.Filled.Brightness4)
-}
+private const val MetadataTopLevelKey = "smoking_you_top_level"
+private val TopLevelEntryMetadata = mapOf<String, Any>(MetadataTopLevelKey to true)
+
+private fun Scene<NavKey>.isTopLevelScene(): Boolean =
+    entries.lastOrNull()?.metadata?.get(MetadataTopLevelKey) == true
 
 @Composable
 fun MainApp(viewModel: MainViewModel) {
-    val navController = rememberNavController()
+    val isRegistered by viewModel.isRegistered.collectAsStateWithLifecycle()
+    val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
+    val expressiveNavBar by viewModel.expressiveNavBar.collectAsStateWithLifecycle()
+    val motion = MaterialTheme.motionScheme
+
+    AnimatedContent(
+        targetState = isRegistered,
+        transitionSpec = {
+            fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec())
+        },
+        label = "AuthGateTransition",
+    ) { registered ->
+        when (registered) {
+            null -> Box(modifier = Modifier.fillMaxSize())
+            false -> RegistrationScreen(
+                onRegister = { config ->
+                    viewModel.registerUser(
+                        appMode = config.appMode,
+                        quitDateMillis = config.quitDateMillis,
+                        dailyLimit = config.dailyLimit,
+                        taperingPlanEnabled = config.taperingPlanEnabled,
+                        taperingIntervalDays = config.taperingIntervalDays,
+                        packPrice = config.packPrice,
+                        packSize = config.packSize,
+                        currency = config.currency,
+                        baselineStartDate = config.baselineStartDate,
+                        baselineDailyAvg = config.baselineDailyAvg,
+                    )
+                },
+            )
+            true -> AuthenticatedAppShell(
+                mainViewModel = viewModel,
+                vibrationEnabled = vibrationEnabled,
+                expressiveNavBar = expressiveNavBar,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuthenticatedAppShell(
+    mainViewModel: MainViewModel,
+    vibrationEnabled: Boolean,
+    expressiveNavBar: Boolean,
+) {
     val homeViewModel: HomeViewModel = koinViewModel()
     val statisticsViewModel: StatisticsViewModel = koinViewModel()
     val achievementsViewModel: AchievementsViewModel = koinViewModel()
+    val homeAppMode by homeViewModel.appMode.collectAsStateWithLifecycle()
 
-    val isRegistered by viewModel.isRegistered.collectAsStateWithLifecycle()
-    val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
-
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-    val isHomeScreen = currentRoute?.substringBefore("?") == Screen.Home.route
+    val navigationState = rememberNavigationState(startRoute = AppRoute.Home)
+    val navigator = remember(navigationState) { Navigator(navigationState) }
+    val currentRoute = navigationState.currentRoute
 
     var isFabMenuExpanded by rememberSaveable { mutableStateOf(false) }
-    val fabAnchor = rememberFabAnchorCoordinates()
 
-    if (isRegistered == null) {
-        Box(modifier = Modifier.fillMaxSize())
-        return
+    val motion = MaterialTheme.motionScheme
+    val layoutDirection = LocalLayoutDirection.current
+    // custom: critical damping (dampingRatio = 1f) so predictive-back exit never bounces back.
+    val predictiveExitSpec = remember {
+        spring<IntOffset>(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = 800f,
+        )
     }
 
-    val startDest = remember { if (isRegistered == true) Screen.Home.route else Screen.Registration.route }
+    val barHorizontalAndBottomInsets =
+        WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+    val systemBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottomBarClearance = systemBottomInset + NavBarDefaults.Clearance
 
-    LaunchedEffect(isRegistered, currentRoute) {
-        if (isRegistered == false && currentRoute != null && currentRoute != Screen.Registration.route) {
-            navController.navigate(Screen.Registration.route) {
-                popUpTo(navController.graph.id) { inclusive = true }
-                launchSingleTop = true
+    val entryProvider = remember(
+        mainViewModel,
+        homeViewModel,
+        statisticsViewModel,
+        achievementsViewModel,
+        navigator,
+        vibrationEnabled,
+    ) {
+        entryProvider<NavKey> {
+            entry<AppRoute.Home>(metadata = TopLevelEntryMetadata) {
+                HomeScreen(
+                    viewModel = homeViewModel,
+                    vibrationEnabled = vibrationEnabled,
+                    onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements) },
+                    onNavigateToGraphs = { target ->
+                        statisticsViewModel.setGraphScrollTarget(target)
+                        navigator.navigate(AppRoute.Graph)
+                    },
+                )
             }
-        } else if (isRegistered == true && currentRoute == Screen.Registration.route) {
-            navController.navigate(Screen.Home.route) {
-                popUpTo(Screen.Registration.route) { inclusive = true }
-                launchSingleTop = true
+            entry<AppRoute.Graph>(metadata = TopLevelEntryMetadata) {
+                GraphScreen(
+                    viewModel = statisticsViewModel,
+                    onNavigateToSettings = { navigator.navigate(AppRoute.Personal) },
+                )
+            }
+            entry<AppRoute.Personal>(metadata = TopLevelEntryMetadata) {
+                PersonalScreen(
+                    onNavigateToAbout = { navigator.navigate(AppRoute.About) },
+                    onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements) },
+                    onNavigateToAppearance = { navigator.navigate(AppRoute.AppearanceSettings) },
+                )
+            }
+            entry<AppRoute.About> {
+                val updateCheckState by mainViewModel.updateCheckState.collectAsStateWithLifecycle()
+                AboutScreen(
+                    onBack = navigator::goBack,
+                    updateCheckState = updateCheckState,
+                    onCheckForUpdates = { mainViewModel.checkForUpdates(isManual = true) },
+                    onResetUpdateCheckState = { mainViewModel.resetUpdateCheckState() },
+                    vibrationEnabled = vibrationEnabled,
+                )
+            }
+            entry<AppRoute.Achievements> {
+                AchievementsScreen(
+                    viewModel = achievementsViewModel,
+                    onBack = navigator::goBack,
+                )
+            }
+            entry<AppRoute.AppearanceSettings> {
+                AppearanceSettingsScreen(onBack = navigator::goBack)
             }
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .trackRootSize(fabAnchor)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) { innerPadding ->
-            AppNavHost(
-                navController = navController,
-                startDestination = startDest,
-                viewModel = viewModel,
-                homeViewModel = homeViewModel,
-                statisticsViewModel = statisticsViewModel,
-                achievementsViewModel = achievementsViewModel,
-                vibrationEnabled = vibrationEnabled,
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding)
-            )
+            CompositionLocalProvider(LocalBottomBarClearance provides bottomBarClearance) {
+                NavDisplay(
+                    entries = navigationState.toDecoratedEntries(entryProvider),
+                    onBack = navigator::goBack,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding),
+                    transitionSpec = {
+                        if (initialState.isTopLevelScene() && targetState.isTopLevelScene()) {
+                            fadeThroughTransform(motion)
+                        } else {
+                            sharedAxisXForward(motion, layoutDirection)
+                        }
+                    },
+                    popTransitionSpec = {
+                        if (initialState.isTopLevelScene() && targetState.isTopLevelScene()) {
+                            fadeThroughTransform(motion)
+                        } else {
+                            sharedAxisXBackward(
+                                motion = motion,
+                                layoutDirection = layoutDirection,
+                                exitSlideSpec = predictiveExitSpec,
+                            )
+                        }
+                    },
+                    predictivePopTransitionSpec = { _ ->
+                        if (initialState.isTopLevelScene() && targetState.isTopLevelScene()) {
+                            fadeThroughTransform(motion)
+                        } else {
+                            sharedAxisXBackward(
+                                motion = motion,
+                                layoutDirection = layoutDirection,
+                                exitSlideSpec = predictiveExitSpec,
+                            )
+                        }
+                    },
+                )
+            }
         }
-
-        GlobalOverlayHost(
-            mainViewModel = viewModel,
-            achievementsViewModel = achievementsViewModel,
-            homeViewModel = homeViewModel,
-            navController = navController,
-            currentRoute = currentRoute,
-            vibrationEnabled = vibrationEnabled,
-            isHomeScreen = isHomeScreen,
-            isFabMenuExpanded = isFabMenuExpanded,
-            onDismissFabMenu = { isFabMenuExpanded = false },
-            fabAnchor = fabAnchor
-        )
-
-        val showBottomBar = shouldShowBottomBar(currentRoute)
 
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(WindowInsets.navigationBars.asPaddingValues())
-                .padding(bottom = NavBarDefaults.BottomGap),
-            contentAlignment = Alignment.BottomCenter
+                .windowInsetsPadding(barHorizontalAndBottomInsets)
+                .padding(bottom = NavBarDefaults.BottomOffset),
+            contentAlignment = Alignment.BottomCenter,
         ) {
-            val motion = MaterialTheme.motionScheme
             AnimatedVisibility(
-                visible = showBottomBar,
+                visible = shouldShowBottomBar(currentRoute),
                 enter = slideInVertically(
                     initialOffsetY = { it },
-                    animationSpec = motion.defaultSpatialSpec()
+                    animationSpec = motion.defaultSpatialSpec(),
                 ) + fadeIn(motion.defaultEffectsSpec()),
                 exit = slideOutVertically(
                     targetOffsetY = { it },
-                    animationSpec = motion.fastSpatialSpec()
-                ) + fadeOut(motion.fastEffectsSpec())
+                    animationSpec = motion.fastSpatialSpec(),
+                ) + fadeOut(motion.fastEffectsSpec()),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.wrapContentWidth()
-                ) {
-                    BottomNavigationBar(
-                        navController = navController,
-                        vibrationEnabled = vibrationEnabled
-                    )
-
-                    AnimatedVisibility(
-                        visible = isHomeScreen,
-                        enter = scaleIn(motion.defaultSpatialSpec()) +
-                                expandHorizontally(
-                                    animationSpec = motion.defaultSpatialSpec(),
-                                    clip = false
-                                ) +
-                                fadeIn(motion.fastEffectsSpec()),
-                        exit = scaleOut(motion.fastSpatialSpec()) +
-                               shrinkHorizontally(
-                                    animationSpec = motion.fastSpatialSpec(),
-                                    clip = false
-                               ) +
-                               fadeOut(motion.fastEffectsSpec())
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Spacer(modifier = Modifier.width(10.dp))
-                            HomeFabButton(
-                                isExpanded = isFabMenuExpanded,
-                                onToggle = { isFabMenuExpanded = !isFabMenuExpanded },
-                                vibrationEnabled = vibrationEnabled,
-                                modifier = Modifier.trackFabPosition(fabAnchor)
-                            )
-                        }
-                    }
-                }
+                BottomNavigationBar(
+                    selectedRoute = navigationState.topLevelRoute,
+                    onSelectRoute = navigator::navigate,
+                    vibrationEnabled = vibrationEnabled,
+                    expressiveColors = expressiveNavBar,
+                )
             }
         }
+
+        // FloatingActionButtonMenu adds its own 16.dp bottom & horizontal spacing, so reserving
+        // NavBarDefaults.Clearance anchors the 80.dp Medium FAB 16.dp above the floating navbar.
+        HomeFabMenu(
+            visible = currentRoute == AppRoute.Home,
+            expanded = isFabMenuExpanded,
+            onExpandedChange = { isFabMenuExpanded = it },
+            onSmokedClick = { homeViewModel.triggerFabSmoked() },
+            onResistedClick = { homeViewModel.triggerFabResisted() },
+            onMindfulPauseClick = { homeViewModel.triggerFabMindfulPause() },
+            appMode = homeAppMode,
+            vibrationEnabled = vibrationEnabled,
+            modifier = Modifier
+                .windowInsetsPadding(barHorizontalAndBottomInsets)
+                .padding(bottom = NavBarDefaults.Clearance),
+        )
+
+        GlobalOverlayHost(
+            mainViewModel = mainViewModel,
+            achievementsViewModel = achievementsViewModel,
+            canShowAchievementOverlay = currentRoute != AppRoute.Achievements,
+            vibrationEnabled = vibrationEnabled,
+            onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements) },
+        )
     }
 }
 
-@Composable
-fun AppNavHost(
-    navController: NavHostController,
-    startDestination: String,
-    viewModel: MainViewModel,
-    homeViewModel: HomeViewModel,
-    statisticsViewModel: StatisticsViewModel,
-    achievementsViewModel: AchievementsViewModel,
-    vibrationEnabled: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val subScreens = setOf(
-        Screen.About.route,
-        Screen.Achievements.route,
-        Screen.AppearanceSettings.route
-    )
-    val mainTabs = listOf(Screen.Home.route, Screen.Graph.route, Screen.Personal.route)
+private fun fadeThroughTransform(motion: MotionScheme): ContentTransform =
+    (fadeIn(motion.defaultEffectsSpec()) +
+        scaleIn(initialScale = 0.94f, animationSpec = motion.defaultSpatialSpec())) togetherWith
+        fadeOut(motion.fastEffectsSpec())
 
-    fun getTabIndex(route: String?): Int {
-        val cleanRoute = route?.substringBefore("?")
-        return mainTabs.indexOf(cleanRoute)
-    }
+private fun sharedAxisXForward(
+    motion: MotionScheme,
+    layoutDirection: LayoutDirection,
+): ContentTransform {
+    val dir = if (layoutDirection == LayoutDirection.Ltr) 1 else -1
+    return (slideInHorizontally(motion.defaultSpatialSpec()) { dir * it } +
+        fadeIn(motion.defaultEffectsSpec())) togetherWith
+        (slideOutHorizontally(motion.fastSpatialSpec()) { -dir * it / 4 } +
+            fadeOut(motion.fastEffectsSpec()))
+}
 
-    val motion = MaterialTheme.motionScheme
-    val springSpec = motion.defaultSpatialSpec<IntOffset>()
-
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        modifier = modifier,
-        enterTransition = {
-            val fromRoute = initialState.destination.route
-            val toRoute = targetState.destination.route
-            val fromIndex = getTabIndex(fromRoute)
-            val toIndex = getTabIndex(toRoute)
-
-            if (toRoute in subScreens) {
-                slideIntoContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                    animationSpec = springSpec
-                ) + fadeIn(animationSpec = motion.defaultEffectsSpec())
-            } else if (fromIndex != -1 && toIndex != -1 && fromIndex != toIndex) {
-                val direction = if (toIndex > fromIndex) {
-                    AnimatedContentTransitionScope.SlideDirection.Start
-                } else {
-                    AnimatedContentTransitionScope.SlideDirection.End
-                }
-                slideIntoContainer(
-                    towards = direction,
-                    animationSpec = springSpec
-                ) + fadeIn(animationSpec = motion.defaultEffectsSpec())
-            } else {
-                fadeIn(animationSpec = motion.defaultEffectsSpec()) + scaleIn(initialScale = 0.96f, animationSpec = motion.defaultSpatialSpec())
-            }
-        },
-        exitTransition = {
-            val fromRoute = initialState.destination.route
-            val toRoute = targetState.destination.route
-            val fromIndex = getTabIndex(fromRoute)
-            val toIndex = getTabIndex(toRoute)
-
-            if (toRoute in subScreens) {
-                slideOutOfContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                    animationSpec = springSpec
-                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
-            } else if (fromIndex != -1 && toIndex != -1 && fromIndex != toIndex) {
-                val direction = if (toIndex > fromIndex) {
-                    AnimatedContentTransitionScope.SlideDirection.Start
-                } else {
-                    AnimatedContentTransitionScope.SlideDirection.End
-                }
-                slideOutOfContainer(
-                    towards = direction,
-                    animationSpec = springSpec
-                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
-            } else {
-                fadeOut(animationSpec = motion.fastEffectsSpec())
-            }
-        },
-        popEnterTransition = {
-            val fromRoute = initialState.destination.route
-            val toRoute = targetState.destination.route
-            val fromIndex = getTabIndex(fromRoute)
-            val toIndex = getTabIndex(toRoute)
-
-            if (fromRoute in subScreens) {
-                slideIntoContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.End,
-                    animationSpec = springSpec
-                ) + fadeIn(animationSpec = motion.defaultEffectsSpec())
-            } else if (fromIndex != -1 && toIndex != -1 && fromIndex != toIndex) {
-                val direction = if (toIndex > fromIndex) {
-                    AnimatedContentTransitionScope.SlideDirection.Start
-                } else {
-                    AnimatedContentTransitionScope.SlideDirection.End
-                }
-                slideIntoContainer(
-                    towards = direction,
-                    animationSpec = springSpec
-                ) + fadeIn(animationSpec = motion.defaultEffectsSpec())
-            } else {
-                fadeIn(animationSpec = motion.defaultEffectsSpec()) + scaleIn(initialScale = 0.96f, animationSpec = motion.defaultSpatialSpec())
-            }
-        },
-        popExitTransition = {
-            val fromRoute = initialState.destination.route
-            val toRoute = targetState.destination.route
-            val fromIndex = getTabIndex(fromRoute)
-            val toIndex = getTabIndex(toRoute)
-
-            if (fromRoute in subScreens) {
-                slideOutOfContainer(
-                    towards = AnimatedContentTransitionScope.SlideDirection.End,
-                    animationSpec = springSpec
-                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
-            } else if (fromIndex != -1 && toIndex != -1 && fromIndex != toIndex) {
-                val direction = if (toIndex > fromIndex) {
-                    AnimatedContentTransitionScope.SlideDirection.Start
-                } else {
-                    AnimatedContentTransitionScope.SlideDirection.End
-                }
-                slideOutOfContainer(
-                    towards = direction,
-                    animationSpec = springSpec
-                ) + fadeOut(animationSpec = motion.fastEffectsSpec())
-            } else {
-                fadeOut(animationSpec = motion.fastEffectsSpec())
-            }
-        }
-    ) {
-        composable(Screen.Registration.route) {
-            RegistrationScreen(
-                onRegister = { viewModel.registerUser() }
-            )
-        }
-        composable(Screen.Home.route) {
-            HomeScreen(
-                viewModel = homeViewModel,
-                vibrationEnabled = vibrationEnabled,
-                onNavigateToAchievements = {
-                    navController.navigate(Screen.Achievements.route) {
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToGraphs = { target ->
-                    statisticsViewModel.setGraphScrollTarget(target)
-                    navController.navigate(Screen.Graph.route) {
-                        popUpTo(Screen.Home.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            )
-        }
-        composable(Screen.Graph.route) {
-            GraphScreen(
-                viewModel = statisticsViewModel,
-                onNavigateToSettings = {
-                    navController.navigate(Screen.Personal.route) {
-                        popUpTo(Screen.Home.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            )
-        }
-        composable(Screen.Personal.route) {
-            PersonalScreen(
-                onNavigateToAbout = {
-                    navController.navigate(Screen.About.route) {
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToAchievements = {
-                    navController.navigate(Screen.Achievements.route) {
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToAppearance = {
-                    navController.navigate(Screen.AppearanceSettings.route) {
-                        launchSingleTop = true
-                    }
-                }
-            )
-        }
-        composable(Screen.About.route) {
-            AboutScreen(onBack = { navController.navigateUp() })
-        }
-        composable(Screen.Achievements.route) {
-            AchievementsScreen(viewModel = achievementsViewModel, onBack = { navController.navigateUp() })
-        }
-        composable(Screen.AppearanceSettings.route) {
-            AppearanceSettingsScreen(onBack = { navController.navigateUp() })
-        }
-    }
+private fun sharedAxisXBackward(
+    motion: MotionScheme,
+    layoutDirection: LayoutDirection,
+    exitSlideSpec: FiniteAnimationSpec<IntOffset>,
+): ContentTransform {
+    val dir = if (layoutDirection == LayoutDirection.Ltr) 1 else -1
+    return (slideInHorizontally(motion.defaultSpatialSpec()) { -dir * it / 4 } +
+        fadeIn(motion.defaultEffectsSpec())) togetherWith
+        (slideOutHorizontally(exitSlideSpec) { dir * it } +
+            fadeOut(motion.fastEffectsSpec()))
 }

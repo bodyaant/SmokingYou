@@ -1,163 +1,221 @@
 package com.smokingtracker.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationItemIconPosition
-import androidx.compose.material3.ShortNavigationBarItem
-import androidx.compose.material3.ShortNavigationBarItemDefaults
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
-import com.smokingtracker.ui.Screen
+import androidx.compose.ui.unit.sp
+import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 
-/** Floating navbar geometry; screens under it reserve [Clearance] above the system nav bar. */
+/**
+ * Dimensions and clearance constants for the floating M3 Expressive navigation bar.
+ */
 object NavBarDefaults {
-    val Height = 68.dp
-    val BottomGap = Spacing.xl
-    val Clearance = Height + BottomGap
+    val ItemHeight: Dp = 56.dp
+    val IconSize: Dp = Spacing.xl
+    val Height: Dp = ItemHeight + Spacing.lg
+    val BottomOffset: Dp = FloatingToolbarDefaults.ScreenOffset
+    val Clearance: Dp = Height + BottomOffset
+    val FabGap: Dp = Spacing.lg
+    val MediumFabSize: Dp = 80.dp
+    val FabClearance: Dp = Clearance + FabGap + MediumFabSize
 }
 
-fun shouldShowBottomBar(currentRoute: String?): Boolean {
-    return currentRoute != Screen.Registration.route &&
-            currentRoute != Screen.About.route &&
-            currentRoute != Screen.Achievements.route &&
-            currentRoute != Screen.AppearanceSettings.route
-}
+/**
+ * Total vertical clearance above bottom content reserved for the floating navigation bar
+ * (including system navigation bar insets when provided at the scaffold root).
+ */
+val LocalBottomBarClearance = compositionLocalOf { NavBarDefaults.Clearance }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+fun shouldShowBottomBar(route: AppRoute): Boolean = route is AppRoute.TopLevel
+
+/**
+ * Centered floating pill navigation bar built on Material 3 `HorizontalFloatingToolbar`
+ * and `ToggleButton`, adapting labels between compact and expanded window widths.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomNavigationBar(
-    navController: NavHostController,
+    selectedRoute: AppRoute.TopLevel,
+    onSelectRoute: (AppRoute.TopLevel) -> Unit,
     modifier: Modifier = Modifier,
-    vibrationEnabled: Boolean = true
+    routes: List<AppRoute.TopLevel> = TopLevelRoutes,
+    vibrationEnabled: Boolean = true,
+    expressiveColors: Boolean = false,
 ) {
-    val items = listOf(Screen.Home, Screen.Graph, Screen.Personal)
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-    val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val motion = MaterialTheme.motionScheme
+    val windowWidthDp = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val showAllLabels = windowWidthDp >= 600.dp && density.fontScale <= 1.15f
+
+    val toolbarColors = if (expressiveColors) {
+        FloatingToolbarDefaults.vibrantFloatingToolbarColors(
+            toolbarContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            toolbarContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    } else {
+        FloatingToolbarDefaults.standardFloatingToolbarColors(
+            toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            toolbarContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    val toggleColors = if (expressiveColors) {
+        ToggleButtonDefaults.colors(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            checkedContainerColor = MaterialTheme.colorScheme.primary,
+            checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+        )
+    } else {
+        ToggleButtonDefaults.colors(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+    }
 
     HorizontalFloatingToolbar(
         expanded = true,
+        shape = FloatingToolbarDefaults.ContainerShape,
+        colors = toolbarColors,
+        expandedShadowElevation = Spacing.xs,
         modifier = modifier
-            .animateContentSize()
-            .height(NavBarDefaults.Height),
-        shape = RoundedCornerShape(100),
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 3.dp),
-        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-            toolbarContainerColor = MaterialTheme.colorScheme.primaryContainer
-        )
+            .padding(horizontal = Spacing.lg)
+            .selectableGroup(),
     ) {
-        items.forEach { screen ->
-            val selected = currentRoute?.substringBefore("?") == screen.route
-            ShortNavigationBarItem(
-                selected = selected,
-                onClick = {
-                    if (currentRoute?.substringBefore("?") != screen.route) {
+        routes.forEach { route ->
+            val selected = route == selectedRoute
+            val label = stringResource(route.labelRes)
+
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                    TooltipAnchorPosition.Above,
+                ),
+                tooltip = { PlainTooltip { Text(label) } },
+                state = rememberTooltipState(),
+            ) {
+                ToggleButton(
+                    checked = selected,
+                    onCheckedChange = {
                         HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        navController.navigate(screen.route) {
-                            popUpTo(Screen.Home.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+                        onSelectRoute(route)
+                    },
+                    shapes = ToggleButtonShapes(
+                        shape = CircleShape,
+                        pressedShape = MaterialTheme.shapes.large,
+                        checkedShape = CircleShape,
+                    ),
+                    colors = toggleColors,
+                    modifier = Modifier
+                        .height(NavBarDefaults.ItemHeight)
+                        .semantics { role = Role.Tab },
+                ) {
+                    Crossfade(
+                        targetState = selected,
+                        animationSpec = motion.defaultEffectsSpec(),
+                        label = "navIcon",
+                    ) { isSelected ->
+                        Icon(
+                            imageVector = if (isSelected) route.selectedIcon else route.unselectedIcon,
+                            contentDescription = if (selected || showAllLabels) null else label,
+                            modifier = Modifier.size(NavBarDefaults.IconSize),
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = selected || showAllLabels,
+                        enter = fadeIn(motion.defaultEffectsSpec()) +
+                            expandHorizontally(motion.defaultSpatialSpec()),
+                        exit = fadeOut(motion.fastEffectsSpec()) +
+                            shrinkHorizontally(motion.fastSpatialSpec()),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontSize = 16.sp,
+                                    lineHeight = 24.sp,
+                                ),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
-                },
-                icon = {
-                    val extraHeight by animateDpAsState(
-                        targetValue = if (selected) 12.dp else 0.dp,
-                        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        label = "indicatorHeight"
-                    )
-                    Box(
-                        modifier = Modifier.height(24.dp + extraHeight),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = screen.icon,
-                            // selected item shows its label, so the icon must not repeat it
-                            contentDescription = if (selected) null else stringResource(screen.titleResId),
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                },
-                label = {
-                    AnimatedVisibility(
-                        visible = selected,
-                        enter = fadeIn() + slideInHorizontally(
-                            initialOffsetX = { -15 },
-                            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()
-                        ) + expandHorizontally(
-                            expandFrom = Alignment.Start,
-                            clip = false
-                        ),
-                        exit = fadeOut() + slideOutHorizontally(
-                            targetOffsetX = { -15 }
-                        ) + shrinkHorizontally(
-                            shrinkTowards = Alignment.Start,
-                            clip = false
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(screen.titleResId),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1,
-                            modifier = Modifier.padding(start = 2.dp, end = 4.dp)
-                        )
-                    }
-                },
-                iconPosition = NavigationItemIconPosition.Start,
-                colors = ShortNavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                    selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onPrimary,
-                    selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onPrimary,
-                    selectedIndicatorColor = MaterialTheme.colorScheme.primary,
-                    unselectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    unselectedTextColor = Color.Transparent
-                ),
-                modifier = Modifier
-                    .padding(horizontal = 4.dp)
-                    .fillMaxHeight()
-            )
+                }
+            }
         }
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
-fun BottomNavigationBarPreview() {
-    BottomNavigationBar(navController = rememberNavController())
+private fun BottomNavigationBarPreview() {
+    AppTheme {
+        BottomNavigationBar(
+            selectedRoute = AppRoute.Home,
+            onSelectRoute = {},
+            modifier = Modifier.padding(Spacing.lg),
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BottomNavigationBarExpressivePreview() {
+    AppTheme {
+        BottomNavigationBar(
+            selectedRoute = AppRoute.Home,
+            onSelectRoute = {},
+            expressiveColors = true,
+            modifier = Modifier.padding(Spacing.lg),
+        )
+    }
 }

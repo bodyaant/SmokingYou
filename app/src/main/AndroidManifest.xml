@@ -23,6 +23,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SmokingTracker"
         tools:targetApi="33"
+        android:enableOnBackInvokedCallback="true"
         android:localeConfig="@xml/locales_config">
 
         <meta-data

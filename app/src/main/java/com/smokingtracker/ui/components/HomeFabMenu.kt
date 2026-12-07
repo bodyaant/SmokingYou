@@ -1,240 +1,302 @@
 package com.smokingtracker.ui.components
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.layout
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SmokingRooms
 import androidx.compose.material.icons.outlined.SelfImprovement
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButtonMenu
+import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults
+import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.R
+import com.smokingtracker.data.AppMode
+import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import com.smokingtracker.ui.theme.Spacing
+import kotlin.math.ceil
+import kotlin.math.floor
 
+private data class HomeFabMenuAction(
+    val icon: ImageVector,
+    val labelRes: Int,
+    val onClick: () -> Unit,
+)
+
+/**
+ * Floating 80.dp Material 3 Expressive Medium FAB with expandable [FloatingActionButtonMenu].
+ * Renders a background scrim while expanded and handles back/keyboard/a11y dismissal.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BoxScope.HomeFabMenuOverlay(
-    isExpanded: Boolean,
-    onDismiss: () -> Unit,
-    rootSize: IntSize,
-    fabRightPx: Float,
-    fabTopPx: Float,
-    vibrationEnabled: Boolean,
-    onMindfulPause: () -> Unit,
-    onResisted: () -> Unit,
-    onSmoked: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var actionTriggered by remember(isExpanded) { mutableStateOf(false) }
-
-    if (isExpanded) {
-        BackHandler {
-            onDismiss()
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClickLabel = stringResource(R.string.close_menu)
-                ) {
-                    onDismiss()
-                }
-        )
-    }
-
-    if (rootSize.width > 0 && fabRightPx > 0f) {
-        val density = LocalDensity.current
-        val context = LocalContext.current
-        val haptic = LocalHapticFeedback.current
-
-        // custom: FAB menu expand/squish/icon morph has no system pattern
-        AnimatedVisibility(
-            visible = isExpanded,
-            enter = fadeIn(tween(150)) + scaleIn(
-                initialScale = 0.8f,
-                transformOrigin = TransformOrigin(1f, 1f),
-                animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow)
-            ) + slideInVertically(
-                initialOffsetY = { it / 3 },
-                animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow)
-            ),
-            exit = fadeOut(tween(100)) + scaleOut(
-                targetScale = 0.8f,
-                transformOrigin = TransformOrigin(1f, 1f),
-                animationSpec = tween(100)
-            ) + slideOutVertically(
-                targetOffsetY = { it / 3 },
-                animationSpec = tween(100)
-            ),
-            modifier = modifier
-                .align(Alignment.BottomEnd)
-                .padding(
-                    end = with(density) { (rootSize.width - fabRightPx).coerceAtLeast(0f).toDp() },
-                    bottom = with(density) { (rootSize.height - fabTopPx + 12.dp.toPx()).coerceAtLeast(0f).toDp() }
-                )
-        ) {
-            FabMenuItemsColumn(
-                onMindfulPause = {
-                    if (isExpanded && !actionTriggered) {
-                        actionTriggered = true
-                        onDismiss()
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onMindfulPause()
-                    }
-                },
-                onResisted = {
-                    if (isExpanded && !actionTriggered) {
-                        actionTriggered = true
-                        onDismiss()
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onResisted()
-                    }
-                },
-                onSmoked = {
-                    if (isExpanded && !actionTriggered) {
-                        actionTriggered = true
-                        onDismiss()
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onSmoked()
-                    }
-                }
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun HomeFabButton(
-    isExpanded: Boolean,
-    onToggle: () -> Unit,
-    vibrationEnabled: Boolean,
-    modifier: Modifier = Modifier
+fun HomeFabMenu(
+    visible: Boolean,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onSmokedClick: () -> Unit,
+    onResistedClick: () -> Unit,
+    onMindfulPauseClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    appMode: AppMode = AppMode.TRACKING,
+    vibrationEnabled: Boolean = true,
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
-    val squishProgress = remember { Animatable(1f) }
-    var squishJob by remember { mutableStateOf<Job?>(null) }
+    val motion = MaterialTheme.motionScheme
+    val focusRequester = remember { FocusRequester() }
 
-    // custom: FAB menu expand/squish/icon morph has no system pattern
-    val triggerSquish: () -> Unit = {
-        squishJob?.cancel()
-        squishJob = scope.launch {
-            squishProgress.animateTo(
-                targetValue = 0.82f,
-                animationSpec = tween(70, easing = LinearEasing)
-            )
-            squishProgress.animateTo(
-                targetValue = 1f,
-                animationSpec = spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)
-            )
+    LaunchedEffect(visible) {
+        if (!visible && expanded) {
+            onExpandedChange(false)
         }
     }
 
-    ToggleFloatingActionButton(
-        checked = isExpanded,
-        onCheckedChange = {
-            onToggle()
-            triggerSquish()
-            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-        },
-        modifier = modifier
-            .size(68.dp)
-            .graphicsLayer {
-                scaleX = 2f - squishProgress.value
-                scaleY = squishProgress.value
-            },
-        containerColor = ToggleFloatingActionButtonDefaults.containerColor(
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.primary
-        ),
-        containerCornerRadius = ToggleFloatingActionButtonDefaults.containerCornerRadius(
-            24.dp,
-            36.dp
-        ),
-        containerSize = ToggleFloatingActionButtonDefaults.containerSize(
-            68.dp,
-            64.dp
+    BackHandler(enabled = expanded) {
+        onExpandedChange(false)
+    }
+
+    val addEntryLabel = stringResource(R.string.add_entry)
+    val closeMenuLabel = stringResource(R.string.close_menu)
+    val toggleLabel = if (expanded) closeMenuLabel else addEntryLabel
+
+    val actions = if (appMode == AppMode.SMOKE_FREE) {
+        listOf(
+            HomeFabMenuAction(
+                icon = Icons.Filled.SmokingRooms,
+                labelRes = R.string.action_relapse_slip,
+                onClick = onSmokedClick,
+            ),
+            HomeFabMenuAction(
+                icon = Icons.Outlined.SelfImprovement,
+                labelRes = R.string.action_mindful_pause,
+                onClick = onMindfulPauseClick,
+            ),
+            HomeFabMenuAction(
+                icon = Icons.Filled.Shield,
+                labelRes = R.string.action_resisted_craving,
+                onClick = onResistedClick,
+            ),
         )
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+    } else {
+        listOf(
+            HomeFabMenuAction(
+                icon = Icons.Outlined.SelfImprovement,
+                labelRes = R.string.action_mindful_pause,
+                onClick = onMindfulPauseClick,
+            ),
+            HomeFabMenuAction(
+                icon = Icons.Filled.Shield,
+                labelRes = R.string.action_resisted_craving,
+                onClick = onResistedClick,
+            ),
+            HomeFabMenuAction(
+                icon = Icons.Filled.SmokingRooms,
+                labelRes = R.string.action_smoked_cigarette,
+                onClick = onSmokedClick,
+            ),
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn(motion.defaultEffectsSpec()),
+            exit = fadeOut(motion.fastEffectsSpec()),
         ) {
-            // custom: FAB menu expand/squish/icon morph has no system pattern
-            AnimatedContent(
-                targetState = isExpanded,
-                transitionSpec = {
-                    (scaleIn(spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium)) + fadeIn())
-                        .togetherWith(scaleOut(tween(100)) + fadeOut())
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClickLabel = closeMenuLabel,
+                    ) {
+                        onExpandedChange(false)
+                    },
+            )
+        }
+
+        // Wrap the whole FloatingActionButtonMenu in AnimatedVisibility instead of using
+        // Modifier.animateFloatingActionButton on ToggleFloatingActionButton: the latter wraps
+        // an inner Box while leaving ToggleFloatingActionButton's 80.dp Box and TooltipBox's
+        // pointerInput active over the bottom-right corner on non-Home screens.
+        AnimatedVisibility(
+            visible = visible || expanded,
+            enter = scaleIn(
+                initialScale = 0.6f,
+                animationSpec = motion.defaultSpatialSpec(),
+            ) + fadeIn(motion.defaultEffectsSpec()),
+            exit = scaleOut(
+                targetScale = 0.6f,
+                animationSpec = motion.fastSpatialSpec(),
+            ) + fadeOut(motion.fastEffectsSpec()),
+            modifier = modifier.align(Alignment.BottomEnd),
+        ) {
+            FloatingActionButtonMenu(
+                expanded = expanded,
+                button = {
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            if (expanded) TooltipAnchorPosition.Start else TooltipAnchorPosition.Above,
+                        ),
+                        tooltip = { PlainTooltip { Text(toggleLabel) } },
+                        state = rememberTooltipState(),
+                        enableUserInput = visible || expanded,
+                    ) {
+                        ToggleFloatingActionButton(
+                            checked = expanded,
+                            onCheckedChange = {
+                                if (visible || expanded) {
+                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                    onExpandedChange(!expanded)
+                                }
+                            },
+                            containerSize = ToggleFloatingActionButtonDefaults.containerSizeMedium(),
+                            containerCornerRadius = ToggleFloatingActionButtonDefaults.containerCornerRadiusMedium(),
+                            containerColor = ToggleFloatingActionButtonDefaults.containerColor(),
+                            modifier = Modifier
+                                .semantics {
+                                    traversalIndex = -1f
+                                    stateDescription = toggleLabel
+                                    contentDescription = toggleLabel
+                                }
+                                .focusRequester(focusRequester),
+                        ) {
+                            val imageVector by remember {
+                                derivedStateOf {
+                                    if (checkedProgress > 0.5f) Icons.Filled.Close else Icons.Filled.Add
+                                }
+                            }
+                            Icon(
+                                painter = rememberVectorPainter(imageVector),
+                                contentDescription = null,
+                                modifier = Modifier.animateIcon(
+                                    checkedProgress = { checkedProgress },
+                                    size = ToggleFloatingActionButtonDefaults.iconSizeMedium(),
+                                ),
+                            )
+                        }
+                    }
                 },
-                label = "fab_icon_morph"
-            ) { expanded ->
-                if (expanded) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.close_menu),
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = stringResource(R.string.add_entry),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(32.dp)
+            ) {
+                actions.forEachIndexed { index, action ->
+                    val actionLabel = stringResource(action.labelRes)
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                            onExpandedChange(false)
+                            action.onClick()
+                        },
+                        icon = { Icon(imageVector = action.icon, contentDescription = null) },
+                        text = {
+                            var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+                            Text(
+                                text = actionLabel,
+                                maxLines = 2,
+                                onTextLayout = { textLayoutResult = it },
+                                modifier = Modifier.layout { measurable, constraints ->
+                                    val placeable = measurable.measure(constraints)
+                                    val layoutResult = textLayoutResult
+                                    if (layoutResult == null || layoutResult.lineCount == 0) {
+                                        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                                    } else {
+                                        val minX = (0 until layoutResult.lineCount).minOf(layoutResult::getLineLeft)
+                                        val maxX = (0 until layoutResult.lineCount).maxOf(layoutResult::getLineRight)
+                                        layout(ceil(maxX - minX).toInt(), placeable.height) {
+                                            placeable.place(-floor(minX).toInt(), 0)
+                                        }
+                                    }
+                                },
+                            )
+                        },
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier
+                            .semantics {
+                                isTraversalGroup = true
+                                if (index == actions.lastIndex) {
+                                    customActions = listOf(
+                                        CustomAccessibilityAction(label = closeMenuLabel) {
+                                            onExpandedChange(false)
+                                            true
+                                        },
+                                    )
+                                }
+                            }
+                            .then(
+                                if (index == 0) {
+                                    Modifier.onKeyEvent { keyEvent ->
+                                        if (
+                                            keyEvent.type == KeyEventType.KeyDown &&
+                                            (keyEvent.key == Key.DirectionUp ||
+                                                keyEvent.key == Key.NumPadDirectionUp ||
+                                                (keyEvent.isShiftPressed && keyEvent.key == Key.Tab))
+                                        ) {
+                                            focusRequester.requestFocus()
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     )
                 }
             }
@@ -242,87 +304,18 @@ fun HomeFabButton(
     }
 }
 
+@PreviewLightDark
 @Composable
-fun FabMenuItemsColumn(
-    onMindfulPause: () -> Unit,
-    onResisted: () -> Unit,
-    onSmoked: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        FabMenuItem(
-            onClick = onMindfulPause,
-            icon = {
-                Icon(
-                    imageVector = Icons.Outlined.SelfImprovement,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(22.dp)
-                )
-            },
-            label = stringResource(R.string.action_mindful_pause)
+private fun HomeFabMenuPreview() {
+    AppTheme {
+        HomeFabMenu(
+            visible = true,
+            expanded = true,
+            onExpandedChange = {},
+            onSmokedClick = {},
+            onResistedClick = {},
+            onMindfulPauseClick = {},
+            modifier = Modifier.padding(Spacing.lg),
         )
-
-        FabMenuItem(
-            onClick = onResisted,
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.Shield,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(22.dp)
-                )
-            },
-            label = stringResource(R.string.action_resisted_craving)
-        )
-
-        FabMenuItem(
-            onClick = onSmoked,
-            icon = {
-                Icon(
-                    imageVector = Icons.Filled.SmokingRooms,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(22.dp)
-                )
-            },
-            label = stringResource(R.string.action_smoked_cigarette)
-        )
-    }
-}
-
-@Composable
-fun FabMenuItem(
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit,
-    label: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(percent = 50),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shadowElevation = 6.dp,
-        tonalElevation = 3.dp,
-        modifier = modifier
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            icon()
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1
-            )
-        }
     }
 }
