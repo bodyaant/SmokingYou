@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.AchievementsManager
 import com.smokingtracker.R
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -35,6 +36,7 @@ fun HomeTopAppBar(
     unlockedAchievements: Set<String>,
     achievementsManager: AchievementsManager,
     onNavigateToAchievements: () -> Unit,
+    appMode: AppMode = AppMode.TRACKING,
     modifier: Modifier = Modifier
 ) {
     TopAppBar(
@@ -62,11 +64,18 @@ fun HomeTopAppBar(
             }
         },
         actions = {
-            val allAchIds = remember(achievementsManager) {
-                achievementsManager.achievementsList.map { it.id }.toSet()
+            val availableAchIds = remember(achievementsManager, appMode, unlockedAchievements) {
+                achievementsManager.achievementsList
+                    .asSequence()
+                    .filter {
+                        achievementsManager.isAvailableInMode(it, appMode) ||
+                            unlockedAchievements.contains(it.id)
+                    }
+                    .map { it.id }
+                    .toSet()
             }
-            val validUnlockedCount = remember(unlockedAchievements, allAchIds) {
-                unlockedAchievements.count { it in allAchIds }
+            val validUnlockedCount = remember(unlockedAchievements, availableAchIds) {
+                unlockedAchievements.count { it in availableAchIds }
             }
             FilledTonalButton(
                 onClick = onNavigateToAchievements,
@@ -79,7 +88,7 @@ fun HomeTopAppBar(
                     modifier = Modifier.size(ButtonDefaults.IconSize)
                 )
                 Text(
-                    text = "$validUnlockedCount/${allAchIds.size}",
+                    text = "$validUnlockedCount/${availableAchIds.size}",
                     modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
                 )
             }

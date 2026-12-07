@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -46,6 +47,7 @@ fun HomeEmptyState(
     canGoNext: Boolean,
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
+    isSmokeFreeMode: Boolean = false,
     vibrationEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -100,7 +102,7 @@ fun HomeEmptyState(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = Icons.Filled.History,
+                            imageVector = if (isSmokeFreeMode) Icons.Filled.Shield else Icons.Filled.History,
                             contentDescription = null,
                             modifier = Modifier.size(28.dp)
                         )
@@ -108,7 +110,9 @@ fun HomeEmptyState(
                 }
                 Spacer(modifier = Modifier.height(Spacing.md))
                 Text(
-                    text = stringResource(R.string.home_no_entries_title),
+                    text = stringResource(
+                        if (isSmokeFreeMode) R.string.home_smoke_free_empty_title else R.string.home_no_entries_title
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
@@ -116,7 +120,9 @@ fun HomeEmptyState(
                 )
                 Spacer(modifier = Modifier.height(Spacing.xs))
                 Text(
-                    text = stringResource(R.string.home_no_entries_desc),
+                    text = stringResource(
+                        if (isSmokeFreeMode) R.string.home_smoke_free_empty_desc else R.string.home_no_entries_desc
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center

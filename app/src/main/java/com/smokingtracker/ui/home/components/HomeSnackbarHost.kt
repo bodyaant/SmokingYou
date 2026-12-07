@@ -44,7 +44,7 @@ fun HomeSnackbarHost(
         hostState = hostState,
         modifier = modifier
             .padding(WindowInsets.navigationBars.asPaddingValues())
-            .padding(bottom = NavBarDefaults.Clearance + Spacing.xs)
+            .padding(bottom = NavBarDefaults.FabClearance + Spacing.sm)
             .padding(horizontal = Spacing.lg)
     ) { snackbarData ->
         val customVisuals = snackbarData.visuals as? AppSnackbarVisuals

@@ -1,9 +1,5 @@
 package com.smokingtracker.ui
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,11 +50,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.AchievementsManager
 import com.smokingtracker.HomeFabUiAction
 import com.smokingtracker.HomeViewModel
+import com.smokingtracker.data.AppMode
+import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import com.smokingtracker.ui.navigation.NavBarDefaults
 import com.smokingtracker.R
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
+import com.smokingtracker.resolveQuitTimestampFromPickerMillis
 import com.smokingtracker.startOfDayMillis
 import com.smokingtracker.startOfTodayMillis
 import com.smokingtracker.ui.home.components.HeroTimerSection
@@ -72,6 +71,7 @@ import com.smokingtracker.ui.home.components.HomeTopAppBar
 import com.smokingtracker.ui.home.dialogs.DailyLimitWarningDialog
 import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.ui.home.dialogs.HomeTriggerBottomSheet
+import com.smokingtracker.ui.home.dialogs.RelapseConfirmationBottomSheet
 import com.smokingtracker.ui.home.models.AppSnackbarVisuals
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
@@ -100,11 +100,17 @@ fun HomeScreen(
     val dailyLimit by viewModel.dailyLimit.collectAsStateWithLifecycle()
     val unlockedAchievements by viewModel.unlockedAchievements.collectAsStateWithLifecycle()
     val taperingIntervalDays by viewModel.taperingIntervalDays.collectAsStateWithLifecycle()
+    val showTimerMilestone by viewModel.showTimerMilestone.collectAsStateWithLifecycle()
+    val appMode by viewModel.appMode.collectAsStateWithLifecycle()
+    val smokeFreeAnchorMillis by viewModel.smokeFreeAnchorMillis.collectAsStateWithLifecycle()
     HomeScreenContent(
         entries = entries,
         dailyLimit = dailyLimit,
+        appMode = appMode,
+        smokeFreeAnchorMillis = smokeFreeAnchorMillis,
         unlockedAchievements = unlockedAchievements,
         taperingIntervalDays = taperingIntervalDays,
+        showTimerMilestone = showTimerMilestone,
         viewModel = viewModel,
         statisticsManager = viewModel.statisticsManager,
         achievementsManager = viewModel.achievementsManager,
@@ -119,8 +125,11 @@ fun HomeScreen(
 internal fun HomeScreenContent(
     entries: List<Long>,
     dailyLimit: Int,
+    appMode: AppMode = AppMode.TRACKING,
+    smokeFreeAnchorMillis: Long? = null,
     unlockedAchievements: Set<String> = emptySet(),
     taperingIntervalDays: Int = 7,
+    showTimerMilestone: Boolean = true,
     viewModel: HomeViewModel? = null,
     statisticsManager: StatisticsManager = remember(viewModel) { viewModel?.statisticsManager ?: StatisticsManager() },
     achievementsManager: AchievementsManager = remember(viewModel) { viewModel?.achievementsManager ?: AchievementsManager() },
@@ -138,6 +147,7 @@ internal fun HomeScreenContent(
     var lastAddActionTimeMs by remember { mutableLongStateOf(0L) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showTriggerDialog by rememberSaveable { mutableStateOf(false) }
+    var showRelapseDialog by rememberSaveable { mutableStateOf(false) }
     var mindfulPauseTrigger by rememberSaveable { mutableStateOf<String?>(null) }
     var showAddTriggerDialog by rememberSaveable { mutableStateOf(false) }
     val allEntities by viewModel?.allSmokingEntities?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(emptyList()) }
@@ -146,6 +156,7 @@ internal fun HomeScreenContent(
     val customTriggers by viewModel?.customTriggers?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(emptyList()) }
     var pendingLogTime by rememberSaveable { mutableLongStateOf(0L) }
     var pendingTriggerToLog by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingRelapseTrigger by rememberSaveable { mutableStateOf<String?>(null) }
     var startInMindfulPause by rememberSaveable { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
@@ -171,6 +182,8 @@ internal fun HomeScreenContent(
     }
 
     val resistedSuccessMsg = stringResource(R.string.resisted_craving_success)
+    val latestAppMode by androidx.compose.runtime.rememberUpdatedState(appMode)
+    val latestResolveSelectedDateTimestamp by androidx.compose.runtime.rememberUpdatedState(resolveSelectedDateTimestamp)
     LaunchedEffect(currentDateMillis, viewModel) {
         viewModel?.setSelectedDate(currentDateMillis)
     }
@@ -178,12 +191,17 @@ internal fun HomeScreenContent(
         viewModel?.fabActionEvents?.collect { action ->
             when (action) {
                 is HomeFabUiAction.OpenSmokedDialog -> {
-                    pendingLogTime = resolveSelectedDateTimestamp()
-                    startInMindfulPause = false
-                    showTriggerDialog = true
+                    pendingLogTime = latestResolveSelectedDateTimestamp()
+                    if (latestAppMode == AppMode.SMOKE_FREE) {
+                        pendingRelapseTrigger = null
+                        showRelapseDialog = true
+                    } else {
+                        startInMindfulPause = false
+                        showTriggerDialog = true
+                    }
                 }
                 is HomeFabUiAction.OpenMindfulPauseDialog -> {
-                    pendingLogTime = resolveSelectedDateTimestamp()
+                    pendingLogTime = latestResolveSelectedDateTimestamp()
                     mindfulPauseTrigger = null
                     startInMindfulPause = true
                     showTriggerDialog = true
@@ -191,7 +209,7 @@ internal fun HomeScreenContent(
                 is HomeFabUiAction.ResistedCraving -> {
                     HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic, context)
                     if (!action.alreadyRecorded) {
-                        val logTime = resolveSelectedDateTimestamp()
+                        val logTime = latestResolveSelectedDateTimestamp()
                         viewModel.addResistedEntry(null, logTime)
                     }
                     scope.launch {
@@ -222,7 +240,12 @@ internal fun HomeScreenContent(
 
     val attemptLogSmoking: (String?) -> Unit = { triggerKey ->
         val nowMs = System.currentTimeMillis()
-        if (!isProcessingAdd && (nowMs - lastAddActionTimeMs) >= 400L) {
+        if (latestAppMode == AppMode.SMOKE_FREE) {
+            pendingRelapseTrigger = triggerKey
+            showTriggerDialog = false
+            showRelapseDialog = true
+            isProcessingAdd = false
+        } else if (!isProcessingAdd && (nowMs - lastAddActionTimeMs) >= 400L) {
             if (dailyLimit in 1..selectedDateEntries.size) {
                 pendingTriggerToLog = triggerKey
                 showLimitWarning = true
@@ -279,7 +302,12 @@ internal fun HomeScreenContent(
     if (showDatePicker) {
         AppDatePickerDialog(
             initialDateMillis = currentDateMillis,
-            onDateSelected = { currentDateMillis = it },
+            onDateSelected = { utcMillis ->
+                currentDateMillis = resolveQuitTimestampFromPickerMillis(
+                    utcPickerMillis = utcMillis,
+                    preserveNowIfToday = true,
+                )
+            },
             onDismissRequest = { showDatePicker = false },
             vibrationEnabled = vibrationEnabled,
         )
@@ -318,6 +346,35 @@ internal fun HomeScreenContent(
         }
     )
 
+    RelapseConfirmationBottomSheet(
+        visible = showRelapseDialog,
+        vibrationEnabled = vibrationEnabled,
+        onOneTimeSlip = {
+            val targetLogTime = resolveEffectiveLogTime()
+            viewModel?.recordRelapse(
+                timestamp = targetLogTime,
+                trigger = pendingRelapseTrigger,
+                switchToTracking = false
+            )
+            showRelapseDialog = false
+            pendingRelapseTrigger = null
+        },
+        onSwitchToTracking = {
+            val targetLogTime = resolveEffectiveLogTime()
+            viewModel?.recordRelapse(
+                timestamp = targetLogTime,
+                trigger = pendingRelapseTrigger,
+                switchToTracking = true
+            )
+            showRelapseDialog = false
+            pendingRelapseTrigger = null
+        },
+        onDismiss = {
+            showRelapseDialog = false
+            pendingRelapseTrigger = null
+        }
+    )
+
     if (showTaperingCheckIn) {
         TaperingCheckInBottomSheet(
             currentLimit = dailyLimit,
@@ -328,29 +385,6 @@ internal fun HomeScreenContent(
             onDismiss = { viewModel?.dismissTaperingCheckIn() },
             vibrationEnabled = vibrationEnabled
         )
-    }
-
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (!isGranted) {
-            android.widget.Toast.makeText(
-                context,
-                R.string.notif_permission_rationale,
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPermission = androidx.core.content.ContextCompat.checkSelfPermission(
-                context, Manifest.permission.POST_NOTIFICATIONS
-            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            if (!hasPermission) {
-                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
     }
 
     val dateFormat = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
@@ -374,8 +408,8 @@ internal fun HomeScreenContent(
         }
     }
 
-    // Floating navbar (Navigation.kt: 68dp bar, 24dp above system nav) overlays content.
-    val navBarClearance = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + NavBarDefaults.Clearance + Spacing.lg
+    val navBarClearance = LocalBottomBarClearance.current + Spacing.lg
+    val fabListClearance = LocalBottomBarClearance.current + NavBarDefaults.FabGap + NavBarDefaults.MediumFabSize + Spacing.lg
 
     val undoDeleteStr = stringResource(R.string.undo_delete)
     val undoStr = stringResource(R.string.undo)
@@ -390,6 +424,7 @@ internal fun HomeScreenContent(
             HomeTopAppBar(
                 unlockedAchievements = unlockedAchievements,
                 achievementsManager = achievementsManager,
+                appMode = appMode,
                 onNavigateToAchievements = onNavigateToAchievements
             )
         }
@@ -403,6 +438,12 @@ internal fun HomeScreenContent(
             ) {
                 Spacer(modifier = Modifier.height(Spacing.md))
                 val lastSmokedTimestamp = remember(entries) { entries.maxOrNull() }
+                val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
+                val heroTimestamp = if (isSmokeFreeMode) {
+                    smokeFreeAnchorMillis ?: lastSmokedTimestamp
+                } else {
+                    lastSmokedTimestamp
+                }
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -417,11 +458,21 @@ internal fun HomeScreenContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        HeroTimerSection(lastEntryTimestamp = lastSmokedTimestamp)
-                        HomeDailyLimitSection(
-                            currentCount = selectedDateEntries.size,
-                            dailyLimit = dailyLimit
+                        HeroTimerSection(
+                            lastEntryTimestamp = heroTimestamp,
+                            isSmokeFreeMode = isSmokeFreeMode,
+                            unlockedAchievements = unlockedAchievements,
+                            showMilestone = showTimerMilestone,
+                            vibrationEnabled = vibrationEnabled,
+                            onMilestoneClick = onNavigateToAchievements,
+                            onMilestoneReached = { viewModel?.refreshState() }
                         )
+                        if (!isSmokeFreeMode) {
+                            HomeDailyLimitSection(
+                                currentCount = selectedDateEntries.size,
+                                dailyLimit = dailyLimit
+                            )
+                        }
                     }
                 }
 
@@ -433,11 +484,31 @@ internal fun HomeScreenContent(
                 val monthlyCount = remember(entries, currentDate, statisticsManager) {
                     statisticsManager.getMonthlyCount(entries, currentDate)
                 }
+                val resistedTimestamps = remember(allEntities) {
+                    allEntities.asSequence().filter { it.isResisted }.map { it.timestamp }.toList()
+                }
+                val selectedDateResistedCount = remember(resistedTimestamps, currentDateMillis) {
+                    val currentYear = currentDate.get(Calendar.YEAR)
+                    val currentDay = currentDate.get(Calendar.DAY_OF_YEAR)
+                    val checkCal = Calendar.getInstance()
+                    resistedTimestamps.count { ts ->
+                        checkCal.timeInMillis = ts
+                        checkCal.get(Calendar.YEAR) == currentYear &&
+                            checkCal.get(Calendar.DAY_OF_YEAR) == currentDay
+                    }
+                }
+                val resistedWeeklyCount = remember(resistedTimestamps, currentDate, statisticsManager) {
+                    statisticsManager.getWeeklyCount(resistedTimestamps, currentDate)
+                }
+                val resistedMonthlyCount = remember(resistedTimestamps, currentDate, statisticsManager) {
+                    statisticsManager.getMonthlyCount(resistedTimestamps, currentDate)
+                }
 
                 HomeStatsRow(
-                    dailyCount = selectedDateEntries.size,
-                    weeklyCount = weeklyCount,
-                    monthlyCount = monthlyCount,
+                    dailyCount = if (isSmokeFreeMode) selectedDateResistedCount else selectedDateEntries.size,
+                    weeklyCount = if (isSmokeFreeMode) resistedWeeklyCount else weeklyCount,
+                    monthlyCount = if (isSmokeFreeMode) resistedMonthlyCount else monthlyCount,
+                    isSmokeFreeMode = isSmokeFreeMode,
                     vibrationEnabled = vibrationEnabled,
                     onNavigateToGraphs = onNavigateToGraphs
                 )
@@ -491,6 +562,7 @@ internal fun HomeScreenContent(
                         canGoNext = canGoNext,
                         onPreviousDay = onPreviousDay,
                         onNextDay = onNextDay,
+                        isSmokeFreeMode = isSmokeFreeMode,
                         vibrationEnabled = vibrationEnabled,
                         modifier = Modifier.weight(1f).padding(bottom = navBarClearance)
                     )
@@ -498,7 +570,7 @@ internal fun HomeScreenContent(
                     LazyColumn(
                         state = entriesListState,
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(bottom = navBarClearance),
+                        contentPadding = PaddingValues(bottom = fabListClearance),
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                     ) {
                         itemsIndexed(
