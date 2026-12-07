@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,9 +17,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
 import com.smokingtracker.SettingsViewModel
-import com.smokingtracker.UpdateCheckState
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.FontPreset
+import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.data.ThemePreference
+import com.smokingtracker.ui.designsystem.AppTopAppBar
 import com.smokingtracker.ui.settings.SettingsTab
 import com.smokingtracker.util.LocaleHelper
 import org.koin.androidx.compose.koinViewModel
@@ -36,13 +35,14 @@ fun PersonalScreen(
     onNavigateToAppearance: () -> Unit
 ) {
     val themePreference by viewModel.themePreference.collectAsStateWithLifecycle()
+    val appMode by viewModel.appMode.collectAsStateWithLifecycle()
+    val quitDateMillis by viewModel.quitDateMillis.collectAsStateWithLifecycle()
     val dailyLimit by viewModel.dailyLimit.collectAsStateWithLifecycle()
     val fontPreset by viewModel.fontPreset.collectAsStateWithLifecycle()
     val packPrice by viewModel.packPrice.collectAsStateWithLifecycle()
     val packSize by viewModel.packSize.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val checkUpdatesOnStart by viewModel.checkUpdatesOnStart.collectAsStateWithLifecycle()
-    val updateCheckState by viewModel.updateCheckState.collectAsStateWithLifecycle()
     val taperingPlanEnabled by viewModel.taperingPlanEnabled.collectAsStateWithLifecycle()
     val taperingIntervalDays by viewModel.taperingIntervalDays.collectAsStateWithLifecycle()
     val hasHistoricalBaseline by viewModel.hasHistoricalBaseline.collectAsStateWithLifecycle()
@@ -57,20 +57,23 @@ fun PersonalScreen(
     val notificationShowAddButton by viewModel.notificationShowAddButton.collectAsStateWithLifecycle()
     val notificationShowResistButton by viewModel.notificationShowResistButton.collectAsStateWithLifecycle()
     val widgetShowResistButton by viewModel.widgetShowResistButton.collectAsStateWithLifecycle()
+    val quickAddWidgetAction by viewModel.quickAddWidgetAction.collectAsStateWithLifecycle()
     val showLimitOnGraph by viewModel.showLimitOnGraph.collectAsStateWithLifecycle()
+    val showTimerMilestone by viewModel.showTimerMilestone.collectAsStateWithLifecycle()
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
     val backupOperationState by viewModel.backupOperationState.collectAsStateWithLifecycle()
     val restoreOperationState by viewModel.restoreOperationState.collectAsStateWithLifecycle()
 
     PersonalScreenContent(
         themePreference = themePreference,
+        appMode = appMode,
+        quitDateMillis = quitDateMillis,
         dailyLimit = dailyLimit,
         fontPreset = fontPreset,
         packPrice = packPrice,
         packSize = packSize,
         currency = currency,
         checkUpdatesOnStart = checkUpdatesOnStart,
-        updateCheckState = updateCheckState,
         taperingPlanEnabled = taperingPlanEnabled,
         taperingIntervalDays = taperingIntervalDays,
         customTriggers = customTriggers,
@@ -82,6 +85,7 @@ fun PersonalScreen(
         notificationShowAddButton = notificationShowAddButton,
         notificationShowResistButton = notificationShowResistButton,
         widgetShowResistButton = widgetShowResistButton,
+        quickAddWidgetAction = quickAddWidgetAction,
         vibrationEnabled = vibrationEnabled,
         backupOperationState = backupOperationState,
         restoreOperationState = restoreOperationState,
@@ -98,15 +102,19 @@ fun PersonalScreen(
         onNotificationShowAddButtonChange = viewModel::updateNotificationShowAddButton,
         onNotificationShowResistButtonChange = viewModel::updateNotificationShowResistButton,
         onWidgetShowResistButtonChange = viewModel::updateWidgetShowResistButton,
+        onQuickAddWidgetActionChange = viewModel::updateQuickAddWidgetAction,
         onThemeChange = viewModel::updateThemePreference,
         showLimitOnGraph = showLimitOnGraph,
         onSetShowLimitOnGraph = viewModel::setShowLimitOnGraph,
+        showTimerMilestone = showTimerMilestone,
+        onSetShowTimerMilestone = viewModel::setShowTimerMilestone,
         onSetDailyLimit = viewModel::setDailyLimit,
+        onSwitchToSmokeFreeMode = { quitMillis -> viewModel.switchToSmokeFreeMode(quitMillis) },
+        onSwitchToTrackingMode = viewModel::switchToTrackingMode,
+        onUpdateQuitDateMillis = { quitMillis -> viewModel.updateQuitDateMillis(quitMillis) },
         onFontPresetChange = viewModel::updateFontPreset,
         onUpdatePackDetails = viewModel::updatePackDetails,
         onCheckUpdatesOnStartChange = viewModel::updateCheckUpdatesOnStart,
-        onCheckForUpdates = { viewModel.checkForUpdates(isManual = true) },
-        onResetUpdateCheckState = viewModel::resetUpdateCheckState,
         onBackupData = { uri, onSuccess, onError -> viewModel.backupData(uri, onSuccess, onError) },
         onRestoreData = { uri, onSuccess, onError -> viewModel.restoreData(uri, onSuccess, onError) },
         onRecordLanguageChange = { tag -> viewModel.recordLanguageChange(tag) },
@@ -122,17 +130,18 @@ fun PersonalScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PersonalScreenContent(
     themePreference: ThemePreference,
+    appMode: AppMode = AppMode.TRACKING,
+    quitDateMillis: Long = 0L,
     dailyLimit: Int,
     fontPreset: FontPreset,
     packPrice: Float,
     packSize: Int,
     currency: String,
     checkUpdatesOnStart: Boolean,
-    updateCheckState: UpdateCheckState,
     taperingPlanEnabled: Boolean = false,
     taperingIntervalDays: Int = 7,
     customTriggers: List<String> = emptyList(),
@@ -144,7 +153,9 @@ fun PersonalScreenContent(
     notificationShowAddButton: Boolean = true,
     notificationShowResistButton: Boolean = false,
     widgetShowResistButton: Boolean = true,
+    quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
     showLimitOnGraph: Boolean = true,
+    showTimerMilestone: Boolean = true,
     vibrationEnabled: Boolean = true,
     backupOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     restoreOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
@@ -155,6 +166,7 @@ fun PersonalScreenContent(
     onToggleDefaultTrigger: (String, Boolean) -> Unit = { _, _ -> },
     onSetTaperingPlanSettings: (Boolean, Int) -> Unit = { _, _ -> },
     onSetShowLimitOnGraph: (Boolean) -> Unit = {},
+    onSetShowTimerMilestone: (Boolean) -> Unit = {},
     onOngoingNotificationEnabledChange: (Boolean) -> Unit = {},
     onNotificationLowPriorityChange: (Boolean) -> Unit = {},
     onNotificationShowTimerChange: (Boolean) -> Unit = {},
@@ -162,13 +174,15 @@ fun PersonalScreenContent(
     onNotificationShowAddButtonChange: (Boolean) -> Unit = {},
     onNotificationShowResistButtonChange: (Boolean) -> Unit = {},
     onWidgetShowResistButtonChange: (Boolean) -> Unit = {},
+    onQuickAddWidgetActionChange: (QuickAddWidgetAction) -> Unit = {},
     onThemeChange: (ThemePreference) -> Unit = {},
     onSetDailyLimit: (Int) -> Unit = {},
+    onSwitchToSmokeFreeMode: (Long) -> Unit = {},
+    onSwitchToTrackingMode: () -> Unit = {},
+    onUpdateQuitDateMillis: (Long) -> Unit = {},
     onFontPresetChange: (FontPreset) -> Unit = {},
     onUpdatePackDetails: (Float, Int, String) -> Unit = { _, _, _ -> },
     onCheckUpdatesOnStartChange: (Boolean) -> Unit = {},
-    onCheckForUpdates: () -> Unit = {},
-    onResetUpdateCheckState: () -> Unit = {},
     onBackupData: (Uri, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     onRestoreData: (Uri, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     onRecordLanguageChange: (String) -> Unit = {},
@@ -188,8 +202,8 @@ fun PersonalScreenContent(
         // Outer Scaffold in Navigation.kt already applies system insets.
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.personal_title)) },
+            AppTopAppBar(
+                title = stringResource(R.string.personal_title),
                 scrollBehavior = scrollBehavior,
             )
         }
@@ -198,6 +212,8 @@ fun PersonalScreenContent(
             modifier = Modifier
                 .padding(paddingValues)
                 .consumeWindowInsets(paddingValues),
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
             currentTheme = themePreference,
             dailyLimit = dailyLimit,
             currentFontPreset = fontPreset,
@@ -205,7 +221,6 @@ fun PersonalScreenContent(
             packSize = packSize,
             currency = currency,
             checkUpdatesOnStart = checkUpdatesOnStart,
-            updateCheckState = updateCheckState,
             taperingPlanEnabled = taperingPlanEnabled,
             taperingIntervalDays = taperingIntervalDays,
             customTriggers = customTriggers,
@@ -217,7 +232,9 @@ fun PersonalScreenContent(
             notificationShowAddButton = notificationShowAddButton,
             notificationShowResistButton = notificationShowResistButton,
             widgetShowResistButton = widgetShowResistButton,
+            quickAddWidgetAction = quickAddWidgetAction,
             showLimitOnGraph = showLimitOnGraph,
+            showTimerMilestone = showTimerMilestone,
             vibrationEnabled = vibrationEnabled,
             backupOperationState = backupOperationState,
             restoreOperationState = restoreOperationState,
@@ -228,6 +245,7 @@ fun PersonalScreenContent(
             onToggleDefaultTrigger = onToggleDefaultTrigger,
             onSetTaperingPlanSettings = onSetTaperingPlanSettings,
             onSetShowLimitOnGraph = onSetShowLimitOnGraph,
+            onSetShowTimerMilestone = onSetShowTimerMilestone,
             onOngoingNotificationEnabledChange = onOngoingNotificationEnabledChange,
             onNotificationLowPriorityChange = onNotificationLowPriorityChange,
             onNotificationShowTimerChange = onNotificationShowTimerChange,
@@ -235,13 +253,15 @@ fun PersonalScreenContent(
             onNotificationShowAddButtonChange = onNotificationShowAddButtonChange,
             onNotificationShowResistButtonChange = onNotificationShowResistButtonChange,
             onWidgetShowResistButtonChange = onWidgetShowResistButtonChange,
+            onQuickAddWidgetActionChange = onQuickAddWidgetActionChange,
             onThemeChange = onThemeChange,
             onSetDailyLimit = onSetDailyLimit,
+            onSwitchToSmokeFreeMode = onSwitchToSmokeFreeMode,
+            onSwitchToTrackingMode = onSwitchToTrackingMode,
+            onUpdateQuitDateMillis = onUpdateQuitDateMillis,
             onFontPresetChange = onFontPresetChange,
             onUpdatePackDetails = onUpdatePackDetails,
             onCheckUpdatesOnStartChange = onCheckUpdatesOnStartChange,
-            onCheckForUpdates = onCheckForUpdates,
-            onResetUpdateCheckState = onResetUpdateCheckState,
             onBackupData = onBackupData,
             onRestoreData = onRestoreData,
             onRecordLanguageChange = onRecordLanguageChange,

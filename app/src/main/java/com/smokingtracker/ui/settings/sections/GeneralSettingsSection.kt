@@ -3,19 +3,27 @@ package com.smokingtracker.ui.settings.sections
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.SmokingRooms
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import com.smokingtracker.R
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.TriggerType
+import com.smokingtracker.domain.statistics.HealthRiskCalculator
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
-import java.util.concurrent.TimeUnit
+import java.text.SimpleDateFormat
+import java.util.Date
 
 fun LazyListScope.generalSettingsSection(
+    appMode: AppMode,
+    quitDateMillis: Long,
     dailyLimit: Int,
     taperingPlanEnabled: Boolean,
     taperingIntervalDays: Int,
@@ -27,6 +35,8 @@ fun LazyListScope.generalSettingsSection(
     packPrice: Float,
     packSize: Int,
     currency: String,
+    onAppModeClick: () -> Unit,
+    onQuitDateClick: () -> Unit,
     onLimitClick: () -> Unit,
     onBaselineClick: () -> Unit,
     onTriggersClick: () -> Unit,
@@ -37,28 +47,73 @@ fun LazyListScope.generalSettingsSection(
             text = stringResource(R.string.settings_section_goals),
         )
     }
-    item(key = "daily_limit") {
-        val limitSubtitle = if (dailyLimit > 0) {
-            if (taperingPlanEnabled) {
-                stringResource(R.string.daily_limit_subtitle_with_tapering, dailyLimit, taperingIntervalDays)
-            } else {
-                stringResource(R.string.daily_limit_active_subtitle, dailyLimit)
-            }
+    item(key = "app_mode") {
+        val locale = LocalLocale.current.platformLocale
+        val quitDateText = if (quitDateMillis > 0L) {
+            SimpleDateFormat("d MMM yyyy", locale).format(Date(quitDateMillis))
         } else {
-            stringResource(R.string.daily_limit_off_subtitle)
+            stringResource(R.string.settings_quit_date_today)
+        }
+        val modeSubtitle = if (appMode == AppMode.SMOKE_FREE) {
+            stringResource(R.string.settings_mode_smoke_free_summary, quitDateText)
+        } else if (dailyLimit > 0) {
+            stringResource(R.string.settings_mode_tracking_limit_summary, dailyLimit)
+        } else {
+            stringResource(R.string.settings_mode_tracking_summary)
         }
         SettingsRow(
-            icon = Icons.Default.Speed,
-            title = stringResource(R.string.settings_daily_limit),
-            supporting = limitSubtitle,
-            index = 0, count = 4,
-            onClick = onLimitClick
+            icon = if (appMode == AppMode.SMOKE_FREE) Icons.Filled.Shield else Icons.Filled.SmokingRooms,
+            title = stringResource(R.string.settings_app_mode),
+            supporting = modeSubtitle,
+            index = 0, count = 5,
+            onClick = onAppModeClick,
         )
+    }
+    if (appMode == AppMode.SMOKE_FREE) {
+        item(key = "quit_date") {
+            val locale = LocalLocale.current.platformLocale
+            val quitDateSubtitle = if (quitDateMillis > 0L) {
+                SimpleDateFormat("d MMMM yyyy", locale).format(Date(quitDateMillis))
+            } else {
+                stringResource(R.string.settings_quit_date_today)
+            }
+            SettingsRow(
+                icon = Icons.Filled.DateRange,
+                title = stringResource(R.string.settings_quit_date),
+                supporting = quitDateSubtitle,
+                index = 1, count = 5,
+                onClick = onQuitDateClick,
+            )
+        }
+    } else {
+        item(key = "daily_limit") {
+            val limitSubtitle = if (dailyLimit > 0) {
+                if (taperingPlanEnabled) {
+                    stringResource(R.string.daily_limit_subtitle_with_tapering, dailyLimit, taperingIntervalDays)
+                } else {
+                    stringResource(R.string.daily_limit_active_subtitle, dailyLimit)
+                }
+            } else {
+                stringResource(R.string.daily_limit_off_subtitle)
+            }
+            SettingsRow(
+                icon = Icons.Default.Speed,
+                title = stringResource(R.string.settings_daily_limit),
+                supporting = limitSubtitle,
+                index = 1, count = 5,
+                onClick = onLimitClick
+            )
+        }
     }
     item(key = "baseline") {
         val yearsSmoked = if (historicalStartDate > 0L) {
-            val days = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - historicalStartDate)
-            (days / 365).toInt()
+            val now = System.currentTimeMillis()
+            val endMillis = if (appMode == AppMode.SMOKE_FREE && quitDateMillis in (historicalStartDate + 1L)..now) {
+                quitDateMillis
+            } else {
+                now
+            }
+            HealthRiskCalculator.calculateSmokingDuration(historicalStartDate, endMillis).yearsInt
         } else 0
         val baselineSubtitle = if (hasHistoricalBaseline && historicalDailyAvg > 0) {
             val yearsStr = stringResource(R.string.baseline_years_format, yearsSmoked)
@@ -70,7 +125,7 @@ fun LazyListScope.generalSettingsSection(
             icon = Icons.Default.History,
             title = stringResource(R.string.settings_baseline_title),
             supporting = baselineSubtitle,
-            index = 1, count = 4,
+            index = 2, count = 5,
             onClick = onBaselineClick
         )
     }
@@ -82,7 +137,7 @@ fun LazyListScope.generalSettingsSection(
             icon = Icons.Filled.Psychology,
             title = stringResource(R.string.trigger_management_title),
             supporting = stringResource(R.string.trigger_active_count, activeTriggerCount),
-            index = 2, count = 4,
+            index = 3, count = 5,
             onClick = onTriggersClick
         )
     }
@@ -102,7 +157,7 @@ fun LazyListScope.generalSettingsSection(
             icon = Icons.Default.AccountBalanceWallet,
             title = stringResource(R.string.settings_pack_params),
             supporting = packSubtitle,
-            index = 3, count = 4,
+            index = 4, count = 5,
             onClick = onPackParamsClick
         )
     }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,9 +18,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
-import com.smokingtracker.UpdateCheckState
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.FontPreset
+import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.data.ThemePreference
+import com.smokingtracker.resolveQuitTimestampFromPickerMillis
 import com.smokingtracker.ui.BackupBottomSheet
 import com.smokingtracker.ui.BaselineBottomSheet
 import com.smokingtracker.ui.DailyLimitBottomSheet
@@ -30,6 +31,8 @@ import com.smokingtracker.ui.PackSettingsBottomSheet
 import com.smokingtracker.ui.RestoreBottomSheet
 import com.smokingtracker.ui.TriggerManagementBottomSheet
 import com.smokingtracker.ui.WidgetSettingsBottomSheet
+import com.smokingtracker.ui.designsystem.AppDatePickerDialog
+import com.smokingtracker.ui.settings.dialogs.AppModeBottomSheet
 import com.smokingtracker.ui.settings.dialogs.LanguageBottomSheet
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.settings.dialogs.ResetDataDialog
@@ -39,11 +42,14 @@ import com.smokingtracker.ui.settings.sections.infoSettingsSection
 import com.smokingtracker.ui.settings.sections.interfaceSettingsSection
 import com.smokingtracker.ui.settings.sections.notificationSettingsSection
 import androidx.compose.material3.ListItemDefaults
+import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsTab(
     modifier: Modifier = Modifier,
+    appMode: AppMode = AppMode.TRACKING,
+    quitDateMillis: Long = 0L,
     currentTheme: ThemePreference = ThemePreference.SYSTEM,
     dailyLimit: Int,
     currentFontPreset: FontPreset = FontPreset.SYSTEM,
@@ -51,7 +57,6 @@ fun SettingsTab(
     packSize: Int,
     currency: String,
     checkUpdatesOnStart: Boolean,
-    updateCheckState: UpdateCheckState,
     taperingPlanEnabled: Boolean = false,
     taperingIntervalDays: Int = 7,
     hasHistoricalBaseline: Boolean = false,
@@ -66,7 +71,9 @@ fun SettingsTab(
     notificationShowAddButton: Boolean = true,
     notificationShowResistButton: Boolean = false,
     widgetShowResistButton: Boolean = true,
+    quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
     showLimitOnGraph: Boolean = true,
+    showTimerMilestone: Boolean = true,
     vibrationEnabled: Boolean = true,
     backupOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     restoreOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
@@ -77,6 +84,7 @@ fun SettingsTab(
     onToggleDefaultTrigger: (String, Boolean) -> Unit = { _, _ -> },
     onSetTaperingPlanSettings: (Boolean, Int) -> Unit = { _, _ -> },
     onSetShowLimitOnGraph: (Boolean) -> Unit = {},
+    onSetShowTimerMilestone: (Boolean) -> Unit = {},
     onOngoingNotificationEnabledChange: (Boolean) -> Unit = {},
     onNotificationLowPriorityChange: (Boolean) -> Unit = {},
     onNotificationShowTimerChange: (Boolean) -> Unit = {},
@@ -84,13 +92,15 @@ fun SettingsTab(
     onNotificationShowAddButtonChange: (Boolean) -> Unit = {},
     onNotificationShowResistButtonChange: (Boolean) -> Unit = {},
     onWidgetShowResistButtonChange: (Boolean) -> Unit = {},
+    onQuickAddWidgetActionChange: (QuickAddWidgetAction) -> Unit = {},
     onThemeChange: (ThemePreference) -> Unit = {},
     onSetDailyLimit: (Int) -> Unit = {},
+    onSwitchToSmokeFreeMode: (Long) -> Unit = {},
+    onSwitchToTrackingMode: () -> Unit = {},
+    onUpdateQuitDateMillis: (Long) -> Unit = {},
     onFontPresetChange: (FontPreset) -> Unit = {},
     onUpdatePackDetails: (Float, Int, String) -> Unit = { _, _, _ -> },
     onCheckUpdatesOnStartChange: (Boolean) -> Unit = {},
-    onCheckForUpdates: () -> Unit = {},
-    onResetUpdateCheckState: () -> Unit = {},
     onBackupData: (Uri, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     onRestoreData: (Uri, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     onRecordLanguageChange: (String) -> Unit = {},
@@ -111,28 +121,36 @@ fun SettingsTab(
     var showTriggerManagementSheet by rememberSaveable { mutableStateOf(false) }
     var showNotificationSettingsSheet by rememberSaveable { mutableStateOf(false) }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
-
+    var showAppModeSheet by rememberSaveable { mutableStateOf(false) }
+    var showQuitDatePicker by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    val quitDateUpdatedToast = stringResource(R.string.settings_quit_date_updated)
 
-    val checkingStr = stringResource(R.string.update_checking)
-    val noUpdatesStr = stringResource(R.string.update_no_updates)
-    val errorStr = stringResource(R.string.update_error)
+    if (showAppModeSheet) {
+        AppModeBottomSheet(
+            currentMode = appMode,
+            currentQuitDateMillis = quitDateMillis,
+            onSwitchToSmokeFree = onSwitchToSmokeFreeMode,
+            onSwitchToTracking = onSwitchToTrackingMode,
+            onDismissRequest = { showAppModeSheet = false },
+            vibrationEnabled = vibrationEnabled,
+        )
+    }
 
-    LaunchedEffect(updateCheckState) {
-        when (val state = updateCheckState) {
-            is UpdateCheckState.Checking -> {
-                Toast.makeText(context, checkingStr, Toast.LENGTH_SHORT).show()
-            }
-            is UpdateCheckState.NoUpdate -> {
-                Toast.makeText(context, noUpdatesStr, Toast.LENGTH_SHORT).show()
-                onResetUpdateCheckState()
-            }
-            is UpdateCheckState.Error -> {
-                Toast.makeText(context, String.format(errorStr, state.message), Toast.LENGTH_LONG).show()
-                onResetUpdateCheckState()
-            }
-            else -> {}
-        }
+    if (showQuitDatePicker) {
+        AppDatePickerDialog(
+            initialDateMillis = if (quitDateMillis > 0L) quitDateMillis else System.currentTimeMillis(),
+            onDateSelected = { utcMillis ->
+                val resolvedMillis = resolveQuitTimestampFromPickerMillis(
+                    utcPickerMillis = utcMillis,
+                    preserveNowIfToday = true,
+                )
+                onUpdateQuitDateMillis(resolvedMillis)
+                Toast.makeText(context, quitDateUpdatedToast, Toast.LENGTH_SHORT).show()
+            },
+            onDismissRequest = { showQuitDatePicker = false },
+            vibrationEnabled = vibrationEnabled,
+        )
     }
 
     if (showBackupSheet) {
@@ -190,6 +208,7 @@ fun SettingsTab(
             showResistButton = notificationShowResistButton,
             onShowResistButtonChange = onNotificationShowResistButtonChange,
             dailyLimit = dailyLimit,
+            appMode = appMode,
             onDismissRequest = { showNotificationSettingsSheet = false },
             vibrationEnabled = vibrationEnabled
         )
@@ -239,6 +258,8 @@ fun SettingsTab(
             onSaveBaseline = onSaveBaseline,
             onClearBaseline = onClearBaseline,
             onDismissRequest = { showBaselineSheet = false },
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
             vibrationEnabled = vibrationEnabled
         )
     }
@@ -247,6 +268,9 @@ fun SettingsTab(
         WidgetSettingsBottomSheet(
             widgetShowResistButton = widgetShowResistButton,
             onWidgetShowResistButtonChange = onWidgetShowResistButtonChange,
+            quickAddWidgetAction = quickAddWidgetAction,
+            onQuickAddWidgetActionChange = onQuickAddWidgetActionChange,
+            appMode = appMode,
             dailyLimit = dailyLimit,
             vibrationEnabled = vibrationEnabled,
             onDismissRequest = { showWidgetDialog = false }
@@ -263,10 +287,18 @@ fun SettingsTab(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 120.dp),
+        contentPadding = PaddingValues(
+            start = Spacing.lg,
+            end = Spacing.lg,
+            top = Spacing.lg,
+            bottom = LocalBottomBarClearance.current + Spacing.lg,
+        ),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
         interfaceSettingsSection(
+            showTimerMilestone = showTimerMilestone,
+            vibrationEnabled = vibrationEnabled,
+            onShowTimerMilestoneChange = onSetShowTimerMilestone,
             onAppearanceClick = onNavigateToAppearance,
             onLanguageClick = { showLanguageDialog = true },
             onWidgetsClick = { showWidgetDialog = true }
@@ -277,6 +309,8 @@ fun SettingsTab(
             onNotificationClick = { showNotificationSettingsSheet = true }
         )
         generalSettingsSection(
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
             dailyLimit = dailyLimit,
             taperingPlanEnabled = taperingPlanEnabled,
             taperingIntervalDays = taperingIntervalDays,
@@ -288,6 +322,8 @@ fun SettingsTab(
             packPrice = packPrice,
             packSize = packSize,
             currency = currency,
+            onAppModeClick = { showAppModeSheet = true },
+            onQuitDateClick = { showQuitDatePicker = true },
             onLimitClick = { showLimitDialog = true },
             onBaselineClick = { showBaselineSheet = true },
             onTriggersClick = { showTriggerManagementSheet = true },
@@ -302,7 +338,6 @@ fun SettingsTab(
             checkUpdatesOnStart = checkUpdatesOnStart,
             onCheckUpdatesOnStartChange = onCheckUpdatesOnStartChange,
             onAboutClick = onNavigateToAbout,
-            onCheckForUpdates = onCheckForUpdates
         )
     }
 }
