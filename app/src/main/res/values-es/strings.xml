@@ -1,8 +1,5 @@
 <resources>
     <string name="app_name">SmokingYou</string>
-    <string name="registration_title">Bienvenido a SmokingYou</string>
-    <string name="registration_subtitle">Tu rastreador personal de tabaco</string>
-    <string name="registration_button">Empezar a registrar</string>
     <string name="home_title">SmokingYou</string>
     <string name="add_entry">Añadir registro</string>
     <string name="time_calculating">Calculando…</string>
@@ -19,6 +16,10 @@
     <string name="duration_hms">%1$02dh %2$02dm %3$02ds</string>
     <string name="duration_hm">%1$02dh %2$02dm</string>
     <string name="duration_ms">%1$02dm %2$02ds</string>
+    <string name="duration_dh">%1$dd %2$dh</string>
+    <string name="duration_yd">%1$da %2$dd</string>
+    <string name="home_timer_next_milestone">Próxima meta: %1$s · %2$s</string>
+    <string name="home_timer_all_milestones">Todas las metas alcanzadas</string>
     <string name="dialog_ok">Aceptar</string>
     <string name="dialog_cancel">Cancelar</string>
     <string name="nav_home">Inicio</string>
@@ -45,7 +46,7 @@
     <string name="chart_selected_day">Día seleccionado</string>
     <string name="chart_selected_month">Mes seleccionado</string>
     <string name="chart_selected_hour">Hora seleccionada</string>
-    <string name="day_part_night">Noche (00:00–06:00)</string>
+    <string name="day_part_night">Madrugada (00:00–06:00)</string>
     <string name="day_part_morning">Mañana (06:00–12:00)</string>
     <string name="day_part_afternoon">Tarde (12:00–18:00)</string>
     <string name="day_part_evening">Noche (18:00–24:00)</string>
@@ -70,6 +71,8 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="settings_section_interface">Interfaz y apariencia</string>
+    <string name="settings_timer_milestone">Meta bajo el temporizador</string>
+    <string name="settings_timer_milestone_desc">Mostrar el próximo logro sin fumar bajo el temporizador</string>
     <string name="settings_section_goals">Objetivos y economía</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_statistics">Estadísticas</string>
@@ -100,17 +103,17 @@
     <string name="ach_curiosity_title">Curiosidad</string>
     <string name="ach_curiosity_desc">Primer inicio de la aplicación</string>
     <string name="ach_interest_title">Interés</string>
-    <string name="ach_interest_desc">Entraste 3 días consecutivos</string>
+    <string name="ach_interest_desc">Abriste la app 3 días consecutivos</string>
     <string name="ach_exploration_title">Exploración</string>
-    <string name="ach_exploration_desc">Entraste 7 días consecutivos</string>
+    <string name="ach_exploration_desc">Abriste la app 7 días consecutivos</string>
     <string name="ach_discipline_title">Disciplina</string>
-    <string name="ach_discipline_desc">Entraste 30 días consecutivos</string>
+    <string name="ach_discipline_desc">Abriste la app 30 días consecutivos</string>
     <string name="ach_habit_title">Hábito</string>
-    <string name="ach_habit_desc">Entraste 90 días consecutivos (3 meses)</string>
+    <string name="ach_habit_desc">Abriste la app 90 días consecutivos (3 meses)</string>
     <string name="ach_dedication_title">Dedicación</string>
-    <string name="ach_dedication_desc">Entraste 180 días consecutivos (6 meses)</string>
+    <string name="ach_dedication_desc">Abriste la app 180 días consecutivos (6 meses)</string>
     <string name="ach_statistics_title">Estadísticas</string>
-    <string name="ach_statistics_desc">Entraste 365 días consecutivos</string>
+    <string name="ach_statistics_desc">Abriste la app 365 días consecutivos</string>
 
     <string name="ach_nosmoke_1d_title">Primer Paso</string>
     <string name="ach_nosmoke_1d_desc">1 día sin fumar</string>
@@ -128,9 +131,9 @@
     <string name="ach_nosmoke_1y_desc">1 año sin fumar</string>
 
     <string name="ach_night_owl_title">Búho nocturno</string>
-    <string name="ach_night_owl_desc">Fumar un cigarrillo entre las 03:00 y las 05:00 AM</string>
+    <string name="ach_night_owl_desc">Fuma un cigarrillo entre las 03:00 y las 05:00</string>
     <string name="ach_morning_ritual_title">Ritual matutino</string>
-    <string name="ach_morning_ritual_desc">Registra tu primer cigarrillo antes de las 07:00 AM
+    <string name="ach_morning_ritual_desc">Registra tu primer cigarrillo antes de las 07:00
         durante 5 días consecutivos</string>
     <string name="ach_synchronization_title">Sincronización</string>
     <string name="ach_synchronization_desc">Registra un cigarrillo exactamente a las 00:00 o 12:00</string>
@@ -146,7 +149,7 @@
     <string name="ach_archivist_title">Archivista</string>
     <string name="ach_archivist_desc">Haz tu primera copia de seguridad en Ajustes</string>
     <string name="ach_analytics_collector_title">Coleccionista de analíticas</string>
-    <string name="ach_analytics_collector_desc">Visita la pestaña Analítica más de 10 veces en un
+    <string name="ach_analytics_collector_desc">Visita la pestaña Estadísticas más de 10 veces en un
         día</string>
 
     <string name="ach_double_damage_title">Doble daño</string>
@@ -158,7 +161,7 @@
     <string name="ach_crisis_desc">Fuma exactamente tantos cigarrillos en un día como tu límite
         diario</string>
     <string name="ach_blind_eye_title">No veo nada</string>
-    <string name="ach_blind_eye_desc">Supera tu límite diario por 5+ cigarrillos en un día. ¿Límite?
+    <string name="ach_blind_eye_desc">Supera tu límite diario en 5+ cigarrillos en un día. ¿Límite?
         ¿Qué límite?</string>
 
     <string name="notification_title">Logro desbloqueado: %1$s</string>
@@ -182,7 +185,7 @@
 
     <string name="limit_warning_title">Límite superado</string>
     <string name="limit_warning_message">Has alcanzado tu límite diario de cigarrillos. ¿Aún quieres
-        añadir esta entrada?</string>
+        añadir este registro?</string>
     <string name="add_anyway">Añadir de todos modos</string>
     <string name="daily_limit_bottom_sheet_desc">Establece el número máximo de cigarrillos por día para controlar tu hábito</string>
     <string name="daily_limit_switch_label">Límite diario activo</string>
@@ -213,8 +216,13 @@
     <string name="font_width_label">Ancho</string>
     <string name="font_roundness_label">Redondez</string>
     <string name="font_preview_sample">El veloz murciélago hindú comía feliz cardillo y kiwi</string>
+    <string name="font_preview_label">Vista previa</string>
+    <string name="font_custom_axes_title">Parámetros</string>
+    <string name="font_reset_button">Restablecer</string>
     <string name="settings_amoled_theme">Tema AMOLED</string>
     <string name="settings_amoled_theme_desc">Fondo completamente negro en modo oscuro</string>
+    <string name="settings_expressive_navbar">Expressive Coloring</string>
+    <string name="settings_expressive_navbar_desc">Paleta de acento más brillante para la barra de navegación</string>
     <string name="settings_color_preset">Esquema de colores</string>
     <string name="color_preset_system">Sistema</string>
     <string name="color_preset_sage">Salvia</string>
@@ -235,7 +243,7 @@
     <string name="trigger_skip">Omitir</string>
     <string name="trigger_stress">Estrés</string>
     <string name="trigger_boredom">Aburrimiento</string>
-    <string name="trigger_social">Social</string>
+    <string name="trigger_social">Social / Amigos</string>
     <string name="trigger_routine">Rutina</string>
     <string name="trigger_food_coffee">Comida / Café</string>
     <string name="trigger_alcohol">Alcohol</string>
@@ -295,7 +303,7 @@
     <string name="pack_settings_desc">Precio y tamaño de la cajetilla para calcular gastos y ahorros exactos</string>
     <string name="pack_cost_summary_title">Resumen de costes</string>
     <string name="pack_per_cigarette_cost">1 cigarrillo: %1$s %2$s</string>
-    <string name="pack_daily_monthly_cost">A %1$d cig/día: ~%2$s %3$s/día (~%4$s %3$s/mes)</string>
+    <string name="pack_daily_monthly_cost">Con %1$d cig/día: ~%2$s %3$s/día (~%4$s %3$s/mes)</string>
     <string name="pack_size_presets">Cigarrillos por cajetilla:</string>
     <string name="pack_size_custom">Personalizado</string>
     <string name="pack_save_button">Guardar</string>
@@ -305,8 +313,8 @@
 
     <string name="stats_money_saved">Dinero ahorrado</string>
     <string name="stats_life_saved">Vida recuperada</string>
-    <string name="stats_savings_setup_warning">Configura el límite diario y detalles de la cajetilla
-        en Ajustes para rastrear dinero y vida ahorrada.</string>
+    <string name="stats_savings_setup_warning">Configura el límite diario y los detalles de la cajetilla
+        en Ajustes para empezar a registrar el dinero ahorrado y la vida recuperada.</string>
     <string name="stats_body_recovery_who">Recuperación corporal (OMS)</string>
 
     <string name="who_bp_desc">El pulso y la presión arterial vuelven a la normalidad</string>
@@ -369,7 +377,6 @@
     <string name="update_error">Error al buscar actualizaciones: %1$s</string>
 
     <string name="settings_app_icon">Icono de la app</string>
-    <string name="settings_app_icon_desc">Elige tu icono preferido para la pantalla de inicio</string>
     <string name="app_icon_classic">Clásico</string>
     <string name="app_icon_dark">Oscuro</string>
     <string name="app_icon_sunset">Ocaso</string>
@@ -430,7 +437,6 @@
     <string name="history_preview_total_cigs">Total fumado antes</string>
     <string name="history_preview_total_cost">Total gastado antes</string>
     <string name="history_reset_button">Restablecer historial previo</string>
-    <string name="registration_history_note">¡Puedes configurar tu punto de partida y hábitos en cualquier momento en Ajustes!</string>
     <string name="onboarding_feat_timer_title">Temporizador inteligente</string>
     <string name="onboarding_feat_timer_desc">Controla los intervalos y el tiempo entre cigarrillos</string>
     <string name="onboarding_feat_analytics_title">Análisis de motivos</string>
@@ -468,7 +474,7 @@
     <string name="baseline_stats_no_reduction_badge">En nivel base</string>
     <string name="baseline_stats_avoided_title">Cigarrillos evitados por reducción</string>
     <string name="baseline_stats_avoided_desc">%1$d cigarrillos evitados • %2$s ahorrados</string>
-    <string name="baseline_stats_past_summary">Historial previo: %1$s (~%2$s cigs., %3$s)</string>
+    <string name="baseline_stats_past_summary">Historial previo: %1$s (~%2$s cig., %3$s)</string>
     <string name="baseline_banner_title">Mide tu progreso de reducción</string>
     <string name="baseline_banner_desc">Configura tu punto de partida para ver tu porcentaje de reducción (-%), cigarrillos evitados y tu índice de paquetes-año.</string>
     <string name="baseline_banner_button">Configurar punto de partida</string>
@@ -496,7 +502,7 @@
     <string name="weekly_comparison_title">Comparativa semanal</string>
     <string name="weekly_comparison_decrease">Reducción del %1$d%%</string>
     <string name="weekly_comparison_increase">Aumento del %1$d%%</string>
-    <string name="weekly_comparison_no_change">Sin cambios vs semana anterior</string>
+    <string name="weekly_comparison_no_change">Sin cambios frente a la semana anterior</string>
     <string name="weekly_comparison_desc_decrease">¡Gran trabajo! En promedio %1$s cigarrillos/día menos que la semana anterior.</string>
     <string name="weekly_comparison_desc_increase">El ritmo aumentó: en promedio %1$s cigarrillos/día más que la semana anterior.</string>
     <string name="weekly_comparison_desc_no_change">El ritmo de fumar se mantiene igual que la semana anterior.</string>
@@ -509,7 +515,7 @@
     <string name="peak_period_afternoon">Tarde (12:00 - 18:00)</string>
     <string name="peak_period_evening">Noche (18:00 - 00:00)</string>
     <string name="peak_period_night">Madrugada (00:00 - 06:00)</string>
-    <string name="peak_hours_no_data">Datos insuficientes para calcular las horas de pico</string>
+    <string name="peak_hours_no_data">Datos insuficientes para calcular las horas pico</string>
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">¡Logro desbloqueado!</string>
@@ -645,7 +651,7 @@
     <string name="btn_next">Siguiente</string>
     <string name="baseline_edit">Editar línea base</string>
     <string name="stats_sheet_life_cigs_not_smoked">%1$d cigarrillos no fumados</string>
-    <string name="stats_sheet_who_progress_format">%1$d de %2$d completados</string>
+    <string name="stats_sheet_who_progress_format">%1$d de %2$d completadas</string>
 
     <string name="month_jan_short">Ene</string>
     <string name="month_feb_short">Feb</string>
@@ -665,11 +671,145 @@
     <string name="reset_data_dialog_title">¿Restablecer todos los datos?</string>
     <string name="reset_data_dialog_message">Todo el historial de fumar, estadísticas, objetivos y logros se eliminarán de forma permanente. Volverás a la pantalla de bienvenida.</string>
     <string name="reset_data_dialog_confirm">Restablecer</string>
+
+    <string name="support_dev_title">Apoyar al desarrollador</string>
+    <string name="support_dev_subtitle">SmokingYou es gratuita, de código abierto y sin anuncios. ¡Impulsa el desarrollo con un pequeño detalle!</string>
+    <string name="support_tier_energy">Bebida energética</string>
+    <string name="support_tier_energy_desc">~1 cajetilla de cigarrillos</string>
+    <string name="support_tier_lunch">Almuerzo delicioso</string>
+    <string name="support_tier_lunch_desc">~3–4 cajetillas de cigarrillos</string>
+    <string name="support_tier_fullhouse">Combo FullHouse</string>
+    <string name="support_tier_fullhouse_desc">~1 cartón de cigarrillos</string>
+    <string name="support_saved_money_title">¡Has ahorrado %1$s!</string>
+    <string name="support_saved_money_subtitle">Ese dinero no se esfumó en humo. ¿Te animas a invitar algo al autor?</string>
+    <string name="support_treat_button">Invitar al desarrollador</string>
+    <string name="support_payment_boosty_desc">Tarjetas (RU/Internacionales), PayPal</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
         <item quantity="one">%1$s: %2$d cigarrillo</item>
-        <item quantity="many">%1$s: %2$d de cigarrillos</item>
+        <item quantity="many">%1$s: %2$d cigarrillos</item>
         <item quantity="other">%1$s: %2$d cigarrillos</item>
     </plurals>
+    <string name="about_developer_role">Desarrollador</string>
+    <string name="about_copy_version">Copiar versión</string>
+    <string name="about_version_copied">Versión copiada al portapapeles</string>
+    <string name="about_section_project">Proyecto y actualizaciones</string>
+    <string name="about_update_available">Nueva versión disponible: %1$s</string>
+    <string name="about_report_bug">Reportar un error</string>
+    <string name="about_report_bug_desc">Abrir una incidencia o sugerir una mejora en GitHub</string>
+    <string name="about_licenses">Licencias de código abierto</string>
+    <string name="about_licenses_desc">GNU GPL v3.0 y bibliotecas de terceros</string>
+    <string name="about_license_app_title">GNU General Public License v3.0</string>
+    <string name="about_license_app_desc">SmokingYou es software libre de código abierto bajo copyleft. Puedes ejecutarlo, estudiarlo, compartirlo y modificarlo bajo la GPLv3.</string>
+    <string name="about_license_view_full">Ver licencia completa en GitHub</string>
+    <string name="about_libraries_title">Bibliotecas de terceros</string>
+    <string name="support_tier_selected">Seleccionado</string>
+    <string name="copied_short">Copiado</string>
+
+    <string name="time_smoke_free_label">Sin fumar</string>
+    <string name="home_stats_resisted_header">Antojos resistidos</string>
+    <string name="home_smoke_free_empty_title">Día limpio</string>
+    <string name="home_smoke_free_empty_desc">Pulsa + si resististe un antojo o necesitas una pausa consciente</string>
+
+    <string name="action_relapse_slip">Desliz</string>
+    <string name="relapse_sheet_title">¿Registrar un desliz?</string>
+    <string name="relapse_sheet_desc">Un tropiezo no borra todo tu progreso. Elige cómo continuar:</string>
+    <string name="relapse_action_one_time_slip">Desliz puntual (seguir Sin fumar)</string>
+    <string name="relapse_action_switch_to_tracking">Cambiar al registro de tabaco</string>
+
+    <string name="tapering_checkin_final_title">¡Hora de vivir sin humo!</string>
+    <string name="tapering_checkin_final_desc">Ya superaste una semana con 1 cigarrillo al día. ¿Listo para el último paso a 0?</string>
+    <plurals name="tapering_checkin_final_desc_days">
+        <item quantity="one">Superaste %1$d día con 1 cigarrillo al día. ¿Listo para el último paso a 0?</item>
+        <item quantity="many">Superaste %1$d días con 1 cigarrillo al día. ¿Listo para el último paso a 0?</item>
+        <item quantity="other">Superaste %1$d días con 1 cigarrillo al día. ¿Listo para el último paso a 0?</item>
+    </plurals>
+    <string name="tapering_checkin_final_hint">La app cambiará al modo Sin fumar, conservará tu historial y comenzará tu racha limpia desde hoy.</string>
+    <string name="tapering_checkin_become_smoke_free">Cambiar a Sin fumar (0/día)</string>
+
+    <string name="settings_app_mode">Modo de la app</string>
+    <string name="app_mode_tracking_label">Rastreador</string>
+    <string name="app_mode_smoke_free_label">Sin fumar</string>
+    <string name="settings_mode_tracking_summary">Registrar cigarrillos y antojos</string>
+    <string name="settings_mode_tracking_limit_summary">Registrar y reducir (límite: %1$d/día)</string>
+    <string name="settings_mode_smoke_free_summary">Sin fumar desde %1$s</string>
+    <string name="settings_quit_date">Fecha de abandono</string>
+    <string name="settings_quit_date_today">Hoy</string>
+    <string name="settings_quit_date_updated">Fecha de abandono actualizada</string>
+    <string name="app_mode_sheet_title">Elegir modo</string>
+    <string name="app_mode_sheet_subtitle">Cambia fácilmente entre registro y vida sin tabaco</string>
+    <string name="app_mode_tracking_desc">Registra cigarrillos, analiza detonantes, fija un límite diario opcional y reduce poco a poco.</string>
+    <string name="app_mode_smoke_free_desc">Temporizador limpio principal, resistencia en 1 toque y sin avisos de consumo.</string>
+    <string name="app_mode_quit_date_label">Fecha de abandono</string>
+    <string name="app_mode_quit_now_chip">Ahora mismo</string>
+    <string name="app_mode_history_hint">Tu historial, ahorros y logros se conservan intactos al cambiar de modo.</string>
+    <string name="settings_apply">Aplicar</string>
+
+    <string name="graph_resisted_unit_short">antojos</string>
+    <string name="graph_resisted_count_badge">Resistidos: %1$d</string>
+    <string name="day_detail_saved">Ahorrado</string>
+    <string name="peak_craving_hours_title">Horas pico de antojos</string>
+
+    <string name="stats_smoke_free_overview_title">Resumen sin fumar</string>
+    <string name="stats_not_smoked_unit">evitados</string>
+    <string name="stats_resisted_short">Antojos resistidos</string>
+    <string name="stats_smoke_free_setup_warning">Configura el precio del paquete y tu media anterior en Ajustes para calcular el ahorro exacto.</string>
+    <string name="stats_avg_craving_interval_label">Entre antojos</string>
+    <string name="stats_sheet_craving_interval_title">Intervalos entre antojos</string>
+    <string name="stats_sheet_craving_tip_title">Los antojos se debilitan</string>
+    <string name="stats_sheet_craving_tip_desc">Cada impulso suele durar 3–5 minutos y los intervalos entre antojos crecen con el tiempo.</string>
+    <string name="stats_sheet_smoke_free_overview_title">Progreso sin fumar</string>
+    <string name="stats_sheet_smoke_free_avoided_label">Cigarrillos evitados</string>
+    <string name="stats_sheet_smoke_free_days_label">Días sin fumar</string>
+    <string name="stats_sheet_smoke_free_slips_val">Deslices registrados: %1$d</string>
+
+    <string name="ach_section_smoking_only">Solo para fumadores</string>
+    <string name="ach_status_smoking_only">Fumadores</string>
+    <string name="ach_smoking_only_sheet_title">Solo para fumadores</string>
+    <string name="ach_smoking_only_sukuna_motivation">Tu mayor logro es vivir sin fumar. Stand proud, you are strong!</string>
+    <string name="ach_smoking_only_quote_badge">Stand proud, you are strong</string>
+
+    <string name="widget_quick_resist_label">Resistir</string>
+    <string name="widget_smoke_free_label">Sin fumar</string>
+    <string name="widget_today_resisted_count">Resistidos: %1$d</string>
+    <string name="widget_quick_action_selector_label">Acción del botón 1×1</string>
+    <string name="widget_quick_action_smoke">+1 Cigarrillo</string>
+    <string name="widget_quick_action_resist">Antojo resistido</string>
+    <string name="widget_quick_resist_info_text">Registra antojos resistidos en un toque desde tu pantalla de inicio.</string>
+    <string name="notification_content_smoke_free">Sin fumar • Resistidos hoy: %1$d</string>
+
+    <string name="registration_subtitle_v2">Registro de tabaco, reducción gradual y vida sin fumar — privado en tu dispositivo</string>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_finish_button">Comenzar</string>
+    <string name="onboarding_goal_title">¿Cuál es tu enfoque ahora?</string>
+    <string name="onboarding_goal_subtitle">Puedes cambiar de modo en Ajustes cuando quieras sin perder datos</string>
+    <string name="onboarding_goal_track_title">Registrar mi consumo</string>
+    <string name="onboarding_goal_track_desc">Anota cigarrillos, detonantes y haz pausas conscientes sin límites</string>
+    <string name="onboarding_goal_reduce_title">Reducir poco a poco</string>
+    <string name="onboarding_goal_reduce_desc">Fija un límite diario, baja de 1 en 1 y llega a 0 suavemente</string>
+    <string name="onboarding_goal_smokefree_title">Ya dejé de fumar</string>
+    <string name="onboarding_goal_smokefree_desc">Temporizador sin humo, resistencia en 1 toque e hitos de recuperación</string>
+    <string name="onboarding_smokefree_setup_title">Configurar modo Sin fumar</string>
+    <string name="onboarding_smokefree_setup_subtitle">Elige cuándo dejaste de fumar para iniciar tu temporizador con precisión</string>
+    <string name="onboarding_quit_today">Hoy</string>
+    <string name="onboarding_quit_week_ago">Hace 1 semana</string>
+    <string name="onboarding_quit_month_ago">Hace 1 mes</string>
+    <string name="onboarding_quit_custom_date">Elegir fecha: %1$s</string>
+    <string name="onboarding_past_daily_label">Cigarrillos/día antes (opcional)</string>
+    <string name="onboarding_reduce_setup_title">Meta diaria y ritmo</string>
+    <string name="onboarding_reduce_auto_switch">Reducir límite en 1 gradualmente</string>
+    <string name="onboarding_track_setup_title">Línea base inicial</string>
+    <string name="onboarding_track_setup_subtitle">Opcional: compara tu progreso con tu hábito anterior</string>
+    <string name="onboarding_track_baseline_toggle">Comparar con hábito previo</string>
+    <string name="onboarding_baseline_years_label">Años fumando</string>
+    <string name="onboarding_pack_title">Precio y moneda</string>
+    <string name="onboarding_pack_price_placeholder">Opcional (ej. 5)</string>
+    <string name="onboarding_notif_title">Mantente motivado</string>
+    <string name="onboarding_notif_subtitle">Recibe alertas de logros desbloqueados y usa un temporizador opcional en la barra de estado.</string>
+    <string name="onboarding_notif_allow">Permitir notificaciones</string>
+    <string name="onboarding_notif_granted">Notificaciones activadas</string>
+    <string name="btn_decrease">Disminuir</string>
+    <string name="btn_increase">Aumentar</string>
 </resources>

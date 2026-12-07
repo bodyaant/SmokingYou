@@ -2,7 +2,7 @@
 <resources>
     <plurals name="stats_days_plural">
         <item quantity="one">%d giorno</item>
-        <item quantity="many">%d di giorni</item>
+        <item quantity="many">%d giorni</item>
         <item quantity="other">%d giorni</item>
     </plurals>
     <plurals name="tapering_checkin_desc_days">

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmokingYou</string>
-    <string name="registration_title">欢迎使用 SmokingYou</string>
-    <string name="registration_subtitle">你的专属控烟助手</string>
-    <string name="registration_button">开始记录</string>
     <string name="home_title">SmokingYou</string>
     <string name="add_entry">记录吸烟</string>
     <string name="time_calculating">计算中…</string>
@@ -20,6 +17,10 @@
     <string name="duration_hms">%1$02d时 %2$02d分 %3$02d秒</string>
     <string name="duration_hm">%1$02d时 %2$02d分</string>
     <string name="duration_ms">%1$02d分 %2$02d秒</string>
+    <string name="duration_dh">%1$d天 %2$d时</string>
+    <string name="duration_yd">%1$d年 %2$d天</string>
+    <string name="home_timer_next_milestone">下一目标：%1$s · %2$s</string>
+    <string name="home_timer_all_milestones">已达成所有目标</string>
     <string name="dialog_ok">确定</string>
     <string name="dialog_cancel">取消</string>
     <string name="nav_home">首页</string>
@@ -71,6 +72,8 @@
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
     <string name="settings_section_interface">界面与外观</string>
+    <string name="settings_timer_milestone">计时器下的成就目标</string>
+    <string name="settings_timer_milestone_desc">在主计时器下方显示下一个无烟成就</string>
     <string name="settings_section_goals">目标与开销</string>
     <string name="settings_language">语言</string>
     <string name="settings_statistics">统计数据</string>
@@ -144,7 +147,7 @@
     <string name="ach_archivist_title">归档专家</string>
     <string name="ach_archivist_desc">在设置中完成首次数据备份</string>
     <string name="ach_analytics_collector_title">数据狂热者</string>
-    <string name="ach_analytics_collector_desc">一天内访问“分析”页面超过 10 次</string>
+    <string name="ach_analytics_collector_desc">一天内访问“数据分析”页面超过 10 次</string>
 
     <string name="ach_double_damage_title">压力倍增</string>
     <string name="ach_double_damage_desc">10 分钟内记录 2 支烟。今天过得不容易吧？</string>
@@ -206,8 +209,13 @@
     <string name="font_width_label">字宽</string>
     <string name="font_roundness_label">圆角</string>
     <string name="font_preview_sample">岁月不居，时节如流，珍惜健康的每一刻</string>
+    <string name="font_preview_label">效果预览</string>
+    <string name="font_custom_axes_title">参数调节</string>
+    <string name="font_reset_button">重置</string>
     <string name="settings_amoled_theme">纯黑模式 (AMOLED)</string>
     <string name="settings_amoled_theme_desc">深色模式下采用完全纯黑背景</string>
+    <string name="settings_expressive_navbar">Expressive Coloring</string>
+    <string name="settings_expressive_navbar_desc">为导航栏启用更鲜明的强调色配色</string>
     <string name="settings_color_preset">配色方案</string>
     <string name="color_preset_system">系统</string>
     <string name="color_preset_sage">鼠尾草绿</string>
@@ -261,7 +269,7 @@
     <string name="trigger_tip_stress">尝试4-7-8呼吸法，或在点烟前先进行2分钟的正念停顿。</string>
     <string name="trigger_tip_boredom">切换当前状态：散步5分钟、做简单拉伸或换个环境活动一下。</string>
     <string name="trigger_tip_social">手里拿一杯饮品，或者到室外透气而不点燃香烟。</string>
-    <string name="trigger_tip_routine">打破自动化循环：改变习惯路线、喝杯温水或让双手忙起来。</string>
+    <string name="trigger_tip_routine">打破自动化循环：改变习惯路线、喝杯凉水或让双手忙起来。</string>
     <string name="trigger_tip_food_coffee">饭后或咖啡后，用薄荷糖、一杯清水或刷牙来替代吸烟。</string>
     <string name="trigger_tip_alcohol">饮酒时穿插饮用苏打水或矿泉水，尽量避开吸烟区域。</string>
     <string name="trigger_tip_custom">不加评判地觉察烟瘾，做三次深呼吸，静待冲动自然消退。</string>
@@ -357,7 +365,6 @@
     <string name="update_error">检查更新失败：%1$s</string>
 
     <string name="settings_app_icon">应用图标</string>
-    <string name="settings_app_icon_desc">选择你喜欢的主屏幕图标</string>
     <string name="app_icon_classic">经典</string>
     <string name="app_icon_dark">暗夜</string>
     <string name="app_icon_sunset">日落</string>
@@ -416,7 +423,6 @@
     <string name="history_preview_total_cigs">以往吸烟总量</string>
     <string name="history_preview_total_cost">以往累计花费</string>
     <string name="history_reset_button">重置吸烟史</string>
-    <string name="registration_history_note">你可以随时在“设置”中配置初始吸烟基准！</string>
     <string name="onboarding_feat_timer_title">智能计时</string>
     <string name="onboarding_feat_timer_desc">精确追踪吸烟间隔与无烟时长</string>
     <string name="onboarding_feat_analytics_title">诱因分析</string>
@@ -534,7 +540,7 @@
     <string name="widget_show_resist_button_title">小组件显示“挺过去了”按钮</string>
     <string name="widget_show_resist_button_desc">在 3x1 小组件中显示快速克制烟瘾按钮</string>
     <string name="close_menu">关闭菜单</string>
-    <string name="widget_tab_timer">计时与统计 (3x1)</string>
+    <string name="widget_tab_timer">计时与控制 (3x1)</string>
     <string name="widget_tab_quick_add">快捷记录 (1x1)</string>
     <string name="widget_add_to_home_screen">添加到主屏幕</string>
     <string name="widget_pin_hint">如果启动器不支持自动添加，请长按桌面空白处 → 小组件 → SmokingYou</string>
@@ -577,7 +583,7 @@
     <string name="stats_sheet_money_tip_desc">哪怕每天少抽一包烟，一年下来也能积攒可观的资金——足够买一部新旗舰手机、办理健身房年卡或享受一次度假。</string>
 
     <string name="stats_sheet_streak_title">无烟坚持天数</string>
-    <string name="stats_sheet_streak_current_label">当前连击</string>
+    <string name="stats_sheet_streak_current_label">当前连续天数</string>
     <string name="stats_sheet_streak_longest_label">个人最高纪录</string>
     <string name="stats_sheet_streak_science_title">习惯的神经生物学</string>
     <string name="stats_sheet_streak_science_desc">前 72 小时是尼古丁生理排毒的高峰期。2 至 3 周后，多巴胺受体密度恢复正常，心理渴望会大幅下降。</string>
@@ -622,7 +628,7 @@
     <string name="stats_sheet_interval_max_label">最长间隔</string>
     <string name="stats_sheet_interval_total_measured">已记录间隔数：%1$d</string>
     <string name="stats_sheet_interval_tip_title">+15 分钟渐进策略</string>
-    <string name="stats_sheet_interval_tip_desc">每次逐步将两支烟的间隔延长仅 15 分钟，能有效削弱心理依赖，无压力地平稳减少每日吸烟量。</string>
+    <string name="stats_sheet_interval_tip_desc">逐步将两支烟的间隔每次延长 15 分钟，能有效削弱心理依赖，无压力地平稳减少每日吸烟量。</string>
 
     <string name="btn_back">返回</string>
     <string name="btn_previous">上一个</string>
@@ -647,11 +653,143 @@
     <string name="settings_reset_data">重置所有吸烟数据</string>
     <string name="settings_reset_data_desc">清除统计数据并返回欢迎页面</string>
     <string name="reset_data_dialog_title">重置所有数据？</string>
-    <string name="reset_data_dialog_message">所有吸烟记录、统计数据、目标和成就都将被永久删除。您将返回欢迎页面。</string>
+    <string name="reset_data_dialog_message">所有吸烟记录、统计数据、目标和成就都将被永久删除。你将返回欢迎页面。</string>
     <string name="reset_data_dialog_confirm">重置</string>
+
+    <string name="support_dev_title">支持开发者</string>
+    <string name="support_dev_subtitle">SmokingYou 免费、开源且无广告。请喝杯饮品，支持项目继续完善！</string>
+    <string name="support_tier_energy">能量饮料</string>
+    <string name="support_tier_energy_desc">约 1 包香烟</string>
+    <string name="support_tier_lunch">丰盛午餐</string>
+    <string name="support_tier_lunch_desc">约 3–4 包香烟</string>
+    <string name="support_tier_fullhouse">豪华套餐</string>
+    <string name="support_tier_fullhouse_desc">约 1 条香烟</string>
+    <string name="support_saved_money_title">你已节省 %1$s！</string>
+    <string name="support_saved_money_subtitle">这些钱没有化作烟雾消散。要不要请作者喝一杯？</string>
+    <string name="support_treat_button">请开发者喝一杯</string>
+    <string name="support_payment_boosty_desc">银行卡（俄罗斯/国际）、PayPal</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
-        <item quantity="other">%1$s: %2$d 支香烟</item>
+        <item quantity="other">%1$s：%2$d 支香烟</item>
     </plurals>
+    <string name="about_developer_role">开发者</string>
+    <string name="about_copy_version">复制版本</string>
+    <string name="about_version_copied">版本信息已复制到剪贴板</string>
+    <string name="about_section_project">项目与更新</string>
+    <string name="about_update_available">有新版本可用：%1$s</string>
+    <string name="about_report_bug">报告问题</string>
+    <string name="about_report_bug_desc">在 GitHub 上提交问题或功能建议</string>
+    <string name="about_licenses">开源许可证</string>
+    <string name="about_licenses_desc">GNU GPL v3.0 及第三方库</string>
+    <string name="about_license_app_title">GNU General Public License v3.0</string>
+    <string name="about_license_app_desc">SmokingYou 是自由且开源的 Copyleft 软件。您可以在 GPLv3 协议下自由运行、研究、分享和修改它。</string>
+    <string name="about_license_view_full">在 GitHub 上查看完整许可证</string>
+    <string name="about_libraries_title">第三方开源库</string>
+    <string name="support_tier_selected">已选择</string>
+    <string name="copied_short">已复制</string>
+
+    <string name="time_smoke_free_label">已戒烟</string>
+    <string name="home_stats_resisted_header">克制烟瘾</string>
+    <string name="home_smoke_free_empty_title">清爽的一天</string>
+    <string name="home_smoke_free_empty_desc">如果克制了烟瘾或需要正念暂停，请点击 + 按钮</string>
+
+    <string name="action_relapse_slip">破戒</string>
+    <string name="relapse_sheet_title">记录一次破戒？</string>
+    <string name="relapse_sheet_desc">一次失误不会抹去你已建立的所有进步。你想如何继续？</string>
+    <string name="relapse_action_one_time_slip">仅此一次（保持戒烟模式）</string>
+    <string name="relapse_action_switch_to_tracking">切换回吸烟追踪模式</string>
+
+    <string name="tapering_checkin_final_title">准备迎接无烟生活！</string>
+    <string name="tapering_checkin_final_desc">每天 1 支的阶段已经完成。准备好迈出归零的最后一步了吗？</string>
+    <plurals name="tapering_checkin_final_desc_days">
+        <item quantity="other">每天 1 支的 %1$d 天阶段已经完成。准备好迈出归零的最后一步了吗？</item>
+    </plurals>
+    <string name="tapering_checkin_final_hint">应用将切换为“无烟模式”，完整保留你的记录，并从今天开始累计清零天数。</string>
+    <string name="tapering_checkin_become_smoke_free">切换至无烟模式 (0/天)</string>
+
+    <string name="settings_app_mode">应用模式</string>
+    <string name="app_mode_tracking_label">吸烟追踪</string>
+    <string name="app_mode_smoke_free_label">无烟模式</string>
+    <string name="settings_mode_tracking_summary">记录吸烟与克制次数</string>
+    <string name="settings_mode_tracking_limit_summary">记录并减量（上限：%1$d 支/天）</string>
+    <string name="settings_mode_smoke_free_summary">自 %1$s 起保持无烟</string>
+    <string name="settings_quit_date">戒烟日期</string>
+    <string name="settings_quit_date_today">今天</string>
+    <string name="settings_quit_date_updated">戒烟日期已更新</string>
+    <string name="app_mode_sheet_title">选择应用模式</string>
+    <string name="app_mode_sheet_subtitle">在习惯追踪与无烟生活之间无缝切换</string>
+    <string name="app_mode_tracking_desc">记录每支烟与诱因，可选设定每日上限并逐步减量至零。</string>
+    <string name="app_mode_smoke_free_desc">突出无烟计时器，一键记录克制烟瘾，不再弹出抽烟提示。</string>
+    <string name="app_mode_quit_date_label">戒烟日期</string>
+    <string name="app_mode_quit_now_chip">现在开始</string>
+    <string name="app_mode_history_hint">切换模式时，你的历史记录、节省金额与成就都会完整保留。</string>
+    <string name="settings_apply">应用</string>
+
+    <string name="graph_resisted_unit_short">次克制</string>
+    <string name="graph_resisted_count_badge">已克制: %1$d</string>
+    <string name="day_detail_saved">已节省</string>
+    <string name="peak_craving_hours_title">烟瘾高发时段</string>
+
+    <string name="stats_smoke_free_overview_title">无烟概览</string>
+    <string name="stats_not_smoked_unit">少抽</string>
+    <string name="stats_resisted_short">克制烟瘾</string>
+    <string name="stats_smoke_free_setup_warning">请在设置中填写每包价格与以往日均支数，以便精准计算节省金额。</string>
+    <string name="stats_avg_craving_interval_label">烟瘾间隔</string>
+    <string name="stats_sheet_craving_interval_title">烟瘾间隔时间</string>
+    <string name="stats_sheet_craving_tip_title">烟瘾会随时间消退</string>
+    <string name="stats_sheet_craving_tip_desc">每次强烈冲动通常只持续 3–5 分钟，坚持无烟会让间隔越来越长。</string>
+    <string name="stats_sheet_smoke_free_overview_title">无烟进度</string>
+    <string name="stats_sheet_smoke_free_avoided_label">少抽香烟总数</string>
+    <string name="stats_sheet_smoke_free_days_label">无烟天数</string>
+    <string name="stats_sheet_smoke_free_slips_val">已记录破戒：%1$d 次</string>
+
+    <string name="ach_section_smoking_only">仅限吸烟阶段</string>
+    <string name="ach_status_smoking_only">吸烟阶段</string>
+    <string name="ach_smoking_only_sheet_title">仅限吸烟阶段</string>
+    <string name="ach_smoking_only_sukuna_motivation">你最大的成就，就是远离香烟的生活。Stand proud, you are strong!</string>
+    <string name="ach_smoking_only_quote_badge">Stand proud, you are strong</string>
+
+    <string name="widget_quick_resist_label">克制</string>
+    <string name="widget_smoke_free_label">已戒烟</string>
+    <string name="widget_today_resisted_count">已克制: %1$d</string>
+    <string name="widget_quick_action_selector_label">1×1 按钮功能</string>
+    <string name="widget_quick_action_smoke">+1 支烟</string>
+    <string name="widget_quick_action_resist">克制烟瘾</string>
+    <string name="widget_quick_resist_info_text">无需打开应用，直接在桌面一键记录克制烟瘾。</string>
+    <string name="notification_content_smoke_free">无烟模式 • 今日克制: %1$d</string>
+
+    <string name="registration_subtitle_v2">吸烟追踪、逐步减量与无烟生活 — 本地私密存储，无广告</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_finish_button">开始使用</string>
+    <string name="onboarding_goal_title">你目前的目标是什么？</string>
+    <string name="onboarding_goal_subtitle">可随时在设置中切换模式，历史数据不会丢失</string>
+    <string name="onboarding_goal_track_title">追踪吸烟习惯</string>
+    <string name="onboarding_goal_track_desc">自由记录吸烟次数、诱因并尝试正念暂停</string>
+    <string name="onboarding_goal_reduce_title">逐步减量并戒烟</string>
+    <string name="onboarding_goal_reduce_desc">设定每日上限，按步骤每次减 1 支，平稳归零</string>
+    <string name="onboarding_goal_smokefree_title">我已经戒烟了</string>
+    <string name="onboarding_goal_smokefree_desc">无烟计时器、一键记录克制次数与健康恢复里程碑</string>
+    <string name="onboarding_smokefree_setup_title">配置无烟模式</string>
+    <string name="onboarding_smokefree_setup_subtitle">选择戒烟日期，精准开启计时与节省统计</string>
+    <string name="onboarding_quit_today">今天</string>
+    <string name="onboarding_quit_week_ago">1 周前</string>
+    <string name="onboarding_quit_month_ago">1 个月前</string>
+    <string name="onboarding_quit_custom_date">选择日期：%1$s</string>
+    <string name="onboarding_past_daily_label">戒烟前日均支数（用于计算节省金额，可选）</string>
+    <string name="onboarding_reduce_setup_title">每日上限与节奏</string>
+    <string name="onboarding_reduce_auto_switch">按周期自动将上限减少 1 支</string>
+    <string name="onboarding_track_setup_title">初始基准</string>
+    <string name="onboarding_track_setup_subtitle">可选：将当前变化与过往习惯对比</string>
+    <string name="onboarding_track_baseline_toggle">填写过往烟龄基准</string>
+    <string name="onboarding_baseline_years_label">烟龄（年）</string>
+    <string name="onboarding_pack_title">每包价格与货币</string>
+    <string name="onboarding_pack_price_placeholder">可选（例如 25）</string>
+    <string name="onboarding_notif_title">保持动力</string>
+    <string name="onboarding_notif_subtitle">接收成就解锁提醒，并可选在状态栏显示常驻计时通知。</string>
+    <string name="onboarding_notif_allow">允许通知</string>
+    <string name="onboarding_notif_granted">通知已开启</string>
+    <string name="btn_decrease">减少</string>
+    <string name="btn_increase">增加</string>
 </resources>
