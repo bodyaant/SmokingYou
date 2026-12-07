@@ -23,7 +23,7 @@ fun ChartStyleSelector(
     val options = if (showCalendarOption) ChartViewStyle.entries else listOf(ChartViewStyle.BARS, ChartViewStyle.LINE)
     SegmentedSelector(
         options = options,
-        // Calendar style stays selected in state when hidden; show Bars as before.
+        // Calendar style stays selected in state when hidden; show Bars.
         selected = if (selectedStyle in options) selectedStyle else ChartViewStyle.BARS,
         onSelect = onStyleSelected,
         label = {

@@ -150,7 +150,8 @@ fun HeroAnalyticsCard(
     weeklyComparison: StatisticsManager.WeeklyComparisonData? = null,
     onShowWeeklyComparison: (() -> Unit)? = null,
     hourlyDistribution: StatisticsManager.HourlyDistributionData? = null,
-    onShowPeakHours: (() -> Unit)? = null
+    onShowPeakHours: (() -> Unit)? = null,
+    isSmokeFreeMode: Boolean = false
 ) {
     val motion = MaterialTheme.motionScheme
     val haptic = LocalHapticFeedback.current
@@ -186,7 +187,7 @@ fun HeroAnalyticsCard(
     var selectedIndex by rememberSaveable(currentData, selectedPeriod, currentDateStr) { mutableStateOf<Int?>(null) }
 
     val totalCount = currentData.sum()
-    val isLimitApplicable = showLimitOnGraph && dailyLimit > 0 && (selectedPeriod == ChartPeriod.WEEK || selectedPeriod == ChartPeriod.MONTH)
+    val isLimitApplicable = !isSmokeFreeMode && showLimitOnGraph && dailyLimit > 0 && (selectedPeriod == ChartPeriod.WEEK || selectedPeriod == ChartPeriod.MONTH)
 
     val today = Calendar.getInstance()
     val todayIndex = remember(selectedPeriod, dailyDate, weeklyDate, monthlyDate, yearlyDate) {
@@ -221,8 +222,8 @@ fun HeroAnalyticsCard(
         }
     }
 
-    val cleanDayIndices = remember(currentData, selectedPeriod, todayIndex, dailyDate, weeklyDate, monthlyDate, yearlyDate) {
-        if (selectedPeriod == ChartPeriod.WEEK || selectedPeriod == ChartPeriod.MONTH) {
+    val cleanDayIndices = remember(currentData, selectedPeriod, todayIndex, dailyDate, weeklyDate, monthlyDate, yearlyDate, isSmokeFreeMode) {
+        if (!isSmokeFreeMode && (selectedPeriod == ChartPeriod.WEEK || selectedPeriod == ChartPeriod.MONTH)) {
             currentData.indices.filter { idx ->
                 val isZero = currentData[idx] == 0
                 val notFuture = if (todayIndex != null) idx <= todayIndex else {
@@ -518,7 +519,11 @@ fun HeroAnalyticsCard(
                                 }
                             )
                             Text(
-                                text = stringResource(R.string.history_cigs_count_format, "").trim(),
+                                text = if (isSmokeFreeMode) {
+                                    stringResource(R.string.graph_resisted_unit_short)
+                                } else {
+                                    stringResource(R.string.history_cigs_count_format, "").trim()
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
@@ -836,7 +841,8 @@ fun HeroAnalyticsCard(
                         currency = currency,
                         avgIntervalMinutes = selectedDayDetail.avgInterval,
                         topTrigger = trigName,
-                        onClose = { selectedIndex = null }
+                        onClose = { selectedIndex = null },
+                        isSmokeFreeMode = isSmokeFreeMode
                     )
                 }
             }
@@ -850,11 +856,16 @@ fun HeroAnalyticsCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
+                val unitText = if (isSmokeFreeMode) {
+                    stringResource(R.string.graph_resisted_unit_short)
+                } else {
+                    stringResource(R.string.history_cigs_count_format, "").trim()
+                }
                 MetricKpiCard(
                     modifier = Modifier.weight(1f),
                     title = stringResource(R.string.graph_metric_avg),
                     value = String.format(locale, "%.1f", avgPerUnit),
-                    unit = stringResource(R.string.history_cigs_count_format, "").trim(),
+                    unit = unitText,
                     icon = Icons.AutoMirrored.Filled.TrendingDown,
                     tint = MaterialTheme.colorScheme.secondary
                 )
@@ -865,7 +876,7 @@ fun HeroAnalyticsCard(
                 val secondUnit = if (isLimitApplicable) {
                     stringResource(R.string.tapering_plan_pace_days, currentData.size).replace(currentData.size.toString(), "").trim()
                 } else {
-                    stringResource(R.string.history_cigs_count_format, "").trim()
+                    unitText
                 }
                 val secondIcon = if (isLimitApplicable) Icons.Filled.Shield else Icons.Filled.Bolt
                 val secondTint = if (isLimitApplicable) {

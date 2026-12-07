@@ -33,11 +33,17 @@ fun ConsumptionDetailBottomSheet(
     minPerDay: Int,
     maxPerDay: Int,
     totalTrackingDays: Int,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    isSmokeFreeMode: Boolean = false,
+    avoidedCigarettes: Int = 0,
+    resistedCount: Int = 0,
+    smokeFreeDays: Int = 0
 ) {
     AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        title = stringResource(R.string.stats_sheet_consumption_title)
+        title = stringResource(
+            if (isSmokeFreeMode) R.string.stats_sheet_smoke_free_overview_title else R.string.stats_sheet_consumption_title
+        )
     ) {
         val locale = LocalLocale.current.platformLocale
         Column(
@@ -65,12 +71,14 @@ fun ConsumptionDetailBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
-                            text = String.format(locale, "%.1f", avgPerDay),
+                            text = if (isSmokeFreeMode) "$avoidedCigarettes" else String.format(locale, "%.1f", avgPerDay),
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black),
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = stringResource(R.string.stats_sheet_consumption_avg_label),
+                            text = stringResource(
+                                if (isSmokeFreeMode) R.string.stats_sheet_smoke_free_avoided_label else R.string.stats_sheet_consumption_avg_label
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -90,12 +98,14 @@ fun ConsumptionDetailBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
-                            text = "$totalCount",
+                            text = if (isSmokeFreeMode) "$resistedCount" else "$totalCount",
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = stringResource(R.string.stats_sheet_consumption_total_label),
+                            text = stringResource(
+                                if (isSmokeFreeMode) R.string.stats_resisted_short else R.string.stats_sheet_consumption_total_label
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -113,21 +123,39 @@ fun ConsumptionDetailBottomSheet(
                     modifier = Modifier.padding(Spacing.lg),
                     verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
-                    Text(
-                        text = stringResource(R.string.stats_sheet_consumption_range_label),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.stats_sheet_consumption_range_val, minPerDay, maxPerDay),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = stringResource(R.string.stats_sheet_consumption_tracking_days, totalTrackingDays),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (isSmokeFreeMode) {
+                        Text(
+                            text = stringResource(R.string.stats_sheet_smoke_free_days_label),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "$smokeFreeDays",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = stringResource(R.string.stats_sheet_smoke_free_slips_val, totalCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.stats_sheet_consumption_range_label),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.stats_sheet_consumption_range_val, minPerDay, maxPerDay),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = stringResource(R.string.stats_sheet_consumption_tracking_days, totalTrackingDays),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

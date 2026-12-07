@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.StatisticsData
 import com.smokingtracker.StatisticsManager
+import com.smokingtracker.data.AppMode
+import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
 import com.smokingtracker.ui.components.statistics.cards.StatisticsOverviewCard
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.statistics.sections.BaselineBannerCard
@@ -32,6 +34,7 @@ import com.smokingtracker.ui.statistics.sections.getCurrencySymbol
 import com.smokingtracker.ui.statistics.sections.rememberStatisticsSheetState
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
+import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -48,6 +51,9 @@ fun StatisticsList(
     currency: String,
     baselineAnalytics: StatisticsManager.SmokingBaselineAnalytics? = null,
     hasHistoricalBaseline: Boolean = false,
+    historicalDailyAvg: Int = 0,
+    appMode: AppMode = AppMode.TRACKING,
+    quitDateMillis: Long = 0L,
     vibrationEnabled: Boolean = true,
     savingsGoalTitle: String = "",
     savingsGoalAmount: Float = 0f,
@@ -56,9 +62,13 @@ fun StatisticsList(
     onSaveSavingsGoal: (String, Float) -> Unit = { _, _ -> },
     onOpenBaselineSheet: () -> Unit = {},
     onNavigateToSettings: (() -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(top = Spacing.lg, bottom = 120.dp),
+    contentPadding: PaddingValues = PaddingValues(
+        top = Spacing.lg,
+        bottom = LocalBottomBarClearance.current + Spacing.lg,
+    ),
     statisticsManager: StatisticsManager = koinInject()
 ) {
+    val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
     val locale = LocalLocale.current.platformLocale
     val noDataStr = stringResource(R.string.stats_no_data)
 
@@ -67,8 +77,13 @@ fun StatisticsList(
         stats.trackingSince?.let { dateFormat.format(Date(it)) } ?: noDataStr
     }
 
-    val lastCigaretteTime = remember(entries, trackingStartMillis) {
-        entries.maxOrNull() ?: trackingStartMillis ?: 0L
+    val lastCigaretteTime = remember(appMode, quitDateMillis, entries, trackingStartMillis) {
+        SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
+            lastSmokedTimestamp = entries.maxOrNull(),
+            firstAppLaunchMillis = if (appMode == AppMode.SMOKE_FREE) trackingStartMillis else null
+        ) ?: 0L
     }
     val timeElapsedMs = if (lastCigaretteTime > 0L) (System.currentTimeMillis() - lastCigaretteTime).coerceAtLeast(0L) else 0L
     val timeElapsedMinutes = (timeElapsedMs / (1000 * 60)).toFloat()
@@ -81,6 +96,9 @@ fun StatisticsList(
         packPrice,
         packSize,
         trackingStartMillis,
+        appMode,
+        historicalDailyAvg,
+        quitDateMillis,
         savingsData,
         statisticsManager
     ) {
@@ -90,7 +108,10 @@ fun StatisticsList(
             dailyLimit = dailyLimit,
             packPrice = packPrice,
             packSize = packSize,
-            trackingStartMillis = trackingStartMillis
+            trackingStartMillis = trackingStartMillis,
+            appMode = appMode,
+            historicalDailyAvg = historicalDailyAvg,
+            quitDateMillis = quitDateMillis
         )
     }
 
@@ -127,10 +148,17 @@ fun StatisticsList(
             StatisticsOverviewCard(
                 totalCount = stats.totalCount,
                 avgPerDay = stats.avgPerDay,
-                trackingDays = stats.totalTrackingDays,
+                trackingDays = if (isSmokeFreeMode) {
+                    computedSavings.currentStreakDays.coerceAtLeast(stats.totalTrackingDays)
+                } else {
+                    stats.totalTrackingDays
+                },
                 trackingSince = trackingSinceStr,
                 onClick = { sheetState.showConsumptionSheet = true },
-                vibrationEnabled = vibrationEnabled
+                vibrationEnabled = vibrationEnabled,
+                isSmokeFreeMode = isSmokeFreeMode,
+                avoidedCigarettes = computedSavings.totalAvoidedCigarettes,
+                resistedCount = resistedCount
             )
         }
 
@@ -150,9 +178,17 @@ fun StatisticsList(
             }
         }
 
-        if (dailyLimit <= 0 || packPrice <= 0f) {
+        val showSavingsWarning = if (isSmokeFreeMode) {
+            !hasHistoricalBaseline || packPrice <= 0f
+        } else {
+            dailyLimit <= 0 || packPrice <= 0f
+        }
+        if (showSavingsWarning) {
             item(key = "stats_savings_warning") {
-                SavingsSetupWarningCard(onNavigateToSettings = onNavigateToSettings)
+                SavingsSetupWarningCard(
+                    onNavigateToSettings = onNavigateToSettings,
+                    isSmokeFreeMode = isSmokeFreeMode
+                )
             }
         }
 
@@ -190,7 +226,8 @@ fun StatisticsList(
                 resistedCount = resistedCount,
                 onIntervalClick = { sheetState.showIntervalSheet = true },
                 onResistedClick = { sheetState.showResistedSheet = true },
-                vibrationEnabled = vibrationEnabled
+                vibrationEnabled = vibrationEnabled,
+                isSmokeFreeMode = isSmokeFreeMode
             )
         }
 
@@ -214,6 +251,8 @@ fun StatisticsList(
         whoMilestones = whoMilestones,
         timeElapsedMinutes = timeElapsedMinutes,
         resistedCount = resistedCount,
-        computedIntervals = computedIntervals
+        computedIntervals = computedIntervals,
+        isSmokeFreeMode = isSmokeFreeMode,
+        historicalDailyAvg = historicalDailyAvg
     )
 }

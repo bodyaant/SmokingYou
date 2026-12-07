@@ -32,13 +32,16 @@ import com.smokingtracker.ui.theme.Spacing
 @Composable
 fun AverageIntervalBottomSheet(
     intervalData: StatisticsManager.SmokingIntervalData,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    isSmokeFreeMode: Boolean = false
 ) {
     val context = LocalContext.current
 
     AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        title = stringResource(R.string.stats_sheet_interval_title)
+        title = stringResource(
+            if (isSmokeFreeMode) R.string.stats_sheet_craving_interval_title else R.string.stats_sheet_interval_title
+        )
     ) {
         Column(
             modifier = Modifier
@@ -159,12 +162,16 @@ fun AverageIntervalBottomSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
-                    text = stringResource(R.string.stats_sheet_interval_tip_title),
+                    text = stringResource(
+                        if (isSmokeFreeMode) R.string.stats_sheet_craving_tip_title else R.string.stats_sheet_interval_tip_title
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = stringResource(R.string.stats_sheet_interval_tip_desc),
+                    text = stringResource(
+                        if (isSmokeFreeMode) R.string.stats_sheet_craving_tip_desc else R.string.stats_sheet_interval_tip_desc
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

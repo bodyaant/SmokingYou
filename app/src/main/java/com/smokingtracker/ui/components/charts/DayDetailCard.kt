@@ -53,10 +53,11 @@ fun DayDetailCard(
     currency: String = "",
     avgIntervalMinutes: Int? = null,
     topTrigger: String? = null,
-    title: String = stringResource(R.string.chart_selected_day)
+    title: String = stringResource(R.string.chart_selected_day),
+    isSmokeFreeMode: Boolean = false
 ) {
-    val isCleanDay = count == 0
-    val isLimitApplicable = dailyLimit > 0
+    val isCleanDay = !isSmokeFreeMode && count == 0
+    val isLimitApplicable = !isSmokeFreeMode && dailyLimit > 0
     val isOverLimit = isLimitApplicable && count > dailyLimit
     val withinLimit = isLimitApplicable && count <= dailyLimit
 
@@ -102,6 +103,12 @@ fun DayDetailCard(
 
             val palette = rememberChartColorPalette()
             val (badgeBg, badgeFg, badgeText, badgeIcon) = when {
+                isSmokeFreeMode -> Quadruple(
+                    if (count > 0) palette.primaryContainer else palette.surfaceContainerHighest,
+                    if (count > 0) palette.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                    stringResource(R.string.graph_resisted_count_badge, count),
+                    Icons.Default.Shield
+                )
                 isCleanDay -> Quadruple(
                     palette.cleanDayContainer,
                     palette.onCleanDayContainer,
@@ -176,7 +183,7 @@ fun DayDetailCard(
                             tint = MaterialTheme.colorScheme.secondary
                         )
                         Text(
-                            text = stringResource(R.string.day_detail_cost),
+                            text = stringResource(if (isSmokeFreeMode) R.string.day_detail_saved else R.string.day_detail_cost),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

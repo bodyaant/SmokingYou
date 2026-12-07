@@ -49,7 +49,8 @@ fun AverageIntervalBentoCard(
     intervalData: StatisticsManager.SmokingIntervalData,
     onClick: () -> Unit,
     vibrationEnabled: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSmokeFreeMode: Boolean = false
 ) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
@@ -120,7 +121,9 @@ fun AverageIntervalBentoCard(
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = stringResource(R.string.stats_avg_interval_label),
+                    text = stringResource(
+                        if (isSmokeFreeMode) R.string.stats_avg_craving_interval_label else R.string.stats_avg_interval_label
+                    ),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

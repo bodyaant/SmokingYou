@@ -55,7 +55,10 @@ fun StatisticsOverviewCard(
     trackingSince: String,
     onClick: () -> Unit,
     vibrationEnabled: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSmokeFreeMode: Boolean = false,
+    avoidedCigarettes: Int = 0,
+    resistedCount: Int = 0
 ) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
@@ -107,7 +110,9 @@ fun StatisticsOverviewCard(
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                         Text(
-                            text = stringResource(R.string.stats_total_count),
+                            text = stringResource(
+                                if (isSmokeFreeMode) R.string.stats_smoke_free_overview_title else R.string.stats_total_count
+                            ),
                             modifier = Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
@@ -143,7 +148,7 @@ fun StatisticsOverviewCard(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "$totalCount",
+                            text = if (isSmokeFreeMode) "$avoidedCigarettes" else "$totalCount",
                             style = MaterialTheme.typography.displaySmall.copy(
                                 fontWeight = FontWeight.Black,
                                 lineHeight = 38.sp
@@ -154,7 +159,11 @@ fun StatisticsOverviewCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = stringResource(R.string.history_cigs_count_format, "").trim(),
+                            text = if (isSmokeFreeMode) {
+                                stringResource(R.string.stats_not_smoked_unit)
+                            } else {
+                                stringResource(R.string.history_cigs_count_format, "").trim()
+                            },
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                             textAlign = TextAlign.Center,
@@ -168,8 +177,10 @@ fun StatisticsOverviewCard(
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     OverviewMetric(
-                        value = roundedAvg,
-                        label = stringResource(R.string.stats_avg_per_day),
+                        value = if (isSmokeFreeMode) "$resistedCount" else roundedAvg,
+                        label = stringResource(
+                            if (isSmokeFreeMode) R.string.stats_resisted_short else R.string.stats_avg_per_day
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

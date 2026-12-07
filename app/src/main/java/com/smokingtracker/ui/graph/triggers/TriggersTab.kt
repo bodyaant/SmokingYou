@@ -63,6 +63,7 @@ import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.graph.models.TriggerPeriod
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -260,7 +261,12 @@ fun TriggersTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 120.dp),
+        contentPadding = PaddingValues(
+            start = Spacing.lg,
+            end = Spacing.lg,
+            top = Spacing.lg,
+            bottom = LocalBottomBarClearance.current + Spacing.lg,
+        ),
         verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         item(key = "trigger_period_selector") {

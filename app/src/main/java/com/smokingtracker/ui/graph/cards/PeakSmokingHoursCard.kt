@@ -47,7 +47,8 @@ import com.smokingtracker.ui.theme.rememberBouncyPress
 fun PeakSmokingHoursCard(
     distribution: StatisticsManager.HourlyDistributionData,
     vibrationEnabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isSmokeFreeMode: Boolean = false,
 ) {
     val chartPalette = rememberChartColorPalette()
     val haptic = LocalHapticFeedback.current
@@ -98,7 +99,9 @@ fun PeakSmokingHoursCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.peak_hours_title),
+                        text = stringResource(
+                            if (isSmokeFreeMode) R.string.peak_craving_hours_title else R.string.peak_hours_title
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.semantics { heading() }

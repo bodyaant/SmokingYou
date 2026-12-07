@@ -399,7 +399,8 @@ fun BaselineBannerCard(
 @Composable
 fun SavingsSetupWarningCard(
     onNavigateToSettings: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSmokeFreeMode: Boolean = false
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -426,7 +427,9 @@ fun SavingsSetupWarningCard(
                     }
                 }
                 Text(
-                    text = stringResource(R.string.stats_savings_setup_warning),
+                    text = stringResource(
+                        if (isSmokeFreeMode) R.string.stats_smoke_free_setup_warning else R.string.stats_savings_setup_warning
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
@@ -531,7 +534,8 @@ fun IntervalsAndResistedSection(
     onIntervalClick: () -> Unit,
     onResistedClick: () -> Unit,
     vibrationEnabled: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSmokeFreeMode: Boolean = false
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -541,6 +545,7 @@ fun IntervalsAndResistedSection(
             intervalData = intervalData,
             onClick = onIntervalClick,
             vibrationEnabled = vibrationEnabled,
+            isSmokeFreeMode = isSmokeFreeMode,
             modifier = Modifier.weight(1f)
         )
         ResistedBentoCard(
@@ -637,7 +642,9 @@ fun StatisticsDetailSheets(
     whoMilestones: List<WhoRecoveryMilestone>,
     timeElapsedMinutes: Float,
     resistedCount: Int,
-    computedIntervals: StatisticsManager.SmokingIntervalData
+    computedIntervals: StatisticsManager.SmokingIntervalData,
+    isSmokeFreeMode: Boolean = false,
+    historicalDailyAvg: Int = 0
 ) {
     if (sheetState.showSavingsGoalDialog) {
         SavingsGoalDialog(
@@ -666,8 +673,8 @@ fun StatisticsDetailSheets(
             packSize = packSize,
             dailyAvg = stats.avgPerDay,
             dailyLimit = dailyLimit,
-            baselineDailyAvg = baselineAnalytics?.baselineDailyAvg ?: 0,
-            trackingDays = stats.totalTrackingDays,
+            baselineDailyAvg = baselineAnalytics?.baselineDailyAvg ?: historicalDailyAvg,
+            trackingDays = if (isSmokeFreeMode) computedSavings.currentStreakDays.coerceAtLeast(1) else stats.totalTrackingDays,
             savingsGoalTitle = savingsGoalTitle,
             savingsGoalAmount = savingsGoalAmount,
             onSaveSavingsGoal = onSaveSavingsGoal,
@@ -698,7 +705,11 @@ fun StatisticsDetailSheets(
             minPerDay = stats.minPerDay,
             maxPerDay = stats.maxPerDay,
             totalTrackingDays = stats.totalTrackingDays,
-            onDismissRequest = { sheetState.showConsumptionSheet = false }
+            onDismissRequest = { sheetState.showConsumptionSheet = false },
+            isSmokeFreeMode = isSmokeFreeMode,
+            avoidedCigarettes = computedSavings.totalAvoidedCigarettes,
+            resistedCount = resistedCount,
+            smokeFreeDays = computedSavings.currentStreakDays
         )
     }
 
@@ -714,7 +725,8 @@ fun StatisticsDetailSheets(
     if (sheetState.showIntervalSheet) {
         AverageIntervalBottomSheet(
             intervalData = computedIntervals,
-            onDismissRequest = { sheetState.showIntervalSheet = false }
+            onDismissRequest = { sheetState.showIntervalSheet = false },
+            isSmokeFreeMode = isSmokeFreeMode
         )
     }
 

@@ -70,7 +70,8 @@ import com.smokingtracker.ui.theme.rememberBouncyPress
 fun PeakSmokingHoursBottomSheet(
     distribution: StatisticsManager.HourlyDistributionData,
     vibrationEnabled: Boolean,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    isSmokeFreeMode: Boolean = false
 ) {
     val chartPalette = rememberChartColorPalette()
     val haptic = LocalHapticFeedback.current
@@ -90,7 +91,7 @@ fun PeakSmokingHoursBottomSheet(
 
     AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        title = stringResource(R.string.peak_hours_title)
+        title = stringResource(if (isSmokeFreeMode) R.string.peak_craving_hours_title else R.string.peak_hours_title)
     ) {
         val locale = LocalLocale.current.platformLocale
         Column(

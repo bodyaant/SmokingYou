@@ -22,7 +22,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -54,11 +53,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.R
-import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.StatisticsData
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.StatisticsViewModel
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.local.SmokingEntryEntity
+import com.smokingtracker.resolveQuitTimestampFromPickerMillis
+import com.smokingtracker.ui.designsystem.AppDatePickerDialog
+import com.smokingtracker.ui.designsystem.AppTopAppBar
 import com.smokingtracker.ui.graph.cards.HeroAnalyticsCard
 import com.smokingtracker.ui.graph.cards.PeakSmokingHoursCard
 import com.smokingtracker.ui.designsystem.SegmentedSelector
@@ -72,6 +74,7 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import java.util.Locale
 
 private val CalendarSaver: Saver<Calendar, Long> = Saver(
@@ -91,6 +94,9 @@ fun GraphScreen(
     val resistedEntries by viewModel.resistedEntries.collectAsStateWithLifecycle()
     val resistedTimestamps by viewModel.resistedTimestamps.collectAsStateWithLifecycle()
     val firstAppLaunchDate by viewModel.firstAppLaunchDate.collectAsStateWithLifecycle()
+    val appMode by viewModel.appMode.collectAsStateWithLifecycle()
+    val quitDateMillis by viewModel.quitDateMillis.collectAsStateWithLifecycle()
+    val resistedIntervals by viewModel.resistedIntervals.collectAsStateWithLifecycle()
     val dailyLimit by viewModel.dailyLimit.collectAsStateWithLifecycle()
     val packPrice by viewModel.packPrice.collectAsStateWithLifecycle()
     val packSize by viewModel.packSize.collectAsStateWithLifecycle()
@@ -114,6 +120,9 @@ fun GraphScreen(
         entries = entries,
         resistedCount = resistedEntries.size,
         resistedTimestamps = resistedTimestamps,
+        resistedIntervals = resistedIntervals,
+        appMode = appMode,
+        quitDateMillis = quitDateMillis,
         trackingStartMillis = firstAppLaunchDate,
         triggerEntities = nonResistedEntities,
         dailyLimit = dailyLimit,
@@ -148,6 +157,9 @@ fun GraphScreenContent(
     entries: List<Long>,
     resistedCount: Int = 0,
     resistedTimestamps: List<Long> = emptyList(),
+    resistedIntervals: StatisticsManager.SmokingIntervalData = StatisticsManager.SmokingIntervalData.EMPTY,
+    appMode: AppMode = AppMode.TRACKING,
+    quitDateMillis: Long = 0L,
     trackingStartMillis: Long? = null,
     triggerEntities: List<SmokingEntryEntity> = emptyList(),
     dailyLimit: Int = 0,
@@ -177,6 +189,8 @@ fun GraphScreenContent(
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
     val coroutineScope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+    val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
+    val chartTimestamps = if (isSmokeFreeMode) resistedTimestamps else entries
 
     var showBaselineSheet by rememberSaveable { mutableStateOf(false) }
     var showTriggerManagementSheet by rememberSaveable { mutableStateOf(false) }
@@ -191,6 +205,8 @@ fun GraphScreenContent(
         entries,
         resistedTimestamps,
         trackingStartMillis,
+        appMode,
+        quitDateMillis,
         statisticsManager
     ) {
         value = if (hasHistoricalBaseline) {
@@ -201,7 +217,9 @@ fun GraphScreenContent(
                 packSize = packSize,
                 entries = entries,
                 resistedEntries = resistedTimestamps,
-                trackingStartMillis = trackingStartMillis
+                trackingStartMillis = trackingStartMillis,
+                appMode = appMode,
+                quitDateMillis = quitDateMillis
             )
         } else null
     }
@@ -217,6 +235,8 @@ fun GraphScreenContent(
             onSaveBaseline = onSaveBaseline,
             onClearBaseline = onClearBaseline,
             onDismissRequest = { showBaselineSheet = false },
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
             vibrationEnabled = vibrationEnabled
         )
     }
@@ -256,62 +276,62 @@ fun GraphScreenContent(
 
     val dailyData by produceState(
         initialValue = StatisticsManager.EMPTY_DAILY_DATA,
-        entries,
+        chartTimestamps,
         dailyDate,
         statisticsManager
     ) {
-        value = statisticsManager.generateDailyDataAsync(entries, dailyDate)
+        value = statisticsManager.generateDailyDataAsync(chartTimestamps, dailyDate)
     }
     val weeklyData by produceState(
         initialValue = StatisticsManager.EMPTY_WEEKLY_DATA,
-        entries,
+        chartTimestamps,
         weeklyDate,
         statisticsManager
     ) {
-        value = statisticsManager.generateWeeklyDataAsync(entries, weeklyDate)
+        value = statisticsManager.generateWeeklyDataAsync(chartTimestamps, weeklyDate)
     }
     val monthlyData by produceState(
         initialValue = StatisticsManager.EMPTY_MONTHLY_CHUNKS,
-        entries,
+        chartTimestamps,
         monthlyDate,
         statisticsManager
     ) {
-        value = statisticsManager.generateMonthlyDataAsync(entries, monthlyDate)
+        value = statisticsManager.generateMonthlyDataAsync(chartTimestamps, monthlyDate)
     }
     val monthlyDailyData by produceState(
         initialValue = List(30) { 0 },
-        entries,
+        chartTimestamps,
         monthlyDate,
         statisticsManager
     ) {
-        value = statisticsManager.generateMonthlyDailyDataAsync(entries, monthlyDate)
+        value = statisticsManager.generateMonthlyDailyDataAsync(chartTimestamps, monthlyDate)
     }
     val yearlyData by produceState(
         initialValue = StatisticsManager.EMPTY_YEARLY_DATA,
-        entries,
+        chartTimestamps,
         yearlyDate,
         statisticsManager
     ) {
-        value = statisticsManager.generateYearlyDataAsync(entries, yearlyDate)
+        value = statisticsManager.generateYearlyDataAsync(chartTimestamps, yearlyDate)
     }
 
 
     var activeDatePickerTarget by rememberSaveable { mutableStateOf<String?>(null) }
     val weeklyComparison by produceState(
         initialValue = StatisticsManager.WeeklyComparisonData.EMPTY,
-        entries,
+        chartTimestamps,
         weeklyDate,
         statisticsManager
     ) {
-        value = statisticsManager.calculateWeeklyComparisonAsync(entries, weeklyDate)
+        value = statisticsManager.calculateWeeklyComparisonAsync(chartTimestamps, weeklyDate)
     }
     var showWeeklyComparisonSheet by rememberSaveable { mutableStateOf(false) }
     val hourlyDistribution by produceState(
         initialValue = StatisticsManager.HourlyDistributionData.EMPTY,
-        entries,
+        chartTimestamps,
         statisticsManager
     ) {
-        value = statisticsManager.calculateHourlyDistributionAsync(entries)
+        value = statisticsManager.calculateHourlyDistributionAsync(chartTimestamps)
     }
     var showPeakHoursSheet by rememberSaveable { mutableStateOf(false) }
 
@@ -325,7 +345,11 @@ fun GraphScreenContent(
         AppDatePickerDialog(
             initialDateMillis = targetCalendar.timeInMillis,
             onDateSelected = { selectedMillis ->
-                val cal = Calendar.getInstance().apply { timeInMillis = selectedMillis }
+                val resolvedMillis = resolveQuitTimestampFromPickerMillis(
+                    utcPickerMillis = selectedMillis,
+                    preserveNowIfToday = true,
+                )
+                val cal = Calendar.getInstance().apply { timeInMillis = resolvedMillis }
                 when (target) {
                     "daily" -> dailyDate = cal
                     "weekly" -> weeklyDate = cal
@@ -351,6 +375,7 @@ fun GraphScreenContent(
         PeakSmokingHoursBottomSheet(
             distribution = hourlyDistribution,
             vibrationEnabled = vibrationEnabled,
+            isSmokeFreeMode = isSmokeFreeMode,
             onDismissRequest = { showPeakHoursSheet = false }
         )
     }
@@ -362,8 +387,8 @@ fun GraphScreenContent(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             Column {
-                LargeFlexibleTopAppBar(
-                    title = { Text(stringResource(R.string.analytics_title)) },
+                AppTopAppBar(
+                    title = stringResource(R.string.analytics_title),
                     scrollBehavior = scrollBehavior,
                 )
                 val tabs = listOf(R.string.tab_graphs, R.string.settings_statistics, R.string.tab_triggers)
@@ -390,7 +415,12 @@ fun GraphScreenContent(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 120.dp),
+                        contentPadding = PaddingValues(
+            start = Spacing.lg,
+            end = Spacing.lg,
+            top = Spacing.lg,
+            bottom = LocalBottomBarClearance.current + Spacing.lg,
+        ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.md),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -498,11 +528,12 @@ fun GraphScreenContent(
                                 packPrice = packPrice,
                                 packSize = packSize,
                                 currency = currency,
-                                triggerEntities = triggerEntities,
+                                triggerEntities = if (isSmokeFreeMode) emptyList() else triggerEntities,
                                 weeklyComparison = weeklyComparison,
                                 onShowWeeklyComparison = { showWeeklyComparisonSheet = true },
                                 hourlyDistribution = hourlyDistribution,
-                                onShowPeakHours = { showPeakHoursSheet = true }
+                                onShowPeakHours = { showPeakHoursSheet = true },
+                                isSmokeFreeMode = isSmokeFreeMode
                             )
                         }
 
@@ -515,6 +546,7 @@ fun GraphScreenContent(
                                 PeakSmokingHoursCard(
                                     distribution = hourlyDistribution,
                                     vibrationEnabled = vibrationEnabled,
+                                    isSmokeFreeMode = isSmokeFreeMode,
                                     onClick = { showPeakHoursSheet = true }
                                 )
                             }
@@ -526,14 +558,18 @@ fun GraphScreenContent(
                         initialValue = StatisticsData.EMPTY,
                         entries,
                         trackingStartMillis,
+                        appMode,
+                        quitDateMillis,
                         statisticsManager
                     ) {
                         value = statisticsManager.calculateStatsAsync(
                             entries = entries,
-                            trackingStartMillis = trackingStartMillis
+                            trackingStartMillis = trackingStartMillis,
+                            appMode = appMode,
+                            quitDateMillis = quitDateMillis
                         )
                     }
-                    if (entries.isEmpty() && resistedCount == 0 && !hasHistoricalBaseline && baselineAnalytics == null) {
+                    if (!isSmokeFreeMode && entries.isEmpty() && resistedCount == 0 && !hasHistoricalBaseline && baselineAnalytics == null) {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -587,6 +623,10 @@ fun GraphScreenContent(
                             currency = currency,
                             baselineAnalytics = baselineAnalytics,
                             hasHistoricalBaseline = hasHistoricalBaseline,
+                            historicalDailyAvg = historicalDailyAvg,
+                            appMode = appMode,
+                            quitDateMillis = quitDateMillis,
+                            intervalData = if (isSmokeFreeMode) resistedIntervals else null,
                             vibrationEnabled = vibrationEnabled,
                             savingsGoalTitle = savingsGoalTitle,
                             savingsGoalAmount = savingsGoalAmount,
