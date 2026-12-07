@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smokingtracker.data.local.SmokingEntryEntity
 import com.smokingtracker.data.preferences.AppMetaPreferences
+import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingEntry
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
+import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +37,9 @@ import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicLong
 
 data class StatisticsUiState(
+    val appMode: AppMode = AppMode.TRACKING,
+    val quitDateMillis: Long = 0L,
+    val smokeFreeAnchorMillis: Long? = null,
     val entries: List<Long> = emptyList(),
     val nonResistedEntries: List<SmokingEntry> = emptyList(),
     val resistedEntries: List<SmokingEntry> = emptyList(),
@@ -58,10 +63,14 @@ data class StatisticsUiState(
     val savingsData: StatisticsManager.SavingsData = StatisticsManager.SavingsData(),
     val baselineAnalytics: StatisticsManager.SmokingBaselineAnalytics? = null,
     val smokingIntervals: StatisticsManager.SmokingIntervalData = StatisticsManager.SmokingIntervalData.EMPTY,
+    val resistedIntervals: StatisticsManager.SmokingIntervalData = StatisticsManager.SmokingIntervalData.EMPTY,
     val hourlyDistribution: StatisticsManager.HourlyDistributionData = StatisticsManager.HourlyDistributionData.EMPTY
 )
 
 data class GraphUiState(
+    val appMode: AppMode = AppMode.TRACKING,
+    val quitDateMillis: Long = 0L,
+    val smokeFreeAnchorMillis: Long? = null,
     val entries: List<Long> = emptyList(),
     val triggerEntries: List<SmokingEntry> = emptyList(),
     val resistedCount: Int = 0,
@@ -92,6 +101,7 @@ data class GraphUiState(
     val weeklyComparison: StatisticsManager.WeeklyComparisonData = StatisticsManager.WeeklyComparisonData.EMPTY,
     val hourlyDistribution: StatisticsManager.HourlyDistributionData = StatisticsManager.HourlyDistributionData.EMPTY,
     val smokingIntervals: StatisticsManager.SmokingIntervalData = StatisticsManager.SmokingIntervalData.EMPTY,
+    val resistedIntervals: StatisticsManager.SmokingIntervalData = StatisticsManager.SmokingIntervalData.EMPTY,
     val stats: StatisticsData = StatisticsData.EMPTY,
     val savingsData: StatisticsManager.SavingsData = StatisticsManager.SavingsData(),
     val baselineAnalytics: StatisticsManager.SmokingBaselineAnalytics? = null
@@ -313,13 +323,29 @@ class StatisticsViewModel(
         initialValue = true
     )
 
+    val appMode: StateFlow<AppMode> = userPreferences.appMode.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = AppMode.TRACKING
+    )
+
+    val quitDateMillis: StateFlow<Long> = userPreferences.quitDateMillis.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0L
+    )
+
     val stats: StateFlow<StatisticsData> = combine(
         repository.nonResistedTimestamps,
-        firstAppLaunchDateFlow
-    ) { entries, trackingStart ->
+        firstAppLaunchDateFlow,
+        userPreferences.appMode,
+        userPreferences.quitDateMillis
+    ) { entries, trackingStart, mode, quitDate ->
         statisticsManager.calculateStats(
             entries = entries,
-            trackingStartMillis = trackingStart
+            trackingStartMillis = if (mode == AppMode.SMOKE_FREE) trackingStart else null,
+            appMode = mode,
+            quitDateMillis = quitDate
         )
     }
         .distinctUntilChanged()
@@ -333,17 +359,22 @@ class StatisticsViewModel(
     val savingsData: StateFlow<StatisticsManager.SavingsData> = combine(
         repository.nonResistedTimestamps,
         resistedTimestampsFlow,
-        userPreferences.dailyLimit,
-        userPreferences.packPrice,
-        combine(userPreferences.packSize, firstAppLaunchDateFlow) { size, start -> size to start }
-    ) { entries, resistedTs, limit, price, (size, trackingStart) ->
+        combine(userPreferences.dailyLimit, userPreferences.historicalDailyAvg) { limit, histAvg -> limit to histAvg },
+        combine(userPreferences.packPrice, userPreferences.packSize) { price, size -> price to size },
+        combine(userPreferences.appMode, userPreferences.quitDateMillis, firstAppLaunchDateFlow) { mode, quitDate, launch ->
+            Triple(mode, quitDate, launch)
+        }
+    ) { entries, resistedTs, (limit, histAvg), (price, size), (mode, quitDate, launch) ->
         statisticsManager.calculateSavings(
             entries = entries,
             resistedCount = resistedTs.size,
             dailyLimit = limit,
             packPrice = price,
             packSize = size,
-            trackingStartMillis = trackingStart
+            trackingStartMillis = if (mode == AppMode.SMOKE_FREE) launch else null,
+            appMode = mode,
+            historicalDailyAvg = histAvg,
+            quitDateMillis = quitDate
         )
     }
         .distinctUntilChanged()
@@ -366,8 +397,9 @@ class StatisticsViewModel(
         },
         repository.nonResistedTimestamps,
         resistedTimestampsFlow,
-        firstAppLaunchDateFlow
-    ) { prefs, entries, resistedTs, trackingStart ->
+        firstAppLaunchDateFlow,
+        combine(userPreferences.appMode, userPreferences.quitDateMillis) { mode, quitDate -> mode to quitDate }
+    ) { prefs, entries, resistedTs, trackingStart, (mode, quitDate) ->
         if (prefs.hasBaseline) {
             statisticsManager.calculateBaselineAnalytics(
                 startDate = prefs.startDate,
@@ -376,7 +408,9 @@ class StatisticsViewModel(
                 packSize = prefs.packSize,
                 entries = entries,
                 resistedEntries = resistedTs,
-                trackingStartMillis = trackingStart
+                trackingStartMillis = trackingStart,
+                appMode = mode,
+                quitDateMillis = quitDate
             )
         } else {
             null
@@ -391,6 +425,16 @@ class StatisticsViewModel(
         )
 
     val smokingIntervals: StateFlow<StatisticsManager.SmokingIntervalData> = repository.nonResistedTimestamps
+        .map { entries -> statisticsManager.calculateSmokingIntervals(entries) }
+        .distinctUntilChanged()
+        .flowOn(defaultDispatcher)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = StatisticsManager.SmokingIntervalData.EMPTY
+        )
+
+    val resistedIntervals: StateFlow<StatisticsManager.SmokingIntervalData> = resistedTimestampsFlow
         .map { entries -> statisticsManager.calculateSmokingIntervals(entries) }
         .distinctUntilChanged()
         .flowOn(defaultDispatcher)
@@ -441,21 +485,32 @@ class StatisticsViewModel(
         combine(
             userPreferences.historicalPackPrice,
             userPreferences.historicalPackSize,
-            userPreferences.historicalTriggerPriorities
-        ) { histPrice, histSize, histPriorities ->
-            StatsHistoricalExtraPart(histPrice, histSize, histPriorities)
+            userPreferences.historicalTriggerPriorities,
+            userPreferences.appMode,
+            userPreferences.quitDateMillis
+        ) { histPrice, histSize, histPriorities, mode, quitDate ->
+            StatsHistoricalExtraPart(histPrice, histSize, histPriorities, mode, quitDate)
         },
         combine(
             stats,
             savingsData,
             baselineAnalytics,
-            smokingIntervals,
+            combine(smokingIntervals, resistedIntervals) { smokeInt, resInt -> smokeInt to resInt },
             hourlyDistribution
-        ) { calcStats, calcSavings, calcBaseline, calcIntervals, calcHourly ->
-            StatsComputedPart(calcStats, calcSavings, calcBaseline, calcIntervals, calcHourly)
+        ) { calcStats, calcSavings, calcBaseline, (calcIntervals, calcResIntervals), calcHourly ->
+            StatsComputedPart(calcStats, calcSavings, calcBaseline, calcIntervals, calcResIntervals, calcHourly)
         }
     ) { dataPart, packPart, goalBasePart, histExtraPart, computedPart ->
+        val anchor = SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
+            appMode = histExtraPart.appMode,
+            quitDateMillis = histExtraPart.quitDateMillis,
+            lastSmokedTimestamp = dataPart.entries.maxOrNull(),
+            firstAppLaunchMillis = dataPart.firstAppLaunchDate
+        )
         StatisticsUiState(
+            appMode = histExtraPart.appMode,
+            quitDateMillis = histExtraPart.quitDateMillis,
+            smokeFreeAnchorMillis = anchor,
             entries = dataPart.entries,
             nonResistedEntries = dataPart.nonResistedEntries,
             resistedEntries = dataPart.resistedEntries,
@@ -479,6 +534,7 @@ class StatisticsViewModel(
             savingsData = computedPart.savingsData,
             baselineAnalytics = computedPart.baselineAnalytics,
             smokingIntervals = computedPart.smokingIntervals,
+            resistedIntervals = computedPart.resistedIntervals,
             hourlyDistribution = computedPart.hourlyDistribution
         )
     }
@@ -514,7 +570,11 @@ class StatisticsViewModel(
         val monthlyLocalDate = toLocalDate(datesPart.monthlyDateMillis, zoneId)
         val yearlyLocalDate = toLocalDate(datesPart.yearlyDateMillis, zoneId)
 
-        val entries = statsState.entries
+        val entries = if (statsState.appMode == AppMode.SMOKE_FREE) {
+            statsState.resistedTimestamps
+        } else {
+            statsState.entries
+        }
         val dailyChartData = statisticsManager.generateDailyData(entries, dailyLocalDate, zoneId)
         val weeklyChartData = statisticsManager.generateWeeklyData(entries, weeklyLocalDate, zoneId)
         val monthlyChartData = statisticsManager.generateMonthlyData(entries, monthlyLocalDate, zoneId)
@@ -525,8 +585,16 @@ class StatisticsViewModel(
             referenceDate = weeklyLocalDate,
             zoneId = zoneId
         )
+        val graphHourly = if (statsState.appMode == AppMode.SMOKE_FREE) {
+            statisticsManager.calculateHourlyDistribution(statsState.resistedTimestamps, zoneId)
+        } else {
+            statsState.hourlyDistribution
+        }
 
         GraphUiState(
+            appMode = statsState.appMode,
+            quitDateMillis = statsState.quitDateMillis,
+            smokeFreeAnchorMillis = statsState.smokeFreeAnchorMillis,
             entries = entries,
             triggerEntries = statsState.nonResistedEntries,
             resistedCount = statsState.resistedCount,
@@ -555,8 +623,9 @@ class StatisticsViewModel(
             monthlyDailyData = monthlyDailyChartData,
             yearlyData = yearlyChartData,
             weeklyComparison = weeklyComp,
-            hourlyDistribution = statsState.hourlyDistribution,
+            hourlyDistribution = graphHourly,
             smokingIntervals = statsState.smokingIntervals,
+            resistedIntervals = statsState.resistedIntervals,
             stats = statsState.stats,
             savingsData = statsState.savingsData,
             baselineAnalytics = statsState.baselineAnalytics
@@ -756,7 +825,9 @@ class StatisticsViewModel(
     private data class StatsHistoricalExtraPart(
         val historicalPackPrice: Float,
         val historicalPackSize: Int,
-        val historicalTriggerPriorities: List<String>
+        val historicalTriggerPriorities: List<String>,
+        val appMode: AppMode,
+        val quitDateMillis: Long
     )
 
     private data class StatsComputedPart(
@@ -764,6 +835,7 @@ class StatisticsViewModel(
         val savingsData: StatisticsManager.SavingsData,
         val baselineAnalytics: StatisticsManager.SmokingBaselineAnalytics?,
         val smokingIntervals: StatisticsManager.SmokingIntervalData,
+        val resistedIntervals: StatisticsManager.SmokingIntervalData,
         val hourlyDistribution: StatisticsManager.HourlyDistributionData
     )
 

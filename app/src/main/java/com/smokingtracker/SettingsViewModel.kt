@@ -5,7 +5,9 @@ import android.util.Log
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.FontPreset
+import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.data.manager.GitHubUpdateManager
 import com.smokingtracker.data.preferences.AppMetaPreferences
@@ -54,6 +56,9 @@ sealed interface BackupRestoreEvent {
 
 @Immutable
 data class SettingsUiState(
+    val appMode: AppMode = AppMode.TRACKING,
+    val quitDateMillis: Long = 0L,
+    val quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val fontPreset: FontPreset = FontPreset.SYSTEM,
     val vibrationEnabled: Boolean = true,
@@ -78,6 +83,7 @@ data class SettingsUiState(
     val notificationShowResistButton: Boolean = false,
     val widgetShowResistButton: Boolean = true,
     val showLimitOnGraph: Boolean = true,
+    val showTimerMilestone: Boolean = true,
     val backupOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     val restoreOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle
 )
@@ -252,6 +258,30 @@ class SettingsViewModel(
         initialValue = true
     )
 
+    val showTimerMilestone: StateFlow<Boolean> = userPreferences.showTimerMilestone.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true
+    )
+
+    val appMode: StateFlow<AppMode> = userPreferences.appMode.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = AppMode.TRACKING
+    )
+
+    val quitDateMillis: StateFlow<Long> = userPreferences.quitDateMillis.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0L
+    )
+
+    val quickAddWidgetAction: StateFlow<QuickAddWidgetAction> = userPreferences.quickAddWidgetAction.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = QuickAddWidgetAction.LOG_SMOKE
+    )
+
     val uiState: StateFlow<SettingsUiState> = combine<Any?, SettingsUiState>(
         listOf(
             themePreference,
@@ -278,12 +308,19 @@ class SettingsViewModel(
             notificationShowResistButton,
             widgetShowResistButton,
             showLimitOnGraph,
+            showTimerMilestone,
             _backupOperationState,
-            _restoreOperationState
+            _restoreOperationState,
+            appMode,
+            quitDateMillis,
+            quickAddWidgetAction
         )
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         SettingsUiState(
+            appMode = values[27] as AppMode,
+            quitDateMillis = values[28] as Long,
+            quickAddWidgetAction = values[29] as QuickAddWidgetAction,
             themePreference = values[0] as ThemePreference,
             fontPreset = values[1] as FontPreset,
             vibrationEnabled = values[2] as Boolean,
@@ -308,8 +345,9 @@ class SettingsViewModel(
             notificationShowResistButton = values[21] as Boolean,
             widgetShowResistButton = values[22] as Boolean,
             showLimitOnGraph = values[23] as Boolean,
-            backupOperationState = values[24] as BackupRestoreUiState,
-            restoreOperationState = values[25] as BackupRestoreUiState
+            showTimerMilestone = values[24] as Boolean,
+            backupOperationState = values[25] as BackupRestoreUiState,
+            restoreOperationState = values[26] as BackupRestoreUiState
         )
     }
         .distinctUntilChanged()
@@ -433,6 +471,53 @@ class SettingsViewModel(
         }
     }
 
+    fun updateQuickAddWidgetAction(action: QuickAddWidgetAction) {
+        safeLaunch(ioDispatcher) {
+            userPreferences.setQuickAddWidgetAction(action)
+            widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
+        }
+    }
+
+    fun switchToSmokeFreeMode(
+        quitDateMillis: Long = System.currentTimeMillis(),
+        suppressAchievementAlerts: Boolean = true
+    ) {
+        val now = System.currentTimeMillis()
+        val validQuit = quitDateMillis.takeIf { it in 1L..now } ?: now
+        safeLaunch(ioDispatcher) {
+            userPreferences.switchToSmokeFreeMode(
+                quitDateMillis = validQuit,
+                defaultWidgetAction = QuickAddWidgetAction.LOG_RESIST
+            )
+            achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = suppressAchievementAlerts)
+            ongoingNotificationManager.update()
+            widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
+        }
+    }
+
+    fun switchToTrackingMode() {
+        safeLaunch(ioDispatcher) {
+            userPreferences.switchToTrackingMode(defaultWidgetAction = QuickAddWidgetAction.LOG_SMOKE)
+            achievementsCoordinator.checkAndUpdateSuspend()
+            ongoingNotificationManager.update()
+            widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
+        }
+    }
+
+    fun updateQuitDateMillis(
+        timestamp: Long,
+        suppressAchievementAlerts: Boolean = true
+    ) {
+        val now = System.currentTimeMillis()
+        if (timestamp <= 0L || timestamp > now) return
+        safeLaunch(ioDispatcher) {
+            userPreferences.setQuitDateMillis(timestamp)
+            achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = suppressAchievementAlerts)
+            ongoingNotificationManager.update()
+            widgetUpdateManager.updateAllAsync()
+        }
+    }
+
     fun updateThemePreference(theme: ThemePreference) {
         safeLaunch(ioDispatcher) {
             val currentTheme = themePreferences.appTheme.first()
@@ -446,6 +531,12 @@ class SettingsViewModel(
     fun setShowLimitOnGraph(enabled: Boolean) {
         safeLaunch(ioDispatcher) {
             userPreferences.setShowLimitOnGraph(enabled)
+        }
+    }
+
+    fun setShowTimerMilestone(enabled: Boolean) {
+        safeLaunch(ioDispatcher) {
+            userPreferences.setShowTimerMilestone(enabled)
         }
     }
 
@@ -644,7 +735,7 @@ class SettingsViewModel(
                 notificationPreferences.resetNotificationPreferences()
                 triggerRepository.clearTriggers()
                 ongoingNotificationManager.update()
-                widgetUpdateManager.updateAllAsync()
+                widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
             }
         }
     }

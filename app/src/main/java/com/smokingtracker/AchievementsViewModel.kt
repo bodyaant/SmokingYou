@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smokingtracker.data.preferences.AppMetaPreferences
+import com.smokingtracker.data.preferences.AppMode
+import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -24,11 +26,14 @@ import java.time.ZoneId
 data class AchievementUiItem(
     val achievement: AchievementData,
     val isUnlocked: Boolean,
+    val isAvailableInCurrentMode: Boolean = true,
     val unlockDateMillis: Long?,
     val progress: AchievementsManager.AchievementProgress
 )
 
 data class AchievementsUiState(
+    val appMode: AppMode = AppMode.TRACKING,
+    val quitDateMillis: Long = 0L,
     val items: List<AchievementUiItem> = emptyList(),
     val progressById: Map<String, AchievementsManager.AchievementProgress> = emptyMap(),
     val smokeFreeStreakDays: Int = 0,
@@ -41,12 +46,25 @@ data class AchievementsUiState(
 class AchievementsViewModel(
     private val repository: SmokingRepository,
     private val appMetaPreferences: AppMetaPreferences,
+    private val userPreferences: UserPreferences,
     private val achievementsCoordinator: AchievementsCoordinator,
     val achievementsManager: AchievementsManager = AchievementsManager(),
     val statisticsManager: StatisticsManager = StatisticsManager(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : ViewModel() {
+
+    val appMode: StateFlow<AppMode> = userPreferences.appMode.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = AppMode.TRACKING
+    )
+
+    val quitDateMillis: StateFlow<Long> = userPreferences.quitDateMillis.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = 0L
+    )
 
     val smokingEntries: StateFlow<List<Long>> = repository.nonResistedTimestamps
         .stateIn(
@@ -77,8 +95,9 @@ class AchievementsViewModel(
         repository.nonResistedTimestamps,
         appMetaPreferences.appLaunchDates,
         appMetaPreferences.unlockedAchievements,
-        appMetaPreferences.achievementUnlockDates
-    ) { entries, launches, unlocked, unlockDates ->
+        appMetaPreferences.achievementUnlockDates,
+        combine(userPreferences.appMode, userPreferences.quitDateMillis) { mode, quitDate -> mode to quitDate }
+    ) { entries, launches, unlocked, unlockDates, (mode, quitDate) ->
         val zoneId = ZoneId.systemDefault()
         val nowMillis = System.currentTimeMillis()
         val sortedEntries = if (entries.isAscending()) entries else entries.sorted()
@@ -87,30 +106,41 @@ class AchievementsViewModel(
         val streakDays = statisticsManager.currentSmokeFreeStreakDays(
             entries = sortedEntries,
             zoneId = zoneId,
-            trackingStartMillis = sortedLaunches.firstOrNull(),
-            nowMillis = nowMillis
+            trackingStartMillis = if (mode == AppMode.SMOKE_FREE) sortedLaunches.firstOrNull() else null,
+            nowMillis = nowMillis,
+            appMode = mode,
+            quitDateMillis = quitDate
         )
 
         val allAchievements = achievementsManager.achievementsList
         val progressMap = HashMap<String, AchievementsManager.AchievementProgress>(allAchievements.size)
         val uiItems = ArrayList<AchievementUiItem>(allAchievements.size)
         var unlockedCount = 0
+        var availableTotalCount = 0
 
         for (achievement in allAchievements) {
             val isUnlocked = unlocked.contains(achievement.id)
-            if (isUnlocked) unlockedCount++
+            val isAvailable = achievementsManager.isAvailableInMode(achievement, mode)
+            if (isAvailable || isUnlocked) {
+                availableTotalCount++
+                if (isUnlocked) unlockedCount++
+            }
             val progress = achievementsManager.getAchievementProgress(
                 achievementId = achievement.id,
                 entries = sortedEntries,
                 launches = sortedLaunches,
                 zoneId = zoneId,
-                nowMillis = nowMillis
+                nowMillis = nowMillis,
+                appMode = mode,
+                quitDateMillis = quitDate,
+                useLaunchFallbackWhenEmpty = false
             )
             progressMap[achievement.id] = progress
             uiItems.add(
                 AchievementUiItem(
                     achievement = achievement,
                     isUnlocked = isUnlocked,
+                    isAvailableInCurrentMode = isAvailable,
                     unlockDateMillis = unlockDates[achievement.id],
                     progress = progress
                 )
@@ -118,11 +148,13 @@ class AchievementsViewModel(
         }
 
         AchievementsUiState(
+            appMode = mode,
+            quitDateMillis = quitDate,
             items = uiItems,
             progressById = progressMap,
             smokeFreeStreakDays = streakDays,
             unlockedCount = unlockedCount,
-            totalCount = allAchievements.size,
+            totalCount = availableTotalCount,
             unlockedAchievements = unlocked,
             achievementUnlockDates = unlockDates
         )

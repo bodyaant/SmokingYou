@@ -3,12 +3,17 @@ package com.smokingtracker
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.ColorPreset
 import com.smokingtracker.data.FontPreset
+import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.data.manager.GitHubUpdateManager
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
+import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
+import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +34,7 @@ data class MainUiState(
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val fontPreset: FontPreset = FontPreset.SYSTEM,
     val amoledTheme: Boolean = false,
+    val expressiveNavBar: Boolean = false,
     val vibrationEnabled: Boolean = true,
     val colorPreset: ColorPreset = ColorPreset.SYSTEM,
     val useCustomVariableFont: Boolean = false,
@@ -41,8 +47,11 @@ data class MainUiState(
 class MainViewModel(
     private val themePreferences: ThemePreferences,
     private val appMetaPreferences: AppMetaPreferences,
+    private val userPreferences: UserPreferences,
     private val updateManager: GitHubUpdateManager,
     private val achievementsCoordinator: AchievementsCoordinator,
+    private val widgetUpdateManager: WidgetUpdateManager? = null,
+    private val achievementsManager: AchievementsManager = AchievementsManager(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : ViewModel() {
@@ -69,6 +78,12 @@ class MainViewModel(
     )
 
     val amoledTheme: StateFlow<Boolean> = themePreferences.amoledTheme.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
+    val expressiveNavBar: StateFlow<Boolean> = themePreferences.expressiveNavBar.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false
@@ -149,13 +164,15 @@ class MainViewModel(
                 customFontRoundness = roundness
             )
         },
+        themePreferences.expressiveNavBar,
         appMetaPreferences.checkUpdatesOnStart
-    ) { base, custom, checkUpdates ->
+    ) { base, custom, expressiveNavBar, checkUpdates ->
         MainUiState(
             isRegistered = base.isRegistered,
             themePreference = base.themePreference,
             fontPreset = base.fontPreset,
             amoledTheme = base.amoledTheme,
+            expressiveNavBar = expressiveNavBar,
             vibrationEnabled = base.vibrationEnabled,
             colorPreset = custom.colorPreset,
             useCustomVariableFont = custom.useCustomVariableFont,
@@ -191,7 +208,18 @@ class MainViewModel(
         }
     }
 
-    fun registerUser() {
+    fun registerUser(
+        appMode: AppMode = AppMode.TRACKING,
+        quitDateMillis: Long = 0L,
+        dailyLimit: Int = 0,
+        taperingPlanEnabled: Boolean = false,
+        taperingIntervalDays: Int = UserPreferences.DEFAULT_TAPERING_INTERVAL_DAYS,
+        packPrice: Float? = null,
+        packSize: Int? = null,
+        currency: String? = null,
+        baselineStartDate: Long? = null,
+        baselineDailyAvg: Int? = null
+    ) {
         val nowNs = System.nanoTime()
         val prevNs = lastRegisterTimestampNs.get()
         if (prevNs != 0L && (nowNs - prevNs) in 0L until REGISTER_DEBOUNCE_NS) {
@@ -207,9 +235,65 @@ class MainViewModel(
                     return@withLock
                 }
                 val now = System.currentTimeMillis()
-                appMetaPreferences.saveUserProfile()
-                appMetaPreferences.recordAppLaunch(now)
-                achievementsCoordinator.checkAndUpdateSuspend()
+                val validQuit = if (appMode == AppMode.SMOKE_FREE) {
+                    quitDateMillis.takeIf { it in 1L..now } ?: now
+                } else {
+                    0L
+                }
+                val safeLimit = if (appMode == AppMode.TRACKING) dailyLimit.coerceAtLeast(0) else 0
+
+                val committed = appMetaPreferences.completeOnboardingAtomically(
+                    nowMillis = now,
+                    userPreferences = userPreferences,
+                    appMode = appMode,
+                    quitDateMillis = validQuit,
+                    dailyLimit = safeLimit,
+                    taperingPlanEnabled = taperingPlanEnabled,
+                    taperingIntervalDays = taperingIntervalDays,
+                    packPrice = packPrice,
+                    packSize = packSize,
+                    currency = currency,
+                    baselineStartDate = baselineStartDate,
+                    baselineDailyAvg = baselineDailyAvg,
+                    resolveInitialAchievements = { launches ->
+                        val sortedLaunches = launches.sorted()
+                        val elapsed = SmokeFreeAnchorResolver.resolveElapsedSmokeFreeMillis(
+                            appMode = appMode,
+                            quitDateMillis = validQuit,
+                            lastSmokedTimestamp = null,
+                            firstAppLaunchMillis = sortedLaunches.firstOrNull(),
+                            nowMillis = now
+                        )
+                        val ctx = AchievementContext(
+                            timeWithoutSmoking = elapsed,
+                            entries = emptyList(),
+                            launches = sortedLaunches,
+                            dailyLimit = safeLimit,
+                            nowMillis = now,
+                            appMode = appMode,
+                            quitDateMillis = validQuit,
+                            useLaunchFallbackWhenEmpty = false
+                        )
+                        val unlocked = achievementsManager.calculateUnlockedAchievements(ctx)
+                        val dates = unlocked.associateWith { achievementId ->
+                            achievementsManager.estimateHistoricalUnlockTimestamp(
+                                achievementId = achievementId,
+                                entries = emptyList(),
+                                launches = sortedLaunches,
+                                dailyLimit = safeLimit,
+                                nowMillis = now,
+                                appMode = appMode,
+                                quitDateMillis = validQuit,
+                                useLaunchFallbackWhenEmpty = false
+                            ) ?: now
+                        }
+                        unlocked to dates
+                    }
+                )
+                if (committed) {
+                    achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = true)
+                    widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
+                }
             }
         }
     }
@@ -257,6 +341,6 @@ class MainViewModel(
 
     companion object {
         private const val TAG = "MainViewModel"
-        private const val REGISTER_DEBOUNCE_NS = 750_000_000L // 750ms
+        private const val REGISTER_DEBOUNCE_NS = 750_000_000L
     }
 }

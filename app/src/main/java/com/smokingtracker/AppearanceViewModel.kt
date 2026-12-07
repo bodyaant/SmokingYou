@@ -10,6 +10,8 @@ import com.smokingtracker.data.FontPreset
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
+import com.smokingtracker.ui.theme.VariableFontFactory
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +38,7 @@ data class AppearanceUiState(
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val fontPreset: FontPreset = FontPreset.SYSTEM,
     val amoledTheme: Boolean = false,
+    val expressiveNavBar: Boolean = false,
     val vibrationEnabled: Boolean = true,
     val colorPreset: ColorPreset = ColorPreset.SYSTEM,
     val appIcon: AppIconPreset = AppIconPreset.DEFAULT,
@@ -56,20 +59,21 @@ class AppearanceViewModel(
 ) : ViewModel() {
 
     private val iconMutex = Mutex()
+    private val fontAxesEpoch = AtomicInteger(0)
 
     private val pendingFontWeight = MutableStateFlow<Int?>(null)
     private val pendingFontWidth = MutableStateFlow<Float?>(null)
     private val pendingFontRoundness = MutableStateFlow<Float?>(null)
 
-    private val fontWeightWriteRequests = MutableSharedFlow<Int>(
+    private val fontWeightWriteRequests = MutableSharedFlow<Pair<Int, Int>>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
-    private val fontWidthWriteRequests = MutableSharedFlow<Float>(
+    private val fontWidthWriteRequests = MutableSharedFlow<Pair<Int, Float>>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
-    private val fontRoundnessWriteRequests = MutableSharedFlow<Float>(
+    private val fontRoundnessWriteRequests = MutableSharedFlow<Pair<Int, Float>>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
@@ -87,6 +91,12 @@ class AppearanceViewModel(
     )
 
     val amoledTheme: StateFlow<Boolean> = themePreferences.amoledTheme.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
+    val expressiveNavBar: StateFlow<Boolean> = themePreferences.expressiveNavBar.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false
@@ -166,7 +176,8 @@ class AppearanceViewModel(
             useCustomVariableFont,
             customFontWeight,
             customFontWidth,
-            customFontRoundness
+            customFontRoundness,
+            expressiveNavBar,
         )
     ) { values ->
         AppearanceUiState(
@@ -179,7 +190,8 @@ class AppearanceViewModel(
             useCustomVariableFont = values[6] as Boolean,
             customFontWeight = values[7] as Int,
             customFontWidth = values[8] as Float,
-            customFontRoundness = values[9] as Float
+            customFontRoundness = values[9] as Float,
+            expressiveNavBar = values[10] as Boolean
         )
     }
         .distinctUntilChanged()
@@ -195,9 +207,10 @@ class AppearanceViewModel(
             fontWeightWriteRequests
                 .debounce(FONT_SLIDER_DEBOUNCE_MS)
                 .distinctUntilChanged()
-                .collect { weight ->
+                .collect { (epoch, weight) ->
+                    if (fontAxesEpoch.get() != epoch) return@collect
                     themePreferences.saveCustomFontWeight(weight)
-                    if (pendingFontWeight.value == weight) {
+                    if (fontAxesEpoch.get() == epoch && pendingFontWeight.value == weight) {
                         pendingFontWeight.value = null
                     }
                 }
@@ -206,9 +219,10 @@ class AppearanceViewModel(
             fontWidthWriteRequests
                 .debounce(FONT_SLIDER_DEBOUNCE_MS)
                 .distinctUntilChanged()
-                .collect { width ->
+                .collect { (epoch, width) ->
+                    if (fontAxesEpoch.get() != epoch) return@collect
                     themePreferences.saveCustomFontWidth(width)
-                    if (pendingFontWidth.value == width) {
+                    if (fontAxesEpoch.get() == epoch && pendingFontWidth.value == width) {
                         pendingFontWidth.value = null
                     }
                 }
@@ -217,9 +231,10 @@ class AppearanceViewModel(
             fontRoundnessWriteRequests
                 .debounce(FONT_SLIDER_DEBOUNCE_MS)
                 .distinctUntilChanged()
-                .collect { roundness ->
+                .collect { (epoch, roundness) ->
+                    if (fontAxesEpoch.get() != epoch) return@collect
                     themePreferences.saveCustomFontRoundness(roundness)
-                    if (pendingFontRoundness.value == roundness) {
+                    if (fontAxesEpoch.get() == epoch && pendingFontRoundness.value == roundness) {
                         pendingFontRoundness.value = null
                     }
                 }
@@ -255,6 +270,12 @@ class AppearanceViewModel(
         }
     }
 
+    fun updateExpressiveNavBar(enabled: Boolean) {
+        safeLaunch(ioDispatcher) {
+            themePreferences.saveExpressiveNavBar(enabled)
+        }
+    }
+
     fun updateVibrationEnabled(enabled: Boolean) {
         safeLaunch(ioDispatcher) {
             themePreferences.saveVibrationEnabled(enabled)
@@ -284,30 +305,69 @@ class AppearanceViewModel(
         }
     }
 
+    fun selectBuiltInFontPreset(preset: FontPreset) {
+        safeLaunch(ioDispatcher) {
+            themePreferences.selectBuiltInFontPreset(preset)
+        }
+    }
+
     fun updateUseCustomVariableFont(enabled: Boolean) {
         safeLaunch(ioDispatcher) {
-            themePreferences.saveUseCustomVariableFont(enabled)
+            if (enabled) {
+                val activePreset = themePreferences.fontPreset.first()
+                val seed = VariableFontFactory.defaultCustomAxesFor(activePreset)
+                themePreferences.enableCustomVariableFontWithSeed(
+                    seedWeight = seed.weight,
+                    seedWidth = seed.width,
+                    seedRoundness = seed.roundness
+                )
+            } else {
+                themePreferences.saveUseCustomVariableFont(false)
+            }
+        }
+    }
+
+    fun resetCustomFontToPreset(basePreset: FontPreset = fontPreset.value) {
+        val epoch = fontAxesEpoch.incrementAndGet()
+        val seed = VariableFontFactory.defaultCustomAxesFor(basePreset)
+        pendingFontWeight.value = seed.weight
+        pendingFontWidth.value = seed.width
+        pendingFontRoundness.value = seed.roundness
+        safeLaunch(ioDispatcher) {
+            themePreferences.saveCustomFontAxes(
+                weight = seed.weight,
+                width = seed.width,
+                roundness = seed.roundness
+            )
+            if (fontAxesEpoch.get() == epoch) {
+                if (pendingFontWeight.value == seed.weight) pendingFontWeight.value = null
+                if (pendingFontWidth.value == seed.width) pendingFontWidth.value = null
+                if (pendingFontRoundness.value == seed.roundness) pendingFontRoundness.value = null
+            }
         }
     }
 
     fun updateCustomFontWeight(weight: Int) {
+        val epoch = fontAxesEpoch.get()
         val safeWeight = weight.coerceIn(MIN_FONT_WEIGHT, MAX_FONT_WEIGHT)
         pendingFontWeight.value = safeWeight
-        fontWeightWriteRequests.tryEmit(safeWeight)
+        fontWeightWriteRequests.tryEmit(epoch to safeWeight)
     }
 
     fun updateCustomFontWidth(width: Float) {
         if (!width.isFinite()) return
+        val epoch = fontAxesEpoch.get()
         val safeWidth = width.coerceIn(MIN_FONT_WIDTH, MAX_FONT_WIDTH)
         pendingFontWidth.value = safeWidth
-        fontWidthWriteRequests.tryEmit(safeWidth)
+        fontWidthWriteRequests.tryEmit(epoch to safeWidth)
     }
 
     fun updateCustomFontRoundness(roundness: Float) {
         if (!roundness.isFinite()) return
+        val epoch = fontAxesEpoch.get()
         val safeRoundness = roundness.coerceIn(MIN_FONT_ROUNDNESS, MAX_FONT_ROUNDNESS)
         pendingFontRoundness.value = safeRoundness
-        fontRoundnessWriteRequests.tryEmit(safeRoundness)
+        fontRoundnessWriteRequests.tryEmit(epoch to safeRoundness)
     }
 
     companion object {

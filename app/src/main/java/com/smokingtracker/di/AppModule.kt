@@ -122,7 +122,6 @@ val appModule = module {
             userPreferences = get(),
             repository = get(),
             applicationScope = get(ApplicationScopeQualifier),
-            appMetaPreferences = get(),
             ioDispatcher = get(IoDispatcherQualifier)
         )
     }
@@ -173,8 +172,11 @@ val appModule = module {
         MainViewModel(
             themePreferences = get(),
             appMetaPreferences = get(),
+            userPreferences = get(),
             updateManager = get(),
             achievementsCoordinator = get(),
+            widgetUpdateManager = get(),
+            achievementsManager = get(),
             ioDispatcher = get(IoDispatcherQualifier),
             defaultDispatcher = get(DefaultDispatcherQualifier)
         )
@@ -223,6 +225,7 @@ val appModule = module {
         AchievementsViewModel(
             repository = get(),
             appMetaPreferences = get(),
+            userPreferences = get(),
             achievementsCoordinator = get(),
             achievementsManager = get(),
             statisticsManager = get(),
