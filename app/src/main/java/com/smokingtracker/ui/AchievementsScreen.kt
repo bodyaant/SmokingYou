@@ -13,17 +13,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,28 +35,29 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.AchievementCategory
-import com.smokingtracker.AchievementsManager
+import com.smokingtracker.AchievementsUiState
 import com.smokingtracker.AchievementsViewModel
 import com.smokingtracker.R
-import com.smokingtracker.StatisticsManager
+import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.ui.achievements.components.AchievementBentoCard
 import com.smokingtracker.ui.achievements.components.AchievementGridTile
 import com.smokingtracker.ui.achievements.components.AchievementHeroSection
 import com.smokingtracker.ui.achievements.components.CategoryFilterRow
 import com.smokingtracker.ui.achievements.sheets.AchievementDetailBottomSheet
 import com.smokingtracker.ui.components.entrance
+import com.smokingtracker.ui.designsystem.AppTopAppBar
+import com.smokingtracker.ui.designsystem.AppTopBarIconButton
+import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBack: () -> Unit) {
-    val entries by viewModel.smokingEntries.collectAsStateWithLifecycle()
-    val launches by viewModel.appLaunchDates.collectAsStateWithLifecycle()
-    val unlockedAchievements by viewModel.unlockedAchievements.collectAsStateWithLifecycle()
-    val achievementUnlockDates by viewModel.achievementUnlockDates.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     var isGridView by rememberSaveable { mutableStateOf(false) }
 
@@ -71,20 +67,17 @@ fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBac
         // Outer Scaffold in Navigation.kt already applies system insets.
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.my_achievements)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back))
-                    }
-                },
+            AppTopAppBar(
+                title = stringResource(R.string.my_achievements),
+                onBack = onBack,
                 actions = {
-                    IconButton(onClick = { isGridView = !isGridView }) {
-                        Icon(
-                            imageVector = if (isGridView) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
-                            contentDescription = stringResource(if (isGridView) R.string.ach_view_list else R.string.ach_view_grid)
-                        )
-                    }
+                    AppTopBarIconButton(
+                        onClick = { isGridView = !isGridView },
+                        icon = if (isGridView) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
+                        contentDescription = stringResource(
+                            if (isGridView) R.string.ach_view_list else R.string.ach_view_grid
+                        ),
+                    )
                 },
                 scrollBehavior = scrollBehavior,
             )
@@ -94,13 +87,8 @@ fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBac
             modifier = Modifier
                 .padding(paddingValues)
                 .consumeWindowInsets(paddingValues),
-            entries = entries,
-            launches = launches,
-            unlockedAchievements = unlockedAchievements,
-            achievementUnlockDates = achievementUnlockDates,
+            uiState = uiState,
             isGridView = isGridView,
-            achievementsManager = viewModel.achievementsManager,
-            statisticsManager = viewModel.statisticsManager
         )
     }
 }
@@ -108,22 +96,14 @@ fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBac
 @Composable
 fun AchievementsTab(
     modifier: Modifier = Modifier,
-    entries: List<Long>,
-    launches: List<Long> = emptyList(),
-    unlockedAchievements: Set<String>,
-    achievementUnlockDates: Map<String, Long> = emptyMap(),
+    uiState: AchievementsUiState,
     isGridView: Boolean = false,
-    achievementsManager: AchievementsManager = koinInject(),
-    statisticsManager: StatisticsManager = koinInject()
 ) {
-    val manager = achievementsManager
-    val allAchievements = remember(manager) { manager.achievementsList }
-
-    val smokeFreeStreakDays by produceState(initialValue = 0, entries, launches, statisticsManager) {
-        value = statisticsManager.currentSmokeFreeStreakDaysAsync(
-            entries = entries,
-            trackingStartMillis = launches.minOrNull()
-        )
+    val availableItems = remember(uiState.items) {
+        uiState.items.filter { it.isAvailableInCurrentMode || it.isUnlocked }
+    }
+    val availableAchievements = remember(availableItems) {
+        availableItems.map { it.achievement }
     }
 
     var selectedCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -131,15 +111,25 @@ fun AchievementsTab(
         selectedCategoryName?.let { name -> AchievementCategory.entries.find { it.name == name } }
     }
     var detailAchievementId by rememberSaveable { mutableStateOf<String?>(null) }
-    val detailAchievement = remember(detailAchievementId, allAchievements) {
-        detailAchievementId?.let { id -> allAchievements.find { it.id == id } }
+    val detailItem = remember(detailAchievementId, uiState.items) {
+        detailAchievementId?.let { id -> uiState.items.find { it.achievement.id == id } }
     }
 
-    val displayedAchievements = remember(selectedCategory, allAchievements) {
+    val displayedAvailableItems = remember(selectedCategory, availableItems) {
         if (selectedCategory == null) {
-            allAchievements
+            availableItems
         } else {
-            allAchievements.filter { it.category == selectedCategory }
+            availableItems.filter { it.achievement.category == selectedCategory }
+        }
+    }
+    val mutedSmokingOnlyItems = remember(selectedCategory, uiState.appMode, uiState.items) {
+        if (
+            uiState.appMode == AppMode.SMOKE_FREE &&
+            (selectedCategory == null || selectedCategory == AchievementCategory.SECRET)
+        ) {
+            uiState.items.filter { !it.isAvailableInCurrentMode && !it.isUnlocked }
+        } else {
+            emptyList()
         }
     }
 
@@ -151,13 +141,12 @@ fun AchievementsTab(
         isInitialCascade = false
     }
 
-    val unlockedCount = remember(unlockedAchievements, allAchievements) {
-        allAchievements.count { unlockedAchievements.contains(it.id) }
-    }
-
     val listState = rememberLazyListState()
-    val rows = remember(displayedAchievements) {
-        displayedAchievements.chunked(3)
+    val availableRows = remember(displayedAvailableItems) {
+        displayedAvailableItems.chunked(3)
+    }
+    val mutedRows = remember(mutedSmokingOnlyItems) {
+        mutedSmokingOnlyItems.chunked(3)
     }
 
     // List cards form one segmented group (2dp gap); hero and filters keep a 12dp gap in both modes.
@@ -167,16 +156,21 @@ fun AchievementsTab(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm, bottom = 120.dp),
+        contentPadding = PaddingValues(
+            start = Spacing.lg,
+            end = Spacing.lg,
+            top = Spacing.sm,
+            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + Spacing.xxl,
+        ),
         verticalArrangement = Arrangement.spacedBy(itemGap)
     ) {
         item(key = "hero_section") {
             val heroKey = "hero_section"
             val heroAppeared = appearedItemKeys[heroKey] == true
             AchievementHeroSection(
-                smokeFreeStreakDays = smokeFreeStreakDays,
-                unlockedCount = unlockedCount,
-                totalCount = allAchievements.size,
+                smokeFreeStreakDays = uiState.smokeFreeStreakDays,
+                unlockedCount = uiState.unlockedCount,
+                totalCount = uiState.totalCount,
                 modifier = sectionGap.entrance(
                     index = 0,
                     alreadyAppeared = heroAppeared,
@@ -190,8 +184,8 @@ fun AchievementsTab(
             val filterKey = "filter_row"
             val filterAppeared = appearedItemKeys[filterKey] == true
             CategoryFilterRow(
-                allAchievements = allAchievements,
-                unlockedAchievements = unlockedAchievements,
+                allAchievements = availableAchievements,
+                unlockedAchievements = uiState.unlockedAchievements,
                 selectedCategory = selectedCategory,
                 onSelectCategory = { selectedCategoryName = it?.name },
                 modifier = sectionGap.entrance(
@@ -205,27 +199,24 @@ fun AchievementsTab(
 
         if (isGridView) {
             itemsIndexed(
-                items = rows,
-                key = { _, row -> "grid_row_${row.first().id}" }
+                items = availableRows,
+                key = { _, row -> "grid_row_${row.first().achievement.id}" }
             ) { rowIndex, row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
-                    for ((colIndex, achievement) in row.withIndex()) {
+                    for ((colIndex, item) in row.withIndex()) {
                         val itemIndex = rowIndex * 3 + colIndex
-                        val isUnlocked = unlockedAchievements.contains(achievement.id)
-                        val progress = remember(achievement.id, entries, launches) {
-                            manager.getAchievementProgress(achievement.id, entries, launches)
-                        }
+                        val achievement = item.achievement
                         val key = achievement.id
                         val alreadyAppeared = !isInitialCascade || appearedItemKeys[key] == true
 
                         AchievementGridTile(
                             achievement = achievement,
-                            isUnlocked = isUnlocked,
-                            progressFraction = progress.fraction,
-                            unlockTimestamp = achievementUnlockDates[achievement.id],
+                            isUnlocked = item.isUnlocked,
+                            progressFraction = item.progress.fraction,
+                            unlockTimestamp = item.unlockDateMillis,
                             onClick = { detailAchievementId = achievement.id },
                             modifier = Modifier
                                 .weight(1f)
@@ -242,25 +233,56 @@ fun AchievementsTab(
                     }
                 }
             }
+
+            if (mutedSmokingOnlyItems.isNotEmpty()) {
+                item(key = "smoking_only_section_header") {
+                    SettingsSectionHeader(
+                        text = stringResource(R.string.ach_section_smoking_only),
+                        modifier = Modifier.padding(top = Spacing.sm)
+                    )
+                }
+                itemsIndexed(
+                    items = mutedRows,
+                    key = { _, row -> "muted_grid_row_${row.first().achievement.id}" }
+                ) { _, row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
+                        for (item in row) {
+                            val achievement = item.achievement
+                            AchievementGridTile(
+                                achievement = achievement,
+                                isUnlocked = false,
+                                progressFraction = 0f,
+                                isUnavailableInSmokeFree = true,
+                                unlockTimestamp = null,
+                                onClick = { detailAchievementId = achievement.id },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        repeat(3 - row.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
         } else {
             itemsIndexed(
-                items = displayedAchievements,
-                key = { _, achievement -> "bento_${achievement.id}" }
-            ) { itemIndex, achievement ->
-                val isUnlocked = unlockedAchievements.contains(achievement.id)
-                val progress = remember(achievement.id, entries, launches) {
-                    manager.getAchievementProgress(achievement.id, entries, launches)
-                }
+                items = displayedAvailableItems,
+                key = { _, item -> "bento_${item.achievement.id}" }
+            ) { itemIndex, item ->
+                val achievement = item.achievement
                 val key = achievement.id
                 val alreadyAppeared = !isInitialCascade || appearedItemKeys[key] == true
 
                 AchievementBentoCard(
                     achievement = achievement,
-                    isUnlocked = isUnlocked,
-                    progress = progress,
-                    unlockTimestamp = achievementUnlockDates[achievement.id],
+                    isUnlocked = item.isUnlocked,
+                    progress = item.progress,
+                    unlockTimestamp = item.unlockDateMillis,
                     onClick = { detailAchievementId = achievement.id },
-                    shape = ListItemDefaults.segmentedShapes(itemIndex, displayedAchievements.size).shape,
+                    shape = ListItemDefaults.segmentedShapes(itemIndex, displayedAvailableItems.size).shape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .entrance(
@@ -271,20 +293,40 @@ fun AchievementsTab(
                         )
                 )
             }
+
+            if (mutedSmokingOnlyItems.isNotEmpty()) {
+                item(key = "smoking_only_section_header") {
+                    SettingsSectionHeader(
+                        text = stringResource(R.string.ach_section_smoking_only),
+                        modifier = Modifier.padding(top = Spacing.sm)
+                    )
+                }
+                itemsIndexed(
+                    items = mutedSmokingOnlyItems,
+                    key = { _, item -> "muted_bento_${item.achievement.id}" }
+                ) { itemIndex, item ->
+                    AchievementBentoCard(
+                        achievement = item.achievement,
+                        isUnlocked = false,
+                        progress = item.progress,
+                        isUnavailableInSmokeFree = true,
+                        unlockTimestamp = null,
+                        onClick = { detailAchievementId = item.achievement.id },
+                        shape = ListItemDefaults.segmentedShapes(itemIndex, mutedSmokingOnlyItems.size).shape,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
         }
     }
 
-    detailAchievement?.let { achievement ->
-        val isUnlocked = unlockedAchievements.contains(achievement.id)
-        val progress = remember(achievement.id, entries, launches) {
-            manager.getAchievementProgress(achievement.id, entries, launches)
-        }
-
+    detailItem?.let { item ->
         AchievementDetailBottomSheet(
-            achievement = achievement,
-            isUnlocked = isUnlocked,
-            progress = progress,
-            unlockTimestamp = achievementUnlockDates[achievement.id],
+            achievement = item.achievement,
+            isUnlocked = item.isUnlocked,
+            progress = item.progress,
+            unlockTimestamp = item.unlockDateMillis,
+            isUnavailableInSmokeFree = !item.isAvailableInCurrentMode && !item.isUnlocked,
             onDismissRequest = { detailAchievementId = null }
         )
     }

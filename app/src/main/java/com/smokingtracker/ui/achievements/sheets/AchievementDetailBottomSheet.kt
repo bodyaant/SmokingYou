@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.AchievementData
 import com.smokingtracker.AchievementsManager
 import com.smokingtracker.R
+import com.smokingtracker.SmokeFreeTimerFormatter
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.components.ConfettiBurst
@@ -66,8 +68,10 @@ fun AchievementDetailBottomSheet(
     isUnlocked: Boolean,
     progress: AchievementsManager.AchievementProgress,
     unlockTimestamp: Long? = null,
+    isUnavailableInSmokeFree: Boolean = false,
     onDismissRequest: () -> Unit
 ) {
+    val isMutedSmokingOnly = isUnavailableInSmokeFree && !isUnlocked
     val context = LocalContext.current
     var confettiKey by remember { mutableIntStateOf(0) }
 
@@ -77,16 +81,16 @@ fun AchievementDetailBottomSheet(
         }
     }
 
-    val titleText = if (achievement.isSecret && !isUnlocked) {
-        stringResource(R.string.ach_status_secret)
-    } else {
-        stringResource(achievement.titleResId)
+    val titleText = when {
+        isMutedSmokingOnly -> stringResource(R.string.ach_smoking_only_sheet_title)
+        achievement.isSecret && !isUnlocked -> stringResource(R.string.ach_status_secret)
+        else -> stringResource(achievement.titleResId)
     }
 
-    val descText = if (achievement.isSecret && !isUnlocked) {
-        stringResource(R.string.ach_secret_locked_hint)
-    } else {
-        stringResource(achievement.descResId)
+    val descText = when {
+        isMutedSmokingOnly -> stringResource(R.string.ach_smoking_only_sukuna_motivation)
+        achievement.isSecret && !isUnlocked -> stringResource(R.string.ach_secret_locked_hint)
+        else -> stringResource(achievement.descResId)
     }
 
     AppBottomSheet(onDismissRequest = onDismissRequest) {
@@ -183,7 +187,34 @@ fun AchievementDetailBottomSheet(
                     }
                 }
 
-                if (!isUnlocked && !achievement.isSecret) {
+                if (isMutedSmokingOnly) {
+                    Surface(
+                        shape = MaterialTheme.shapes.largeIncreased,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.EmojiEvents,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.ach_smoking_only_quote_badge),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+                }
+
+                if (!isUnlocked && !achievement.isSecret && !isMutedSmokingOnly) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.largeIncreased,
@@ -227,9 +258,23 @@ fun AchievementDetailBottomSheet(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                if (progress.remainingDisplay != null) {
+                                val locale = LocalLocale.current.platformLocale
+                                val remainingText = remember(
+                                    progress.remainingDurationMs,
+                                    progress.remainingDisplay,
+                                    locale
+                                ) {
+                                    progress.remainingDurationMs?.let { remMs ->
+                                        SmokeFreeTimerFormatter.formatRemaining(
+                                            remainingMillis = remMs,
+                                            resources = context.resources,
+                                            locale = locale
+                                        )
+                                    } ?: progress.remainingDisplay
+                                }
+                                if (remainingText != null) {
                                     Text(
-                                        text = stringResource(R.string.ach_progress_remaining, progress.remainingDisplay),
+                                        text = stringResource(R.string.ach_progress_remaining, remainingText),
                                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                                         color = MaterialTheme.colorScheme.primary
                                     )

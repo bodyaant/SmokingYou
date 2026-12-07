@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -48,9 +49,11 @@ fun AchievementBentoCard(
     progress: AchievementsManager.AchievementProgress,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isUnavailableInSmokeFree: Boolean = false,
     unlockTimestamp: Long? = null,
     shape: Shape = MaterialTheme.shapes.large
 ) {
+    val isMutedSmokingOnly = isUnavailableInSmokeFree && !isUnlocked
     val interactionSource = remember { MutableInteractionSource() }
     val bouncyState = rememberBouncyPress(interactionSource = interactionSource)
 
@@ -63,6 +66,7 @@ fun AchievementBentoCard(
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier
+            .alpha(if (isMutedSmokingOnly) 0.62f else 1f)
             .bouncyPress(bouncyState)
             .fillMaxWidth()
     ) {
@@ -116,6 +120,19 @@ fun AchievementBentoCard(
                                 modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
                             )
                         }
+                    } else if (isMutedSmokingOnly) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = Spacing.sm)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.ach_status_smoking_only),
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
+                            )
+                        }
                     }
                 }
 
@@ -158,7 +175,7 @@ fun AchievementBentoCard(
                     }
                 }
 
-                if (!isUnlocked && !achievement.isSecret) {
+                if (!isUnlocked && !achievement.isSecret && !isMutedSmokingOnly) {
                     Spacer(modifier = Modifier.height(Spacing.md))
 
                     LinearWavyProgressIndicator(

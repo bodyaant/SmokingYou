@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -55,8 +56,10 @@ fun AchievementGridTile(
     progressFraction: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isUnavailableInSmokeFree: Boolean = false,
     unlockTimestamp: Long? = null
 ) {
+    val isMutedSmokingOnly = isUnavailableInSmokeFree && !isUnlocked
     val interactionSource = remember { MutableInteractionSource() }
     val bouncyState = rememberBouncyPress(interactionSource = interactionSource)
     val secretLockedLabel = stringResource(R.string.ach_status_secret)
@@ -79,6 +82,7 @@ fun AchievementGridTile(
             MaterialTheme.colorScheme.surfaceContainer
         },
         modifier = modifier
+            .alpha(if (isMutedSmokingOnly) 0.62f else 1f)
             .bouncyPress(bouncyState)
             .fillMaxWidth()
             .heightIn(min = 148.dp)
@@ -170,7 +174,7 @@ fun AchievementGridTile(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                } else if (achievement.isSecret) {
+                } else if (achievement.isSecret || isMutedSmokingOnly) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
                         contentDescription = null,
