@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.smokingtracker.R
+import com.smokingtracker.data.FontPreset
 import java.util.concurrent.ConcurrentHashMap
 
 @OptIn(ExperimentalTextApi::class)
@@ -35,6 +36,20 @@ enum class GSFlexPreset {
     ZENITH, NEO, COMPACT, AIRY, WIDE
 }
 
+data class CustomFontAxes(
+    val weight: Int,
+    val width: Float,
+    val roundness: Float
+)
+
+fun FontPreset.toGSFlexPresetOrNull(): GSFlexPreset? = when (this) {
+    FontPreset.ZENITH, FontPreset.WIDE -> GSFlexPreset.ZENITH
+    FontPreset.NEO -> GSFlexPreset.NEO
+    FontPreset.COMPACT -> GSFlexPreset.COMPACT
+    FontPreset.AIRY -> GSFlexPreset.AIRY
+    FontPreset.SYSTEM, FontPreset.OUTFIT -> null
+}
+
 object VariableFontFactory {
 
     private data class CustomTypographyKey(
@@ -44,7 +59,35 @@ object VariableFontFactory {
     )
 
     private val presetTypographyCache = ConcurrentHashMap<GSFlexPreset, Typography>()
-    private val customTypographyCache = LruCache<CustomTypographyKey, Typography>(16)
+    private val presetPreviewFontCache = ConcurrentHashMap<GSFlexPreset, FontFamily>()
+    private val customTypographyCache = LruCache<CustomTypographyKey, Typography>(32)
+
+    fun defaultCustomAxesFor(preset: FontPreset): CustomFontAxes =
+        defaultCustomAxesFor(preset.toGSFlexPresetOrNull() ?: GSFlexPreset.ZENITH)
+
+    fun defaultCustomAxesFor(preset: GSFlexPreset): CustomFontAxes {
+        val canonicalPreset = if (preset == GSFlexPreset.WIDE) GSFlexPreset.ZENITH else preset
+        val bodyAxes = getPresetFontAxes(canonicalPreset).third
+        return CustomFontAxes(
+            weight = bodyAxes.weight.toInt().coerceIn(100, 1000),
+            width = bodyAxes.width.coerceIn(50f, 150f),
+            roundness = bodyAxes.roundness.coerceIn(0f, 100f)
+        )
+    }
+
+    @OptIn(ExperimentalTextApi::class)
+    fun getPresetPreviewFontFamily(preset: GSFlexPreset): FontFamily {
+        val canonicalPreset = if (preset == GSFlexPreset.WIDE) GSFlexPreset.ZENITH else preset
+        return presetPreviewFontCache.getOrPut(canonicalPreset) {
+            val axes = when (canonicalPreset) {
+                GSFlexPreset.ZENITH, GSFlexPreset.WIDE -> FontAxes(700f, 108f, 16f, 0f, 0f, 80f)
+                GSFlexPreset.NEO -> FontAxes(600f, 100f, 16f, 0f, 0f, 0f)
+                GSFlexPreset.COMPACT -> FontAxes(800f, 82f, 16f, 20f, 0f, 20f)
+                GSFlexPreset.AIRY -> FontAxes(400f, 114f, 16f, 0f, 0f, 100f)
+            }
+            FontFamily(Font(resId = R.font.google_sans_flex_variable, variationSettings = axes.toVariationSettings()))
+        }
+    }
 
     fun createTypography(presetName: String): Typography {
         val preset = GSFlexPreset.entries.firstOrNull { it.name == presetName } ?: GSFlexPreset.ZENITH

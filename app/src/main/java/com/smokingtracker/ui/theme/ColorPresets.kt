@@ -1,8 +1,22 @@
 package com.smokingtracker.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import com.smokingtracker.data.ColorPreset
+
+/** Resolves the fixed [ColorScheme] for a non-system [ColorPreset], or `null` for [ColorPreset.SYSTEM]. */
+internal fun ColorPreset.staticColorSchemeOrNull(useDarkTheme: Boolean): ColorScheme? = when (this) {
+    ColorPreset.SYSTEM -> null
+    ColorPreset.FOREST_SAGE -> if (useDarkTheme) SageDarkColors else SageLightColors
+    ColorPreset.SUNSET_ROSE -> if (useDarkTheme) RoseDarkColors else RoseLightColors
+    ColorPreset.OCEAN_DEEP -> if (useDarkTheme) OceanDarkColors else OceanLightColors
+    ColorPreset.PURPLE_NEBULA -> if (useDarkTheme) PurpleDarkColors else PurpleLightColors
+    ColorPreset.AMBER_GOLD -> if (useDarkTheme) AmberDarkColors else AmberLightColors
+    ColorPreset.CRIMSON_BERRY -> if (useDarkTheme) CrimsonDarkColors else CrimsonLightColors
+    ColorPreset.SLATE_MONO -> if (useDarkTheme) SlateDarkColors else SlateLightColors
+}
 
 internal val LightColors = lightColorScheme(
     primary = md_theme_light_primary,

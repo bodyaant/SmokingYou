@@ -31,7 +31,7 @@ import com.smokingtracker.R
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 
-/** Confirmation dialog modeled on DeleteConfirmationDialog; shape and container are M3 defaults. */
+/** Confirmation dialog using default M3 shape and container. */
 @Composable
 fun AppAlertDialog(
     onDismissRequest: () -> Unit,

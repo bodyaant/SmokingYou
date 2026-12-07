@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.ui.theme.AppTheme
@@ -39,7 +40,7 @@ import com.smokingtracker.ui.theme.Spacing
 @Composable
 fun <T> SegmentedSelector(
     options: List<T>,
-    selected: T,
+    selected: T?,
     onSelect: (T) -> Unit,
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
@@ -48,6 +49,7 @@ fun <T> SegmentedSelector(
     iconOnly: Boolean = false,
     vibrationEnabled: Boolean = true,
     itemWeight: (T) -> Float = { 1f },
+    labelFontFamily: ((T) -> FontFamily?)? = null,
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -81,7 +83,12 @@ fun <T> SegmentedSelector(
                         Icon(it(option), contentDescription = null, modifier = Modifier.size(ToggleButtonDefaults.IconSize))
                         Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
                     }
-                    Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = label(option),
+                        fontFamily = labelFontFamily?.invoke(option),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

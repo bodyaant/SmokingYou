@@ -81,21 +81,12 @@ fun AppTheme(
 ) {
     val context = LocalContext.current
     val finalColors = remember(colorPreset, useDarkTheme, amoledThemeEnabled, context) {
-        val baseColors = when (colorPreset) {
-            ColorPreset.FOREST_SAGE -> if (useDarkTheme) SageDarkColors else SageLightColors
-            ColorPreset.SUNSET_ROSE -> if (useDarkTheme) RoseDarkColors else RoseLightColors
-            ColorPreset.OCEAN_DEEP -> if (useDarkTheme) OceanDarkColors else OceanLightColors
-            ColorPreset.PURPLE_NEBULA -> if (useDarkTheme) PurpleDarkColors else PurpleLightColors
-            ColorPreset.AMBER_GOLD -> if (useDarkTheme) AmberDarkColors else AmberLightColors
-            ColorPreset.CRIMSON_BERRY -> if (useDarkTheme) CrimsonDarkColors else CrimsonLightColors
-            ColorPreset.SLATE_MONO -> if (useDarkTheme) SlateDarkColors else SlateLightColors
-            ColorPreset.SYSTEM -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val dynamic = if (useDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                    dynamic.ensureDynamicContrast()
-                } else {
-                    if (useDarkTheme) DarkColors else LightColors
-                }
+        val baseColors = colorPreset.staticColorSchemeOrNull(useDarkTheme) ?: run {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val dynamic = if (useDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                dynamic.ensureDynamicContrast()
+            } else {
+                if (useDarkTheme) DarkColors else LightColors
             }
         }
 
@@ -148,18 +139,13 @@ fun AppTheme(
         customFontWidth,
         customFontRoundness
     ) {
-        if (useCustomVariableFont && fontPreset != FontPreset.SYSTEM) {
-            VariableFontFactory.createCustomTypography(customFontWeight, customFontWidth, customFontRoundness)
-        } else {
-            when (fontPreset) {
-                FontPreset.SYSTEM -> DefaultMaterialTypography
-                FontPreset.ZENITH, FontPreset.WIDE -> VariableFontFactory.createTypography(GSFlexPreset.ZENITH)
-                FontPreset.NEO -> VariableFontFactory.createTypography(GSFlexPreset.NEO)
-                FontPreset.COMPACT -> VariableFontFactory.createTypography(GSFlexPreset.COMPACT)
-                FontPreset.AIRY -> VariableFontFactory.createTypography(GSFlexPreset.AIRY)
-                FontPreset.OUTFIT -> AppTypography
-            }
-        }
+        resolveAppTypography(
+            fontPreset = fontPreset,
+            useCustomVariableFont = useCustomVariableFont,
+            customFontWeight = customFontWeight,
+            customFontWidth = customFontWidth,
+            customFontRoundness = customFontRoundness
+        )
     }
 
     // Default Shapes() already carries the Expressive scale (20/28/32/48dp), so no custom shapes here.
@@ -169,6 +155,25 @@ fun AppTheme(
         typography = typography,
         content = content
     )
+}
+
+fun resolveAppTypography(
+    fontPreset: FontPreset,
+    useCustomVariableFont: Boolean,
+    customFontWeight: Int,
+    customFontWidth: Float,
+    customFontRoundness: Float
+): androidx.compose.material3.Typography = if (useCustomVariableFont && fontPreset != FontPreset.SYSTEM) {
+    VariableFontFactory.createCustomTypography(customFontWeight, customFontWidth, customFontRoundness)
+} else {
+    when (fontPreset) {
+        FontPreset.SYSTEM -> DefaultMaterialTypography
+        FontPreset.ZENITH, FontPreset.WIDE -> VariableFontFactory.createTypography(GSFlexPreset.ZENITH)
+        FontPreset.NEO -> VariableFontFactory.createTypography(GSFlexPreset.NEO)
+        FontPreset.COMPACT -> VariableFontFactory.createTypography(GSFlexPreset.COMPACT)
+        FontPreset.AIRY -> VariableFontFactory.createTypography(GSFlexPreset.AIRY)
+        FontPreset.OUTFIT -> AppTypography
+    }
 }
 
 private val DefaultMaterialTypography = androidx.compose.material3.Typography()
