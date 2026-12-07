@@ -1,36 +1,45 @@
 package com.smokingtracker.ui
 
-import android.widget.Toast
+import android.content.res.Configuration
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,237 +48,510 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.BuildConfig
 import com.smokingtracker.R
+import com.smokingtracker.UpdateCheckState
+import com.smokingtracker.ui.components.LicensesBottomSheet
 import com.smokingtracker.ui.components.SupportBottomSheet
+import com.smokingtracker.ui.components.copyToClipboard
+import com.smokingtracker.ui.components.openSafeUri
+import com.smokingtracker.ui.designsystem.AppTopAppBar
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
+import com.smokingtracker.ui.theme.AppTheme
+import com.smokingtracker.ui.theme.ContainerIcon
+import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
+import kotlinx.coroutines.delay
+
+private const val GITHUB_REPO_URL = "https://github.com/bodyaant/SmokingYou"
+private const val GITHUB_ISSUES_URL = "https://github.com/bodyaant/SmokingYou/issues/new"
+private const val TELEGRAM_URL = "https://t.me/bodyaantprojects"
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
-    var showSupportSheet by remember { mutableStateOf(false) }
+fun AboutScreen(
+    onBack: () -> Unit,
+    updateCheckState: UpdateCheckState = UpdateCheckState.Idle,
+    onCheckForUpdates: () -> Unit = {},
+    onResetUpdateCheckState: () -> Unit = {},
+    vibrationEnabled: Boolean = true,
+) {
+    var showSupportSheet by rememberSaveable { mutableStateOf(false) }
+    var showLicensesSheet by rememberSaveable { mutableStateOf(false) }
+    var versionCopied by remember { mutableStateOf(false) }
+
     val uriHandler = LocalUriHandler.current
-    @Suppress("DEPRECATION")
-    val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
 
     val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+    val versionCopyPayload = "SmokingYou $version (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})"
+    val versionCopiedMessage = stringResource(R.string.about_version_copied)
+    val latestUpdateState by rememberUpdatedState(updateCheckState)
 
-    val usdtTrc20 = "TLvG5GqGTjQDWuDwzbQjRZdrwhbhGeCGKF"
-    val usdtErc20 = "0xc3b756aaf4c51acc51421ac08bb82779ba20f33a"
-    val usdtTon = "UQAi59fjZuZpGbSL8O7oSOTSkJItSWnjQT0YbBLSFf1jym8Y"
-    val copiedMessage = stringResource(R.string.address_copied)
-
-    val copyToClipboard: (String) -> Unit = { address ->
-        clipboardManager.setText(AnnotatedString(address))
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+    LaunchedEffect(versionCopied) {
+        if (versionCopied) {
+            delay(1800L)
+            versionCopied = false
         }
     }
 
-    val openSafeUri: (String) -> Unit = { url ->
-        try {
-            uriHandler.openUri(url)
-        } catch (_: Exception) {
-            Toast.makeText(context, url, Toast.LENGTH_SHORT).show()
+    DisposableEffect(Unit) {
+        onDispose {
+            if (latestUpdateState !is UpdateCheckState.NewUpdate) {
+                onResetUpdateCheckState()
+            }
         }
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        // Outer Scaffold in Navigation.kt already applies system insets.
+        // Outer Scaffold in Navigation.kt already applies horizontal system insets.
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.about_app)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back))
-                    }
-                },
+            AppTopAppBar(
+                title = stringResource(R.string.about_app),
+                onBack = onBack,
                 scrollBehavior = scrollBehavior,
             )
-        }
+        },
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = 120.dp),
+                .consumeWindowInsets(innerPadding),
+            contentPadding = PaddingValues(
+                start = Spacing.lg,
+                end = Spacing.lg,
+                top = Spacing.lg,
+                bottom = navBarBottom + Spacing.xxl,
+            ),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Surface(
-                    modifier = Modifier.size(96.dp),
-                    shape = MaterialShapes.Cookie12Sided.toShape(),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shadowElevation = 4.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                            contentDescription = null,
-                            modifier = Modifier.size(72.dp)
+            item(key = "hero_identity") {
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                    AppIdentitySegment(
+                        version = version,
+                        versionCopied = versionCopied,
+                        onCopyVersion = {
+                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                            copyToClipboard(context, "SmokingYou Version", versionCopyPayload, versionCopiedMessage)
+                            versionCopied = true
+                        },
+                    )
+                    DeveloperIdentitySegment(
+                        onGitHubClick = {
+                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                            openSafeUri(uriHandler, context, GITHUB_REPO_URL)
+                        },
+                        onTelegramClick = {
+                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                            openSafeUri(uriHandler, context, TELEGRAM_URL)
+                        },
+                    )
+                }
+            }
+
+            item(key = "support_card") {
+                SupportHighlightCard(
+                    onSupportClick = {
+                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                        showSupportSheet = true
+                    },
+                )
+            }
+
+            item(key = "project_section") {
+                Column {
+                    SettingsSectionHeader(
+                        text = stringResource(R.string.about_section_project),
+                        first = true,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                        UpdateCheckRow(
+                            updateCheckState = updateCheckState,
+                            onCheckForUpdates = {
+                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                onCheckForUpdates()
+                            },
+                        )
+                        SettingsRow(
+                            title = stringResource(R.string.about_report_bug),
+                            supporting = stringResource(R.string.about_report_bug_desc),
+                            icon = Icons.Filled.BugReport,
+                            index = 1,
+                            count = 3,
+                            onClick = {
+                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                openSafeUri(uriHandler, context, GITHUB_ISSUES_URL)
+                            },
+                            trailing = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                    contentDescription = null,
+                                )
+                            },
+                        )
+                        SettingsRow(
+                            title = stringResource(R.string.about_licenses),
+                            supporting = stringResource(R.string.about_licenses_desc),
+                            icon = Icons.Filled.Gavel,
+                            index = 2,
+                            count = 3,
+                            onClick = {
+                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                showLicensesSheet = true
+                            },
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(Spacing.xl))
-
-                // App typography is custom (font presets), so M3 *Emphasized defaults would drop the user's font.
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Spacer(modifier = Modifier.height(Spacing.sm))
-
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_version, version),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(Spacing.lg))
-
-                Text(
-                    text = stringResource(R.string.made_with_love),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(Spacing.xl))
-
-                AboutButton(
-                    text = stringResource(R.string.link_github),
-                    icon = painterResource(R.drawable.ic_github),
-                ) { openSafeUri("https://github.com/bodyaant/SmokingYou") }
-                Spacer(modifier = Modifier.height(Spacing.sm))
-                AboutButton(
-                    text = stringResource(R.string.link_telegram),
-                    icon = painterResource(R.drawable.ic_telegram),
-                ) { openSafeUri("https://t.me/SmokingYouApp") }
-            }
-
-            SettingsSectionHeader(stringResource(R.string.support_development))
-            AboutButton(
-                text = stringResource(R.string.support_dev_title),
-                icon = rememberVectorPainter(Icons.Filled.Favorite),
-                filled = true,
-            ) { showSupportSheet = true }
-            Spacer(modifier = Modifier.height(Spacing.sm))
-            AboutButton(
-                text = stringResource(R.string.support_boosty),
-                icon = rememberVectorPainter(Icons.Filled.Favorite),
-            ) { openSafeUri("https://boosty.to/bodyaant") }
-
-            SettingsSectionHeader(stringResource(R.string.crypto_wallets))
-            Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                CryptoWalletItem("USDT (TRC20)", usdtTrc20, R.drawable.ic_tron, 0, 3) { copyToClipboard(usdtTrc20) }
-                CryptoWalletItem("USDT (ERC20)", usdtErc20, R.drawable.ic_ethereum, 1, 3) { copyToClipboard(usdtErc20) }
-                CryptoWalletItem("USDT (TON)", usdtTon, R.drawable.ic_ton, 2, 3) { copyToClipboard(usdtTon) }
             }
         }
     }
 
     if (showSupportSheet) {
         SupportBottomSheet(
-            onDismissRequest = { showSupportSheet = false }
+            onDismissRequest = { showSupportSheet = false },
+            vibrationEnabled = vibrationEnabled,
+        )
+    }
+
+    if (showLicensesSheet) {
+        LicensesBottomSheet(
+            onDismissRequest = { showLicensesSheet = false },
+            vibrationEnabled = vibrationEnabled,
         )
     }
 }
 
-/** Full-width medium button; [filled] marks the primary action, the rest are tonal. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun AboutButton(
-    text: String,
-    icon: Painter,
-    filled: Boolean = false,
-    onClick: () -> Unit,
+private fun AppIdentitySegment(
+    version: String,
+    versionCopied: Boolean,
+    onCopyVersion: () -> Unit,
 ) {
-    val height = ButtonDefaults.MediumContainerHeight
-    val modifier = Modifier.fillMaxWidth().heightIn(min = height)
-    val padding = ButtonDefaults.contentPaddingFor(height, hasStartIcon = true)
-    val content: @Composable () -> Unit = {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(height)))
-        Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(height)))
-        Text(text, style = ButtonDefaults.textStyleFor(height))
-    }
-    if (filled) {
-        Button(onClick = onClick, modifier = modifier, contentPadding = padding) { content() }
-    } else {
-        FilledTonalButton(onClick = onClick, modifier = modifier, contentPadding = padding) { content() }
+    Surface(
+        onClick = onCopyVersion,
+        shape = ListItemDefaults.segmentedShapes(0, 2).shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { role = Role.Button },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing.lg),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
+        ) {
+            Surface(
+                modifier = Modifier.size(64.dp),
+                shape = MaterialShapes.Cookie12Sided.toShape(),
+                color = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    ) {
+                        Text(
+                            text = if (versionCopied) stringResource(R.string.copied_short) else version,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        Icon(
+                            imageVector = if (versionCopied) Icons.Filled.Check else Icons.Filled.ContentCopy,
+                            contentDescription = stringResource(R.string.about_copy_version),
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
-/** Wallet row: tap the row or the copy button to copy [address]. Rows of one group share [count]. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun CryptoWalletItem(
-    network: String,
-    address: String,
-    iconRes: Int,
-    index: Int,
-    count: Int,
-    onCopy: () -> Unit
+private fun DeveloperIdentitySegment(
+    onGitHubClick: () -> Unit,
+    onTelegramClick: () -> Unit,
 ) {
-    val shortenedAddress = if (address.length > 16) {
-        "${address.take(10)}...${address.takeLast(10)}"
-    } else {
-        address
-    }
-    SettingsRow(
-        title = network,
-        supporting = shortenedAddress,
-        icon = ImageVector.vectorResource(iconRes),
-        index = index,
-        count = count,
-        onClick = onCopy,
-        trailing = {
-            IconButton(onClick = onCopy) {
-                Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.copy_address))
+    Surface(
+        shape = ListItemDefaults.segmentedShapes(1, 2).shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Surface(
+                modifier = Modifier.size(44.dp),
+                shape = MaterialShapes.Square.toShape(),
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Filled.Person,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
             }
-        },
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
+            ) {
+                Text(
+                    text = "Bodyaant",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.about_developer_role),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FilledTonalIconButton(
+                    onClick = onGitHubClick,
+                    shapes = IconButtonDefaults.shapes(),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_github),
+                        contentDescription = stringResource(R.string.link_github),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                FilledTonalIconButton(
+                    onClick = onTelegramClick,
+                    shapes = IconButtonDefaults.shapes(),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_telegram),
+                        contentDescription = stringResource(R.string.link_telegram),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SupportHighlightCard(
+    onSupportClick: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                ContainerIcon(
+                    icon = Icons.Filled.Favorite,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    backdropColor = MaterialTheme.colorScheme.primary,
+                    size = 44.dp,
+                )
+                Text(
+                    text = stringResource(R.string.support_development),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.support_dev_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+
+            Button(
+                onClick = onSupportClick,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Favorite,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.support_treat_button))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun UpdateCheckRow(
+    updateCheckState: UpdateCheckState,
+    onCheckForUpdates: () -> Unit,
+) {
+    val supporting = when (updateCheckState) {
+        is UpdateCheckState.Checking -> stringResource(R.string.update_checking)
+        is UpdateCheckState.NoUpdate -> stringResource(R.string.update_no_updates)
+        is UpdateCheckState.Error -> stringResource(R.string.update_error, updateCheckState.message)
+        is UpdateCheckState.NewUpdate -> stringResource(
+            R.string.about_update_available,
+            updateCheckState.release.tagName.orEmpty(),
+        )
+        UpdateCheckState.Idle -> stringResource(R.string.settings_check_updates_desc)
+    }
+
+    val trailing: (@Composable () -> Unit)? = when (updateCheckState) {
+        is UpdateCheckState.Checking -> {
+            { LoadingIndicator(modifier = Modifier.size(24.dp)) }
+        }
+        is UpdateCheckState.NoUpdate -> {
+            {
+                Icon(
+                    imageVector = Icons.Filled.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        is UpdateCheckState.Error -> {
+            {
+                Icon(
+                    imageVector = Icons.Filled.ErrorOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+        else -> null
+    }
+
+    SettingsRow(
+        title = stringResource(R.string.settings_check_updates),
+        supporting = supporting,
+        icon = Icons.Filled.SystemUpdate,
+        index = 0,
+        count = 3,
+        enabled = updateCheckState !is UpdateCheckState.Checking,
+        onClick = onCheckForUpdates,
+        trailing = trailing,
     )
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light")
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-fun AboutScreenPreview() {
-    MaterialTheme {
-        AboutScreen(onBack = {})
+private fun AboutScreenPreview() {
+    AppTheme {
+        AboutScreen(onBack = {}, vibrationEnabled = false)
+    }
+}
+
+@Preview(name = "Checking Updates")
+@Composable
+private fun AboutScreenCheckingPreview() {
+    AppTheme {
+        AboutScreen(
+            onBack = {},
+            updateCheckState = UpdateCheckState.Checking,
+            vibrationEnabled = false,
+        )
+    }
+}
+
+@Preview(name = "Latest Version")
+@Composable
+private fun AboutScreenNoUpdatePreview() {
+    AppTheme {
+        AboutScreen(
+            onBack = {},
+            updateCheckState = UpdateCheckState.NoUpdate,
+            vibrationEnabled = false,
+        )
+    }
+}
+
+@Preview(name = "Compact Large Font", widthDp = 320, fontScale = 1.3f)
+@Composable
+private fun AboutScreenCompactLargeFontPreview() {
+    AppTheme {
+        AboutScreen(onBack = {}, vibrationEnabled = false)
     }
 }
