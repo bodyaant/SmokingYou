@@ -154,6 +154,73 @@ class AppMetaPreferences(
         }
     }
 
+    suspend fun completeOnboardingAtomically(
+        nowMillis: Long,
+        userPreferences: UserPreferences,
+        appMode: AppMode,
+        quitDateMillis: Long,
+        dailyLimit: Int,
+        taperingPlanEnabled: Boolean,
+        taperingIntervalDays: Int,
+        packPrice: Float?,
+        packSize: Int?,
+        currency: String?,
+        baselineStartDate: Long?,
+        baselineDailyAvg: Int?,
+        resolveInitialAchievements: (launches: List<Long>) -> Pair<Set<String>, Map<String, Long>>
+    ): Boolean {
+        var committed = false
+        context.dataStore.edit { preferences ->
+            if (preferences[IS_REGISTERED] == true) {
+                return@edit
+            }
+            userPreferences.writeOnboardingPreferences(
+                preferences = preferences,
+                nowMillis = nowMillis,
+                appMode = appMode,
+                quitDateMillis = quitDateMillis,
+                dailyLimit = dailyLimit,
+                taperingPlanEnabled = taperingPlanEnabled,
+                taperingIntervalDays = taperingIntervalDays,
+                packPrice = packPrice,
+                packSize = packSize,
+                currency = currency,
+                baselineStartDate = baselineStartDate,
+                baselineDailyAvg = baselineDailyAvg
+            )
+            val normalizedLaunches = normalizeLaunchDates(
+                existing = parseLongList(preferences[APP_LAUNCH_DATES]),
+                newTimestamp = nowMillis
+            )
+            preferences[APP_LAUNCH_DATES] = gson.toJson(normalizedLaunches)
+
+            val (initialUnlocked, initialDates) = resolveInitialAchievements(normalizedLaunches)
+            val existingUnlocked = preferences[UNLOCKED_ACHIEVEMENTS_SET]
+                ?: parseStringSet(preferences[UNLOCKED_ACHIEVEMENTS])
+            val mergedUnlocked = (existingUnlocked + initialUnlocked)
+                .mapNotNull { it.trim().takeIf(String::isNotEmpty) }
+                .toSet()
+            val mergedDates = parseUnlockDatesMap(preferences[ACHIEVEMENT_UNLOCK_DATES]).toMutableMap()
+            for ((id, ts) in initialDates) {
+                val cleanId = id.trim()
+                if (cleanId.isNotEmpty() && ts > 0L && !mergedDates.containsKey(cleanId)) {
+                    mergedDates[cleanId] = ts
+                }
+            }
+            preferences[UNLOCKED_ACHIEVEMENTS_SET] = mergedUnlocked
+            preferences.remove(UNLOCKED_ACHIEVEMENTS)
+            if (mergedDates.isNotEmpty()) {
+                preferences[ACHIEVEMENT_UNLOCK_DATES] = gson.toJson(mergedDates)
+            } else {
+                preferences.remove(ACHIEVEMENT_UNLOCK_DATES)
+            }
+            preferences.remove(PENDING_ACHIEVEMENT_POPUPS)
+            preferences[IS_REGISTERED] = true
+            committed = true
+        }
+        return committed
+    }
+
     suspend fun recordAppLaunch(timestamp: Long) {
         if (timestamp <= 0L) return
         context.dataStore.edit { preferences ->

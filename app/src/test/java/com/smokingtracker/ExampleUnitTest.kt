@@ -327,8 +327,8 @@ class ExampleUnitTest {
         val startDate = today.minusDays(100).atStartOfDay(zone).toInstant().toEpochMilli()
         val resisted = listOf(threeDaysAgo + 1000L, threeDaysAgo + 2000L)
 
-        // Empty smoked entries, 3 days since trackingStartMillis (today.minusDays(2)..today = 3 days)
-        // Daily norm = 10 -> 3 * 10 = 30 avoided from clean days
+        // Empty smoked entries, 2 completed days since trackingStartMillis (today.minusDays(2) and yesterday);
+        // incomplete today is not credited in advance. Daily norm = 10 -> 2 * 10 = 20 avoided.
         val analytics = manager.calculateBaselineAnalytics(
             startDate = startDate,
             dailyAvg = 10,
@@ -340,12 +340,11 @@ class ExampleUnitTest {
             zoneId = zone
         )
         assertNotNull(analytics)
-        assertEquals(30, analytics!!.totalAvoidedCigarettes)
-        assertEquals(300.0, analytics.totalAvoidedMoney, 0.01)
+        assertEquals(20, analytics!!.totalAvoidedCigarettes)
+        assertEquals(200.0, analytics.totalAvoidedMoney, 0.01)
         assertEquals(2, analytics.resistedCigarettes)
         assertEquals(20.0, analytics.resistedMoneySaved, 0.01)
 
-        // Savings calculation
         val savings = manager.calculateSavings(
             entries = emptyList(),
             resistedCount = 2,
@@ -393,11 +392,9 @@ class ExampleUnitTest {
         // Future entry should not produce negative streak
         assertEquals(0, manager.currentSmokeFreeStreakDays(listOf(futureTs), zone))
 
-        // Empty entries with trackingStartMillis 4 days ago should return 4 days
         val fourDaysAgo = today.minusDays(4).atStartOfDay(zone).toInstant().toEpochMilli()
         assertEquals(4, manager.currentSmokeFreeStreakDays(emptyList(), zone, trackingStartMillis = fourDaysAgo))
 
-        // Stats with only future entry should clamp safely
         val statsFuture = manager.calculateStats(entries = listOf(futureTs), zoneId = zone)
         assertTrue(statsFuture.totalTrackingDays >= 0)
         assertTrue(statsFuture.longestStreakDays >= 0)
@@ -447,7 +444,6 @@ class ExampleUnitTest {
         assertEquals(0, futureComparison.percentChange)
         assertEquals(StatisticsManager.ComparisonTrend.NO_CHANGE, futureComparison.trend)
 
-        // Test Sunday start of week
         val sundayData = manager.generateWeeklyData(
             entries = listOf(prevEntry),
             date = nowDate,
@@ -582,7 +578,6 @@ class ExampleUnitTest {
         assertTrue(unlockedOver.contains("secret_explorer"))
         assertTrue(unlockedOver.contains("secret_analytics_collector"))
 
-        // Night Owl at exactly 05:00
         val fiveAm = baseDate.atTime(5, 0).atZone(zone).toInstant().toEpochMilli()
         val ctxNightOwl = AchievementContext(
             timeWithoutSmoking = 0L,
@@ -592,7 +587,6 @@ class ExampleUnitTest {
         )
         assertTrue(manager.calculateUnlockedAchievements(ctxNightOwl).contains("secret_night_owl"))
 
-        // Double damage with 0ms difference
         val ctxDoubleDamageZero = AchievementContext(
             timeWithoutSmoking = 0L,
             entries = listOf(fiveAm, fiveAm),
@@ -601,7 +595,6 @@ class ExampleUnitTest {
         )
         assertTrue(manager.calculateUnlockedAchievements(ctxDoubleDamageZero).contains("secret_double_damage"))
 
-        // Punctuality: 4-minute identical intervals in unsorted list -> unlocked; 5m & 3.5m -> not unlocked
         val p0 = baseDate.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
         val p1 = p0 + 4 * 60_000L
         val p2 = p1 + 4 * 60_000L
@@ -610,7 +603,6 @@ class ExampleUnitTest {
         val badP2 = p1 + 210_000L // 3.5 min vs 4 min
         assertNull(manager.findPunctualDate(listOf(p0, p1, badP2)))
 
-        // Morning ritual: 01:00 AM night entries should NOT count; 07:00 AM should NOT count; 06:30 AM for 5 days SHOULD count
         val nightEntries = (0L..4L).map { d ->
             baseDate.plusDays(d).atTime(1, 0).atZone(zone).toInstant().toEpochMilli()
         }
@@ -636,7 +628,6 @@ class ExampleUnitTest {
             ).contains("secret_morning_ritual")
         )
 
-        // findStreakDate with targetDays == 1
         assertEquals(p0, manager.findStreakDate(listOf(p0), 1, zone))
     }
 
@@ -664,12 +655,10 @@ class ExampleUnitTest {
     fun testGitHubUpdateManager_semVerParsing() {
         val manager = com.smokingtracker.data.manager.GitHubUpdateManager()
 
-        // Uppercase 'V' and lowercase 'v'
         assertTrue(manager.isNewerVersion("V2.0.1", "2.0.0"))
         assertTrue(manager.isNewerVersion("v2.0.1", "V2.0.0"))
         assertFalse(manager.isNewerVersion("V2.0.0", "2.0.0"))
 
-        // Pre-release suffixes (-beta, -rc1) vs release
         assertFalse(manager.isNewerVersion("1.2.0-rc1", "1.2.0"))
         assertTrue(manager.isNewerVersion("1.2.0", "1.2.0-rc1"))
         assertTrue(manager.isNewerVersion("1.2.1-rc1", "1.2.0"))
@@ -679,7 +668,6 @@ class ExampleUnitTest {
         assertFalse(manager.isNewerVersion("1.2.0+20260101", "1.2.0"))
         assertTrue(manager.isNewerVersion("1.2.1+build42", "1.2.0"))
 
-        // Invalid tags return false
         assertFalse(manager.isNewerVersion("", "1.0.0"))
         assertFalse(manager.isNewerVersion("invalid", "1.0.0"))
     }
@@ -687,7 +675,6 @@ class ExampleUnitTest {
     @Test
     fun testBackupManager_validationAndSanitization() {
         val gson = com.google.gson.Gson()
-        // Validate directly via BackupData & static/helper logic
         val futureVerJson = """{"version": 99, "isRegistered": true, "entries": []}"""
         val missingEntriesJson = """{"version": 3, "isRegistered": true}"""
         val v1Json = """
@@ -699,7 +686,6 @@ class ExampleUnitTest {
             }
         """.trimIndent()
 
-        // Check BackupData deserialization with missing fields (all nullable with safe defaults)
         val minimalJson = """{"entries": [{"timestamp": 1700000000000}]}"""
         val parsedMinimal = gson.fromJson(minimalJson, BackupManager.BackupData::class.java)
         assertNotNull(parsedMinimal)
@@ -744,7 +730,6 @@ class ExampleUnitTest {
         // Historical entry 380 days ago for smoke-free 1-year achievement historical gap
         entries.add(BackupManager.BackupEntry(timestamp = now - 380 * dayMs, trigger = "Стресс", isResisted = false))
 
-        // Helper to get today's local date start
         val today = java.time.LocalDate.now(zone)
 
         fun timeAt(daysAgo: Long, hour: Int, minute: Int): Long {
@@ -790,7 +775,6 @@ class ExampleUnitTest {
             entries.add(BackupManager.BackupEntry(timestamp = timeAt(4, h, 10), trigger = "С друзьями", isResisted = false))
         }
 
-        // Days -3 to -1: Normal smoke days with resisting cravings
         for (d in 3L downTo 1L) {
             entries.add(BackupManager.BackupEntry(timestamp = timeAt(d, 9, 30), trigger = "Кофе", isResisted = false))
             entries.add(BackupManager.BackupEntry(timestamp = timeAt(d, 11, 0), trigger = "Тяга", isResisted = true))
@@ -800,7 +784,6 @@ class ExampleUnitTest {
             entries.add(BackupManager.BackupEntry(timestamp = timeAt(d, 22, 10), trigger = "Видеоигры", isResisted = false))
         }
 
-        // Day 0 (Today): 2 smokes and 1 resisted
         entries.add(BackupManager.BackupEntry(timestamp = now - 3 * hourMs, trigger = "Кофе", isResisted = false))
         entries.add(BackupManager.BackupEntry(timestamp = now - 1 * hourMs - 15 * minMs, trigger = "После еды", isResisted = false))
         entries.add(BackupManager.BackupEntry(timestamp = now - 30 * minMs, trigger = "Стресс", isResisted = true))
@@ -876,12 +859,10 @@ class ExampleUnitTest {
         val recentSmokedMap = mutableMapOf<Long, Long>()
         val baseTime = 1700000000000L
 
-        // 1. Resisted entry added and cancelled immediately (within 2 seconds)
         val resistedId = 101L
         val resistedTimestamp = baseTime
-        val deletionTime = baseTime + 2_000L // 2 seconds later (well within 10s window)
+        val deletionTime = baseTime + 2_000L
 
-        // Resisted entry is NOT tracked in recentSmokedEntryCreationTimesMs
         assertFalse(recentSmokedMap.containsKey(resistedId))
 
         val cancelledResistedWithin10s = HomeViewModel.determineHesitantCancellation(
@@ -894,7 +875,6 @@ class ExampleUnitTest {
 
         assertFalse("Immediate deletion of resisted craving must NEVER trigger hesitant flag", cancelledResistedWithin10s)
 
-        // Verify that achievement is NOT unlocked
         val resistedContext = AchievementContext(
             timeWithoutSmoking = 0L,
             entries = emptyList(),
@@ -907,7 +887,6 @@ class ExampleUnitTest {
             unlockedForResisted.contains("secret_hesitant")
         )
 
-        // 2. Even if resisted entry ID was somehow present in cache, isResisted = true must clean cache and return false
         recentSmokedMap[resistedId] = baseTime
         val forcedResistedCancelled = HomeViewModel.determineHesitantCancellation(
             id = resistedId,
@@ -919,7 +898,6 @@ class ExampleUnitTest {
         assertFalse("Even with cached ID, resisted entry must return false", forcedResistedCancelled)
         assertFalse("Cached entry must be removed from map", recentSmokedMap.containsKey(resistedId))
 
-        // 3. Contrast: regular smoked cigarette cancelled within 10s MUST trigger hesitant achievement
         val smokedId = 202L
         val smokedTimestamp = baseTime
         recentSmokedMap[smokedId] = smokedTimestamp
@@ -945,8 +923,6 @@ class ExampleUnitTest {
             unlockedForSmoked.contains("secret_hesitant")
         )
 
-        // 4. Fallback check by timestamp when cache is empty:
-        // Fresh timestamp (< 10s) with isResisted = true must NOT trigger hesitant
         val fallbackResistedCancelled = HomeViewModel.determineHesitantCancellation(
             id = 303L,
             timestamp = baseTime,
@@ -956,7 +932,6 @@ class ExampleUnitTest {
         )
         assertFalse("Timestamp fallback for resisted entry must still be false", fallbackResistedCancelled)
 
-        // Fresh timestamp (< 10s) with isResisted = false MUST trigger hesitant
         val fallbackSmokedCancelled = HomeViewModel.determineHesitantCancellation(
             id = 404L,
             timestamp = baseTime,

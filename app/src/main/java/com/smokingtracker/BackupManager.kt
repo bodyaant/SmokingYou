@@ -9,8 +9,10 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
 import com.smokingtracker.data.AppIconPreset
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.ColorPreset
 import com.smokingtracker.data.FontPreset
+import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
@@ -112,6 +114,7 @@ class BackupManager(
                 colorPresetVal = colorPresetVal,
                 fontPresetVal = fontPresetVal,
                 amoledThemeVal = data.amoledTheme ?: false,
+                expressiveNavBarVal = data.expressiveNavBar ?: false,
                 vibrationEnabledVal = data.vibrationEnabled ?: true,
                 useCustomVariableFontVal = data.useCustomVariableFont ?: false,
                 customFontWeightVal = (data.customFontWeight ?: 500).coerceIn(100, 1000),
@@ -142,7 +145,11 @@ class BackupManager(
                 savingsGoalTitleVal = data.savingsGoalTitle?.trim().orEmpty(),
                 savingsGoalAmountVal = sanitizeNonNegativeFloat(data.savingsGoalAmount, 0f),
                 widgetShowResistButtonVal = data.widgetShowResistButton ?: true,
-                showLimitOnGraphVal = data.showLimitOnGraph ?: true
+                showLimitOnGraphVal = data.showLimitOnGraph ?: true,
+                showTimerMilestoneVal = data.showTimerMilestone ?: true,
+                appModeVal = AppMode.fromName(data.appMode).name,
+                quitDateMillisVal = sanitizeTimestampOrZero(data.quitDateMillis, now),
+                quickAddWidgetActionVal = QuickAddWidgetAction.fromName(data.quickAddWidgetAction).name
             )
 
             notificationPreferences.restoreNotificationPreferences(
@@ -197,7 +204,7 @@ class BackupManager(
             } else {
                 OngoingNotificationManager.updateSuspend(application)
             }
-            widgetUpdateManager.updateAll(application)
+            widgetUpdateManager.updateAll(application, forceStaticWidgets = true)
         } catch (e: CancellationException) {
             runCatching { rollbackToSnapshot(previousSnapshot) }
             throw e
@@ -341,6 +348,7 @@ class BackupManager(
             colorPreset = themePreferences.colorPreset.first().name,
             fontPreset = themePreferences.fontPreset.first().name,
             amoledTheme = themePreferences.amoledTheme.first(),
+            expressiveNavBar = themePreferences.expressiveNavBar.first(),
             vibrationEnabled = themePreferences.vibrationEnabled.first(),
             useCustomVariableFont = themePreferences.useCustomVariableFont.first(),
             customFontWeight = themePreferences.customFontWeight.first(),
@@ -365,6 +373,10 @@ class BackupManager(
             savingsGoalAmount = userPreferences.savingsGoalAmount.first(),
             widgetShowResistButton = userPreferences.widgetShowResistButton.first(),
             showLimitOnGraph = userPreferences.showLimitOnGraph.first(),
+            showTimerMilestone = userPreferences.showTimerMilestone.first(),
+            appMode = userPreferences.appMode.first().name,
+            quitDateMillis = userPreferences.quitDateMillis.first(),
+            quickAddWidgetAction = userPreferences.quickAddWidgetAction.first().name,
             customTriggers = triggerRepository.customTriggers.first(),
             disabledDefaultTriggers = triggerRepository.disabledDefaultTriggers.first(),
             notificationEnabled = notificationPreferences.ongoingNotificationEnabled.first(),
@@ -387,6 +399,7 @@ class BackupManager(
             colorPresetVal = snapshot.colorPreset,
             fontPresetVal = snapshot.fontPreset,
             amoledThemeVal = snapshot.amoledTheme,
+            expressiveNavBarVal = snapshot.expressiveNavBar,
             vibrationEnabledVal = snapshot.vibrationEnabled,
             useCustomVariableFontVal = snapshot.useCustomVariableFont,
             customFontWeightVal = snapshot.customFontWeight,
@@ -412,7 +425,11 @@ class BackupManager(
             savingsGoalTitleVal = snapshot.savingsGoalTitle,
             savingsGoalAmountVal = snapshot.savingsGoalAmount,
             widgetShowResistButtonVal = snapshot.widgetShowResistButton,
-            showLimitOnGraphVal = snapshot.showLimitOnGraph
+            showLimitOnGraphVal = snapshot.showLimitOnGraph,
+            showTimerMilestoneVal = snapshot.showTimerMilestone,
+            appModeVal = snapshot.appMode,
+            quitDateMillisVal = snapshot.quitDateMillis,
+            quickAddWidgetActionVal = snapshot.quickAddWidgetAction
         )
         notificationPreferences.restoreNotificationPreferences(
             notificationEnabledVal = snapshot.notificationEnabled,
@@ -458,6 +475,7 @@ class BackupManager(
         val colorPreset: String,
         val fontPreset: String,
         val amoledTheme: Boolean,
+        val expressiveNavBar: Boolean,
         val vibrationEnabled: Boolean,
         val useCustomVariableFont: Boolean,
         val customFontWeight: Int,
@@ -482,6 +500,10 @@ class BackupManager(
         val savingsGoalAmount: Float,
         val widgetShowResistButton: Boolean,
         val showLimitOnGraph: Boolean,
+        val showTimerMilestone: Boolean,
+        val appMode: String,
+        val quitDateMillis: Long,
+        val quickAddWidgetAction: String,
         val customTriggers: List<String>,
         val disabledDefaultTriggers: Set<String>,
         val notificationEnabled: Boolean,
@@ -507,6 +529,7 @@ class BackupManager(
             colorPreset = colorPreset,
             fontPreset = fontPreset,
             amoledTheme = amoledTheme,
+            expressiveNavBar = expressiveNavBar,
             vibrationEnabled = vibrationEnabled,
             hasMadeBackup = hasMadeBackup,
             hasChangedPackPrice = hasChangedPackPrice,
@@ -529,6 +552,10 @@ class BackupManager(
             savingsGoalAmount = savingsGoalAmount,
             widgetShowResistButton = widgetShowResistButton,
             showLimitOnGraph = showLimitOnGraph,
+            showTimerMilestone = showTimerMilestone,
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
+            quickAddWidgetAction = quickAddWidgetAction,
             appIcon = appIcon,
             appLanguageTag = appLanguageTag,
             checkUpdatesOnStart = checkUpdatesOnStart,
@@ -571,6 +598,7 @@ class BackupManager(
         @SerializedName("entryTriggers") val entryTriggers: Map<out String?, String?>? = emptyMap(),
         @SerializedName("fontPreset") val fontPreset: String? = "SYSTEM",
         @SerializedName("amoledTheme") val amoledTheme: Boolean? = false,
+        @SerializedName("expressiveNavBar") val expressiveNavBar: Boolean? = false,
         @SerializedName("vibrationEnabled") val vibrationEnabled: Boolean? = true,
         @SerializedName("hasMadeBackup") val hasMadeBackup: Boolean? = false,
         @SerializedName("hasChangedPackPrice") val hasChangedPackPrice: Boolean? = false,
@@ -593,6 +621,10 @@ class BackupManager(
         @SerializedName("savingsGoalAmount") val savingsGoalAmount: Float? = 0f,
         @SerializedName("widgetShowResistButton") val widgetShowResistButton: Boolean? = true,
         @SerializedName("showLimitOnGraph") val showLimitOnGraph: Boolean? = true,
+        @SerializedName("showTimerMilestone") val showTimerMilestone: Boolean? = true,
+        @SerializedName("appMode") val appMode: String? = AppMode.TRACKING.name,
+        @SerializedName("quitDateMillis") val quitDateMillis: Long? = 0L,
+        @SerializedName("quickAddWidgetAction") val quickAddWidgetAction: String? = QuickAddWidgetAction.LOG_SMOKE.name,
         @SerializedName("appIcon") val appIcon: String? = "DEFAULT",
         @SerializedName("appLanguageTag") val appLanguageTag: String? = null,
         @SerializedName("checkUpdatesOnStart") val checkUpdatesOnStart: Boolean? = false,
@@ -612,7 +644,7 @@ class BackupManager(
 
     companion object {
         private const val TAG = "BackupManager"
-        const val CURRENT_BACKUP_VERSION = 3
+        const val CURRENT_BACKUP_VERSION = 4
         private const val MAX_FUTURE_DRIFT_MS = 24L * 60L * 60L * 1000L // Allow up to 24h timezone drift
         private const val MAX_DAILY_LIMIT = 500
         private const val MAX_PACK_SIZE = 1000

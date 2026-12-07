@@ -72,6 +72,7 @@ class ThemePreferences(private val context: Context) {
         val APP_THEME = stringPreferencesKey("app_theme")
         val FONT_PRESET = stringPreferencesKey("font_preset")
         val AMOLED_THEME = booleanPreferencesKey("amoled_theme")
+        val EXPRESSIVE_NAV_BAR = booleanPreferencesKey("expressive_nav_bar")
         val COLOR_PRESET = stringPreferencesKey("color_preset")
         val APP_ICON = stringPreferencesKey("app_icon")
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
@@ -92,6 +93,10 @@ class ThemePreferences(private val context: Context) {
 
     val amoledTheme: Flow<Boolean> = dataFlow.map { preferences ->
         preferences[AMOLED_THEME] ?: false
+    }.distinctUntilChanged()
+
+    val expressiveNavBar: Flow<Boolean> = dataFlow.map { preferences ->
+        preferences[EXPRESSIVE_NAV_BAR] ?: false
     }.distinctUntilChanged()
 
     val colorPreset: Flow<ColorPreset> = dataFlow.map { preferences ->
@@ -140,9 +145,22 @@ class ThemePreferences(private val context: Context) {
         }
     }
 
+    suspend fun selectBuiltInFontPreset(preset: FontPreset) {
+        context.dataStore.edit { preferences ->
+            preferences[FONT_PRESET] = if (preset == FontPreset.WIDE) FontPreset.SYSTEM.name else preset.name
+            preferences[USE_CUSTOM_VARIABLE_FONT] = false
+        }
+    }
+
     suspend fun saveAmoledTheme(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[AMOLED_THEME] = enabled
+        }
+    }
+
+    suspend fun saveExpressiveNavBar(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[EXPRESSIVE_NAV_BAR] = enabled
         }
     }
 
@@ -167,6 +185,36 @@ class ThemePreferences(private val context: Context) {
     suspend fun saveUseCustomVariableFont(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[USE_CUSTOM_VARIABLE_FONT] = enabled
+        }
+    }
+
+    suspend fun enableCustomVariableFontWithSeed(
+        seedWeight: Int,
+        seedWidth: Float,
+        seedRoundness: Float
+    ) {
+        context.dataStore.edit { preferences ->
+            val currentWeight = preferences[CUSTOM_FONT_WEIGHT]
+            val currentWidth = preferences[CUSTOM_FONT_WIDTH]
+            val currentRoundness = preferences[CUSTOM_FONT_ROUNDNESS]
+            val isUntouchedDefault =
+                (currentWeight == null || currentWeight == 500) &&
+                    (currentWidth == null || currentWidth == 100f) &&
+                    (currentRoundness == null || currentRoundness == 0f)
+            if (isUntouchedDefault) {
+                preferences[CUSTOM_FONT_WEIGHT] = seedWeight.coerceIn(100, 1000)
+                preferences[CUSTOM_FONT_WIDTH] = if (seedWidth.isFinite()) seedWidth.coerceIn(50f, 150f) else 100f
+                preferences[CUSTOM_FONT_ROUNDNESS] = if (seedRoundness.isFinite()) seedRoundness.coerceIn(0f, 100f) else 0f
+            }
+            preferences[USE_CUSTOM_VARIABLE_FONT] = true
+        }
+    }
+
+    suspend fun saveCustomFontAxes(weight: Int, width: Float, roundness: Float) {
+        context.dataStore.edit { preferences ->
+            preferences[CUSTOM_FONT_WEIGHT] = weight.coerceIn(100, 1000)
+            preferences[CUSTOM_FONT_WIDTH] = if (width.isFinite()) width.coerceIn(50f, 150f) else 100f
+            preferences[CUSTOM_FONT_ROUNDNESS] = if (roundness.isFinite()) roundness.coerceIn(0f, 100f) else 0f
         }
     }
 
@@ -204,6 +252,7 @@ class ThemePreferences(private val context: Context) {
             preferences.remove(APP_THEME)
             preferences.remove(FONT_PRESET)
             preferences.remove(AMOLED_THEME)
+            preferences.remove(EXPRESSIVE_NAV_BAR)
             preferences.remove(COLOR_PRESET)
             preferences.remove(APP_ICON)
             preferences.remove(VIBRATION_ENABLED)
@@ -220,6 +269,7 @@ class ThemePreferences(private val context: Context) {
         colorPresetVal: String,
         fontPresetVal: String,
         amoledThemeVal: Boolean,
+        expressiveNavBarVal: Boolean = false,
         vibrationEnabledVal: Boolean = true,
         useCustomVariableFontVal: Boolean = false,
         customFontWeightVal: Int = 500,
@@ -233,6 +283,7 @@ class ThemePreferences(private val context: Context) {
             preferences[COLOR_PRESET] = ColorPreset.fromName(colorPresetVal).name
             preferences[FONT_PRESET] = FontPreset.fromName(fontPresetVal).name
             preferences[AMOLED_THEME] = amoledThemeVal
+            preferences[EXPRESSIVE_NAV_BAR] = expressiveNavBarVal
             preferences[VIBRATION_ENABLED] = vibrationEnabledVal
             preferences[USE_CUSTOM_VARIABLE_FONT] = useCustomVariableFontVal
             preferences[CUSTOM_FONT_WEIGHT] = customFontWeightVal.coerceIn(100, 1000)

@@ -1,6 +1,9 @@
 package com.smokingtracker.domain.statistics
 
-import java.util.concurrent.TimeUnit
+import com.smokingtracker.daysBetween
+import com.smokingtracker.toLocalDate
+import java.time.Period
+import java.time.ZoneId
 
 enum class PackYearsRiskLevel {
     LOW,
@@ -19,13 +22,25 @@ object HealthRiskCalculator {
 
     fun calculateSmokingDuration(
         startDateMillis: Long,
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        zoneId: ZoneId = ZoneId.systemDefault()
     ): SmokingDuration {
-        val diffMs = (nowMillis - startDateMillis).coerceAtLeast(0L)
-        val totalDays = TimeUnit.MILLISECONDS.toDays(diffMs).toInt().coerceAtLeast(1)
-        val yearsFloat = (totalDays / 365.25f).coerceAtLeast(0.1f)
-        val yearsInt = totalDays / 365
-        val monthsInt = (totalDays % 365) / 30
+        val safeEndMillis = nowMillis.coerceAtLeast(startDateMillis)
+        val startLocalDate = toLocalDate(startDateMillis, zoneId)
+        val rawEndLocalDate = toLocalDate(safeEndMillis, zoneId)
+        val endLocalDate = if (rawEndLocalDate.isBefore(startLocalDate)) startLocalDate else rawEndLocalDate
+
+        val totalDays = daysBetween(startLocalDate, endLocalDate)
+            .coerceIn(1L, Int.MAX_VALUE.toLong())
+            .toInt()
+        val period = Period.between(startLocalDate, endLocalDate)
+        val yearsInt = period.years.coerceAtLeast(0)
+        val monthsInt = period.months.coerceAtLeast(0)
+        val yearsFloat = if (yearsInt > 0 && monthsInt == 0 && period.days == 0) {
+            yearsInt.toFloat()
+        } else {
+            (totalDays / 365.25f).coerceAtLeast(0.1f)
+        }
         return SmokingDuration(totalDays, yearsFloat, yearsInt, monthsInt)
     }
 

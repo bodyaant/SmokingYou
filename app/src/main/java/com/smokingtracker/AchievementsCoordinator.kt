@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
+import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -144,7 +145,7 @@ fun AchievementsManager.sendNotificationForAchievement(context: Context, achieve
 interface AchievementsCoordinator {
     val newAchievements: Flow<AchievementData>
     fun checkAndUpdate()
-    suspend fun checkAndUpdateSuspend()
+    suspend fun checkAndUpdateSuspend(suppressAlerts: Boolean = false)
 }
 
 fun AchievementsCoordinator(
@@ -196,6 +197,7 @@ class DefaultAchievementsCoordinator(
     private val _newAchievements = Channel<AchievementData>(capacity = Channel.BUFFERED)
     private val mutex = Mutex()
     private val hasPendingCheck = AtomicBoolean(false)
+    private val suppressNextAlerts = AtomicBoolean(false)
 
     override val newAchievements: Flow<AchievementData> = _newAchievements.receiveAsFlow()
 
@@ -206,7 +208,10 @@ class DefaultAchievementsCoordinator(
         }
     }
 
-    override suspend fun checkAndUpdateSuspend() {
+    override suspend fun checkAndUpdateSuspend(suppressAlerts: Boolean) {
+        if (suppressAlerts) {
+            suppressNextAlerts.set(true)
+        }
         hasPendingCheck.set(true)
         withContext(defaultDispatcher) {
             drainPendingChecks()
@@ -217,7 +222,8 @@ class DefaultAchievementsCoordinator(
         try {
             mutex.withLock {
                 while (hasPendingCheck.compareAndSet(true, false)) {
-                    performCheckAndUpdate()
+                    val suppressAlerts = suppressNextAlerts.getAndSet(false)
+                    performCheckAndUpdate(suppressAlerts = suppressAlerts)
                 }
             }
         } catch (e: CancellationException) {
@@ -228,12 +234,14 @@ class DefaultAchievementsCoordinator(
         }
     }
 
-    private suspend fun performCheckAndUpdate() {
+    private suspend fun performCheckAndUpdate(suppressAlerts: Boolean) {
         val snapshot = appMetaPreferences.getAchievementMetaSnapshot()
         if (!snapshot.isRegistered) return
 
         val entries = repository.nonResistedTimestamps.first()
         val dailyLimit = userPreferences.dailyLimit.first()
+        val appMode = userPreferences.appMode.first()
+        val quitDateMillis = userPreferences.quitDateMillis.first()
 
         val sortedEntries = if (entries.isAscending()) entries else entries.sorted()
         val sortedLaunches = if (snapshot.appLaunchDates.isAscending()) {
@@ -243,13 +251,13 @@ class DefaultAchievementsCoordinator(
         }
 
         val now = System.currentTimeMillis()
-        val lastEntry = sortedEntries.lastOrNull()
-        val timeWithoutSmoking = if (lastEntry != null) {
-            (now - lastEntry).coerceAtLeast(0L)
-        } else {
-            val firstLaunch = sortedLaunches.firstOrNull()
-            if (firstLaunch != null) (now - firstLaunch).coerceAtLeast(0L) else 0L
-        }
+        val timeWithoutSmoking = SmokeFreeAnchorResolver.resolveElapsedSmokeFreeMillis(
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
+            lastSmokedTimestamp = sortedEntries.lastOrNull(),
+            firstAppLaunchMillis = sortedLaunches.firstOrNull(),
+            nowMillis = now
+        )
 
         val ctx = AchievementContext(
             timeWithoutSmoking = timeWithoutSmoking,
@@ -261,7 +269,10 @@ class DefaultAchievementsCoordinator(
             hasCancelledWithin10s = snapshot.hasCancelledWithin10s,
             themeLangChangesToday = snapshot.themeLangChangeCount,
             analyticsVisitsToday = snapshot.analyticsVisitCount,
-            nowMillis = now
+            nowMillis = now,
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
+            useLaunchFallbackWhenEmpty = false
         )
 
         val previouslyUnlocked = snapshot.unlockedAchievements
@@ -281,11 +292,14 @@ class DefaultAchievementsCoordinator(
                     entries = sortedEntries,
                     launches = sortedLaunches,
                     dailyLimit = dailyLimit,
-                    nowMillis = now
+                    nowMillis = now,
+                    appMode = appMode,
+                    quitDateMillis = quitDateMillis,
+                    useLaunchFallbackWhenEmpty = false
                 ) ?: now
                 updatedDates[achievementId] = estimated
             }
-            if (isNewlyUnlocked && !hasExistingDate) {
+            if (!suppressAlerts && isNewlyUnlocked && !hasExistingDate) {
                 newlyUnlockedIds.add(achievementId)
             }
         }
@@ -298,7 +312,7 @@ class DefaultAchievementsCoordinator(
             )
         }
 
-        if (newlyUnlockedIds.isNotEmpty()) {
+        if (!suppressAlerts && newlyUnlockedIds.isNotEmpty()) {
             achievementNotifier.notifyUnlocked(newlyUnlockedIds)
             for (achievementId in newlyUnlockedIds) {
                 achievementsManager.getAchievementById(achievementId)?.let { ach ->

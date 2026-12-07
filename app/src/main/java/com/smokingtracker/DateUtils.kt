@@ -5,6 +5,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
@@ -113,4 +114,71 @@ fun minuteOfDay(epochMillis: Long, zoneId: ZoneId = ZoneId.systemDefault()): Int
     } catch (e: DateTimeException) {
         0
     }
+}
+
+/**
+ * Converts a Material DatePicker UTC-midnight timestamp into local start-of-day millis
+ * (or [nowMillis] when the picked UTC calendar date is today), avoiding negative-UTC-offset
+ * off-by-one-day shifts.
+ */
+fun resolveQuitTimestampFromPickerMillis(
+    utcPickerMillis: Long,
+    nowMillis: Long = System.currentTimeMillis(),
+    zoneId: ZoneId = ZoneId.systemDefault(),
+    preserveNowIfToday: Boolean = false
+): Long {
+    return try {
+        val pickedDate = Instant.ofEpochMilli(utcPickerMillis).atZone(ZoneOffset.UTC).toLocalDate()
+        val today = toLocalDate(nowMillis, zoneId)
+        when {
+            pickedDate.isAfter(today) -> nowMillis
+            pickedDate == today && preserveNowIfToday -> nowMillis
+            else -> startOfDayMillis(pickedDate, zoneId).coerceAtMost(nowMillis)
+        }
+    } catch (e: DateTimeException) {
+        utcPickerMillis.coerceAtMost(nowMillis)
+    }
+}
+
+/**
+ * Converts a local epoch timestamp into UTC midnight of its local calendar date
+ * (clamped to local today) for [androidx.compose.material3.rememberDatePickerState].
+ */
+fun localMillisToUtcDatePickerMillis(
+    epochMillis: Long,
+    nowMillis: Long = System.currentTimeMillis(),
+    zoneId: ZoneId = ZoneId.systemDefault()
+): Long {
+    return try {
+        val today = toLocalDate(nowMillis, zoneId)
+        val localDate = if (epochMillis > 0L) toLocalDate(epochMillis, zoneId) else today
+        val clamped = if (localDate.isAfter(today)) today else localDate
+        clamped.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    } catch (e: DateTimeException) {
+        epochMillis.coerceAtMost(nowMillis)
+    }
+}
+
+fun isUtcPickerDatePastOrToday(
+    utcPickerMillis: Long,
+    nowMillis: Long = System.currentTimeMillis(),
+    zoneId: ZoneId = ZoneId.systemDefault()
+): Boolean {
+    return try {
+        val pickedDate = Instant.ofEpochMilli(utcPickerMillis).atZone(ZoneOffset.UTC).toLocalDate()
+        val today = toLocalDate(nowMillis, zoneId)
+        !pickedDate.isAfter(today)
+    } catch (e: DateTimeException) {
+        utcPickerMillis <= nowMillis
+    }
+}
+
+fun subtractYearsMillis(
+    anchorMillis: Long,
+    years: Int,
+    zoneId: ZoneId = ZoneId.systemDefault()
+): Long {
+    val safeYears = years.coerceAtLeast(0).toLong()
+    val anchorDate = toLocalDate(anchorMillis, zoneId)
+    return startOfDayMillis(anchorDate.minusYears(safeYears), zoneId).coerceAtLeast(1L)
 }

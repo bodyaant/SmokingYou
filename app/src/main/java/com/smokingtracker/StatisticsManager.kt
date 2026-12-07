@@ -1,5 +1,6 @@
 package com.smokingtracker
 
+import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.domain.statistics.ChartDatasetGenerator
 import com.smokingtracker.domain.statistics.ComparisonTrend
 import com.smokingtracker.domain.statistics.DayPeriod
@@ -70,32 +71,54 @@ class StatisticsManager(
         entries: List<Long>,
         trackingStartMillis: Long? = null,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
-    ): StatisticsData = StreakCalculator.calculateStats(entries, trackingStartMillis, zoneId, nowMillis)
+        nowMillis: Long = System.currentTimeMillis(),
+        appMode: AppMode = AppMode.TRACKING,
+        quitDateMillis: Long = 0L
+    ): StatisticsData = StreakCalculator.calculateStats(
+        entries = entries,
+        trackingStartMillis = trackingStartMillis,
+        zoneId = zoneId,
+        nowMillis = nowMillis,
+        appMode = appMode,
+        quitDateMillis = quitDateMillis
+    )
 
     suspend fun calculateStatsAsync(
         entries: List<Long>,
         trackingStartMillis: Long? = null,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        appMode: AppMode = AppMode.TRACKING,
+        quitDateMillis: Long = 0L
     ): StatisticsData = withContext(defaultDispatcher) {
-        calculateStats(entries, trackingStartMillis, zoneId, nowMillis)
+        calculateStats(entries, trackingStartMillis, zoneId, nowMillis, appMode, quitDateMillis)
     }
 
     fun currentSmokeFreeStreakDays(
         entries: List<Long>,
         zoneId: ZoneId = ZoneId.systemDefault(),
         trackingStartMillis: Long? = null,
-        nowMillis: Long = System.currentTimeMillis()
-    ): Int = StreakCalculator.currentSmokeFreeStreakDays(entries, zoneId, trackingStartMillis, nowMillis)
+        nowMillis: Long = System.currentTimeMillis(),
+        appMode: AppMode = AppMode.TRACKING,
+        quitDateMillis: Long = 0L
+    ): Int = StreakCalculator.currentSmokeFreeStreakDays(
+        entries = entries,
+        zoneId = zoneId,
+        trackingStartMillis = trackingStartMillis,
+        nowMillis = nowMillis,
+        appMode = appMode,
+        quitDateMillis = quitDateMillis
+    )
 
     suspend fun currentSmokeFreeStreakDaysAsync(
         entries: List<Long>,
         zoneId: ZoneId = ZoneId.systemDefault(),
         trackingStartMillis: Long? = null,
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        appMode: AppMode = AppMode.TRACKING,
+        quitDateMillis: Long = 0L
     ): Int = withContext(defaultDispatcher) {
-        currentSmokeFreeStreakDays(entries, zoneId, trackingStartMillis, nowMillis)
+        currentSmokeFreeStreakDays(entries, zoneId, trackingStartMillis, nowMillis, appMode, quitDateMillis)
     }
 
     fun getWeeklyCount(
@@ -230,9 +253,22 @@ class StatisticsManager(
         packSize: Int,
         trackingStartMillis: Long? = null,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        appMode: AppMode = AppMode.TRACKING,
+        historicalDailyAvg: Int = 0,
+        quitDateMillis: Long = 0L
     ): SavingsData = SavingsCalculator.calculateSavings(
-        entries, resistedCount, dailyLimit, packPrice, packSize, trackingStartMillis, zoneId, nowMillis
+        entries = entries,
+        resistedCount = resistedCount,
+        dailyLimit = dailyLimit,
+        packPrice = packPrice,
+        packSize = packSize,
+        trackingStartMillis = trackingStartMillis,
+        zoneId = zoneId,
+        nowMillis = nowMillis,
+        appMode = appMode,
+        historicalDailyAvg = historicalDailyAvg,
+        quitDateMillis = quitDateMillis
     )
 
     suspend fun calculateSavingsAsync(
@@ -243,9 +279,24 @@ class StatisticsManager(
         packSize: Int,
         trackingStartMillis: Long? = null,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        appMode: AppMode = AppMode.TRACKING,
+        historicalDailyAvg: Int = 0,
+        quitDateMillis: Long = 0L
     ): SavingsData = withContext(defaultDispatcher) {
-        calculateSavings(entries, resistedCount, dailyLimit, packPrice, packSize, trackingStartMillis, zoneId, nowMillis)
+        calculateSavings(
+            entries = entries,
+            resistedCount = resistedCount,
+            dailyLimit = dailyLimit,
+            packPrice = packPrice,
+            packSize = packSize,
+            trackingStartMillis = trackingStartMillis,
+            zoneId = zoneId,
+            nowMillis = nowMillis,
+            appMode = appMode,
+            historicalDailyAvg = historicalDailyAvg,
+            quitDateMillis = quitDateMillis
+        )
     }
 
     fun calculateBaselineAnalytics(
@@ -257,9 +308,21 @@ class StatisticsManager(
         resistedEntries: List<Long> = emptyList(),
         trackingStartMillis: Long? = null,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        appMode: AppMode = AppMode.TRACKING,
+        quitDateMillis: Long = 0L
     ): SmokingBaselineAnalytics? = SavingsCalculator.calculateBaselineAnalytics(
-        startDate, dailyAvg, packPrice, packSize, entries, resistedEntries, trackingStartMillis, zoneId, nowMillis
+        startDate = startDate,
+        dailyAvg = dailyAvg,
+        packPrice = packPrice,
+        packSize = packSize,
+        entries = entries,
+        resistedEntries = resistedEntries,
+        trackingStartMillis = trackingStartMillis,
+        zoneId = zoneId,
+        nowMillis = nowMillis,
+        appMode = appMode,
+        quitDateMillis = quitDateMillis
     )
 
     suspend fun calculateBaselineAnalyticsAsync(
@@ -271,10 +334,22 @@ class StatisticsManager(
         resistedEntries: List<Long> = emptyList(),
         trackingStartMillis: Long? = null,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        appMode: AppMode = AppMode.TRACKING,
+        quitDateMillis: Long = 0L
     ): SmokingBaselineAnalytics? = withContext(defaultDispatcher) {
         calculateBaselineAnalytics(
-            startDate, dailyAvg, packPrice, packSize, entries, resistedEntries, trackingStartMillis, zoneId, nowMillis
+            startDate = startDate,
+            dailyAvg = dailyAvg,
+            packPrice = packPrice,
+            packSize = packSize,
+            entries = entries,
+            resistedEntries = resistedEntries,
+            trackingStartMillis = trackingStartMillis,
+            zoneId = zoneId,
+            nowMillis = nowMillis,
+            appMode = appMode,
+            quitDateMillis = quitDateMillis
         )
     }
 
