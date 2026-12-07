@@ -18,7 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.domain.statistics.SavingsCalculator
+import com.smokingtracker.resolveQuitTimestampFromPickerMillis
+import com.smokingtracker.subtractYearsMillis
 import com.smokingtracker.ui.components.statistics.currencySymbol
 import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
@@ -44,6 +47,8 @@ fun BaselineBottomSheet(
     onSaveBaseline: (startDate: Long, dailyAvg: Int) -> Unit,
     onClearBaseline: () -> Unit,
     onDismissRequest: () -> Unit,
+    appMode: AppMode = AppMode.TRACKING,
+    quitDateMillis: Long = 0L,
     vibrationEnabled: Boolean = true
 ) {
     val haptic = LocalHapticFeedback.current
@@ -51,9 +56,16 @@ fun BaselineBottomSheet(
 
     val currencySymbol = remember(currency) { currencySymbol(currency) }
 
-    val defaultStartDate = remember(historicalStartDate) {
-        if (historicalStartDate > 0L) historicalStartDate else {
-            Calendar.getInstance().apply { add(Calendar.YEAR, -3) }.timeInMillis
+    val referenceEndMillis = remember(appMode, quitDateMillis) {
+        val now = System.currentTimeMillis()
+        if (appMode == AppMode.SMOKE_FREE && quitDateMillis in 1L..now) quitDateMillis else now
+    }
+
+    val defaultStartDate = remember(historicalStartDate, referenceEndMillis) {
+        if (historicalStartDate > 0L) {
+            historicalStartDate
+        } else {
+            subtractYearsMillis(referenceEndMillis, 3)
         }
     }
 
@@ -64,12 +76,14 @@ fun BaselineBottomSheet(
     var showDatePickerDialog by rememberSaveable { mutableStateOf(false) }
     var showResetConfirmation by rememberSaveable { mutableStateOf(false) }
 
-    val baselinePreview = remember(selectedStartDate, dailyAvg, packPrice, packSize) {
+    val baselinePreview = remember(selectedStartDate, dailyAvg, packPrice, packSize, referenceEndMillis) {
+        val effectiveEnd = if (referenceEndMillis > selectedStartDate) referenceEndMillis else System.currentTimeMillis()
         SavingsCalculator.calculateBaselinePreview(
             startDate = selectedStartDate,
             dailyAvg = dailyAvg,
             packPrice = packPrice,
-            packSize = packSize
+            packSize = packSize,
+            nowMillis = effectiveEnd
         )
     }
 
@@ -162,7 +176,7 @@ fun BaselineBottomSheet(
 
                     Spacer(modifier = Modifier.height(Spacing.xs))
 
-                    val quickPicks = remember { listOf(10, 15, 20, 25, 30) }
+                    val quickPicks = remember { listOf(5, 10, 15, 20, 30) }
                     SegmentedSelector(
                         options = quickPicks,
                         selected = dailyAvg,
@@ -255,8 +269,7 @@ fun BaselineBottomSheet(
                         onValueChange = { newYears ->
                             val y = newYears.roundToInt().coerceIn(1, 30)
                             if (y != baselinePreview.yearsInt) {
-                                val cal = Calendar.getInstance().apply { add(Calendar.YEAR, -y) }
-                                selectedStartDate = cal.timeInMillis
+                                selectedStartDate = subtractYearsMillis(referenceEndMillis, y)
                                 HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
                             }
                         },
@@ -312,7 +325,9 @@ fun BaselineBottomSheet(
     if (showDatePickerDialog) {
         AppDatePickerDialog(
             initialDateMillis = selectedStartDate,
-            onDateSelected = { selectedStartDate = it },
+            onDateSelected = { utcMillis ->
+                selectedStartDate = resolveQuitTimestampFromPickerMillis(utcPickerMillis = utcMillis)
+            },
             onDismissRequest = { showDatePickerDialog = false },
             vibrationEnabled = vibrationEnabled,
         )

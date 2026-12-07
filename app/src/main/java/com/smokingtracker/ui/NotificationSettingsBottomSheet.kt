@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.smokingtracker.R
+import com.smokingtracker.data.AppMode
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
@@ -50,8 +51,10 @@ fun NotificationSettingsBottomSheet(
     onShowResistButtonChange: (Boolean) -> Unit,
     dailyLimit: Int,
     onDismissRequest: () -> Unit,
+    appMode: AppMode = AppMode.TRACKING,
     vibrationEnabled: Boolean = true
 ) {
+    val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val motion = MaterialTheme.motionScheme
@@ -142,7 +145,8 @@ fun NotificationSettingsBottomSheet(
                             showProgress = showProgress,
                             showAddButton = showAddButton,
                             showResistButton = showResistButton,
-                            dailyLimit = dailyLimit
+                            dailyLimit = dailyLimit,
+                            isSmokeFreeMode = isSmokeFreeMode
                         )
                     }
 
@@ -171,6 +175,7 @@ fun NotificationSettingsBottomSheet(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                     ) {
+                        val rowCount = if (isSmokeFreeMode) 2 else 4
                         SettingsSwitchRow(
                             title = stringResource(R.string.notification_show_timer),
                             checked = showTimer,
@@ -179,28 +184,30 @@ fun NotificationSettingsBottomSheet(
                                 onShowTimerChange(it)
                             },
                             index = 0,
-                            count = 4
+                            count = rowCount
                         )
-                        SettingsSwitchRow(
-                            title = stringResource(R.string.notification_show_progress),
-                            checked = showProgress,
-                            onCheckedChange = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                onShowProgressChange(it)
-                            },
-                            index = 1,
-                            count = 4
-                        )
-                        SettingsSwitchRow(
-                            title = stringResource(R.string.notification_show_add_button),
-                            checked = showAddButton,
-                            onCheckedChange = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                onShowAddButtonChange(it)
-                            },
-                            index = 2,
-                            count = 4
-                        )
+                        if (!isSmokeFreeMode) {
+                            SettingsSwitchRow(
+                                title = stringResource(R.string.notification_show_progress),
+                                checked = showProgress,
+                                onCheckedChange = {
+                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                    onShowProgressChange(it)
+                                },
+                                index = 1,
+                                count = rowCount
+                            )
+                            SettingsSwitchRow(
+                                title = stringResource(R.string.notification_show_add_button),
+                                checked = showAddButton,
+                                onCheckedChange = {
+                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                    onShowAddButtonChange(it)
+                                },
+                                index = 2,
+                                count = rowCount
+                            )
+                        }
                         SettingsSwitchRow(
                             title = stringResource(R.string.notification_show_resist_button),
                             checked = showResistButton,
@@ -208,8 +215,8 @@ fun NotificationSettingsBottomSheet(
                                 HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                                 onShowResistButtonChange(it)
                             },
-                            index = 3,
-                            count = 4
+                            index = if (isSmokeFreeMode) 1 else 3,
+                            count = rowCount
                         )
                     }
                 }
@@ -224,7 +231,8 @@ private fun NotificationLivePreviewCard(
     showProgress: Boolean,
     showAddButton: Boolean,
     showResistButton: Boolean,
-    dailyLimit: Int
+    dailyLimit: Int,
+    isSmokeFreeMode: Boolean = false
 ) {
     val sampleSmoked = if (dailyLimit > 0) (dailyLimit * 0.4f).toInt().coerceAtLeast(4) else 4
     val sampleLimit = if (dailyLimit > 0) dailyLimit else 10
@@ -260,7 +268,9 @@ private fun NotificationLivePreviewCard(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                painter = painterResource(id = R.drawable.ic_cigarettebase),
+                                painter = painterResource(
+                                    id = if (isSmokeFreeMode) R.drawable.ic_shield else R.drawable.ic_cigarettebase
+                                ),
                                 contentDescription = null,
                                 modifier = Modifier.size(12.dp)
                             )
@@ -284,20 +294,25 @@ private fun NotificationLivePreviewCard(
                 }
             }
 
-            val contentText = if (showProgress && sampleLimit > 0) {
-                stringResource(R.string.notification_content_with_limit, sampleSmoked, sampleLimit, samplePercent)
+            val previewBody = if (isSmokeFreeMode) {
+                stringResource(R.string.notification_content_smoke_free, 2)
             } else {
-                stringResource(R.string.notification_content_no_limit, sampleSmoked)
+                val contentText = if (showProgress && sampleLimit > 0) {
+                    stringResource(R.string.notification_content_with_limit, sampleSmoked, sampleLimit, samplePercent)
+                } else {
+                    stringResource(R.string.notification_content_no_limit, sampleSmoked)
+                }
+                val resistedPart = if (showResistButton) stringResource(R.string.notification_content_resisted_count, 2) else ""
+                contentText + resistedPart
             }
-            val resistedPart = if (showResistButton) stringResource(R.string.notification_content_resisted_count, 2) else ""
 
             Text(
-                text = contentText + resistedPart,
+                text = previewBody,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            if (showProgress && sampleLimit > 0) {
+            if (!isSmokeFreeMode && showProgress && sampleLimit > 0) {
                 LinearProgressIndicator(
                     progress = { samplePercent / 100f },
                     modifier = Modifier
@@ -309,14 +324,15 @@ private fun NotificationLivePreviewCard(
                 )
             }
 
-            if (showAddButton || showResistButton) {
+            val showPreviewAdd = !isSmokeFreeMode && showAddButton
+            if (showPreviewAdd || showResistButton) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = Spacing.xxs),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
-                    if (showAddButton) {
+                    if (showPreviewAdd) {
                         Surface(
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.subContainer,

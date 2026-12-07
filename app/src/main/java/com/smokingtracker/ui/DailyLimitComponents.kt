@@ -16,8 +16,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.TaperingCalculator
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.designsystem.SegmentedSelector
+import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import kotlin.math.roundToInt
 
 @Composable
@@ -37,9 +38,9 @@ fun DailyLimitCounterCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(Spacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -57,7 +58,10 @@ fun DailyLimitCounterCard(
                     modifier = Modifier.size(48.dp),
                     shape = CircleShape
                 ) {
-                    Icon(Icons.Filled.Remove, contentDescription = null)
+                    Icon(
+                        imageVector = Icons.Filled.Remove,
+                        contentDescription = stringResource(R.string.btn_decrease)
+                    )
                 }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -84,7 +88,10 @@ fun DailyLimitCounterCard(
                     modifier = Modifier.size(48.dp),
                     shape = CircleShape
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = stringResource(R.string.btn_increase)
+                    )
                 }
             }
 
@@ -120,13 +127,13 @@ fun DailyLimitPresetsRow(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         Text(
             text = stringResource(R.string.daily_limit_presets),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 4.dp)
+            modifier = Modifier.padding(start = Spacing.xs)
         )
 
         SegmentedSelector(
@@ -150,15 +157,15 @@ fun TaperingIntervalSelector(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         Text(
             text = stringResource(R.string.tapering_plan_pace_label),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        // A slider value between presets leaves no segment checked, as before.
+        // A slider value between presets leaves no segment checked.
         SegmentedSelector(
             options = TaperingCalculator.PRESET_INTERVALS,
             selected = taperingInterval,

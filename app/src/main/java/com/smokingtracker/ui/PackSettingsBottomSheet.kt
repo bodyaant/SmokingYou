@@ -42,7 +42,7 @@ import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 
-private val AVAILABLE_CURRENCIES = listOf(
+internal val AVAILABLE_CURRENCIES = listOf(
     "RUB",
     "USD",
     "EUR",
@@ -53,7 +53,13 @@ private val AVAILABLE_CURRENCIES = listOf(
     "BYN"
 )
 
-private fun sanitizePriceInput(raw: String): String {
+// Worldwide regulatory & retail standards: 20 is the legal minimum/only count across EU/US/RU/UK/CIS;
+// 25 ("Big Pack" / King Size) and 30 ("Maxi / XXL Pack") are the main larger formats in EU/CA/AU.
+internal val STANDARD_PACK_SIZES = listOf(20, 25, 30)
+internal const val MAX_PACK_PRICE_INPUT = 1_000_000f
+internal const val MAX_CUSTOM_PACK_SIZE = 1000
+
+internal fun sanitizePriceInput(raw: String): String {
     val normalized = raw.replace(',', '.')
     val sb = StringBuilder()
     var hasDot = false
@@ -104,10 +110,9 @@ fun PackSettingsBottomSheet(
     var priceInput by rememberSaveable { mutableStateOf(initialPriceStr) }
     var selectedCurrency by rememberSaveable { mutableStateOf(currency) }
 
-    val standardSizes = listOf(20, 25, 30)
-    var isCustomSize by rememberSaveable { mutableStateOf(packSize !in standardSizes) }
-    var selectedStandardSize by rememberSaveable { mutableIntStateOf(if (packSize in standardSizes) packSize else 20) }
-    var customSizeInput by rememberSaveable { mutableStateOf(if (packSize !in standardSizes) packSize.toString() else "") }
+    var isCustomSize by rememberSaveable { mutableStateOf(packSize !in STANDARD_PACK_SIZES) }
+    var selectedStandardSize by rememberSaveable { mutableIntStateOf(if (packSize in STANDARD_PACK_SIZES) packSize else 20) }
+    var customSizeInput by rememberSaveable { mutableStateOf(if (packSize !in STANDARD_PACK_SIZES) packSize.toString() else "") }
 
     val parsedPrice = priceInput.toFloatOrNull()
     val priceVal = if (parsedPrice != null && parsedPrice.isFinite()) parsedPrice else 0f
@@ -117,8 +122,8 @@ fun PackSettingsBottomSheet(
         selectedStandardSize
     }
 
-    val priceValid = priceInput.isEmpty() || (parsedPrice != null && parsedPrice.isFinite() && parsedPrice in 0f..1_000_000f)
-    val sizeValid = currentSizeVal in 1..1000
+    val priceValid = priceInput.isEmpty() || (parsedPrice != null && parsedPrice.isFinite() && parsedPrice in 0f..MAX_PACK_PRICE_INPUT)
+    val sizeValid = currentSizeVal in 1..MAX_CUSTOM_PACK_SIZE
 
     val pricePerCig = if (sizeValid && priceVal > 0f) priceVal / currentSizeVal else 0f
     val dailyCost = if (dailyLimit > 0) pricePerCig * dailyLimit else 0f
@@ -130,7 +135,7 @@ fun PackSettingsBottomSheet(
 
     val savedStr = stringResource(R.string.pack_settings_saved)
     val customSizeLabel = stringResource(R.string.pack_size_custom)
-    val packSizeOptions = remember { listOf<Int?>(20, 25, 30, null) }
+    val packSizeOptions = remember { STANDARD_PACK_SIZES.map<Int, Int?> { it } + null }
     val motion = MaterialTheme.motionScheme
 
     AppBottomSheet(
@@ -141,11 +146,11 @@ fun PackSettingsBottomSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Surface(
@@ -404,10 +409,7 @@ fun PackSettingsBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text(
-                    text = stringResource(R.string.pack_save_button),
-                    style = MaterialTheme.typography.titleMedium
-                )
+                Text(text = stringResource(R.string.pack_save_button))
             }
         }
     }

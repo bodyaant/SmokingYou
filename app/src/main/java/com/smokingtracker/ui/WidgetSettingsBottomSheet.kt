@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.SmokingRooms
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Widgets
@@ -41,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smokingtracker.R
+import com.smokingtracker.data.AppMode
+import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
@@ -55,6 +58,9 @@ import com.smokingtracker.widget.WidgetPinningHelper
 fun WidgetSettingsBottomSheet(
     widgetShowResistButton: Boolean = true,
     onWidgetShowResistButtonChange: (Boolean) -> Unit = {},
+    quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
+    onQuickAddWidgetActionChange: (QuickAddWidgetAction) -> Unit = {},
+    appMode: AppMode = AppMode.TRACKING,
     dailyLimit: Int = 0,
     vibrationEnabled: Boolean = true,
     onDismissRequest: () -> Unit
@@ -120,25 +126,63 @@ fun WidgetSettingsBottomSheet(
             WidgetPreviewCard(
                 selectedOption = selectedOption,
                 widgetShowResistButton = widgetShowResistButton,
-                dailyLimit = dailyLimit
+                dailyLimit = dailyLimit,
+                quickAddWidgetAction = quickAddWidgetAction,
+                isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
             )
 
             WidgetFeatureBadges(selectedOption = selectedOption)
 
             if (selectedOption == WidgetOption.TIMER_3X1) {
-                SettingsSwitchRow(
-                    title = stringResource(R.string.widget_show_resist_button_title),
-                    supporting = stringResource(R.string.widget_show_resist_button_desc),
-                    checked = widgetShowResistButton,
-                    onCheckedChange = {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onWidgetShowResistButtonChange(it)
-                    },
-                    index = 0,
-                    count = 1,
-                    icon = Icons.Filled.Security
-                )
+                if (appMode == AppMode.TRACKING) {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.widget_show_resist_button_title),
+                        supporting = stringResource(R.string.widget_show_resist_button_desc),
+                        checked = widgetShowResistButton,
+                        onCheckedChange = {
+                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                            onWidgetShowResistButtonChange(it)
+                        },
+                        index = 0,
+                        count = 1,
+                        icon = Icons.Filled.Security
+                    )
+                }
             } else {
+                val isResistSelected = quickAddWidgetAction == QuickAddWidgetAction.LOG_RESIST
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.widget_quick_action_selector_label),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    SegmentedSelector(
+                        options = listOf(QuickAddWidgetAction.LOG_SMOKE, QuickAddWidgetAction.LOG_RESIST),
+                        selected = quickAddWidgetAction,
+                        onSelect = onQuickAddWidgetActionChange,
+                        label = {
+                            stringResource(
+                                if (it == QuickAddWidgetAction.LOG_RESIST) {
+                                    R.string.widget_quick_action_resist
+                                } else {
+                                    R.string.widget_quick_action_smoke
+                                }
+                            )
+                        },
+                        icon = {
+                            if (it == QuickAddWidgetAction.LOG_RESIST) {
+                                Icons.Filled.Security
+                            } else {
+                                Icons.Filled.SmokingRooms
+                            }
+                        },
+                        vibrationEnabled = vibrationEnabled,
+                    )
+                }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -154,7 +198,7 @@ fun WidgetSettingsBottomSheet(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Filled.Bolt,
+                                imageVector = if (isResistSelected) Icons.Filled.Security else Icons.Filled.Bolt,
                                 contentDescription = null,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -162,13 +206,17 @@ fun WidgetSettingsBottomSheet(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.widget_quick_add_title),
+                            text = stringResource(
+                                if (isResistSelected) R.string.widget_quick_action_resist else R.string.widget_quick_add_title
+                            ),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = stringResource(R.string.widget_quick_add_info_text),
+                            text = stringResource(
+                                if (isResistSelected) R.string.widget_quick_resist_info_text else R.string.widget_quick_add_info_text
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
