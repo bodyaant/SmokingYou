@@ -19,11 +19,13 @@ import com.smokingtracker.AchievementsCoordinator
 import com.smokingtracker.MainActivity
 import com.smokingtracker.R
 import com.smokingtracker.data.preferences.AppMetaPreferences
+import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.di.MainDispatcherQualifier
 import com.smokingtracker.notification.BootReceiver
+import com.smokingtracker.notification.OngoingNotificationManager
 import com.smokingtracker.startOfDayMillis
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -215,7 +217,7 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                 val appContext = context.applicationContext ?: context
                 val repository: SmokingRepository = get()
                 val userPreferences: UserPreferences = get()
-                val appMetaPreferences: AppMetaPreferences? = runCatching { get<AppMetaPreferences>() }.getOrNull()
+                val appMetaPreferences: AppMetaPreferences = get()
 
                 val zoneId = ZoneId.systemDefault()
                 val today = LocalDate.now(zoneId)
@@ -224,39 +226,49 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
 
                 val todayCount = repository.getEntryCountInRange(todayStart, todayEnd, isResisted = false)
                 val todayResistedCount = repository.getEntryCountInRange(todayStart, todayEnd, isResisted = true)
-                val lastSmokedTimestamp = repository.getLastSmokedEntry()?.timestamp?.takeIf { it > 0L }
+                val lastSmokedEntry = repository.getLastSmokedEntry()
 
+                val appMode = userPreferences.appMode.first()
+                val quitDateMillis = userPreferences.quitDateMillis.first()
+                val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
+                val firstLaunchMillis = if (isSmokeFreeMode) {
+                    appMetaPreferences.appLaunchDates.first().minOrNull()
+                } else {
+                    null
+                }
                 val dailyLimit = userPreferences.dailyLimit.first()
                 val showResistButtonPref = userPreferences.widgetShowResistButton.first()
 
                 val now = System.currentTimeMillis()
-                val fallbackStartTimestamp = if (lastSmokedTimestamp == null) {
-                    repository.getLastEntry()?.timestamp?.takeIf { it in 1..now }
-                        ?: appMetaPreferences?.appLaunchDates?.first()?.minOrNull()?.takeIf { it in 1..now }
-                        ?: userPreferences.historicalStartDate.first().takeIf { it in 1..now }
-                } else {
-                    null
-                }
-                val referenceTimestamp = lastSmokedTimestamp ?: fallbackStartTimestamp
+                val referenceTimestamp = OngoingNotificationManager.resolveTimerReferenceTimestamp(
+                    showTimer = true,
+                    appMode = appMode,
+                    quitDateMillis = quitDateMillis,
+                    lastSmokedTimestamp = lastSmokedEntry?.timestamp,
+                    firstAppLaunchMillis = firstLaunchMillis,
+                    nowMillis = now
+                )
 
-                val labelText = if (lastSmokedTimestamp == null && referenceTimestamp != null) {
-                    appContext.getString(R.string.ach_streak_smokefree)
+                val labelText = appContext.getString(
+                    if (isSmokeFreeMode) R.string.widget_smoke_free_label else R.string.widget_last_smoke
+                )
+
+                val countText = if (isSmokeFreeMode) {
+                    appContext.getString(R.string.widget_today_resisted_count, todayResistedCount)
                 } else {
-                    appContext.getString(R.string.widget_last_smoke)
+                    val baseCountText = if (dailyLimit > 0) {
+                        appContext.getString(R.string.widget_today_limit_format, todayCount, dailyLimit)
+                    } else {
+                        appContext.getString(R.string.widget_today_count, todayCount)
+                    }
+                    if (todayResistedCount > 0) {
+                        baseCountText + appContext.getString(R.string.notification_content_resisted_count, todayResistedCount)
+                    } else {
+                        baseCountText
+                    }
                 }
 
-                val baseCountText = if (dailyLimit > 0) {
-                    appContext.getString(R.string.widget_today_limit_format, todayCount, dailyLimit)
-                } else {
-                    appContext.getString(R.string.widget_today_count, todayCount)
-                }
-                val countText = if (todayResistedCount > 0) {
-                    baseCountText + appContext.getString(R.string.notification_content_resisted_count, todayResistedCount)
-                } else {
-                    baseCountText
-                }
-
-                val isLimitExceeded = dailyLimit > 0 && todayCount > dailyLimit
+                val isLimitExceeded = !isSmokeFreeMode && dailyLimit > 0 && todayCount > dailyLimit
                 val countColor = ContextCompat.getColor(
                     appContext,
                     if (isLimitExceeded) R.color.widget_limit_exceeded_color else R.color.widget_accent_color
@@ -322,7 +334,12 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                     CookieShapeDrawable.applyToRemoteViews(views, R.id.img_cookie_bg)
                     CookieShapeDrawable.applyToRemoteViews(views, R.id.img_cookie_bg_resist)
 
-                    val showResist = showResistButtonPref && !sizeClass.isCompactWidth
+                    val showAdd = !isSmokeFreeMode
+                    val showResist = if (isSmokeFreeMode) true else (showResistButtonPref && !sizeClass.isCompactWidth)
+                    views.setViewVisibility(
+                        R.id.btn_widget_quick_add,
+                        if (showAdd) View.VISIBLE else View.GONE
+                    )
                     views.setViewVisibility(
                         R.id.btn_widget_resist,
                         if (showResist) View.VISIBLE else View.GONE

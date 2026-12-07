@@ -29,15 +29,26 @@
             android:orientation="vertical">
 
             <ImageView
+                android:id="@+id/img_quick_add_icon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_cigarettebase"
                 android:tint="@color/widget_accent_color" />
+
+            <ImageView
+                android:id="@+id/img_quick_resist_icon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_shield"
+                android:tint="@color/widget_shield_accent_color"
+                android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
 
     <TextView
+        android:id="@+id/tv_quick_add_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"

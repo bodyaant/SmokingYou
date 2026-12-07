@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.smokingtracker.R
+import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.widget.CookieShapeDrawable
 
@@ -74,6 +75,8 @@ fun WidgetPreviewCard(
     selectedOption: WidgetOption,
     widgetShowResistButton: Boolean,
     dailyLimit: Int,
+    quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
+    isSmokeFreeMode: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val motion = MaterialTheme.motionScheme
@@ -140,11 +143,14 @@ fun WidgetPreviewCard(
                     WidgetOption.TIMER_3X1 -> {
                         TimerWidgetPreview(
                             widgetShowResistButton = widgetShowResistButton,
-                            dailyLimit = dailyLimit
+                            dailyLimit = dailyLimit,
+                            isSmokeFreeMode = isSmokeFreeMode
                         )
                     }
                     WidgetOption.QUICK_ADD_1X1 -> {
-                        QuickAddWidgetPreview()
+                        QuickAddWidgetPreview(
+                            quickAddWidgetAction = quickAddWidgetAction
+                        )
                     }
                 }
             }
@@ -174,6 +180,7 @@ fun WidgetPreviewCard(
 fun TimerWidgetPreview(
     widgetShowResistButton: Boolean,
     dailyLimit: Int,
+    isSmokeFreeMode: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val widgetBgColor = colorResource(R.color.widget_bg_color)
@@ -203,7 +210,9 @@ fun TimerWidgetPreview(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = stringResource(R.string.widget_last_smoke),
+                    text = stringResource(
+                        if (isSmokeFreeMode) R.string.widget_smoke_free_label else R.string.widget_last_smoke
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = widgetSecondaryTextColor,
                     fontSize = 11.sp
@@ -215,10 +224,10 @@ fun TimerWidgetPreview(
                     fontSize = 19.sp,
                     modifier = Modifier.padding(vertical = 1.dp)
                 )
-                val countText = if (dailyLimit > 0) {
-                    stringResource(R.string.widget_today_limit_format, 4, dailyLimit)
-                } else {
-                    stringResource(R.string.widget_today_count, 4)
+                val countText = when {
+                    isSmokeFreeMode -> stringResource(R.string.widget_today_resisted_count, 2)
+                    dailyLimit > 0 -> stringResource(R.string.widget_today_limit_format, 4, dailyLimit)
+                    else -> stringResource(R.string.widget_today_count, 4)
                 }
                 Text(
                     text = countText,
@@ -233,7 +242,7 @@ fun TimerWidgetPreview(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 AnimatedVisibility(
-                    visible = widgetShowResistButton,
+                    visible = isSmokeFreeMode || widgetShowResistButton,
                     enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + expandHorizontally(
                         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                         expandFrom = Alignment.End
@@ -261,32 +270,34 @@ fun TimerWidgetPreview(
                     }
                 }
 
-                Box(
-                    modifier = Modifier.size(48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        bitmap = cookieBitmap,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                if (!isSmokeFreeMode) {
+                    Box(
+                        modifier = Modifier.size(48.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_cigarettebase),
+                        Image(
+                            bitmap = cookieBitmap,
                             contentDescription = null,
-                            tint = widgetAccentColor,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.fillMaxSize()
                         )
-                        Text(
-                            text = "+1",
-                            color = widgetAccentColor,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            lineHeight = 10.sp
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_cigarettebase),
+                                contentDescription = null,
+                                tint = widgetAccentColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "+1",
+                                color = widgetAccentColor,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                lineHeight = 10.sp
+                            )
+                        }
                     }
                 }
             }
@@ -296,11 +307,15 @@ fun TimerWidgetPreview(
 
 @Composable
 fun QuickAddWidgetPreview(
+    quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
     modifier: Modifier = Modifier
 ) {
     val widgetBgColor = colorResource(R.color.widget_bg_color)
     val widgetAccentColor = colorResource(R.color.widget_accent_color)
+    val widgetShieldAccentColor = colorResource(R.color.widget_shield_accent_color)
     val cookieBitmap = rememberWidgetCookieBitmap(sizeDp = 50, petals = 12)
+    val isResist = quickAddWidgetAction == QuickAddWidgetAction.LOG_RESIST
+    val actionTint = if (isResist) widgetShieldAccentColor else widgetAccentColor
 
     Row(
         modifier = modifier.padding(vertical = 6.dp),
@@ -334,15 +349,17 @@ fun QuickAddWidgetPreview(
                         modifier = Modifier.fillMaxSize()
                     )
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_cigarettebase),
+                        painter = painterResource(
+                            id = if (isResist) R.drawable.ic_shield else R.drawable.ic_cigarettebase
+                        ),
                         contentDescription = null,
-                        tint = widgetAccentColor,
+                        tint = actionTint,
                         modifier = Modifier.size(20.dp)
                     )
                 }
                 Text(
-                    text = "+1",
-                    color = widgetAccentColor,
+                    text = if (isResist) stringResource(R.string.widget_quick_resist_label) else "+1",
+                    color = actionTint,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     lineHeight = 12.sp,

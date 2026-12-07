@@ -10,10 +10,11 @@ import androidx.core.app.NotificationManagerCompat
 import com.smokingtracker.MainActivity
 import com.smokingtracker.R
 import com.smokingtracker.SmokingTrackerApp
-import com.smokingtracker.data.preferences.AppMetaPreferences
+import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
+import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
 import com.smokingtracker.startOfDayMillis
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -35,7 +36,6 @@ class OngoingNotificationManager(
     private val userPreferences: UserPreferences,
     private val repository: SmokingRepository,
     private val applicationScope: CoroutineScope,
-    private val appMetaPreferences: AppMetaPreferences? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
     private val appContext: Context = context.applicationContext ?: context
@@ -94,6 +94,9 @@ class OngoingNotificationManager(
 
         SmokingTrackerApp.ensureNotificationChannels(context)
 
+        val appMode = userPreferences.appMode.first()
+        val quitDateMillis = userPreferences.quitDateMillis.first()
+        val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
         val dailyLimit = userPreferences.dailyLimit.first()
 
         val channelId = if (settings.lowPriority) {
@@ -112,14 +115,13 @@ class OngoingNotificationManager(
         val lastSmokedEntity = repository.getLastSmokedEntry()
 
         val now = System.currentTimeMillis()
-        val timerReferenceTimestamp = if (settings.showTimer) {
-            lastSmokedEntity?.timestamp?.takeIf { it > 0L }
-                ?: repository.getLastEntry()?.timestamp?.takeIf { it in 1..now }
-                ?: appMetaPreferences?.appLaunchDates?.first()?.minOrNull()?.takeIf { it in 1..now }
-                ?: userPreferences.historicalStartDate.first().takeIf { it in 1..now }
-        } else {
-            null
-        }
+        val timerReferenceTimestamp = resolveTimerReferenceTimestamp(
+            showTimer = settings.showTimer,
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
+            lastSmokedTimestamp = lastSmokedEntity?.timestamp,
+            nowMillis = now
+        )
 
         val launchIntent = (context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?: Intent(context, MainActivity::class.java)).apply {
@@ -133,48 +135,50 @@ class OngoingNotificationManager(
         )
 
         val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_cigarettebase)
+            .setSmallIcon(if (isSmokeFreeMode) R.drawable.ic_shield else R.drawable.ic_cigarettebase)
             .setContentIntent(contentIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(if (settings.lowPriority) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_DEFAULT)
+            .setContentTitle(context.getString(R.string.notification_title_app_name))
 
-        if (settings.showTimer && timerReferenceTimestamp != null) {
+        if (timerReferenceTimestamp != null) {
             builder.setUsesChronometer(true)
-            builder.setWhen(timerReferenceTimestamp.coerceAtMost(now))
+            builder.setWhen(timerReferenceTimestamp)
             builder.setShowWhen(true)
-            builder.setContentTitle(context.getString(R.string.notification_title_app_name))
         } else {
             builder.setUsesChronometer(false)
             builder.setShowWhen(false)
-            builder.setContentTitle(context.getString(R.string.notification_title_app_name))
         }
 
-        val contentText = when {
-            settings.showProgress && dailyLimit > 0 -> {
-                val percent = (todaySmokedCount.toFloat() / dailyLimit.toFloat() * 100).toInt()
-                context.getString(R.string.notification_content_with_limit, todaySmokedCount, dailyLimit, percent)
-            }
-            else -> {
-                context.getString(R.string.notification_content_no_limit, todaySmokedCount)
-            }
-        }
-
-        val fullContentText = if (todayResistedCount > 0) {
-            contentText + context.getString(R.string.notification_content_resisted_count, todayResistedCount)
+        val fullContentText = if (isSmokeFreeMode) {
+            context.getString(R.string.notification_content_smoke_free, todayResistedCount)
         } else {
-            contentText
+            val contentText = when {
+                settings.showProgress && dailyLimit > 0 -> {
+                    val percent = (todaySmokedCount.toFloat() / dailyLimit.toFloat() * 100).toInt()
+                    context.getString(R.string.notification_content_with_limit, todaySmokedCount, dailyLimit, percent)
+                }
+                else -> {
+                    context.getString(R.string.notification_content_no_limit, todaySmokedCount)
+                }
+            }
+            if (todayResistedCount > 0) {
+                contentText + context.getString(R.string.notification_content_resisted_count, todayResistedCount)
+            } else {
+                contentText
+            }
         }
 
         builder.setContentText(fullContentText)
 
-        if (settings.showProgress && dailyLimit > 0) {
+        if (!isSmokeFreeMode && settings.showProgress && dailyLimit > 0) {
             builder.setProgress(dailyLimit, todaySmokedCount.coerceAtMost(dailyLimit), false)
         }
 
-        if (settings.showAddButton) {
+        if (!isSmokeFreeMode && settings.showAddButton) {
             val addIntent = Intent(context, NotificationActionReceiver::class.java).apply {
                 action = NotificationActionReceiver.ACTION_ADD
                 setPackage(context.packageName)
@@ -221,6 +225,35 @@ class OngoingNotificationManager(
     companion object {
         private const val TAG = "OngoingNotificationMgr"
         const val NOTIFICATION_ID = 1001
+
+        // Mirror HeroTimerSection: in TRACKING only run the timer from an actual smoked entry;
+        // in SMOKE_FREE resolve anchor from quit date or post-quit slip timestamp.
+        internal fun resolveTimerReferenceTimestamp(
+            showTimer: Boolean,
+            lastSmokedTimestamp: Long?,
+            nowMillis: Long = System.currentTimeMillis()
+        ): Long? {
+            if (!showTimer) return null
+            return lastSmokedTimestamp?.takeIf { it in 1L..nowMillis }
+        }
+
+        internal fun resolveTimerReferenceTimestamp(
+            showTimer: Boolean,
+            appMode: AppMode,
+            quitDateMillis: Long,
+            lastSmokedTimestamp: Long?,
+            firstAppLaunchMillis: Long? = null,
+            nowMillis: Long = System.currentTimeMillis()
+        ): Long? {
+            if (!showTimer) return null
+            return SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
+                appMode = appMode,
+                quitDateMillis = quitDateMillis,
+                lastSmokedTimestamp = lastSmokedTimestamp,
+                firstAppLaunchMillis = firstAppLaunchMillis,
+                nowMillis = nowMillis
+            )
+        }
 
         fun update(context: Context) {
             GlobalContext.getOrNull()?.get<OngoingNotificationManager>()?.update(context)
