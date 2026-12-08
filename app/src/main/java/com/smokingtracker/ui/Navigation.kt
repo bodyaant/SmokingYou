@@ -49,6 +49,7 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import com.smokingtracker.AchievementsViewModel
 import com.smokingtracker.HomeViewModel
+import com.smokingtracker.MainUiState
 import com.smokingtracker.MainViewModel
 import com.smokingtracker.StatisticsViewModel
 import com.smokingtracker.ui.components.HomeFabMenu
@@ -69,10 +70,10 @@ private fun Scene<NavKey>.isTopLevelScene(): Boolean =
     entries.lastOrNull()?.metadata?.get(MetadataTopLevelKey) == true
 
 @Composable
-fun MainApp(viewModel: MainViewModel) {
-    val isRegistered by viewModel.isRegistered.collectAsStateWithLifecycle()
-    val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
-    val expressiveNavBar by viewModel.expressiveNavBar.collectAsStateWithLifecycle()
+fun MainApp(viewModel: MainViewModel, uiState: MainUiState) {
+    val isRegistered = uiState.isRegistered
+    val vibrationEnabled = uiState.vibrationEnabled
+    val expressiveNavBar = uiState.expressiveNavBar
     val onboardingRestoreState by viewModel.onboardingRestoreState.collectAsStateWithLifecycle()
     val motion = MaterialTheme.motionScheme
 

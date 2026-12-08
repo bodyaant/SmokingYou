@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
@@ -75,7 +76,6 @@ import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import com.smokingtracker.ui.navigation.LocalBottomBarClearance
-import java.util.Locale
 
 private val CalendarSaver: Saver<Calendar, Long> = Saver(
     save = { it.timeInMillis },
@@ -426,17 +426,18 @@ fun GraphScreenContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         item(key = "hero_analytics_card") {
-                            val dateFormat = remember { SimpleDateFormat("d MMMM yyyy", Locale.getDefault()) }
+                            val locale = LocalLocale.current.platformLocale
+                            val dateFormat = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
                             val today = Calendar.getInstance()
 
-                            val dailyStr = remember(dailyDate) { dateFormat.format(dailyDate.time) }
+                            val dailyStr = remember(dailyDate, dateFormat) { dateFormat.format(dailyDate.time) }
                             val canGoNextDaily = remember(dailyDate) {
                                 dailyDate.get(Calendar.YEAR) < today.get(Calendar.YEAR) ||
                                 (dailyDate.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
                                  dailyDate.get(Calendar.DAY_OF_YEAR) < today.get(Calendar.DAY_OF_YEAR))
                             }
 
-                            val weeklyStr = remember(weeklyDate) {
+                            val weeklyStr = remember(weeklyDate, locale) {
                                 val weekStart = weeklyDate.clone() as Calendar
                                 weekStart.firstDayOfWeek = Calendar.MONDAY
                                 while (weekStart.get(Calendar.DAY_OF_WEEK) != Calendar.MONDAY) {
@@ -444,7 +445,8 @@ fun GraphScreenContent(
                                 }
                                 val weekEnd = weekStart.clone() as Calendar
                                 weekEnd.add(Calendar.DAY_OF_YEAR, 6)
-                                "${SimpleDateFormat("d MMM", Locale.getDefault()).format(weekStart.time)} - ${SimpleDateFormat("d MMM", Locale.getDefault()).format(weekEnd.time)}"
+                                val weekFormat = SimpleDateFormat("d MMM", locale)
+                                "${weekFormat.format(weekStart.time)} - ${weekFormat.format(weekEnd.time)}"
                             }
                             val canGoNextWeekly = remember(weeklyDate) {
                                 val todayWeekStart = today.clone() as Calendar
@@ -470,9 +472,9 @@ fun GraphScreenContent(
                                 selectedWeekStart.timeInMillis < todayWeekStart.timeInMillis
                             }
 
-                            val monthlyStr = remember(monthlyDate) {
-                                SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(monthlyDate.time)
-                                    .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                            val monthlyStr = remember(monthlyDate, locale) {
+                                SimpleDateFormat("LLLL yyyy", locale).format(monthlyDate.time)
+                                    .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
                             }
                             val canGoNextMonthly = remember(monthlyDate) {
                                 val curCal = Calendar.getInstance()
@@ -481,8 +483,8 @@ fun GraphScreenContent(
                                  monthlyDate.get(Calendar.MONTH) < curCal.get(Calendar.MONTH))
                             }
 
-                            val yearlyStr = remember(yearlyDate) {
-                                SimpleDateFormat("yyyy", Locale.getDefault()).format(yearlyDate.time)
+                            val yearlyStr = remember(yearlyDate, locale) {
+                                SimpleDateFormat("yyyy", locale).format(yearlyDate.time)
                             }
                             val canGoNextYearly = remember(yearlyDate) {
                                 yearlyDate.get(Calendar.YEAR) < today.get(Calendar.YEAR)

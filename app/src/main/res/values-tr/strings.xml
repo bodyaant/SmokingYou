@@ -2,7 +2,6 @@
     <string name="app_name">SmokingYou</string>
     <string name="home_title">SmokingYou</string>
     <string name="add_entry">Giriş Ekle</string>
-    <string name="time_calculating">Hesaplanıyor…</string>
     <string name="invalid_future_entry">Geçersiz gelecek zaman girişi</string>
     <string name="start_tracking">Takibe başla</string>
     <string name="time_past_label">Son sigaradan sonra geçen süre</string>
@@ -14,7 +13,6 @@
     <string name="delete_entry">Girişi sil</string>
     <string name="edit_entry">Girişi düzenle</string>
     <string name="duration_hms">%1$02dsa %2$02ddk %3$02dsn</string>
-    <string name="duration_hm">%1$02dsa %2$02ddk</string>
     <string name="duration_ms">%1$02ddk %2$02dsn</string>
     <string name="duration_dh">%1$dg %2$dsa</string>
     <string name="duration_yd">%1$dy %2$dg</string>
@@ -64,7 +62,6 @@
     <string name="personal_title">Ayarlar</string>
     <string name="settings_appearance">Görünüm</string>
     <string name="settings_theme">Tema</string>
-    <string name="settings_theme_desc">Uygulama görünümünü özelleştirin</string>
     <string name="settings_vibration">Titreşim geri bildirimi</string>
     <string name="settings_vibration_desc">Dokunma ve işlemlerde titreşim</string>
     <string name="theme_system">Sistem</string>
@@ -159,9 +156,7 @@
     <string name="ach_blind_eye_desc">Günlük limitinizi bir günde 5+ sigara aşın. Limit mi? Ne limiti?</string>
 
     <string name="notification_title">Başarım Açıldı: %1$s</string>
-    <string name="backup_success">Yedekleme başarıyla tamamlandı!</string>
     <string name="backup_error">Yedek kaydedilirken hata oluştu</string>
-    <string name="restore_success">Veriler başarıyla geri yüklendi!</string>
     <string name="restore_error">Veriler geri yüklenirken hata oluştu</string>
     <string name="backup_dialog_title">Veri Yedekleme</string>
     <string name="backup_dialog_desc">İstatistikleriniz, geçmişiniz ve ayarlarınız seçtiğiniz konumdaki bir dosyaya kaydedilecektir. Bu verileri dilediğiniz zaman geri yükleyebilirsiniz.</string>
@@ -192,12 +187,9 @@
     <string name="settings_info">Hakkında ve Güncellemeler</string>
     <string name="about_app">Uygulama hakkında</string>
     <string name="about_app_desc">Sürüm, geliştirici ve bağlantılar</string>
-    <string name="app_version">Uygulama Sürümü: %1$s</string>
-    <string name="made_with_love">Bodyaant tarafından ❤ ile yapıldı</string>
     <string name="link_github">GitHub</string>
     <string name="link_telegram">Telegram</string>
     <string name="settings_font">Arayüz Yazı Tipi</string>
-    <string name="settings_font_desc">Arayüz yazı tipini ve stilini özelleştirin</string>
     <string name="font_family_gs_flex">GS Flex</string>
     <string name="font_preset_zenith">Zenith</string>
     <string name="font_preset_neo">Neo</string>
@@ -343,8 +335,6 @@
 
     <string name="stats_go_to_settings">Ayarlar\'a Git</string>
 
-    <string name="notif_permission_rationale">Başarım uyarıları almak için bildirimleri
-        etkinleştirin.</string>
     <string name="undo_delete">Giriş silindi</string>
     <string name="undo">Geri Al</string>
     <string name="edit_future_time_error">Gelecekte bir zaman ayarlanamaz</string>
@@ -362,8 +352,6 @@
     <string name="settings_check_updates_desc">GitHub\'da yeni bir sürüm olup olmadığını manuel
         olarak kontrol edin</string>
     <string name="update_dialog_title">Yeni Sürüm Mevcut</string>
-    <string name="update_dialog_message">SmokingYou\'nun yeni bir sürümü (%1$s) mevcut. Şimdi
-        indirmek ister misiniz?</string>
     <string name="update_dialog_download">İndir</string>
     <string name="update_dialog_later">Sonra</string>
     <string name="update_checking">Güncellemeler kontrol ediliyor...</string>
@@ -381,7 +369,6 @@
     <string name="app_icon_monochrome">Tek Renkli</string>
 
     <string name="support_development">Geliştirmeyi Destekle</string>
-    <string name="support_boosty">Boosty\'de Destekle</string>
     <string name="crypto_wallets">Kripto Cüzdanları (USDT)</string>
     <string name="address_copied">Adres panoya kopyalandı!</string>
     <string name="copy_address">Adresi kopyala</string>
@@ -697,7 +684,6 @@
     <string name="about_license_app_desc">SmokingYou özgür ve açık kaynaklı (copyleft) bir yazılımdır. GPLv3 kapsamında özgürce çalıştırabilir, inceleyebilir, paylaşabilir ve değiştirebilirsiniz.</string>
     <string name="about_license_view_full">Tam lisansı GitHub\'da görüntüle</string>
     <string name="about_libraries_title">Üçüncü taraf kütüphaneler</string>
-    <string name="support_tier_selected">Seçildi</string>
     <string name="copied_short">Kopyalandı</string>
 
     <string name="time_smoke_free_label">Sigarasız</string>
@@ -731,7 +717,7 @@
     <string name="settings_quit_date_updated">Bırakma tarihi güncellendi</string>
     <string name="app_mode_sheet_title">Uygulama modunu seç</string>
     <string name="app_mode_sheet_subtitle">Takip ve sigarasız yaşam arasında kolayca geçiş yapın</string>
-    <string name="app_mode_tracking_desc">Sigaraları kaydedin, tetikleyicileri görün, isteğe bağlı günlük sınır koyun ve adım adım azaltın.</string>
+    <string name="app_mode_tracking_desc" tools:ignore="Typos">Sigaraları kaydedin, tetikleyicileri görün, isteğe bağlı günlük sınır koyun ve adım adım azaltın.</string>
     <string name="app_mode_smoke_free_desc">Sigarasız sayaç merkezde, tek dokunuşla istek kaydı ve tüketim uyarısı yok.</string>
     <string name="app_mode_quit_date_label">Bırakma tarihi</string>
     <string name="app_mode_quit_now_chip">Şimdi</string>
@@ -780,7 +766,7 @@
     <string name="onboarding_goal_track_title">Tüketimi takip et</string>
     <string name="onboarding_goal_track_desc">Sigaraları, tetikleyicileri ve molaları kısıtlama olmadan takip edin</string>
     <string name="onboarding_goal_reduce_title">Kademeli azalt ve bırak</string>
-    <string name="onboarding_goal_reduce_desc">Günlük sınır belirleyin, birer birer azaltıp sıfıra ulaşın</string>
+    <string name="onboarding_goal_reduce_desc" tools:ignore="Typos">Günlük sınır belirleyin, birer birer azaltıp sıfıra ulaşın</string>
     <string name="onboarding_goal_smokefree_title">Zaten içmiyorum</string>
     <string name="onboarding_goal_smokefree_desc">Sigarasız sayaç, tek dokunuşla direnç kaydı ve iyileşme takibi</string>
     <string name="onboarding_smokefree_setup_title">Sigarasız modu ayarla</string>
@@ -792,7 +778,6 @@
     <string name="onboarding_past_daily_label">Bırakmadan önce günlük sigara (isteğe bağlı)</string>
     <string name="onboarding_reduce_setup_title">Günlük hedef ve tempo</string>
     <string name="onboarding_reduce_auto_switch">Günlük sınırı kademeli olarak 1 düşür</string>
-    <string name="onboarding_track_setup_title">Başlangıç temeli</string>
     <string name="onboarding_track_setup_subtitle">İsteğe bağlı: ilerlemenizi önceki alışkanlıkla karşılaştırın</string>
     <string name="onboarding_track_baseline_toggle">Önceki tüketimi ekle</string>
     <string name="onboarding_baseline_years_label">İçilen yıl</string>

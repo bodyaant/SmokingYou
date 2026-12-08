@@ -51,7 +51,6 @@ import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -68,6 +67,7 @@ fun MoneySavedBentoCard(
 ) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
+    val locale = LocalLocale.current.platformLocale
     val interactionSource = remember { MutableInteractionSource() }
     val bouncy = rememberBouncyPress(interactionSource = interactionSource)
 
@@ -85,11 +85,11 @@ fun MoneySavedBentoCard(
     )
 
     val goalPercent = (animatedFill.coerceIn(0f, 1f) * 100).toInt()
-    val formattedSaved = remember(moneySaved, currencySymbol) {
-        "${String.format(Locale.getDefault(), "%.2f", moneySaved)} $currencySymbol"
+    val formattedSaved = remember(moneySaved, currencySymbol, locale) {
+        "${String.format(locale, "%.2f", moneySaved)} $currencySymbol"
     }
-    val formattedTarget = remember(savingsGoalAmount, currencySymbol) {
-        "${String.format(Locale.getDefault(), "%.0f", savingsGoalAmount)} $currencySymbol"
+    val formattedTarget = remember(savingsGoalAmount, currencySymbol, locale) {
+        "${String.format(locale, "%.0f", savingsGoalAmount)} $currencySymbol"
     }
 
     Card(
@@ -238,7 +238,6 @@ fun MoneySavedBentoCard(
                             text = if (moneySaved >= savingsGoalAmount) {
                                 stringResource(R.string.stats_goal_reached)
                             } else {
-                                val locale = LocalLocale.current.platformLocale
                                 val remaining = (savingsGoalAmount - moneySaved).coerceAtLeast(0f)
                                 val formattedRemaining = "${String.format(locale, "%.2f", remaining)} $currencySymbol"
                                 stringResource(R.string.stats_goal_remaining_format, formattedRemaining)

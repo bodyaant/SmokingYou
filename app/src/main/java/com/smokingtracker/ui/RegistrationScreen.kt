@@ -398,6 +398,7 @@ internal fun RegistrationScreenContent(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
+            // custom: infinite background rotation
             animation = tween(28000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
@@ -1496,7 +1497,7 @@ private fun PackAndCurrencyPage(
     val showPricePreview = cleanPrice != null && effectivePackSize != null && priceValid && sizeValid
     var lastValidPrice by remember { mutableStateOf<Float?>(null) }
     var lastValidSize by remember { mutableIntStateOf(UserPreferences.DEFAULT_PACK_SIZE) }
-    if (showPricePreview && cleanPrice != null && effectivePackSize != null) {
+    if (priceValid && sizeValid && cleanPrice != null && effectivePackSize != null) {
         SideEffect {
             lastValidPrice = cleanPrice
             lastValidSize = effectivePackSize
@@ -1873,8 +1874,14 @@ private fun openAppNotificationSettings(context: Context) {
     ).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-    runCatching { context.startActivity(notifIntent) }
-        .onFailure { runCatching { context.startActivity(detailsIntent) } }
+    try {
+        context.startActivity(notifIntent)
+    } catch (_: Exception) {
+        try {
+            context.startActivity(detailsIntent)
+        } catch (_: Exception) {
+        }
+    }
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

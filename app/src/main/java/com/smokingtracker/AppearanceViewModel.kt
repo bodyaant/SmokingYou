@@ -1,7 +1,6 @@
 package com.smokingtracker
 
 import android.util.Log
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smokingtracker.data.AppIconPreset
@@ -33,21 +32,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-
-@Immutable
-data class AppearanceUiState(
-    val themePreference: ThemePreference = ThemePreference.SYSTEM,
-    val fontPreset: FontPreset = FontPreset.SYSTEM,
-    val amoledTheme: Boolean = false,
-    val expressiveNavBar: Boolean = false,
-    val vibrationEnabled: Boolean = true,
-    val colorPreset: ColorPreset = ColorPreset.SYSTEM,
-    val appIcon: AppIconPreset = AppIconPreset.DEFAULT,
-    val useCustomVariableFont: Boolean = false,
-    val customFontWeight: Int = AppearanceViewModel.DEFAULT_FONT_WEIGHT,
-    val customFontWidth: Float = AppearanceViewModel.DEFAULT_FONT_WIDTH,
-    val customFontRoundness: Float = AppearanceViewModel.DEFAULT_FONT_ROUNDNESS
-)
 
 @OptIn(FlowPreview::class)
 class AppearanceViewModel(
@@ -165,43 +149,6 @@ class AppearanceViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = DEFAULT_FONT_ROUNDNESS
-        )
-
-    val uiState: StateFlow<AppearanceUiState> = combine<Any?, AppearanceUiState>(
-        listOf(
-            themePreference,
-            fontPreset,
-            amoledTheme,
-            vibrationEnabled,
-            colorPreset,
-            appIcon,
-            useCustomVariableFont,
-            customFontWeight,
-            customFontWidth,
-            customFontRoundness,
-            expressiveNavBar,
-        )
-    ) { values ->
-        AppearanceUiState(
-            themePreference = values[0] as ThemePreference,
-            fontPreset = values[1] as FontPreset,
-            amoledTheme = values[2] as Boolean,
-            vibrationEnabled = values[3] as Boolean,
-            colorPreset = values[4] as ColorPreset,
-            appIcon = values[5] as AppIconPreset,
-            useCustomVariableFont = values[6] as Boolean,
-            customFontWeight = values[7] as Int,
-            customFontWidth = values[8] as Float,
-            customFontRoundness = values[9] as Float,
-            expressiveNavBar = values[10] as Boolean
-        )
-    }
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = AppearanceUiState()
         )
 
     init {
@@ -373,7 +320,6 @@ class AppearanceViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         val weight = pendingFontWeight.value
         val width = pendingFontWidth.value
         val roundness = pendingFontRoundness.value

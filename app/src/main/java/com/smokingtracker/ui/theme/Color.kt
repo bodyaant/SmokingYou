@@ -103,3 +103,5 @@ val MedalNoSmokeStart = Color(0xFF00897B)
 val MedalNoSmokeEnd = Color(0xFF26A69A)
 val MedalSecretStart = Color(0xFF7B1FA2)
 val MedalSecretEnd = Color(0xFF512DA8)
+val MedalOnLogin = Color(0xFF3E1F00)
+val MedalOnAccent = Color.White

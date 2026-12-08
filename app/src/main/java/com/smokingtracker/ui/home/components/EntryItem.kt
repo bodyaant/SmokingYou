@@ -540,18 +540,18 @@ fun EntryItem(
 @Composable
 fun SwipeableEntryItem(
     entryTime: Long,
+    allTriggers: List<TriggerItem>,
+    onDelete: () -> Unit,
+    onEdit: (Long) -> Unit,
+    onUpdateTrigger: (String?) -> Unit,
+    modifier: Modifier = Modifier,
     prevEntryTime: Long? = null,
     isResisted: Boolean = false,
     isOverLimit: Boolean = false,
     index: Int = 0,
     trigger: String? = null,
-    allTriggers: List<TriggerItem>,
     vibrationEnabled: Boolean = true,
-    onDelete: () -> Unit,
-    onEdit: (Long) -> Unit,
-    onUpdateTrigger: (String?) -> Unit,
-    shape: Shape = MaterialTheme.shapes.extraLarge,
-    modifier: Modifier = Modifier
+    shape: Shape = MaterialTheme.shapes.extraLarge
 ) {
     val windowInfo = LocalWindowInfo.current
     val screenWidthPx = remember(windowInfo) {

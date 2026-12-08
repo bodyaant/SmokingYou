@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -108,6 +109,7 @@ fun PillBarChart(
                 delay(index * 10L)
                 anim.animateTo(
                     targetValue = 1f,
+                    // custom: staggered chart bar spring
                     animationSpec = spring(
                         dampingRatio = Spring.DampingRatioLowBouncy,
                         stiffness = 650f
@@ -123,7 +125,7 @@ fun PillBarChart(
 
     val animatedLimitRatio by animateFloatAsState(
         targetValue = if (isLimitApplicable) (dailyLimit.toFloat() / maxGridValue).coerceIn(0f, 1f) else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow),
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
         label = "limitLineRatio"
     )
 
@@ -292,7 +294,7 @@ fun PillBarChart(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .height(excessHeight)
-                                                    .clip(RoundedCornerShape(50))
+                                                    .clip(CircleShape)
                                                     .background(excessColor)
                                             )
                                             Spacer(modifier = Modifier.height(gap))
@@ -300,7 +302,7 @@ fun PillBarChart(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .height(baseHeight)
-                                                    .clip(RoundedCornerShape(50))
+                                                    .clip(CircleShape)
                                                     .background(baseColor)
                                             )
                                         }
@@ -309,7 +311,7 @@ fun PillBarChart(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(animatedHeight.coerceAtLeast(4.dp))
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(CircleShape)
                                                 .background(baseColor)
                                         )
                                     }
@@ -338,6 +340,7 @@ fun PillBarChart(
                                     modifier = Modifier
                                         .padding(top = Spacing.xxs)
                                         .size(width = 12.dp, height = 3.dp)
+                                        // custom: chart indicator corner radius
                                         .clip(RoundedCornerShape(2.dp))
                                         .background(if (isToday) primaryColor else Color.Transparent)
                                 )
@@ -468,7 +471,7 @@ fun PillBarChart(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .height(excessHeight)
-                                                    .clip(RoundedCornerShape(50))
+                                                    .clip(CircleShape)
                                                     .background(excessColor)
                                             )
                                             Spacer(modifier = Modifier.height(gap))
@@ -476,7 +479,7 @@ fun PillBarChart(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .height(baseHeight)
-                                                    .clip(RoundedCornerShape(50))
+                                                    .clip(CircleShape)
                                                     .background(baseColor)
                                             )
                                         }
@@ -485,7 +488,7 @@ fun PillBarChart(
                                             modifier = Modifier
                                                 .width(barWidth)
                                                 .height(animatedHeight.coerceAtLeast(4.dp))
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(CircleShape)
                                                 .background(baseColor)
                                         )
                                     }
@@ -531,6 +534,7 @@ fun PillBarChart(
                                             modifier = Modifier
                                                 .padding(top = Spacing.xxs)
                                                 .size(width = 12.dp, height = 3.dp)
+                                                // custom: chart indicator corner radius
                                                 .clip(RoundedCornerShape(2.dp))
                                                 .background(
                                                     if (isToday) primaryColor else Color.Transparent

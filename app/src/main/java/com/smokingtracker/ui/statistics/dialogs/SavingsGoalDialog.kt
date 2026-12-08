@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Flag
 import com.smokingtracker.ui.designsystem.AppAlertDialog
@@ -27,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.ui.theme.Spacing
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -41,7 +44,7 @@ fun SavingsGoalDialog(
 ) {
     var goalName by rememberSaveable(savingsGoalTitle) { mutableStateOf(savingsGoalTitle) }
     var goalAmountStr by rememberSaveable(savingsGoalAmount) {
-        mutableStateOf(if (savingsGoalAmount > 0f) String.format(Locale.getDefault(), "%.0f", savingsGoalAmount) else "")
+        mutableStateOf(if (savingsGoalAmount > 0f) String.format(Locale.US, "%.0f", savingsGoalAmount) else "")
     }
 
     val hasGoal = savingsGoalAmount > 0f && savingsGoalTitle.isNotBlank()
@@ -71,11 +74,13 @@ fun SavingsGoalDialog(
         vibrationEnabled = false,
     ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 if (hasGoal) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -126,7 +131,7 @@ fun SavingsGoalDialog(
                             Text(
                                 text = currencySymbol,
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(end = 12.dp)
+                                modifier = Modifier.padding(end = Spacing.md)
                             )
                         }
                     },

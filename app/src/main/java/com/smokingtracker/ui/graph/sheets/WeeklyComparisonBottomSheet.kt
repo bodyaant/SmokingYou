@@ -42,9 +42,9 @@ import com.smokingtracker.R
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.theme.Spacing
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,9 +56,10 @@ fun WeeklyComparisonBottomSheet(
     onDismissRequest: () -> Unit
 ) {
     val chartPalette = rememberChartColorPalette()
+    val locale = LocalLocale.current.platformLocale
 
-    val (thisWeekDateRange, prevWeekDateRange) = remember(weeklyDate) {
-        val fmt = SimpleDateFormat("d MMM", Locale.getDefault())
+    val (thisWeekDateRange, prevWeekDateRange) = remember(weeklyDate, locale) {
+        val fmt = SimpleDateFormat("d MMM", locale)
         val cal = weeklyDate.clone() as Calendar
         cal.firstDayOfWeek = Calendar.MONDAY
         while (cal.get(Calendar.DAY_OF_WEEK) != Calendar.MONDAY) {
@@ -83,12 +84,11 @@ fun WeeklyComparisonBottomSheet(
         onDismissRequest = onDismissRequest,
         title = stringResource(R.string.weekly_comparison_title)
     ) {
-        val locale = LocalLocale.current.platformLocale
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             val (badgeBg, badgeFg, badgeText, badgeIcon) = when (comparison.trend) {
                 StatisticsManager.ComparisonTrend.DECREASED -> Quadruple(
@@ -126,9 +126,9 @@ fun WeeklyComparisonBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     Icon(
                         imageVector = badgeIcon,
@@ -193,11 +193,11 @@ fun WeeklyComparisonBottomSheet(
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -218,7 +218,7 @@ fun WeeklyComparisonBottomSheet(
                         }
                         Row(
                             verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                         ) {
                             Text(
                                 text = String.format(locale, "%.1f", comparison.thisWeekDailyAvg),
@@ -235,7 +235,7 @@ fun WeeklyComparisonBottomSheet(
                                 ),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 2.dp)
+                                modifier = Modifier.padding(bottom = Spacing.xxs)
                             )
                         }
                     }
@@ -273,7 +273,7 @@ fun WeeklyComparisonBottomSheet(
 
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -294,7 +294,7 @@ fun WeeklyComparisonBottomSheet(
                         }
                         Row(
                             verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                         ) {
                             Text(
                                 text = String.format(locale, "%.1f", comparison.lastWeekDailyAvg),
@@ -307,7 +307,7 @@ fun WeeklyComparisonBottomSheet(
                                 ),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.padding(bottom = 2.dp)
+                                modifier = Modifier.padding(bottom = Spacing.xxs)
                             )
                         }
                     }

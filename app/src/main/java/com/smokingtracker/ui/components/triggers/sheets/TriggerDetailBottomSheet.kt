@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
@@ -72,6 +71,7 @@ import com.smokingtracker.ui.components.triggers.models.TriggerTrendType
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.util.Calendar
@@ -111,30 +111,22 @@ fun TriggerDetailBottomSheet(
     var selectedHour by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedQuadrant by rememberSaveable { mutableStateOf<Int?>(null) }
 
-    val cal = Calendar.getInstance()
-    val nightCount = remember(triggerEntities) {
-        triggerEntities.count {
-            cal.timeInMillis = it.timestamp
-            cal.get(Calendar.HOUR_OF_DAY) in 0..5
+    val (nightCount, morningCount, afternoonCount, eveningCount) = remember(triggerEntities) {
+        val cal = Calendar.getInstance()
+        var night = 0
+        var morning = 0
+        var afternoon = 0
+        var evening = 0
+        triggerEntities.forEach { entry ->
+            cal.timeInMillis = entry.timestamp
+            when (cal.get(Calendar.HOUR_OF_DAY)) {
+                in 0..5 -> night++
+                in 6..11 -> morning++
+                in 12..17 -> afternoon++
+                else -> evening++
+            }
         }
-    }
-    val morningCount = remember(triggerEntities) {
-        triggerEntities.count {
-            cal.timeInMillis = it.timestamp
-            cal.get(Calendar.HOUR_OF_DAY) in 6..11
-        }
-    }
-    val afternoonCount = remember(triggerEntities) {
-        triggerEntities.count {
-            cal.timeInMillis = it.timestamp
-            cal.get(Calendar.HOUR_OF_DAY) in 12..17
-        }
-    }
-    val eveningCount = remember(triggerEntities) {
-        triggerEntities.count {
-            cal.timeInMillis = it.timestamp
-            cal.get(Calendar.HOUR_OF_DAY) in 18..23
-        }
+        listOf(night, morning, afternoon, evening)
     }
 
     AppBottomSheet(onDismissRequest = onDismissRequest) {
@@ -142,7 +134,7 @@ fun TriggerDetailBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -151,7 +143,7 @@ fun TriggerDetailBottomSheet(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     modifier = Modifier.weight(1f)
                 ) {
                     ContainerIcon(
@@ -163,7 +155,7 @@ fun TriggerDetailBottomSheet(
                     Column(modifier = Modifier.weight(1f)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
                             Text(
                                 text = triggerName,
@@ -196,9 +188,9 @@ fun TriggerDetailBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     Icon(
                         imageVector = if (selectedHour != null) Icons.Filled.AccessTime else Icons.Filled.Bolt,
@@ -246,7 +238,7 @@ fun TriggerDetailBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 quadrants.forEach { q ->
                     val isSelected = selectedQuadrant == q.index
@@ -272,9 +264,9 @@ fun TriggerDetailBottomSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                                .padding(vertical = Spacing.md, horizontal = Spacing.xs),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                         ) {
                             Icon(
                                 imageVector = q.icon,
@@ -305,7 +297,7 @@ fun TriggerDetailBottomSheet(
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Text(
                     text = stringResource(R.string.trigger_hourly_distribution_title),
@@ -340,7 +332,7 @@ fun TriggerDetailBottomSheet(
                     val isGeneralView = selectedQuadrant == null && selectedHour == null
                     Row(
                         modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
                         verticalAlignment = Alignment.Bottom
                     ) {
                         hourlyCounts.forEachIndexed { hour, count ->
@@ -348,12 +340,12 @@ fun TriggerDetailBottomSheet(
                             val isSelected = hour == selectedHour
                             val inSelectedQuadrant = selectedQuadrant == null || hour in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)
 
-                            // custom: chart bar growth
                             val animFraction = remember { Animatable(0.04f) }
                             LaunchedEffect(count, maxHourlyCount) {
                                 val target = if (count == 0) 0.04f else (count.toFloat() / maxHourlyCount).coerceIn(0.08f, 1.0f)
                                 animFraction.animateTo(
                                     targetValue = target,
+                                    // custom: chart bar growth
                                     animationSpec = spring(
                                         dampingRatio = Spring.DampingRatioLowBouncy,
                                         stiffness = 650f
@@ -405,14 +397,14 @@ fun TriggerDetailBottomSheet(
                                             tint = chartPalette.primary,
                                             modifier = Modifier
                                                 .size(14.dp)
-                                                .padding(bottom = 2.dp)
+                                                .padding(bottom = Spacing.xxs)
                                         )
                                     }
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(108.dp * animFraction.value)
-                                            .clip(RoundedCornerShape(percent = 50))
+                                            .clip(CircleShape)
                                             .background(barColor)
                                     )
                                 }
@@ -441,8 +433,8 @@ fun TriggerDetailBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(Spacing.lg),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     verticalAlignment = Alignment.Top
                 ) {
                     Surface(
@@ -461,7 +453,7 @@ fun TriggerDetailBottomSheet(
                     }
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
                             text = stringResource(R.string.trigger_strategy_title),

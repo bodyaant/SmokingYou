@@ -2,7 +2,6 @@ package com.smokingtracker
 
 import android.net.Uri
 import android.util.Log
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smokingtracker.data.AppMode
@@ -23,17 +22,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -46,47 +39,6 @@ sealed interface BackupRestoreUiState {
     data object Done : BackupRestoreUiState
     data class Error(val message: String? = null) : BackupRestoreUiState
 }
-
-sealed interface BackupRestoreEvent {
-    data object BackupSuccess : BackupRestoreEvent
-    data class BackupError(val message: String? = null) : BackupRestoreEvent
-    data object RestoreSuccess : BackupRestoreEvent
-    data class RestoreError(val message: String? = null) : BackupRestoreEvent
-}
-
-@Immutable
-data class SettingsUiState(
-    val appMode: AppMode = AppMode.TRACKING,
-    val quitDateMillis: Long = 0L,
-    val quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
-    val themePreference: ThemePreference = ThemePreference.SYSTEM,
-    val fontPreset: FontPreset = FontPreset.SYSTEM,
-    val vibrationEnabled: Boolean = true,
-    val dailyLimit: Int = 0,
-    val packPrice: Float = 0.0f,
-    val packSize: Int = UserPreferences.DEFAULT_PACK_SIZE,
-    val currency: String = UserPreferences.DEFAULT_CURRENCY,
-    val checkUpdatesOnStart: Boolean = false,
-    val updateCheckState: UpdateCheckState = UpdateCheckState.Idle,
-    val taperingPlanEnabled: Boolean = false,
-    val taperingIntervalDays: Int = UserPreferences.DEFAULT_TAPERING_INTERVAL_DAYS,
-    val hasHistoricalBaseline: Boolean = false,
-    val historicalStartDate: Long = 0L,
-    val historicalDailyAvg: Int = 0,
-    val customTriggers: List<String> = emptyList(),
-    val disabledDefaultTriggers: Set<String> = emptySet(),
-    val ongoingNotificationEnabled: Boolean = false,
-    val notificationLowPriority: Boolean = true,
-    val notificationShowTimer: Boolean = true,
-    val notificationShowProgress: Boolean = true,
-    val notificationShowAddButton: Boolean = true,
-    val notificationShowResistButton: Boolean = false,
-    val widgetShowResistButton: Boolean = true,
-    val showLimitOnGraph: Boolean = true,
-    val showTimerMilestone: Boolean = true,
-    val backupOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
-    val restoreOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle
-)
 
 class SettingsViewModel(
     private val repository: SmokingRepository,
@@ -117,12 +69,6 @@ class SettingsViewModel(
 
     private val _restoreOperationState = MutableStateFlow<BackupRestoreUiState>(BackupRestoreUiState.Idle)
     val restoreOperationState: StateFlow<BackupRestoreUiState> = _restoreOperationState.asStateFlow()
-
-    private val _backupRestoreEvents = Channel<BackupRestoreEvent>(Channel.BUFFERED)
-    val backupRestoreEvents: Flow<BackupRestoreEvent> = _backupRestoreEvents.receiveAsFlow()
-
-    private val _customTriggerAddedChannel = Channel<String?>(Channel.BUFFERED)
-    val customTriggerAddedEvents: Flow<String?> = _customTriggerAddedChannel.receiveAsFlow()
 
     val themePreference: StateFlow<ThemePreference> = themePreferences.appTheme.stateIn(
         scope = viewModelScope,
@@ -282,82 +228,6 @@ class SettingsViewModel(
         initialValue = QuickAddWidgetAction.LOG_SMOKE
     )
 
-    val uiState: StateFlow<SettingsUiState> = combine<Any?, SettingsUiState>(
-        listOf(
-            themePreference,
-            fontPreset,
-            vibrationEnabled,
-            dailyLimit,
-            packPrice,
-            packSize,
-            currency,
-            checkUpdatesOnStart,
-            updateCheckState,
-            taperingPlanEnabled,
-            taperingIntervalDays,
-            hasHistoricalBaseline,
-            historicalStartDate,
-            historicalDailyAvg,
-            customTriggers,
-            disabledDefaultTriggers,
-            ongoingNotificationEnabled,
-            notificationLowPriority,
-            notificationShowTimer,
-            notificationShowProgress,
-            notificationShowAddButton,
-            notificationShowResistButton,
-            widgetShowResistButton,
-            showLimitOnGraph,
-            showTimerMilestone,
-            _backupOperationState,
-            _restoreOperationState,
-            appMode,
-            quitDateMillis,
-            quickAddWidgetAction
-        )
-    ) { values ->
-        @Suppress("UNCHECKED_CAST")
-        SettingsUiState(
-            appMode = values[27] as AppMode,
-            quitDateMillis = values[28] as Long,
-            quickAddWidgetAction = values[29] as QuickAddWidgetAction,
-            themePreference = values[0] as ThemePreference,
-            fontPreset = values[1] as FontPreset,
-            vibrationEnabled = values[2] as Boolean,
-            dailyLimit = values[3] as Int,
-            packPrice = values[4] as Float,
-            packSize = values[5] as Int,
-            currency = values[6] as String,
-            checkUpdatesOnStart = values[7] as Boolean,
-            updateCheckState = values[8] as UpdateCheckState,
-            taperingPlanEnabled = values[9] as Boolean,
-            taperingIntervalDays = values[10] as Int,
-            hasHistoricalBaseline = values[11] as Boolean,
-            historicalStartDate = values[12] as Long,
-            historicalDailyAvg = values[13] as Int,
-            customTriggers = values[14] as List<String>,
-            disabledDefaultTriggers = values[15] as Set<String>,
-            ongoingNotificationEnabled = values[16] as Boolean,
-            notificationLowPriority = values[17] as Boolean,
-            notificationShowTimer = values[18] as Boolean,
-            notificationShowProgress = values[19] as Boolean,
-            notificationShowAddButton = values[20] as Boolean,
-            notificationShowResistButton = values[21] as Boolean,
-            widgetShowResistButton = values[22] as Boolean,
-            showLimitOnGraph = values[23] as Boolean,
-            showTimerMilestone = values[24] as Boolean,
-            backupOperationState = values[25] as BackupRestoreUiState,
-            restoreOperationState = values[26] as BackupRestoreUiState
-        )
-    }
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = SettingsUiState()
-        )
-
     private fun safeLaunch(
         dispatcher: CoroutineDispatcher = ioDispatcher,
         block: suspend CoroutineScope.() -> Unit
@@ -374,23 +244,19 @@ class SettingsViewModel(
     suspend fun addCustomTriggerSuspend(name: String): String? = withContext(ioDispatcher) {
         val cleanName = name.trim()
         if (cleanName.isEmpty()) return@withContext null
-        val added = triggerRepository.addCustomTrigger(cleanName)
-        _customTriggerAddedChannel.trySend(added)
-        added
+        triggerRepository.addCustomTrigger(cleanName)
     }
 
     fun addCustomTrigger(name: String, onResult: (String?) -> Unit = {}) {
         safeLaunch(ioDispatcher) {
             val cleanName = name.trim()
             if (cleanName.isEmpty()) {
-                _customTriggerAddedChannel.trySend(null)
                 withContext(mainDispatcher) {
                     onResult(null)
                 }
                 return@safeLaunch
             }
             val added = triggerRepository.addCustomTrigger(cleanName)
-            _customTriggerAddedChannel.trySend(added)
             withContext(mainDispatcher) {
                 onResult(added)
             }
@@ -616,7 +482,6 @@ class SettingsViewModel(
             try {
                 backupManager.backup(uri)
                 _backupOperationState.value = BackupRestoreUiState.Done
-                _backupRestoreEvents.trySend(BackupRestoreEvent.BackupSuccess)
                 withContext(mainDispatcher) {
                     onSuccess()
                 }
@@ -627,7 +492,6 @@ class SettingsViewModel(
                 Log.e(TAG, "Backup failed for uri=$uri", e)
                 val errorMessage = e.localizedMessage ?: e.message
                 _backupOperationState.value = BackupRestoreUiState.Error(errorMessage)
-                _backupRestoreEvents.trySend(BackupRestoreEvent.BackupError(errorMessage))
                 withContext(mainDispatcher) {
                     onError()
                 }
@@ -654,7 +518,6 @@ class SettingsViewModel(
             try {
                 backupManager.restore(uri)
                 _restoreOperationState.value = BackupRestoreUiState.Done
-                _backupRestoreEvents.trySend(BackupRestoreEvent.RestoreSuccess)
                 withContext(mainDispatcher) {
                     onSuccess()
                 }
@@ -665,7 +528,6 @@ class SettingsViewModel(
                 Log.e(TAG, "Restore failed for uri=$uri", e)
                 val errorMessage = e.localizedMessage ?: e.message
                 _restoreOperationState.value = BackupRestoreUiState.Error(errorMessage)
-                _backupRestoreEvents.trySend(BackupRestoreEvent.RestoreError(errorMessage))
                 withContext(mainDispatcher) {
                     onError()
                 }

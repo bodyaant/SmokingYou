@@ -303,7 +303,7 @@ private fun BackupRestoreBottomSheetTemplate(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Spacing.lg))
 
             Text(
                 text = titleText,
@@ -313,7 +313,7 @@ private fun BackupRestoreBottomSheetTemplate(
                 modifier = Modifier.semantics { heading() }
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Spacing.sm))
 
             Text(
                 text = descriptionText,
@@ -322,7 +322,7 @@ private fun BackupRestoreBottomSheetTemplate(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(Spacing.xl))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -334,7 +334,7 @@ private fun BackupRestoreBottomSheetTemplate(
                         enabled = state == BackupRestoreState.CHOOSE_FILE,
                         onClick = openPicker
                     )
-                    .padding(16.dp)
+                    .padding(Spacing.lg)
             ) {
                 AnimatedContent(
                     targetState = state,
@@ -393,7 +393,7 @@ private fun BackupRestoreBottomSheetTemplate(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(Spacing.lg))
 
                 Text(
                     text = selectedFileName ?: fileSelectorPrompt,
@@ -408,7 +408,7 @@ private fun BackupRestoreBottomSheetTemplate(
             }
 
             if (!errorMessage.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(Spacing.md))
                 Text(
                     text = errorMessage,
                     style = MaterialTheme.typography.bodySmall,
@@ -431,7 +431,7 @@ private fun BackupRestoreBottomSheetTemplate(
                     ) {
                         Text(stringResource(R.string.backup_restore_cancel))
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(Spacing.sm))
                 }
 
                 Button(

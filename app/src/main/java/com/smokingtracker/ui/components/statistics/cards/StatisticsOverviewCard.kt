@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -44,7 +45,6 @@ import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import com.smokingtracker.ui.theme.subContainer
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -62,12 +62,13 @@ fun StatisticsOverviewCard(
 ) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
+    val locale = LocalLocale.current.platformLocale
     val interactionSource = remember { MutableInteractionSource() }
     val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.97f)
-    val roundedAvg = remember(avgPerDay) {
+    val roundedAvg = remember(avgPerDay, locale) {
         val rounded = Math.round(avgPerDay * 10f) / 10f
         if (rounded % 1f == 0f) rounded.toInt().toString()
-        else String.format(Locale.getDefault(), "%.1f", rounded)
+        else String.format(locale, "%.1f", rounded)
     }
 
     Card(

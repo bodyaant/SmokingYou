@@ -87,7 +87,6 @@ import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.subContainer
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
 
 private data class Quintuple<A, B, C, D, E>(
     val first: A,
@@ -264,12 +263,12 @@ fun HeroAnalyticsCard(
         }
     }
 
-    val tooltipFormatter: (Int) -> String = remember(selectedPeriod, dailyDate, weeklyDate, monthlyDate, yearlyDate) {
+    val tooltipFormatter: (Int) -> String = remember(selectedPeriod, dailyDate, weeklyDate, monthlyDate, yearlyDate, locale) {
         { index ->
             when (selectedPeriod) {
                 ChartPeriod.DAY -> {
                     val nextHour = (index + 1) % 24
-                    String.format(Locale.getDefault(), "%02d:00 – %02d:00", index, nextHour)
+                    String.format(locale, "%02d:00 – %02d:00", index, nextHour)
                 }
                 ChartPeriod.WEEK -> {
                     val cal = weeklyDate.clone() as Calendar
@@ -278,20 +277,20 @@ fun HeroAnalyticsCard(
                         cal.add(Calendar.DAY_OF_YEAR, -1)
                     }
                     cal.add(Calendar.DAY_OF_YEAR, index)
-                    SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(cal.time)
-                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                    SimpleDateFormat("EEEE, d MMMM", locale).format(cal.time)
+                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
                 }
                 ChartPeriod.MONTH -> {
                     val cal = monthlyDate.clone() as Calendar
                     cal.set(Calendar.DAY_OF_MONTH, index + 1)
-                    SimpleDateFormat("d MMMM", Locale.getDefault()).format(cal.time)
+                    SimpleDateFormat("d MMMM", locale).format(cal.time)
                 }
                 ChartPeriod.YEAR -> {
                     val cal = yearlyDate.clone() as Calendar
                     cal.set(Calendar.DAY_OF_MONTH, 1)
                     cal.set(Calendar.MONTH, index)
-                    SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(cal.time)
-                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                    SimpleDateFormat("LLLL yyyy", locale).format(cal.time)
+                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
                 }
             }
         }
@@ -499,8 +498,8 @@ fun HeroAnalyticsCard(
                     AnimatedContent(
                         targetState = displayCount,
                         transitionSpec = {
-                            (fadeIn(motion.defaultEffectsSpec()) + slideInVertically { it / 3 })
-                                .togetherWith(fadeOut(motion.fastEffectsSpec()) + slideOutVertically { -it / 3 })
+                            (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 3 })
+                                .togetherWith(fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { -it / 3 })
                         },
                         label = "headerCountAnim"
                     ) { countVal ->
@@ -538,7 +537,7 @@ fun HeroAnalyticsCard(
                     AnimatedContent(
                         targetState = displaySubtitle,
                         transitionSpec = {
-                            (fadeIn(motion.defaultEffectsSpec()) + slideInVertically { it / 3 })
+                            (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 3 })
                                 .togetherWith(fadeOut(motion.fastEffectsSpec()))
                         },
                         label = "headerSubtitleAnim"
@@ -564,7 +563,7 @@ fun HeroAnalyticsCard(
                     targetState = currentBadge,
                     transitionSpec = {
                         (fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec()))
-                            .togetherWith(fadeOut(motion.fastEffectsSpec()) + scaleOut(targetScale = 0.85f))
+                            .togetherWith(fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), targetScale = 0.85f))
                     },
                     label = "headerBadgeAnim",
                     modifier = Modifier.padding(top = Spacing.xs)
@@ -749,7 +748,7 @@ fun HeroAnalyticsCard(
                 AnimatedContent(
                     targetState = chartViewStyle,
                     transitionSpec = {
-                        (fadeIn(motion.defaultEffectsSpec()) + slideInVertically { it / 20 })
+                        (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 20 })
                             .togetherWith(fadeOut(motion.fastEffectsSpec()))
                     },
                     label = "chartViewStyleAnimation"
@@ -957,7 +956,7 @@ private fun MetricKpiCard(
                             targetState = icon,
                             transitionSpec = {
                                 (fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec()))
-                                    .togetherWith(fadeOut(motion.fastEffectsSpec()) + scaleOut(targetScale = 0.8f))
+                                    .togetherWith(fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), targetScale = 0.8f))
                             },
                             label = "kpiIconAnim"
                         ) { animIcon ->
@@ -973,8 +972,8 @@ private fun MetricKpiCard(
                 AnimatedContent(
                     targetState = title,
                     transitionSpec = {
-                        (fadeIn(motion.defaultEffectsSpec()) + slideInVertically { it / 3 })
-                            .togetherWith(fadeOut(motion.fastEffectsSpec()) + slideOutVertically { -it / 3 })
+                        (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { it / 3 })
+                            .togetherWith(fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { -it / 3 })
                     },
                     label = "kpiTitleAnim"
                 ) { animTitle ->

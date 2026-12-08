@@ -59,6 +59,7 @@ import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.components.ConfettiBurst
 import com.smokingtracker.ui.components.pulse
+import com.smokingtracker.ui.theme.Spacing
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -105,7 +106,7 @@ fun AchievementDetailBottomSheet(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.lg)
             ) {
                 Box(
                     modifier = if (isUnlocked) Modifier.pulse(0.96f, 1.04f, 1600) else Modifier
@@ -135,13 +136,13 @@ fun AchievementDetailBottomSheet(
                     Text(
                         text = stringResource(achievement.category.titleResId),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
                     )
                 }
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Text(
                         text = titleText,
@@ -174,8 +175,8 @@ fun AchievementDetailBottomSheet(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
@@ -200,8 +201,8 @@ fun AchievementDetailBottomSheet(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterHorizontally),
+                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.EmojiEvents,
@@ -225,8 +226,8 @@ fun AchievementDetailBottomSheet(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.padding(Spacing.lg),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.md)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -290,13 +291,13 @@ fun AchievementDetailBottomSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Spacing.sm))
 
                 if (isUnlocked) {
                     val shareText = stringResource(R.string.ach_share_text, titleText, descText)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                     ) {
                         OutlinedButton(
                             onClick = {

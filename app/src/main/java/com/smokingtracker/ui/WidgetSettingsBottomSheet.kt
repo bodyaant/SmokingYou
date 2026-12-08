@@ -53,6 +53,7 @@ import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.widget.WidgetFeatureBadges
 import com.smokingtracker.ui.widget.WidgetOption
 import com.smokingtracker.ui.widget.WidgetPreviewCard
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.widget.WidgetPinningHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,11 +80,11 @@ fun WidgetSettingsBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Surface(
@@ -155,7 +156,7 @@ fun WidgetSettingsBottomSheet(
                 val isResistSelected = quickAddWidgetAction == QuickAddWidgetAction.LOG_RESIST
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Text(
                         text = stringResource(R.string.widget_quick_action_selector_label),
@@ -189,9 +190,9 @@ fun WidgetSettingsBottomSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(Spacing.lg),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     Surface(
                         shape = CircleShape,
@@ -215,7 +216,7 @@ fun WidgetSettingsBottomSheet(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(Spacing.xxs))
                         Text(
                             text = stringResource(
                                 if (isResistSelected) R.string.widget_quick_resist_info_text else R.string.widget_quick_add_info_text

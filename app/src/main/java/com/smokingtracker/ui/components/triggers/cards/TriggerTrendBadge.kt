@@ -22,6 +22,7 @@ import com.smokingtracker.R
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.components.triggers.models.TriggerTrendData
 import com.smokingtracker.ui.components.triggers.models.TriggerTrendType
+import com.smokingtracker.ui.theme.Spacing
 
 @Composable
 fun TriggerTrendBadge(
@@ -38,9 +39,9 @@ fun TriggerTrendBadge(
                 modifier = modifier
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.TrendingUp,
@@ -64,9 +65,9 @@ fun TriggerTrendBadge(
                 modifier = modifier
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.TrendingDown,
@@ -94,7 +95,7 @@ fun TriggerTrendBadge(
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs)
                 )
             }
         }

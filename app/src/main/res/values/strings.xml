@@ -2,7 +2,6 @@
     <string name="app_name">SmokingYou</string>
     <string name="home_title">SmokingYou</string>
     <string name="add_entry">Add Entry</string>
-    <string name="time_calculating">Calculating…</string>
     <string name="invalid_future_entry">Invalid future entry</string>
     <string name="start_tracking">Start tracking</string>
     <string name="time_past_label">Time since last cigarette</string>
@@ -14,7 +13,6 @@
     <string name="delete_entry">Delete entry</string>
     <string name="edit_entry">Edit entry</string>
     <string name="duration_hms">%1$02dh %2$02dm %3$02ds</string>
-    <string name="duration_hm">%1$02dh %2$02dm</string>
     <string name="duration_ms">%1$02dm %2$02ds</string>
     <string name="duration_dh">%1$dd %2$dh</string>
     <string name="duration_yd">%1$dy %2$dd</string>
@@ -64,7 +62,6 @@
     <string name="personal_title">Settings</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
-    <string name="settings_theme_desc">Customize application appearance</string>
     <string name="settings_vibration">Haptic feedback</string>
     <string name="settings_vibration_desc">Vibrate on touches and interactions</string>
     <string name="theme_system">System</string>
@@ -161,9 +158,7 @@
         limit?</string>
 
     <string name="notification_title">Achievement Unlocked: %1$s</string>
-    <string name="backup_success">Backup completed successfully!</string>
     <string name="backup_error">Error saving backup</string>
-    <string name="restore_success">Data restored successfully!</string>
     <string name="restore_error">Error restoring data</string>
     <string name="backup_dialog_title">Backup Data</string>
     <string name="backup_dialog_desc">Your statistics, history, and settings will be saved into a file in your chosen location. You can restore this data anytime.</string>
@@ -194,12 +189,9 @@
     <string name="settings_info">About &amp; Updates</string>
     <string name="about_app">About the app</string>
     <string name="about_app_desc">Version, developer, and links</string>
-    <string name="app_version">App Version: %1$s</string>
-    <string name="made_with_love">Made with ❤ by Bodyaant</string>
     <string name="link_github">GitHub</string>
     <string name="link_telegram">Telegram</string>
     <string name="settings_font">Interface Font</string>
-    <string name="settings_font_desc">Customize interface font and style</string>
     <string name="font_family_gs_flex">GS Flex</string>
     <string name="font_preset_zenith">Zenith</string>
     <string name="font_preset_neo">Neo</string>
@@ -345,7 +337,6 @@
 
     <string name="stats_go_to_settings">Go to Settings</string>
 
-    <string name="notif_permission_rationale">Enable notifications to receive achievement alerts.</string>
     <string name="undo_delete">Entry deleted</string>
     <string name="undo">Undo</string>
     <string name="edit_future_time_error">Cannot set a time in the future</string>
@@ -363,8 +354,6 @@
     <string name="settings_check_updates_desc">Manually check if a newer version is available on
         GitHub</string>
     <string name="update_dialog_title">New Version Available</string>
-    <string name="update_dialog_message">A new version of SmokingYou (%1$s) is available. Would you
-        like to download it now?</string>
     <string name="update_dialog_download">Download</string>
     <string name="update_dialog_later">Later</string>
     <string name="update_checking">Checking for updates...</string>
@@ -382,7 +371,6 @@
     <string name="app_icon_monochrome">Monochrome</string>
 
     <string name="support_development">Support Development</string>
-    <string name="support_boosty">Support on Boosty</string>
     <string name="crypto_wallets">Crypto Wallets (USDT)</string>
     <string name="address_copied">Address copied to clipboard!</string>
     <string name="copy_address">Copy address</string>
@@ -698,7 +686,6 @@
     <string name="about_license_app_desc">SmokingYou is free, copyleft open-source software. You are free to run, study, share, and modify it under GPLv3.</string>
     <string name="about_license_view_full">View full license on GitHub</string>
     <string name="about_libraries_title">Third-party libraries</string>
-    <string name="support_tier_selected">Selected</string>
     <string name="copied_short">Copied</string>
 
     <string name="time_smoke_free_label">Smoke-free</string>
@@ -793,7 +780,6 @@
     <string name="onboarding_past_daily_label">Past cigarettes/day (optional for savings)</string>
     <string name="onboarding_reduce_setup_title">Daily goal &amp; pace</string>
     <string name="onboarding_reduce_auto_switch">Gradually reduce daily limit by 1</string>
-    <string name="onboarding_track_setup_title">Starting baseline</string>
     <string name="onboarding_track_setup_subtitle">Optional: compare current progress against your past smoking habit</string>
     <string name="onboarding_track_baseline_toggle">Compare with past habit</string>
     <string name="onboarding_baseline_years_label">Years smoked</string>

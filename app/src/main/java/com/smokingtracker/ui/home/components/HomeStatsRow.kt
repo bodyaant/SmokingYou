@@ -26,10 +26,10 @@ fun HomeStatsRow(
     dailyCount: Int,
     weeklyCount: Int,
     monthlyCount: Int,
-    isSmokeFreeMode: Boolean = false,
-    vibrationEnabled: Boolean = true,
     onNavigateToGraphs: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSmokeFreeMode: Boolean = false,
+    vibrationEnabled: Boolean = true
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),

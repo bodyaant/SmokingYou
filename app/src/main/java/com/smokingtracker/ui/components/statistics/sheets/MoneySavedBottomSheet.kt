@@ -83,7 +83,7 @@ fun MoneySavedBottomSheet(
 
     var goalName by rememberSaveable(savingsGoalTitle) { mutableStateOf(savingsGoalTitle) }
     var goalAmountStr by rememberSaveable(savingsGoalAmount) {
-        mutableStateOf(if (savingsGoalAmount > 0f) String.format(Locale.getDefault(), "%.0f", savingsGoalAmount) else "")
+        mutableStateOf(if (savingsGoalAmount > 0f) String.format(Locale.US, "%.0f", savingsGoalAmount) else "")
     }
     var showSupportSheet by remember { mutableStateOf(false) }
 

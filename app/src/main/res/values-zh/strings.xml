@@ -3,7 +3,6 @@
     <string name="app_name">SmokingYou</string>
     <string name="home_title">SmokingYou</string>
     <string name="add_entry">记录吸烟</string>
-    <string name="time_calculating">计算中…</string>
     <string name="invalid_future_entry">不能记录未来的时间</string>
     <string name="start_tracking">开始记录</string>
     <string name="time_past_label">距上次吸烟已过去</string>
@@ -15,7 +14,6 @@
     <string name="delete_entry">删除记录</string>
     <string name="edit_entry">修改记录</string>
     <string name="duration_hms">%1$02d时 %2$02d分 %3$02d秒</string>
-    <string name="duration_hm">%1$02d时 %2$02d分</string>
     <string name="duration_ms">%1$02d分 %2$02d秒</string>
     <string name="duration_dh">%1$d天 %2$d时</string>
     <string name="duration_yd">%1$d年 %2$d天</string>
@@ -65,7 +63,6 @@
     <string name="personal_title">设置</string>
     <string name="settings_appearance">外观</string>
     <string name="settings_theme">主题</string>
-    <string name="settings_theme_desc">自定义应用外观</string>
     <string name="settings_vibration">触觉反馈</string>
     <string name="settings_vibration_desc">点击与交互时震动</string>
     <string name="theme_system">跟随系统</string>
@@ -159,9 +156,7 @@
     <string name="ach_blind_eye_desc">一天内超额吸烟达到或超过 5 支。限制？什么限制？</string>
 
     <string name="notification_title">解锁成就：%1$s</string>
-    <string name="backup_success">备份完成！</string>
     <string name="backup_error">保存备份时出错</string>
-    <string name="restore_success">数据恢复成功！</string>
     <string name="restore_error">恢复数据时出错</string>
     <string name="backup_dialog_title">备份数据</string>
     <string name="backup_dialog_desc">你的统计数据、历史记录和设置将保存到所选位置的文件中。你可以随时恢复这些数据。</string>
@@ -191,12 +186,9 @@
     <string name="settings_info">关于与更新</string>
     <string name="about_app">关于应用</string>
     <string name="about_app_desc">版本信息、开发者与链接</string>
-    <string name="app_version">应用版本：%1$s</string>
-    <string name="made_with_love">由 Bodyaant 用 ❤ 制作</string>
     <string name="link_github">GitHub</string>
     <string name="link_telegram">Telegram</string>
     <string name="settings_font">界面字体</string>
-    <string name="settings_font_desc">自定义界面字体与样式</string>
     <string name="font_family_gs_flex">GS Flex</string>
     <string name="font_preset_zenith">天顶 (Zenith)</string>
     <string name="font_preset_neo">新潮 (Neo)</string>
@@ -341,7 +333,6 @@
 
     <string name="stats_go_to_settings">前往设置</string>
 
-    <string name="notif_permission_rationale">请允许发送通知，以便及时接收成就解锁提醒。</string>
     <string name="undo_delete">记录已删除</string>
     <string name="undo">撤销</string>
     <string name="edit_future_time_error">不能设置为未来的时间</string>
@@ -357,7 +348,6 @@
     <string name="settings_check_updates">检查更新</string>
     <string name="settings_check_updates_desc">手动检查 GitHub 上是否有新版本</string>
     <string name="update_dialog_title">发现新版本</string>
-    <string name="update_dialog_message">发现 SmokingYou 新版本 (%1$s)，是否立即前往下载？</string>
     <string name="update_dialog_download">立即下载</string>
     <string name="update_dialog_later">稍后再说</string>
     <string name="update_checking">正在检查更新...</string>
@@ -375,7 +365,6 @@
     <string name="app_icon_monochrome">单色</string>
 
     <string name="support_development">支持开发</string>
-    <string name="support_boosty">在 Boosty 上赞助</string>
     <string name="crypto_wallets">加密货币钱包 (USDT)</string>
     <string name="address_copied">地址已复制到剪贴板！</string>
     <string name="copy_address">复制地址</string>
@@ -686,7 +675,6 @@
     <string name="about_license_app_desc">SmokingYou 是自由且开源的 Copyleft 软件。您可以在 GPLv3 协议下自由运行、研究、分享和修改它。</string>
     <string name="about_license_view_full">在 GitHub 上查看完整许可证</string>
     <string name="about_libraries_title">第三方开源库</string>
-    <string name="support_tier_selected">已选择</string>
     <string name="copied_short">已复制</string>
 
     <string name="time_smoke_free_label">已戒烟</string>
@@ -780,7 +768,6 @@
     <string name="onboarding_past_daily_label">戒烟前日均支数（用于计算节省金额，可选）</string>
     <string name="onboarding_reduce_setup_title">每日上限与节奏</string>
     <string name="onboarding_reduce_auto_switch">按周期自动将上限减少 1 支</string>
-    <string name="onboarding_track_setup_title">初始基准</string>
     <string name="onboarding_track_setup_subtitle">可选：将当前变化与过往习惯对比</string>
     <string name="onboarding_track_baseline_toggle">填写过往烟龄基准</string>
     <string name="onboarding_baseline_years_label">烟龄（年）</string>

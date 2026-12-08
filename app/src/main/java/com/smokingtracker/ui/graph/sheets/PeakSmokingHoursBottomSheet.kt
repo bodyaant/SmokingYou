@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
@@ -62,6 +62,7 @@ import com.smokingtracker.StatisticsManager
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
 
@@ -98,7 +99,7 @@ fun PeakSmokingHoursBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             val summaryText = if (selectedHour != null) {
                 val selCount = distribution.hourlyCounts[selectedHour!!]
@@ -139,9 +140,9 @@ fun PeakSmokingHoursBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     Icon(
                         imageVector = if (selectedHour != null) Icons.Filled.AccessTime else Icons.Filled.Bolt,
@@ -169,7 +170,7 @@ fun PeakSmokingHoursBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 quadrants.forEach { q ->
                     val isSelected = selectedQuadrant == q.index
@@ -196,9 +197,9 @@ fun PeakSmokingHoursBottomSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 6.dp, vertical = 10.dp),
+                                .padding(horizontal = Spacing.sm, vertical = Spacing.md),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                         ) {
                             Icon(
                                 imageVector = q.icon,
@@ -232,7 +233,7 @@ fun PeakSmokingHoursBottomSheet(
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Box(
                     modifier = Modifier
@@ -261,7 +262,7 @@ fun PeakSmokingHoursBottomSheet(
                     val isGeneralView = selectedQuadrant == null && selectedHour == null
                     Row(
                         modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
                         verticalAlignment = Alignment.Bottom
                     ) {
                         distribution.hourlyCounts.forEachIndexed { hour, count ->
@@ -329,14 +330,14 @@ fun PeakSmokingHoursBottomSheet(
                                             tint = chartPalette.primary,
                                             modifier = Modifier
                                                 .size(14.dp)
-                                                .padding(bottom = 2.dp)
+                                                .padding(bottom = Spacing.xxs)
                                         )
                                     }
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(136.dp * animFraction.value)
-                                            .clip(RoundedCornerShape(percent = 50))
+                                            .clip(CircleShape)
                                             .background(barColor)
                                     )
                                 }

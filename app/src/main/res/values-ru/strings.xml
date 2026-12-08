@@ -2,7 +2,6 @@
     <string name="app_name">SmokingYou</string>
     <string name="home_title">SmokingYou</string>
     <string name="add_entry">Добавить</string>
-    <string name="time_calculating">Вычисление…</string>
     <string name="invalid_future_entry">Неверное время</string>
     <string name="start_tracking">Начать отслеживание</string>
     <string name="time_past_label">Прошло с последней сигареты</string>
@@ -14,7 +13,6 @@
     <string name="delete_entry">Удалить запись</string>
     <string name="edit_entry">Изменить запись</string>
     <string name="duration_hms">%1$02dч %2$02dм %3$02dс</string>
-    <string name="duration_hm">%1$02dч %2$02dм</string>
     <string name="duration_ms">%1$02dм %2$02dс</string>
     <string name="duration_dh">%1$dд %2$dч</string>
     <string name="duration_yd">%1$dг %2$dд</string>
@@ -64,7 +62,6 @@
     <string name="personal_title">Настройки</string>
     <string name="settings_appearance">Внешний вид</string>
     <string name="settings_theme">Тема</string>
-    <string name="settings_theme_desc">Настройка внешнего вида приложения</string>
     <string name="settings_vibration">Виброотклик</string>
     <string name="settings_vibration_desc">Вибрация при нажатиях и действиях</string>
     <string name="theme_system">Система</string>
@@ -160,9 +157,7 @@
         Какой лимит?</string>
 
     <string name="notification_title">Разблокировано достижение: %1$s</string>
-    <string name="backup_success">Резервное копирование успешно завершено!</string>
     <string name="backup_error">Ошибка сохранения резервной копии</string>
-    <string name="restore_success">Данные успешно восстановлены!</string>
     <string name="restore_error">Ошибка восстановления данных</string>
     <string name="backup_dialog_title">Резервное копирование</string>
     <string name="backup_dialog_desc">Ваша статистика, история и настройки будут сохранены в файл в выбранной папке. Вы сможете восстановить эти данные в любой момент.</string>
@@ -193,12 +188,9 @@
     <string name="settings_info">О приложении и обновления</string>
     <string name="about_app">О приложении</string>
     <string name="about_app_desc">Версия, разработчик и ссылки</string>
-    <string name="app_version">Версия приложения: %1$s</string>
-    <string name="made_with_love">Сделано с ❤ от Bodyaant</string>
     <string name="link_github">GitHub</string>
     <string name="link_telegram">Telegram</string>
     <string name="settings_font">Шрифт интерфейса</string>
-    <string name="settings_font_desc">Настройка шрифта и стиля интерфейса</string>
     <string name="font_family_gs_flex">GS Flex</string>
     <string name="font_preset_zenith">Zenith</string>
     <string name="font_preset_neo">Neo</string>
@@ -342,8 +334,6 @@
     <string name="minutes_format_hour">%1$dч </string>
     <string name="minutes_format_min">%1$dм</string>
 
-    <string name="notif_permission_rationale">Включите уведомления, чтобы получать оповещения о
-        достижениях.</string>
     <string name="undo_delete">Запись удалена</string>
     <string name="undo">Отмена</string>
     <string name="edit_future_time_error">Нельзя установить время в будущем</string>
@@ -360,8 +350,6 @@
     <string name="settings_check_updates">Проверить обновления</string>
     <string name="settings_check_updates_desc">Вручную проверить наличие новых версий на GitHub</string>
     <string name="update_dialog_title">Доступно обновление</string>
-    <string name="update_dialog_message">Доступна новая версия SmokingYou (%1$s). Хотите скачать её
-        сейчас?</string>
     <string name="update_dialog_download">Скачать</string>
     <string name="update_dialog_later">Позже</string>
     <string name="update_checking">Проверка обновлений...</string>
@@ -422,7 +410,6 @@
 
     <string name="stats_resisted_cravings">Преодолённая тяга</string>
 
-    <string name="support_boosty">Поддержать на Boosty</string>
     <string name="crypto_wallets">Криптокошельки (USDT)</string>
     <string name="address_copied">Адрес скопирован в буфер обмена!</string>
     <string name="copy_address">Скопировать адрес</string>
@@ -696,7 +683,6 @@
     <string name="about_license_app_desc">SmokingYou — свободное ПО с открытым исходным кодом. Вы можете свободно запускать, изучать, распространять и изменять его по лицензии GPLv3.</string>
     <string name="about_license_view_full">Полный текст лицензии на GitHub</string>
     <string name="about_libraries_title">Сторонние библиотеки</string>
-    <string name="support_tier_selected">Выбрано</string>
     <string name="copied_short">Скопировано</string>
 
     <string name="time_smoke_free_label">Без сигарет</string>
@@ -793,7 +779,6 @@
     <string name="onboarding_past_daily_label">Сколько курили раньше (для расчёта экономии)</string>
     <string name="onboarding_reduce_setup_title">Дневной лимит и темп</string>
     <string name="onboarding_reduce_auto_switch">Плавно снижать дневной лимит на 1</string>
-    <string name="onboarding_track_setup_title">Базовый ориентир</string>
     <string name="onboarding_track_setup_subtitle">Необязательно — поможет наглядно сравнивать прогресс с прошлым</string>
     <string name="onboarding_track_baseline_toggle">Указать прошлый объём</string>
     <string name="onboarding_baseline_years_label">Стаж курения (лет)</string>

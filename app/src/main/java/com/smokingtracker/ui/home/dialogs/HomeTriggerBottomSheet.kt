@@ -240,7 +240,7 @@ fun HomeTriggerBottomSheet(
                                                     modifier = Modifier.size(20.dp)
                                                 )
                                             }
-                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Spacer(modifier = Modifier.height(Spacing.xs))
                                             Text(
                                                 text = stringResource(R.string.trigger_add_custom),
                                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
@@ -265,7 +265,7 @@ fun HomeTriggerBottomSheet(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.Center
                                 ) {
@@ -274,7 +274,7 @@ fun HomeTriggerBottomSheet(
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Spacer(modifier = Modifier.width(Spacing.sm))
                                     Text(
                                         text = stringResource(R.string.trigger_add_custom),
                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
@@ -284,7 +284,7 @@ fun HomeTriggerBottomSheet(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(Spacing.lg))
 
                     Surface(
                         onClick = {
@@ -298,7 +298,7 @@ fun HomeTriggerBottomSheet(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
@@ -307,7 +307,7 @@ fun HomeTriggerBottomSheet(
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(Spacing.sm))
                             Text(
                                 text = stringResource(R.string.mindful_pause_button),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
@@ -315,7 +315,7 @@ fun HomeTriggerBottomSheet(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Spacing.md))
 
                     Button(
                         onClick = {

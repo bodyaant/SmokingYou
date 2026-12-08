@@ -242,10 +242,12 @@ private fun CalendarDayCell(
                 scaleX = scale
                 scaleY = scale
             }
+            // custom: intensity-driven dynamic corner percent
             .clip(RoundedCornerShape(percent = cornerPercent))
             .background(cellColor)
             .then(
                 if (borderWidth > 0.dp) {
+                    // custom: intensity-driven dynamic corner percent
                     Modifier.border(borderWidth, borderColor, RoundedCornerShape(percent = cornerPercent))
                 } else Modifier
             )

@@ -50,8 +50,8 @@ fun HomeDateSelector(
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
     onOpenDatePicker: () -> Unit,
-    vibrationEnabled: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    vibrationEnabled: Boolean = true
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current

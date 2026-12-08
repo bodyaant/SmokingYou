@@ -47,9 +47,9 @@ fun HomeEmptyState(
     canGoNext: Boolean,
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
+    modifier: Modifier = Modifier,
     isSmokeFreeMode: Boolean = false,
-    vibrationEnabled: Boolean = true,
-    modifier: Modifier = Modifier
+    vibrationEnabled: Boolean = true
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current

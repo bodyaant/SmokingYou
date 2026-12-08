@@ -79,6 +79,7 @@ fun LifeReclaimedBentoCard(
         initialValue = 1f,
         targetValue = 1.15f,
         animationSpec = infiniteRepeatable(
+            // custom: infinite heart pulse
             animation = tween(durationMillis = 650, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
@@ -88,6 +89,7 @@ fun LifeReclaimedBentoCard(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
+            // custom: infinite EKG phase
             animation = tween(durationMillis = 2400, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),

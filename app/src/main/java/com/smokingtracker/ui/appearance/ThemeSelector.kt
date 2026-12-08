@@ -15,8 +15,8 @@ import com.smokingtracker.ui.designsystem.SegmentedSelector
 fun ThemeSegmentedButton(
     currentTheme: ThemePreference,
     onThemeChange: (ThemePreference) -> Unit,
-    vibrationEnabled: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    vibrationEnabled: Boolean = true
 ) {
     SegmentedSelector(
         options = ThemePreference.entries,

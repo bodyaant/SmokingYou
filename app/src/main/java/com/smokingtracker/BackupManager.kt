@@ -28,6 +28,7 @@ import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
@@ -206,11 +207,23 @@ class BackupManager(
             widgetUpdateManager.updateAll(application, forceStaticWidgets = true)
             appIconManager.applyIcon(appIconPreset)
         } catch (e: CancellationException) {
-            runCatching { rollbackToSnapshot(previousSnapshot) }
+            withContext(NonCancellable) {
+                try {
+                    rollbackToSnapshot(previousSnapshot)
+                } catch (rollbackError: Exception) {
+                    Log.e(TAG, "Rollback failed on cancellation", rollbackError)
+                }
+            }
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Restore failed, rolling back to previous snapshot", e)
-            runCatching { rollbackToSnapshot(previousSnapshot) }
+            withContext(NonCancellable) {
+                try {
+                    rollbackToSnapshot(previousSnapshot)
+                } catch (rollbackError: Exception) {
+                    Log.e(TAG, "Rollback failed", rollbackError)
+                }
+            }
             throw e
         }
     }
@@ -455,7 +468,11 @@ class BackupManager(
             analyticsVisitCountVal = snapshot.analyticsVisitCount,
             analyticsVisitDateVal = snapshot.analyticsVisitDate
         )
-        runCatching { appIconManager.applyIcon(AppIconPreset.fromName(snapshot.appIcon)) }
+        try {
+            appIconManager.applyIcon(AppIconPreset.fromName(snapshot.appIcon))
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to restore app icon during rollback", e)
+        }
     }
 
     private data class LocalSnapshot(

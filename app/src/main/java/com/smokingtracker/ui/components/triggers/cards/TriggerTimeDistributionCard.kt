@@ -46,6 +46,7 @@ import com.smokingtracker.data.local.SmokingEntryEntity
 import com.smokingtracker.ui.components.triggers.calculateQuadrantDominantTriggers
 import com.smokingtracker.ui.components.triggers.getTriggerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.rememberBouncyPress
 import com.smokingtracker.ui.theme.subContainer
@@ -77,10 +78,10 @@ fun TriggerTimeDistributionCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     text = stringResource(R.string.trigger_time_patterns_title),
                     style = MaterialTheme.typography.titleMedium,
@@ -97,7 +98,7 @@ fun TriggerTimeDistributionCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 dominants.forEach { dominant ->
                     val (qName, qHours, qIcon) = quadrantMeta[dominant.quadrantIndex]
@@ -130,9 +131,9 @@ fun TriggerTimeDistributionCard(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(vertical = 12.dp, horizontal = 6.dp),
+                                .padding(vertical = Spacing.md, horizontal = Spacing.sm),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
                             Icon(
                                 imageVector = qIcon,

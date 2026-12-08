@@ -36,8 +36,8 @@ fun HomeTopAppBar(
     unlockedAchievements: Set<String>,
     achievementsManager: AchievementsManager,
     onNavigateToAchievements: () -> Unit,
-    appMode: AppMode = AppMode.TRACKING,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    appMode: AppMode = AppMode.TRACKING
 ) {
     TopAppBar(
         modifier = modifier,

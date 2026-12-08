@@ -77,9 +77,9 @@ fun WidgetPreviewCard(
     selectedOption: WidgetOption,
     widgetShowResistButton: Boolean,
     dailyLimit: Int,
+    modifier: Modifier = Modifier,
     quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
-    isSmokeFreeMode: Boolean = false,
-    modifier: Modifier = Modifier
+    isSmokeFreeMode: Boolean = false
 ) {
     val motion = MaterialTheme.motionScheme
     Card(
@@ -182,8 +182,8 @@ fun WidgetPreviewCard(
 fun TimerWidgetPreview(
     widgetShowResistButton: Boolean,
     dailyLimit: Int,
-    isSmokeFreeMode: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSmokeFreeMode: Boolean = false
 ) {
     val widgetBgColor = colorResource(R.color.widget_bg_color)
     val widgetPrimaryTextColor = colorResource(R.color.widget_primary_text_color)
@@ -193,11 +193,12 @@ fun TimerWidgetPreview(
     val cookieBitmap = rememberWidgetCookieBitmap(sizeDp = 48, petals = 12)
 
     // custom: mimics system home screen widget corner radius
+    val widgetShape = RoundedCornerShape(24.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(12.dp, shape = RoundedCornerShape(24.dp), clip = false)
-            .clip(RoundedCornerShape(24.dp))
+            .shadow(12.dp, shape = widgetShape, clip = false)
+            .clip(widgetShape)
             .background(widgetBgColor)
             .padding(horizontal = Spacing.lg, vertical = Spacing.md)
     ) {
@@ -309,8 +310,8 @@ fun TimerWidgetPreview(
 
 @Composable
 fun QuickAddWidgetPreview(
-    quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE
 ) {
     val widgetBgColor = colorResource(R.color.widget_bg_color)
     val widgetAccentColor = colorResource(R.color.widget_accent_color)
@@ -328,11 +329,12 @@ fun QuickAddWidgetPreview(
         MockLauncherIcon(iconTint = Color(0xFF5C6BC0), label = "Phone")
 
         // custom: mimics system 1x1 home screen widget corner radius
+        val miniWidgetShape = RoundedCornerShape(22.dp)
         Box(
             modifier = Modifier
                 .size(72.dp)
-                .shadow(12.dp, shape = RoundedCornerShape(22.dp), clip = false)
-                .clip(RoundedCornerShape(22.dp))
+                .shadow(12.dp, shape = miniWidgetShape, clip = false)
+                .clip(miniWidgetShape)
                 .background(widgetBgColor)
                 .padding(Spacing.xs),
             contentAlignment = Alignment.Center

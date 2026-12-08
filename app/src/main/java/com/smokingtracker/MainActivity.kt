@@ -1,7 +1,6 @@
 package com.smokingtracker
 
 import android.content.Context
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -78,7 +77,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        MainApp(viewModel = viewModel)
+                        MainApp(viewModel = viewModel, uiState = uiState)
                     }
                 }
             }

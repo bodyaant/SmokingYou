@@ -51,6 +51,7 @@ fun DailyLimitBottomSheet(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val currentLocale = LocalLocale.current.platformLocale
+    val motion = MaterialTheme.motionScheme
 
     var limitEnabled by rememberSaveable { mutableStateOf(dailyLimit > 0) }
     var limitValue by rememberSaveable {
@@ -77,11 +78,11 @@ fun DailyLimitBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Surface(
@@ -131,12 +132,12 @@ fun DailyLimitBottomSheet(
 
             AnimatedVisibility(
                 visible = limitEnabled,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
+                enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+                exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.lg)
                 ) {
                     DailyLimitCounterCard(
                         limitValue = limitValue,
@@ -185,8 +186,8 @@ fun DailyLimitBottomSheet(
 
                         AnimatedVisibility(
                             visible = taperingEnabled,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut()
+                            enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+                            exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
                         ) {
                             // No wrapping card: the sheet is the container, preview blocks sit one level deep.
                             Column(

@@ -52,6 +52,8 @@ import com.smokingtracker.ui.theme.MedalNoSmokeStart
 import com.smokingtracker.ui.theme.MedalNoSmokeEnd
 import com.smokingtracker.ui.theme.MedalSecretStart
 import com.smokingtracker.ui.theme.MedalSecretEnd
+import com.smokingtracker.ui.theme.MedalOnLogin
+import com.smokingtracker.ui.theme.MedalOnAccent
 import com.smokingtracker.ui.theme.subContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -208,7 +210,7 @@ fun BadgeMedallion(
             imageVector = icon,
             contentDescription = null,
             tint = if (isUnlocked) {
-                Color.White
+                if (category == AchievementCategory.LOGIN) MedalOnLogin else MedalOnAccent
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
             },
@@ -275,6 +277,7 @@ fun Modifier.pulse(from: Float = 0.96f, to: Float = 1.05f, durationMs: Int = 140
         initialValue = from,
         targetValue = to,
         animationSpec = infiniteRepeatable(
+            // custom: infinite pulse
             tween(durationMs, easing = FastOutSlowInEasing),
             RepeatMode.Reverse
         ),

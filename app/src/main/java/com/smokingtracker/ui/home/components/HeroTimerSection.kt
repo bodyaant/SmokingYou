@@ -164,6 +164,7 @@ fun HeroTimerSection(
         initialValue = 0.3f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
+            // custom: infinite pulse
             animation = tween(1200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),

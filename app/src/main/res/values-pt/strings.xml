@@ -2,7 +2,6 @@
     <string name="app_name">SmokingYou</string>
     <string name="home_title">SmokingYou</string>
     <string name="add_entry">Adicionar</string>
-    <string name="time_calculating">Calculando…</string>
     <string name="invalid_future_entry">Entrada futura inválida</string>
     <string name="start_tracking">Iniciar monitoramento</string>
     <string name="time_past_label">Tempo decorrido desde o último cigarro</string>
@@ -14,7 +13,6 @@
     <string name="delete_entry">Excluir registro</string>
     <string name="edit_entry">Editar registro</string>
     <string name="duration_hms">%1$02dh %2$02dm %3$02ds</string>
-    <string name="duration_hm">%1$02dh %2$02dm</string>
     <string name="duration_ms">%1$02dm %2$02ds</string>
     <string name="duration_dh">%1$dd %2$dh</string>
     <string name="duration_yd">%1$da %2$dd</string>
@@ -64,7 +62,6 @@
     <string name="personal_title">Configurações</string>
     <string name="settings_appearance">Aparência</string>
     <string name="settings_theme">Tema</string>
-    <string name="settings_theme_desc">Personalize a aparência do aplicativo</string>
     <string name="settings_vibration">Feedback tátil</string>
     <string name="settings_vibration_desc">Vibração ao tocar e realizar ações</string>
     <string name="theme_system">Sistema</string>
@@ -161,9 +158,7 @@
         limite?</string>
 
     <string name="notification_title">Conquista desbloqueada: %1$s</string>
-    <string name="backup_success">Backup concluído com sucesso!</string>
     <string name="backup_error">Erro ao salvar backup</string>
-    <string name="restore_success">Dados restaurados com sucesso!</string>
     <string name="restore_error">Erro ao restaurar dados</string>
     <string name="backup_dialog_title">Backup de dados</string>
     <string name="backup_dialog_desc">Suas estatísticas, histórico e configurações serão salvos em um arquivo no local selecionado. Você poderá restaurar estes dados a qualquer momento.</string>
@@ -194,12 +189,9 @@
     <string name="settings_info">Sobre e atualizações</string>
     <string name="about_app">Sobre o aplicativo</string>
     <string name="about_app_desc">Versão, desenvolvedor e links</string>
-    <string name="app_version">Versão do app: %1$s</string>
-    <string name="made_with_love">Feito com ❤ por Bodyaant</string>
     <string name="link_github">GitHub</string>
     <string name="link_telegram">Telegram</string>
     <string name="settings_font">Fonte da interface</string>
-    <string name="settings_font_desc">Personalize a fonte e o estilo da interface</string>
     <string name="font_family_gs_flex">GS Flex</string>
     <string name="font_preset_zenith">Zenith</string>
     <string name="font_preset_neo">Neo</string>
@@ -345,8 +337,6 @@
 
     <string name="stats_go_to_settings">Ir para Configurações</string>
 
-    <string name="notif_permission_rationale">Ative as notificações para receber alertas de
-        conquistas.</string>
     <string name="undo_delete">Registro excluído</string>
     <string name="undo">Desfazer</string>
     <string name="edit_future_time_error">Não é possível definir um horário no futuro</string>
@@ -364,8 +354,6 @@
     <string name="settings_check_updates_desc">Verificar manualmente se há uma versão mais recente
         no GitHub</string>
     <string name="update_dialog_title">Nova versão disponível</string>
-    <string name="update_dialog_message">Uma nova versão do SmokingYou (%1$s) está disponível.
-        Gostaria de baixá-la agora?</string>
     <string name="update_dialog_download">Baixar</string>
     <string name="update_dialog_later">Depois</string>
     <string name="update_checking">Verificando atualizações...</string>
@@ -383,7 +371,6 @@
     <string name="app_icon_monochrome">Monocromático</string>
 
     <string name="support_development">Apoiar o desenvolvimento</string>
-    <string name="support_boosty">Apoiar no Boosty</string>
     <string name="crypto_wallets">Carteiras cripto (USDT)</string>
     <string name="address_copied">Endereço copiado para a área de transferência!</string>
     <string name="copy_address">Copiar endereço</string>
@@ -702,7 +689,6 @@
     <string name="about_license_app_desc">SmokingYou é um software livre de código aberto sob copyleft. Você é livre para executá-lo, estudá-lo, compartilhá-lo e modificá-lo sob a GPLv3.</string>
     <string name="about_license_view_full">Ver licença completa no GitHub</string>
     <string name="about_libraries_title">Bibliotecas de terceiros</string>
-    <string name="support_tier_selected">Selecionado</string>
     <string name="copied_short">Copiado</string>
 
     <string name="time_smoke_free_label">Sem fumar</string>
@@ -798,7 +784,6 @@
     <string name="onboarding_past_daily_label">Cigarros/dia antes de parar (opcional)</string>
     <string name="onboarding_reduce_setup_title">Meta diária e ritmo</string>
     <string name="onboarding_reduce_auto_switch">Reduzir o limite em 1 gradualmente</string>
-    <string name="onboarding_track_setup_title">Referência inicial</string>
     <string name="onboarding_track_setup_subtitle">Opcional: compare seu consumo atual com seu hábito anterior</string>
     <string name="onboarding_track_baseline_toggle">Comparar com histórico</string>
     <string name="onboarding_baseline_years_label">Anos fumando</string>

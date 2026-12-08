@@ -36,9 +36,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.smokingtracker.ui.theme.Spacing
 
 @Composable
 fun MarkdownRenderer(
@@ -56,26 +56,23 @@ fun MarkdownRenderer(
 @Composable
 fun MarkdownBody(
     content: String,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
 ) {
     val sections = remember(content) { parseMarkdownIntoSections(content) }
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
         sections.forEach { section ->
             when (section) {
                 is MarkdownSection.Header1 -> {
                     Text(
                         text = parseInlineMarkdown(section.text),
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp
-                        ),
+                        style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(vertical = 4.dp)
+                        modifier = Modifier.padding(vertical = Spacing.xs)
                     )
                 }
                 is MarkdownSection.GroupedCard -> {
@@ -115,7 +112,7 @@ fun MarkdownGroupedCard(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         elementGroups.forEach { group ->
             Card(
@@ -124,8 +121,8 @@ fun MarkdownGroupedCard(
                 shape = MaterialTheme.shapes.largeIncreased
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    modifier = Modifier.padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     group.forEach { element ->
                         when (element) {
@@ -155,7 +152,7 @@ fun MarkdownGroupedCard(
                                     text = parseInlineMarkdown(element.text),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(vertical = 2.dp)
+                                    modifier = Modifier.padding(vertical = Spacing.xxs)
                                 )
                             }
                             is MarkdownElement.Quote -> {
@@ -175,12 +172,12 @@ fun MarkdownHeaderItem(
     icon: ImageVector,
     containerColor: Color,
     contentColor: Color,
-    style: TextStyle = MaterialTheme.typography.titleMedium,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.titleMedium
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(vertical = 4.dp)
+        modifier = modifier.padding(vertical = Spacing.xs)
     ) {
         Box(
             modifier = Modifier
@@ -195,7 +192,7 @@ fun MarkdownHeaderItem(
                 modifier = Modifier.size(16.dp)
             )
         }
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(Spacing.md))
         Text(
             text = parseInlineMarkdown(text),
             style = style,
@@ -213,15 +210,15 @@ fun MarkdownListItemRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp)
+            .padding(vertical = Spacing.xxs)
     ) {
         Box(
             modifier = Modifier
-                .padding(top = 7.dp, start = 2.dp)
+                .padding(top = Spacing.sm, start = Spacing.xxs)
                 .size(6.dp)
                 .background(MaterialTheme.colorScheme.primary, CircleShape)
         )
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(Spacing.md))
         Text(
             text = parseInlineMarkdown(text),
             style = MaterialTheme.typography.bodyMedium,
@@ -238,7 +235,7 @@ fun MarkdownQuoteItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = Spacing.xs)
             .height(IntrinsicSize.Min),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -249,7 +246,7 @@ fun MarkdownQuoteItem(
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(Spacing.md))
         Text(
             text = parseInlineMarkdown(text),
             style = MaterialTheme.typography.bodyMedium,
@@ -266,7 +263,7 @@ fun MarkdownImageItem(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = Spacing.xs),
         shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
     ) {

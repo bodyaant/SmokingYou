@@ -193,8 +193,8 @@ fun PackSettingsBottomSheet(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                        .padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -271,7 +271,7 @@ fun PackSettingsBottomSheet(
                         text = currentCurrencySymbol,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 12.dp, end = 4.dp)
+                        modifier = Modifier.padding(start = Spacing.md, end = Spacing.xs)
                     )
                 },
                 trailingIcon = {

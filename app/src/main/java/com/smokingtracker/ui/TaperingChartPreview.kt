@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.TaperingPlan
+import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.subContainer
 
 @Composable
@@ -37,7 +38,7 @@ fun TaperingChartPreview(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.md)
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -45,9 +46,9 @@ fun TaperingChartPreview(
             colors = CardDefaults.cardColors(containerColor = surfaceContainerColor)
         ) {
             Row(
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(Spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 Icon(
                     imageVector = Icons.Default.EmojiEvents,
@@ -55,7 +56,7 @@ fun TaperingChartPreview(
                     tint = primaryColor,
                     modifier = Modifier.size(24.dp)
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                     Text(
                         text = stringResource(R.string.tapering_plan_forecast_title),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
@@ -83,7 +84,7 @@ fun TaperingChartPreview(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .padding(horizontal = Spacing.md, vertical = Spacing.md)
                 ) {
                     val points = plan.points
                     val maxLimit = plan.initialLimit.toFloat().coerceAtLeast(1f)
@@ -96,7 +97,7 @@ fun TaperingChartPreview(
                     ) {
                         val width = size.width
                         val height = size.height
-                        val verticalPadding = 6.dp.toPx()
+                        val verticalPadding = Spacing.sm.toPx()
                         val chartHeight = (height - verticalPadding * 2).coerceAtLeast(1f)
 
                         val stepPath = Path()
@@ -162,7 +163,7 @@ fun TaperingChartPreview(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Spacing.xs))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
