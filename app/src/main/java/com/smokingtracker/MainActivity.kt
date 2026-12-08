@@ -20,6 +20,7 @@ import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.ui.MainApp
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.LocalVibrationEnabled
+import com.smokingtracker.util.LocaleHelper
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.util.Locale
 
@@ -32,14 +33,9 @@ class MainActivity : ComponentActivity() {
             val prefs = base.getSharedPreferences(LOCALE_PREFS_NAME, Context.MODE_PRIVATE)
             val savedLanguageTag = prefs.getString(KEY_LANGUAGE_TAG, null)
             if (!savedLanguageTag.isNullOrBlank()) {
-                val locale = Locale.forLanguageTag(savedLanguageTag)
-                Locale.setDefault(locale)
-                val config = Configuration(base.resources.configuration)
-                config.setLocale(locale)
-                base.createConfigurationContext(config)
-            } else {
-                base
+                Locale.setDefault(Locale.forLanguageTag(savedLanguageTag))
             }
+            LocaleHelper.localizedContext(base)
         } else {
             base
         }

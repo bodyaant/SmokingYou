@@ -22,6 +22,7 @@ import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.di.MainDispatcherQualifier
+import com.smokingtracker.util.LocaleHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -106,10 +107,11 @@ class QuickAddWidgetProvider : AppWidgetProvider(), KoinComponent {
                         val mainDispatcher: CoroutineDispatcher =
                             runCatching { get<CoroutineDispatcher>(MainDispatcherQualifier) }
                                 .getOrDefault(Dispatchers.Main)
+                        val localizedContext = LocaleHelper.localizedContext(appContext)
                         withContext(mainDispatcher) {
                             Toast.makeText(
                                 appContext,
-                                appContext.getString(
+                                localizedContext.getString(
                                     if (isResist) R.string.notification_toast_resisted else R.string.widget_logged_toast
                                 ),
                                 Toast.LENGTH_SHORT
@@ -164,9 +166,10 @@ class QuickAddWidgetProvider : AppWidgetProvider(), KoinComponent {
 
                 views.setViewVisibility(R.id.img_quick_add_icon, if (isResist) View.GONE else View.VISIBLE)
                 views.setViewVisibility(R.id.img_quick_resist_icon, if (isResist) View.VISIBLE else View.GONE)
+                val localizedContext = LocaleHelper.localizedContext(appContext)
                 views.setTextViewText(
                     R.id.tv_quick_add_label,
-                    if (isResist) appContext.getString(R.string.widget_quick_resist_label) else "+1"
+                    if (isResist) localizedContext.getString(R.string.widget_quick_resist_label) else "+1"
                 )
                 views.setTextColor(
                     R.id.tv_quick_add_label,

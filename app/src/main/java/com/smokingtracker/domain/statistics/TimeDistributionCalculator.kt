@@ -273,7 +273,7 @@ object TimeDistributionCalculator {
         zoneId: ZoneId = ZoneId.systemDefault(),
         nowMillis: Long = System.currentTimeMillis()
     ): SmokingIntervalData {
-        val validEntries = entries.filter { it > 0L }
+        val validEntries = entries.filter { it in 1L..nowMillis }
         if (validEntries.isEmpty()) {
             return SmokingIntervalData.EMPTY
         }

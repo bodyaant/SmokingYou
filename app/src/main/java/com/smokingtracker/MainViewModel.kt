@@ -316,18 +316,21 @@ class MainViewModel(
         onSuccess: () -> Unit = {},
         onError: () -> Unit = {}
     ) {
-        if (!registerMutex.tryLock()) {
-            return
-        }
         val manager = backupManager
         if (manager == null) {
             _onboardingRestoreState.value = BackupRestoreUiState.Error(null)
-            registerMutex.unlock()
             onError()
             return
         }
-        _onboardingRestoreState.value = BackupRestoreUiState.Loading
         viewModelScope.launch(ioDispatcher) {
+            if (!registerMutex.tryLock()) {
+                Log.w(TAG, "Onboarding registration or restore already in progress")
+                withContext(mainDispatcher) {
+                    onError()
+                }
+                return@launch
+            }
+            _onboardingRestoreState.value = BackupRestoreUiState.Loading
             try {
                 manager.restore(uri)
                 _onboardingRestoreState.value = BackupRestoreUiState.Done

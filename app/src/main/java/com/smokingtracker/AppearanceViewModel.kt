@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,7 +56,8 @@ class AppearanceViewModel(
     private val achievementsCoordinator: AchievementsCoordinator,
     private val appIconManager: AppIconManager,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val applicationScope: CoroutineScope? = null
 ) : ViewModel() {
 
     private val iconMutex = Mutex()
@@ -368,6 +370,27 @@ class AppearanceViewModel(
         val safeRoundness = roundness.coerceIn(MIN_FONT_ROUNDNESS, MAX_FONT_ROUNDNESS)
         pendingFontRoundness.value = safeRoundness
         fontRoundnessWriteRequests.tryEmit(epoch to safeRoundness)
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        val weight = pendingFontWeight.value
+        val width = pendingFontWidth.value
+        val roundness = pendingFontRoundness.value
+        if (weight != null || width != null || roundness != null) {
+            val scope = applicationScope ?: CoroutineScope(SupervisorJob() + ioDispatcher)
+            scope.launch(ioDispatcher) {
+                try {
+                    if (weight != null) themePreferences.saveCustomFontWeight(weight)
+                    if (width != null) themePreferences.saveCustomFontWidth(width)
+                    if (roundness != null) themePreferences.saveCustomFontRoundness(roundness)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to flush pending custom font axes onCleared", e)
+                }
+            }
+        }
     }
 
     companion object {

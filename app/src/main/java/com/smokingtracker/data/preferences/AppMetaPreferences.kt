@@ -537,6 +537,7 @@ class AppMetaPreferences(
             preferences[IS_REGISTERED] = isReg
             preferences[UNLOCKED_ACHIEVEMENTS_SET] = sanitizedAchievements
             preferences.remove(UNLOCKED_ACHIEVEMENTS)
+            preferences.remove(PENDING_ACHIEVEMENT_POPUPS)
             if (sanitizedDates.isNotEmpty()) {
                 preferences[ACHIEVEMENT_UNLOCK_DATES] = gson.toJson(sanitizedDates)
             } else {

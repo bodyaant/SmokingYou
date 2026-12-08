@@ -467,7 +467,7 @@ class SettingsViewModel(
     fun updateWidgetShowResistButton(show: Boolean) {
         safeLaunch(ioDispatcher) {
             userPreferences.saveWidgetShowResistButton(show)
-            widgetUpdateManager.updateAll()
+            widgetUpdateManager.updateAllAsync()
         }
     }
 
@@ -604,12 +604,15 @@ class SettingsViewModel(
         onSuccess: () -> Unit = {},
         onError: () -> Unit = {}
     ) {
-        if (!backupRestoreMutex.tryLock()) {
-            Log.w(TAG, "Backup or restore operation already in progress")
-            return
-        }
-        _backupOperationState.value = BackupRestoreUiState.Loading
         viewModelScope.launch(ioDispatcher) {
+            if (!backupRestoreMutex.tryLock()) {
+                Log.w(TAG, "Backup or restore operation already in progress")
+                withContext(mainDispatcher) {
+                    onError()
+                }
+                return@launch
+            }
+            _backupOperationState.value = BackupRestoreUiState.Loading
             try {
                 backupManager.backup(uri)
                 _backupOperationState.value = BackupRestoreUiState.Done
@@ -639,12 +642,15 @@ class SettingsViewModel(
         onSuccess: () -> Unit = {},
         onError: () -> Unit = {}
     ) {
-        if (!backupRestoreMutex.tryLock()) {
-            Log.w(TAG, "Backup or restore operation already in progress")
-            return
-        }
-        _restoreOperationState.value = BackupRestoreUiState.Loading
         viewModelScope.launch(ioDispatcher) {
+            if (!backupRestoreMutex.tryLock()) {
+                Log.w(TAG, "Backup or restore operation already in progress")
+                withContext(mainDispatcher) {
+                    onError()
+                }
+                return@launch
+            }
+            _restoreOperationState.value = BackupRestoreUiState.Loading
             try {
                 backupManager.restore(uri)
                 _restoreOperationState.value = BackupRestoreUiState.Done
@@ -685,6 +691,7 @@ class SettingsViewModel(
                 themePreferences.saveAppLanguageTag(cleanTag)
                 appMetaPreferences.recordThemeOrLangChange()
                 achievementsCoordinator.checkAndUpdateSuspend()
+                widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
             }
         }
     }

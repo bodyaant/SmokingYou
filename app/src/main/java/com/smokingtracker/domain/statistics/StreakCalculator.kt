@@ -19,9 +19,9 @@ object StreakCalculator {
         quitDateMillis: Long = 0L
     ): StatisticsData {
         val today = toLocalDate(nowMillis, zoneId)
-        val validEntries = entries.filter { it > 0L }
+        val nonFutureEntries = entries.filter { it > 0L && !toLocalDate(it, zoneId).isAfter(today) }
 
-        if (validEntries.isEmpty()) {
+        if (nonFutureEntries.isEmpty()) {
             val validTrackingStart = if (appMode == AppMode.SMOKE_FREE) {
                 SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
                     appMode = AppMode.SMOKE_FREE,
@@ -31,7 +31,7 @@ object StreakCalculator {
                     nowMillis = nowMillis
                 )
             } else {
-                trackingStartMillis?.takeIf { it > 0L }
+                null
             } ?: return StatisticsData.EMPTY
             val startDay = toLocalDate(validTrackingStart, zoneId).let { if (it.isAfter(today)) today else it }
             val streakDays = daysBetween(startDay, today).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
@@ -47,8 +47,6 @@ object StreakCalculator {
             )
         }
 
-        val nonFutureEntries = validEntries.filter { !toLocalDate(it, zoneId).isAfter(today) }
-            .ifEmpty { validEntries }
         val sortedEntries = nonFutureEntries.sorted()
         val totalCount = nonFutureEntries.size
         val earliestEntry = sortedEntries.first()
@@ -58,12 +56,7 @@ object StreakCalculator {
             null
         }
         val trackingSince = if (validQuitDate != null) minOf(earliestEntry, validQuitDate) else earliestEntry
-
-        val effectiveStartMillis = listOfNotNull(
-            trackingStartMillis?.takeIf { it in 1..earliestEntry },
-            earliestEntry,
-            validQuitDate
-        ).minOrNull() ?: earliestEntry
+        val effectiveStartMillis = trackingSince
 
         val dailyCounts = groupCountByDay(nonFutureEntries, zoneId)
 
@@ -196,7 +189,7 @@ object StreakCalculator {
         appMode: AppMode = AppMode.TRACKING,
         quitDateMillis: Long = 0L
     ): Int {
-        val validEntries = entries.filter { it > 0L }
+        val validEntries = entries.filter { it in 1L..nowMillis }
         if (appMode == AppMode.SMOKE_FREE) {
             return SmokeFreeAnchorResolver.resolveCurrentStreakDays(
                 appMode = AppMode.SMOKE_FREE,
@@ -211,10 +204,7 @@ object StreakCalculator {
         val today = toLocalDate(nowMillis, zoneId)
 
         if (validEntries.isEmpty()) {
-            val validStart = trackingStartMillis?.takeIf { it > 0L } ?: return 0
-            val startDay = toLocalDate(validStart, zoneId)
-            if (startDay.isAfter(today)) return 0
-            return daysBetween(startDay, today).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+            return 0
         }
 
         val nonFutureDates = validEntries

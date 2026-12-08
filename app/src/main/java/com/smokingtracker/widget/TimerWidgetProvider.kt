@@ -27,6 +27,7 @@ import com.smokingtracker.di.MainDispatcherQualifier
 import com.smokingtracker.notification.BootReceiver
 import com.smokingtracker.notification.OngoingNotificationManager
 import com.smokingtracker.startOfDayMillis
+import com.smokingtracker.util.LocaleHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -135,10 +136,11 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
 
                                 get<WidgetUpdateManager>().updateAll(appContext)
 
+                                val localizedContext = LocaleHelper.localizedContext(appContext)
                                 withContext(mainDispatcher) {
                                     Toast.makeText(
                                         appContext,
-                                        appContext.getString(R.string.widget_logged_toast),
+                                        localizedContext.getString(R.string.widget_logged_toast),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -157,10 +159,11 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
 
                                 get<WidgetUpdateManager>().updateAll(appContext)
 
+                                val localizedContext = LocaleHelper.localizedContext(appContext)
                                 withContext(mainDispatcher) {
                                     Toast.makeText(
                                         appContext,
-                                        appContext.getString(R.string.notification_toast_resisted),
+                                        localizedContext.getString(R.string.notification_toast_resisted),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -249,20 +252,21 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                     nowMillis = now
                 )
 
-                val labelText = appContext.getString(
+                val localizedContext = LocaleHelper.localizedContext(appContext)
+                val labelText = localizedContext.getString(
                     if (isSmokeFreeMode) R.string.widget_smoke_free_label else R.string.widget_last_smoke
                 )
 
                 val countText = if (isSmokeFreeMode) {
-                    appContext.getString(R.string.widget_today_resisted_count, todayResistedCount)
+                    localizedContext.getString(R.string.widget_today_resisted_count, todayResistedCount)
                 } else {
                     val baseCountText = if (dailyLimit > 0) {
-                        appContext.getString(R.string.widget_today_limit_format, todayCount, dailyLimit)
+                        localizedContext.getString(R.string.widget_today_limit_format, todayCount, dailyLimit)
                     } else {
-                        appContext.getString(R.string.widget_today_count, todayCount)
+                        localizedContext.getString(R.string.widget_today_count, todayCount)
                     }
                     if (todayResistedCount > 0) {
-                        baseCountText + appContext.getString(R.string.notification_content_resisted_count, todayResistedCount)
+                        baseCountText + localizedContext.getString(R.string.notification_content_resisted_count, todayResistedCount)
                     } else {
                         baseCountText
                     }
@@ -327,7 +331,7 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                 }
 
                 val nowElapsedRealtime = SystemClock.elapsedRealtime()
-                val unitD = appContext.getString(R.string.widget_unit_d)
+                val unitD = localizedContext.getString(R.string.widget_unit_d)
 
                 for ((sizeClass, groupIds) in groups) {
                     val views = RemoteViews(appContext.packageName, R.layout.widget_timer)
@@ -371,7 +375,7 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                         }
                     } else {
                         views.setChronometer(R.id.tv_widget_timer, nowElapsedRealtime, null, false)
-                        views.setTextViewText(R.id.tv_widget_timer, appContext.getString(R.string.widget_no_entries))
+                        views.setTextViewText(R.id.tv_widget_timer, localizedContext.getString(R.string.widget_no_entries))
                     }
 
                     views.setTextViewText(R.id.tv_widget_today_count, countText)

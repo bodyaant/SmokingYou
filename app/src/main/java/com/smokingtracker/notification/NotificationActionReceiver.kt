@@ -12,6 +12,7 @@ import com.smokingtracker.R
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.di.MainDispatcherQualifier
+import com.smokingtracker.util.LocaleHelper
 import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -71,10 +72,11 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
 
                                 widgetUpdateManager.updateAll(appContext)
 
+                                val localizedContext = LocaleHelper.localizedContext(appContext)
                                 withContext(mainDispatcher) {
                                     Toast.makeText(
                                         appContext,
-                                        appContext.getString(R.string.notification_toast_added),
+                                        localizedContext.getString(R.string.notification_toast_added),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -93,10 +95,11 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
 
                                 widgetUpdateManager.updateAll(appContext)
 
+                                val localizedContext = LocaleHelper.localizedContext(appContext)
                                 withContext(mainDispatcher) {
                                     Toast.makeText(
                                         appContext,
-                                        appContext.getString(R.string.notification_toast_resisted),
+                                        localizedContext.getString(R.string.notification_toast_resisted),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }

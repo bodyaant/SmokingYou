@@ -18,7 +18,7 @@ import kotlin.math.sin
 object CookieShapeDrawable {
 
     @DrawableRes
-    const val COOKIE_DRAWABLE_RES: Int = R.drawable.bg_widget_preview_cookie
+    val COOKIE_DRAWABLE_RES: Int = R.drawable.bg_widget_preview_cookie
 
     private val cache = object : LruCache<String, Bitmap>(8) {
         override fun sizeOf(key: String, value: Bitmap): Int = 1

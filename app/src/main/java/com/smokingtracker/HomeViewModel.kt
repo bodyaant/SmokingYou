@@ -188,9 +188,9 @@ class HomeViewModel(
         .distinctUntilChanged()
 
     val smokeFreeAnchorMillis: StateFlow<Long?> = combine(
-        appMode,
-        quitDateMillis,
-        smokingEntries,
+        userPreferences.appMode,
+        userPreferences.quitDateMillis,
+        repository.nonResistedTimestamps,
         firstAppLaunchMillisFlow
     ) { mode, quitDate, smokedTs, firstLaunch ->
         SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
@@ -353,7 +353,37 @@ class HomeViewModel(
     }
 
     init {
-        checkTaperingPlanEligibility()
+        safeLaunch(ioDispatcher) {
+            combine(
+                appMetaPreferences.isRegistered,
+                userPreferences.appMode,
+                userPreferences.taperingPlanEnabled,
+                userPreferences.dailyLimit,
+                userPreferences.taperingIntervalDays
+            ) { isRegistered, appMode, taperingEnabled, dailyLimit, intervalDays ->
+                TaperingEligibilityParams(
+                    isRegistered = isRegistered,
+                    appMode = appMode,
+                    taperingEnabled = taperingEnabled,
+                    dailyLimit = dailyLimit,
+                    intervalDays = intervalDays
+                )
+            }
+                .distinctUntilChanged()
+                .collect { params ->
+                    if (!params.isRegistered ||
+                        params.appMode == AppMode.SMOKE_FREE ||
+                        !params.taperingEnabled ||
+                        params.dailyLimit <= MIN_TAPERING_DAILY_LIMIT
+                    ) {
+                        taperingMutex.withLock {
+                            _showTaperingCheckIn.value = false
+                        }
+                    } else {
+                        evaluateTaperingPlanEligibility()
+                    }
+                }
+        }
     }
 
     fun addSmokingEntry(timestamp: Long = System.currentTimeMillis()) {
@@ -463,38 +493,40 @@ class HomeViewModel(
 
     fun checkTaperingPlanEligibility() {
         safeLaunch(ioDispatcher) {
-            taperingMutex.withLock {
-                if (userPreferences.appMode.first() == AppMode.SMOKE_FREE) {
-                    _showTaperingCheckIn.value = false
-                    return@withLock
-                }
-                val enabled = userPreferences.taperingPlanEnabled.first()
-                if (!enabled) {
-                    _showTaperingCheckIn.value = false
-                    return@withLock
-                }
+            evaluateTaperingPlanEligibility()
+        }
+    }
 
-                val limit = userPreferences.dailyLimit.first()
-                if (limit <= MIN_TAPERING_DAILY_LIMIT) {
-                    _showTaperingCheckIn.value = false
-                    return@withLock
-                }
-
-                val intervalDays = userPreferences.taperingIntervalDays.first().coerceAtLeast(1)
-                val lastCheckin = userPreferences.lastTaperingCheckinDate.first()
-                val now = System.currentTimeMillis()
-
-                if (lastCheckin <= 0L || lastCheckin > now) {
-                    userPreferences.updateLastTaperingCheckinDate(now)
-                    _showTaperingCheckIn.value = false
-                    return@withLock
-                }
-
-                val daysPassed = daysBetween(toLocalDate(lastCheckin), toLocalDate(now))
-                if (daysPassed >= intervalDays.toLong()) {
-                    _showTaperingCheckIn.value = true
-                }
+    private suspend fun evaluateTaperingPlanEligibility() {
+        taperingMutex.withLock {
+            if (!appMetaPreferences.isRegistered.first() || userPreferences.appMode.first() == AppMode.SMOKE_FREE) {
+                _showTaperingCheckIn.value = false
+                return@withLock
             }
+            val enabled = userPreferences.taperingPlanEnabled.first()
+            if (!enabled) {
+                _showTaperingCheckIn.value = false
+                return@withLock
+            }
+
+            val limit = userPreferences.dailyLimit.first()
+            if (limit <= MIN_TAPERING_DAILY_LIMIT) {
+                _showTaperingCheckIn.value = false
+                return@withLock
+            }
+
+            val intervalDays = userPreferences.taperingIntervalDays.first().coerceAtLeast(1)
+            val lastCheckin = userPreferences.lastTaperingCheckinDate.first()
+            val now = System.currentTimeMillis()
+
+            if (lastCheckin <= 0L || lastCheckin > now) {
+                userPreferences.updateLastTaperingCheckinDate(now)
+                _showTaperingCheckIn.value = false
+                return@withLock
+            }
+
+            val daysPassed = daysBetween(toLocalDate(lastCheckin), toLocalDate(now))
+            _showTaperingCheckIn.value = daysPassed >= intervalDays.toLong()
         }
     }
 
@@ -601,7 +633,10 @@ class HomeViewModel(
 
                 recordSmokedEntryCreationTime(insertedId)
                 if (switchToTracking) {
-                    userPreferences.switchToTrackingMode(defaultWidgetAction = QuickAddWidgetAction.LOG_SMOKE)
+                    taperingMutex.withLock {
+                        userPreferences.switchToTrackingMode(defaultWidgetAction = QuickAddWidgetAction.LOG_SMOKE)
+                        _showTaperingCheckIn.value = false
+                    }
                 }
                 achievementsCoordinator.checkAndUpdateSuspend()
                 widgetUpdateManager.updateAllAsync(forceStaticWidgets = switchToTracking)
@@ -706,6 +741,14 @@ class HomeViewModel(
         val showTaperingCheckIn: Boolean,
         val taperingIntervalDays: Int,
         val showTimerMilestone: Boolean
+    )
+
+    private data class TaperingEligibilityParams(
+        val isRegistered: Boolean,
+        val appMode: AppMode,
+        val taperingEnabled: Boolean,
+        val dailyLimit: Int,
+        val intervalDays: Int
     )
 
     companion object {

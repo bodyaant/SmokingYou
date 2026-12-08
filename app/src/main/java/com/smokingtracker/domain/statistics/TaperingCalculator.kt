@@ -1,9 +1,11 @@
 package com.smokingtracker.domain.statistics
 
+import com.smokingtracker.daysBetween
+import com.smokingtracker.toLocalDate
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 data class TaperingPoint(
     val dayOffset: Int,
@@ -163,12 +165,12 @@ object TaperingCalculator {
     fun isEligibleForCheckin(
         lastCheckinMillis: Long,
         intervalDays: Int,
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        zoneId: ZoneId = ZoneId.systemDefault()
     ): Boolean {
         if (lastCheckinMillis <= 0L || lastCheckinMillis > nowMillis) return false
         val safeInterval = validateIntervalDays(intervalDays)
-        val diffMs = nowMillis - lastCheckinMillis
-        val daysPassed = TimeUnit.MILLISECONDS.toDays(diffMs)
+        val daysPassed = daysBetween(toLocalDate(lastCheckinMillis, zoneId), toLocalDate(nowMillis, zoneId))
         return daysPassed >= safeInterval.toLong()
     }
 }

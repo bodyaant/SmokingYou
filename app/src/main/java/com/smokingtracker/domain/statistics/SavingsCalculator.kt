@@ -3,9 +3,9 @@ package com.smokingtracker.domain.statistics
 import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.daysBetween
 import com.smokingtracker.groupCountByDay
+import com.smokingtracker.startOfDayMillis
 import com.smokingtracker.toLocalDate
 import java.time.ZoneId
-import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
@@ -164,7 +164,7 @@ object SavingsCalculator {
         if (startDate >= nowMillis) return null
 
         val validQuit = if (appMode == AppMode.SMOKE_FREE) {
-            quitDateMillis.takeIf { it in (startDate + 1L)..nowMillis }
+            quitDateMillis.takeIf { it in startDate..nowMillis }
         } else {
             null
         }
@@ -183,12 +183,26 @@ object SavingsCalculator {
         val validEntries = entries.filter { it in 1..nowMillis }
         val validResisted = resistedEntries.filter { it in 1..nowMillis }
 
-        val earliestAppTimestamp = listOfNotNull(
-            validQuit,
-            validEntries.minOrNull(),
-            validResisted.minOrNull(),
-            trackingStartMillis?.takeIf { it in 1..nowMillis }
-        ).minOrNull() ?: nowMillis
+        val earliestAppTimestamp = if (appMode == AppMode.SMOKE_FREE) {
+            if (validQuit != null) {
+                listOfNotNull(
+                    validQuit,
+                    validEntries.minOrNull(),
+                    validResisted.minOrNull()
+                ).minOrNull() ?: nowMillis
+            } else {
+                listOfNotNull(
+                    validEntries.minOrNull(),
+                    validResisted.minOrNull(),
+                    trackingStartMillis?.takeIf { it in 1..nowMillis }
+                ).minOrNull() ?: nowMillis
+            }
+        } else {
+            listOfNotNull(
+                validEntries.minOrNull(),
+                validResisted.minOrNull()
+            ).minOrNull() ?: nowMillis
+        }
 
         val effectiveTrackingStart = earliestAppTimestamp.coerceIn(startDate, smokingEndMillis)
         val startLocalDate = toLocalDate(startDate, zoneId)
@@ -204,9 +218,10 @@ object SavingsCalculator {
 
         val (currentAvg7Days, reductionPercentage) = if (appMode == AppMode.SMOKE_FREE) {
             val anchorMillis = validQuit ?: effectiveTrackingStart
-            val windowDays = (daysBetween(toLocalDate(anchorMillis, zoneId), today) + 1L)
-                .coerceIn(1L, 7L)
-            val recentCutoff = maxOf(nowMillis - TimeUnit.DAYS.toMillis(7), validQuit ?: 0L)
+            val anchorDate = toLocalDate(anchorMillis, zoneId).let { if (it.isAfter(today)) today else it }
+            val windowDays = (daysBetween(anchorDate, today) + 1L).coerceIn(1L, 7L)
+            val windowStartMillis = startOfDayMillis(today.minusDays(windowDays - 1L), zoneId)
+            val recentCutoff = if (validQuit != null) maxOf(windowStartMillis, validQuit) else windowStartMillis
             val postQuitRecentCount = validEntries.count { it in recentCutoff..nowMillis }
             val avg = postQuitRecentCount / windowDays.toFloat()
             val pct = (((dailyAvg - avg) / dailyAvg.toFloat()) * 100f).roundToInt().coerceIn(-100, 100)
@@ -293,27 +308,29 @@ object SavingsCalculator {
         packPrice: Float,
         packSize: Int,
         rankedTriggers: List<String>,
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        zoneId: ZoneId = ZoneId.systemDefault()
     ): HistoricalBaselineStats {
         if (startDate <= 0L || dailyAvg <= 0 || startDate >= nowMillis) {
             return HistoricalBaselineStats(0L, 0.0, 0, emptyMap())
         }
 
-        val diffMs = nowMillis - startDate
-        val totalDaysLong = TimeUnit.MILLISECONDS.toDays(diffMs).coerceAtLeast(1L)
+        val totalDaysLong = daysBetween(toLocalDate(startDate, zoneId), toLocalDate(nowMillis, zoneId))
+            .coerceAtLeast(1L)
         val totalDays = totalDaysLong.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         val totalCigarettes = totalDaysLong * dailyAvg.toLong()
         val pricePerCigarette = sanitizePricePerCigarette(packPrice, packSize)
         val totalMoneySpent = totalCigarettes.toDouble() * pricePerCigarette
 
         val triggerCounts = mutableMapOf<String, Int>()
-        if (rankedTriggers.isNotEmpty()) {
-            val n = rankedTriggers.size
+        val distinctTriggers = rankedTriggers.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (distinctTriggers.isNotEmpty()) {
+            val n = distinctTriggers.size
             val totalWeight = (n.toLong() * (n + 1L)) / 2L
             val clampedTotalForDistribution = totalCigarettes.coerceAtMost(Int.MAX_VALUE.toLong())
             var remaining = clampedTotalForDistribution
 
-            rankedTriggers.forEachIndexed { index, triggerKey ->
+            distinctTriggers.forEachIndexed { index, triggerKey ->
                 val weight = n - index
                 val count = ((weight.toDouble() / totalWeight.toDouble()) * clampedTotalForDistribution.toDouble())
                     .roundToLong()
@@ -322,7 +339,7 @@ object SavingsCalculator {
                 remaining -= count
             }
             if (remaining != 0L) {
-                val firstKey = rankedTriggers.first()
+                val firstKey = distinctTriggers.first()
                 val adjusted = ((triggerCounts[firstKey]?.toLong() ?: 0L) + remaining)
                     .coerceIn(0L, Int.MAX_VALUE.toLong())
                     .toInt()
@@ -346,6 +363,18 @@ object SavingsCalculator {
         nowMillis: Long = System.currentTimeMillis(),
         zoneId: ZoneId = ZoneId.systemDefault()
     ): BaselinePreviewData {
+        if (startDate <= 0L || startDate >= nowMillis) {
+            return BaselinePreviewData(
+                totalDays = 0,
+                yearsSmokedFloat = 0f,
+                yearsInt = 0,
+                monthsInt = 0,
+                packYears = 0f,
+                riskLevel = HealthRiskCalculator.calculateRiskLevel(0f),
+                estimatedPastCigarettes = 0L,
+                estimatedPastCost = 0.0
+            )
+        }
         val duration = HealthRiskCalculator.calculateSmokingDuration(startDate, nowMillis, zoneId)
         val safeDailyAvg = dailyAvg.coerceAtLeast(0)
         val packYears = HealthRiskCalculator.calculatePackYears(safeDailyAvg, duration.yearsFloat)

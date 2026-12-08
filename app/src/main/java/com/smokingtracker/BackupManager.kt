@@ -197,14 +197,14 @@ class BackupManager(
                 analyticsVisitDateVal = sanitizeTimestampOrZero(data.analyticsVisitDate, now)
             )
 
-            appIconManager.applyIcon(appIconPreset)
-            achievementsCoordinator.checkAndUpdateSuspend()
+            achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = true)
             if (ongoingNotificationManager != null) {
                 ongoingNotificationManager.updateSuspend(application)
             } else {
                 OngoingNotificationManager.updateSuspend(application)
             }
             widgetUpdateManager.updateAll(application, forceStaticWidgets = true)
+            appIconManager.applyIcon(appIconPreset)
         } catch (e: CancellationException) {
             runCatching { rollbackToSnapshot(previousSnapshot) }
             throw e
@@ -455,6 +455,7 @@ class BackupManager(
             analyticsVisitCountVal = snapshot.analyticsVisitCount,
             analyticsVisitDateVal = snapshot.analyticsVisitDate
         )
+        runCatching { appIconManager.applyIcon(AppIconPreset.fromName(snapshot.appIcon)) }
     }
 
     private data class LocalSnapshot(

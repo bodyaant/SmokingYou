@@ -207,13 +207,13 @@ class AchievementsViewModel(
     init {
         safeLaunch(ioDispatcher) {
             appMetaPreferences.pendingAchievementPopups.collect { pendingIds ->
-                if (pendingIds.isEmpty()) return@collect
+                val pendingSet = pendingIds.toSet()
                 val pendingItems = pendingIds.mapNotNull { achievementsManager.getAchievementById(it) }
-                if (pendingItems.isEmpty()) return@collect
                 _achievementPopupQueue.update { currentQueue ->
-                    val existingIds = currentQueue.map { it.id }.toSet()
+                    val kept = currentQueue.filter { it.id in pendingSet }
+                    val existingIds = kept.map { it.id }.toSet()
                     val missing = pendingItems.filterNot { it.id in existingIds }
-                    if (missing.isEmpty()) currentQueue else currentQueue + missing
+                    kept + missing
                 }
             }
         }

@@ -225,8 +225,10 @@ class AchievementsManager {
             quitDateMillis: Long = 0L,
             useLaunchFallbackWhenEmpty: Boolean = true
         ): Long {
-            val entries = if (sortedEntries.isAscending()) sortedEntries else sortedEntries.sorted()
-            val launches = if (sortedLaunches.isAscending()) sortedLaunches else sortedLaunches.sorted()
+            val filteredEntries = sortedEntries.filter { it in 1L..nowMillis }
+            val filteredLaunches = sortedLaunches.filter { it in 1L..nowMillis }
+            val entries = if (filteredEntries.isAscending()) filteredEntries else filteredEntries.sorted()
+            val launches = if (filteredLaunches.isAscending()) filteredLaunches else filteredLaunches.sorted()
             val firstLaunch = launches.firstOrNull()
 
             if (appMode == AppMode.SMOKE_FREE) {
@@ -323,7 +325,10 @@ class AchievementsManager {
             if (ctx.dailyLimit <= 0) {
                 false
             } else {
-                ctx.entriesCountByDay.values.any { it >= ctx.dailyLimit + 5 }
+                val today = toLocalDate(ctx.nowMillis, ctx.zoneId)
+                ctx.entriesCountByDay.any { (day, count) ->
+                    !day.isAfter(today) && count >= ctx.dailyLimit + 5
+                }
             }
         }
     }
@@ -628,22 +633,24 @@ class AchievementsManager {
         quitDateMillis: Long = 0L,
         useLaunchFallbackWhenEmpty: Boolean = true
     ): Long? {
-        val firstLaunch = sortedLaunches.firstOrNull()
+        val validEntries = sortedEntries.filter { it in 1L..nowMillis }
+        val validLaunches = sortedLaunches.filter { it in 1L..nowMillis }
+        val firstLaunch = validLaunches.firstOrNull()
         if (appMode == AppMode.SMOKE_FREE) {
             val validQuitDate = quitDateMillis.takeIf { it in 1L..nowMillis }
             val candidates = ArrayList<Long>()
-            for (i in 0 until sortedEntries.size - 1) {
-                val gap = sortedEntries[i + 1] - sortedEntries[i]
+            for (i in 0 until validEntries.size - 1) {
+                val gap = validEntries[i + 1] - validEntries[i]
                 if (gap >= duration) {
-                    candidates.add((sortedEntries[i] + duration).coerceAtMost(nowMillis))
+                    candidates.add((validEntries[i] + duration).coerceAtMost(nowMillis))
                 }
             }
             if (validQuitDate != null) {
-                val firstPostQuit = sortedEntries.firstOrNull { it >= validQuitDate }
+                val firstPostQuit = validEntries.firstOrNull { it >= validQuitDate }
                 if (firstPostQuit != null && firstPostQuit - validQuitDate >= duration) {
                     candidates.add((validQuitDate + duration).coerceAtMost(nowMillis))
                 }
-                val postQuitEntries = sortedEntries.filter { it >= validQuitDate }
+                val postQuitEntries = validEntries.filter { it >= validQuitDate }
                 val activeStart = postQuitEntries.lastOrNull() ?: validQuitDate
                 if (nowMillis - activeStart >= duration) {
                     candidates.add((activeStart + duration).coerceAtMost(nowMillis))
@@ -652,7 +659,7 @@ class AchievementsManager {
                 val anchor = SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
                     appMode = AppMode.SMOKE_FREE,
                     quitDateMillis = quitDateMillis,
-                    lastSmokedTimestamp = sortedEntries.lastOrNull(),
+                    lastSmokedTimestamp = validEntries.lastOrNull(),
                     firstAppLaunchMillis = firstLaunch,
                     nowMillis = nowMillis
                 )
@@ -663,7 +670,7 @@ class AchievementsManager {
             return candidates.minOrNull()
         }
 
-        if (sortedEntries.isEmpty()) {
+        if (validEntries.isEmpty()) {
             if (!useLaunchFallbackWhenEmpty || firstLaunch == null) return null
             return if (nowMillis - firstLaunch >= duration) {
                 (firstLaunch + duration).coerceAtMost(nowMillis)
@@ -672,16 +679,16 @@ class AchievementsManager {
             }
         }
 
-        if (firstLaunch != null && sortedEntries.first() - firstLaunch >= duration) {
+        if (firstLaunch != null && validEntries.first() - firstLaunch >= duration) {
             return firstLaunch + duration
         }
-        for (i in 0 until sortedEntries.size - 1) {
-            val gap = sortedEntries[i + 1] - sortedEntries[i]
+        for (i in 0 until validEntries.size - 1) {
+            val gap = validEntries[i + 1] - validEntries[i]
             if (gap >= duration) {
-                return sortedEntries[i] + duration
+                return validEntries[i] + duration
             }
         }
-        val lastEntry = sortedEntries.last()
+        val lastEntry = validEntries.last()
         if (nowMillis - lastEntry >= duration) {
             return (lastEntry + duration).coerceAtMost(nowMillis)
         }

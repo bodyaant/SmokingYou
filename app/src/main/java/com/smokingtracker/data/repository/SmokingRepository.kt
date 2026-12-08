@@ -84,6 +84,7 @@ interface SmokingRepository {
     suspend fun updateEntryTriggerById(id: Long, trigger: String?): Boolean
     suspend fun updateEntryResistedById(id: Long, isResisted: Boolean): Boolean
     suspend fun clearAndInsertEntries(entities: List<SmokingEntryEntity>): Boolean
+    suspend fun insertLegacyEntries(entities: List<SmokingEntryEntity>): Boolean
     suspend fun replaceAllDomainEntries(entries: List<SmokingEntry>): Boolean
     suspend fun clearAllEntries(): Boolean
 
@@ -301,6 +302,27 @@ class RoomSmokingRepository(
                     )
                 }
             smokingDao.clearAndInsertEntries(sanitized)
+            true
+        }
+
+    override suspend fun insertLegacyEntries(entities: List<SmokingEntryEntity>): Boolean =
+        safeDbCall(false) {
+            val sanitized = entities
+                .filter { it.timestamp > 0L }
+                .map {
+                    it.copy(
+                        id = 0L,
+                        trigger = sanitizeTrigger(it.trigger)
+                    )
+                }
+            if (sanitized.isEmpty()) return@safeDbCall true
+            val existingTimestamps = smokingDao.getAllEntriesList()
+                .map { it.timestamp }
+                .toHashSet()
+            val toInsert = sanitized.filterNot { it.timestamp in existingTimestamps }
+            if (toInsert.isNotEmpty()) {
+                smokingDao.insertEntries(toInsert)
+            }
             true
         }
 

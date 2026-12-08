@@ -12,6 +12,7 @@ import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.di.appModule
 import com.smokingtracker.notification.OngoingNotificationManager
+import com.smokingtracker.util.LocaleHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -30,6 +31,10 @@ class SmokingTrackerApp : Application() {
     private val notificationPreferences: NotificationPreferences by inject()
     private val ongoingNotificationManager: OngoingNotificationManager by inject()
     private val applicationScope: CoroutineScope by inject(ApplicationScopeQualifier)
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.localizedContext(base))
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -53,13 +58,17 @@ class SmokingTrackerApp : Application() {
             try {
                 if (appMetaPreferences.hasOldData.first()) {
                     val (oldEntries, oldTriggers) = appMetaPreferences.getOldEntries()
-                    if (oldEntries.isNotEmpty()) {
+                    val migrated = if (oldEntries.isNotEmpty()) {
                         val entities = oldEntries.map { ts ->
                             SmokingEntryEntity(timestamp = ts, trigger = oldTriggers[ts], isResisted = false)
                         }
-                        repository.clearAndInsertEntries(entities)
+                        repository.insertLegacyEntries(entities)
+                    } else {
+                        true
                     }
-                    appMetaPreferences.clearOldEntries()
+                    if (migrated) {
+                        appMetaPreferences.clearOldEntries()
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -93,31 +102,32 @@ class SmokingTrackerApp : Application() {
             synchronized(this) {
                 if (channelsCreated) return
                 val appContext = context.applicationContext ?: context
+                val localizedContext = LocaleHelper.localizedContext(appContext)
                 val notificationManager = appContext.getSystemService(NotificationManager::class.java) ?: return
 
                 val achievementChannel = NotificationChannel(
                     CHANNEL_ID,
-                    appContext.getString(R.string.notification_channel_name),
+                    localizedContext.getString(R.string.notification_channel_name),
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = appContext.getString(R.string.notification_channel_desc)
+                    description = localizedContext.getString(R.string.notification_channel_desc)
                 }
 
                 val ongoingLowChannel = NotificationChannel(
                     CHANNEL_ONGOING_LOW,
-                    appContext.getString(R.string.notification_channel_ongoing_low_name),
+                    localizedContext.getString(R.string.notification_channel_ongoing_low_name),
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = appContext.getString(R.string.notification_channel_ongoing_desc)
+                    description = localizedContext.getString(R.string.notification_channel_ongoing_desc)
                     setShowBadge(false)
                 }
 
                 val ongoingDefaultChannel = NotificationChannel(
                     CHANNEL_ONGOING_DEFAULT,
-                    appContext.getString(R.string.notification_channel_ongoing_default_name),
+                    localizedContext.getString(R.string.notification_channel_ongoing_default_name),
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = appContext.getString(R.string.notification_channel_ongoing_desc)
+                    description = localizedContext.getString(R.string.notification_channel_ongoing_desc)
                     setShowBadge(false)
                     setSound(null, null)
                     enableVibration(false)

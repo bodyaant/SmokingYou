@@ -179,6 +179,10 @@ fun subtractYearsMillis(
     zoneId: ZoneId = ZoneId.systemDefault()
 ): Long {
     val safeYears = years.coerceAtLeast(0).toLong()
-    val anchorDate = toLocalDate(anchorMillis, zoneId)
-    return startOfDayMillis(anchorDate.minusYears(safeYears), zoneId).coerceAtLeast(1L)
+    return try {
+        val anchorDate = toLocalDate(anchorMillis, zoneId)
+        startOfDayMillis(anchorDate.minusYears(safeYears), zoneId).coerceAtLeast(1L)
+    } catch (_: DateTimeException) {
+        1L
+    }
 }

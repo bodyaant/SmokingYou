@@ -10,12 +10,14 @@ import androidx.core.app.NotificationManagerCompat
 import com.smokingtracker.MainActivity
 import com.smokingtracker.R
 import com.smokingtracker.SmokingTrackerApp
+import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
 import com.smokingtracker.startOfDayMillis
+import com.smokingtracker.util.LocaleHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -36,7 +38,8 @@ class OngoingNotificationManager(
     private val userPreferences: UserPreferences,
     private val repository: SmokingRepository,
     private val applicationScope: CoroutineScope,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val appMetaPreferences: AppMetaPreferences? = null
 ) {
     private val appContext: Context = context.applicationContext ?: context
     private val mutex = Mutex()
@@ -94,9 +97,15 @@ class OngoingNotificationManager(
 
         SmokingTrackerApp.ensureNotificationChannels(context)
 
+        val localizedContext = LocaleHelper.localizedContext(context)
         val appMode = userPreferences.appMode.first()
         val quitDateMillis = userPreferences.quitDateMillis.first()
         val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
+        val firstLaunchMillis = if (isSmokeFreeMode) {
+            appMetaPreferences?.appLaunchDates?.first()?.minOrNull()
+        } else {
+            null
+        }
         val dailyLimit = userPreferences.dailyLimit.first()
 
         val channelId = if (settings.lowPriority) {
@@ -120,6 +129,7 @@ class OngoingNotificationManager(
             appMode = appMode,
             quitDateMillis = quitDateMillis,
             lastSmokedTimestamp = lastSmokedEntity?.timestamp,
+            firstAppLaunchMillis = firstLaunchMillis,
             nowMillis = now
         )
 
@@ -142,7 +152,7 @@ class OngoingNotificationManager(
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(if (settings.lowPriority) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_DEFAULT)
-            .setContentTitle(context.getString(R.string.notification_title_app_name))
+            .setContentTitle(localizedContext.getString(R.string.notification_title_app_name))
 
         if (timerReferenceTimestamp != null) {
             builder.setUsesChronometer(true)
@@ -154,19 +164,19 @@ class OngoingNotificationManager(
         }
 
         val fullContentText = if (isSmokeFreeMode) {
-            context.getString(R.string.notification_content_smoke_free, todayResistedCount)
+            localizedContext.getString(R.string.notification_content_smoke_free, todayResistedCount)
         } else {
             val contentText = when {
                 settings.showProgress && dailyLimit > 0 -> {
                     val percent = (todaySmokedCount.toFloat() / dailyLimit.toFloat() * 100).toInt()
-                    context.getString(R.string.notification_content_with_limit, todaySmokedCount, dailyLimit, percent)
+                    localizedContext.getString(R.string.notification_content_with_limit, todaySmokedCount, dailyLimit, percent)
                 }
                 else -> {
-                    context.getString(R.string.notification_content_no_limit, todaySmokedCount)
+                    localizedContext.getString(R.string.notification_content_no_limit, todaySmokedCount)
                 }
             }
             if (todayResistedCount > 0) {
-                contentText + context.getString(R.string.notification_content_resisted_count, todayResistedCount)
+                contentText + localizedContext.getString(R.string.notification_content_resisted_count, todayResistedCount)
             } else {
                 contentText
             }
@@ -191,7 +201,7 @@ class OngoingNotificationManager(
             )
             builder.addAction(
                 R.drawable.ic_cigarettebase,
-                context.getString(R.string.notification_action_add),
+                localizedContext.getString(R.string.notification_action_add),
                 addPendingIntent
             )
         }
@@ -209,7 +219,7 @@ class OngoingNotificationManager(
             )
             builder.addAction(
                 R.drawable.ic_crosscigarette,
-                context.getString(R.string.notification_action_resist),
+                localizedContext.getString(R.string.notification_action_resist),
                 resistPendingIntent
             )
         }

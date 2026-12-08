@@ -39,7 +39,21 @@ class GitHubUpdateManager(
     private val checkMutex = Mutex()
 
     suspend fun checkForUpdatesWithState(isManual: Boolean) {
-        if (!checkMutex.tryLock()) return
+        if (isManual) {
+            checkMutex.withLock {
+                runUpdateCheckWithState(isManual = true)
+            }
+        } else {
+            if (!checkMutex.tryLock()) return
+            try {
+                runUpdateCheckWithState(isManual = false)
+            } finally {
+                checkMutex.unlock()
+            }
+        }
+    }
+
+    private suspend fun runUpdateCheckWithState(isManual: Boolean) {
         try {
             if (isManual) _updateCheckState.value = UpdateCheckState.Checking
             _updateCheckState.value = when (val result = checkForUpdates()) {
@@ -47,8 +61,11 @@ class GitHubUpdateManager(
                 is UpdateResult.NoUpdate  -> if (isManual) UpdateCheckState.NoUpdate else UpdateCheckState.Idle
                 is UpdateResult.Error     -> if (isManual) UpdateCheckState.Error(result.message) else UpdateCheckState.Idle
             }
-        } finally {
-            checkMutex.unlock()
+        } catch (e: CancellationException) {
+            if (_updateCheckState.value == UpdateCheckState.Checking) {
+                _updateCheckState.value = UpdateCheckState.Idle
+            }
+            throw e
         }
     }
 
@@ -171,14 +188,25 @@ class GitHubUpdateManager(
         if (corePart.isEmpty()) return null
         val segments = corePart.split('.')
         val parsedSegments = ArrayList<Int>(segments.size)
-        for (segment in segments) {
+        var effectivePreRelease = preReleasePart
+        for ((index, segment) in segments.withIndex()) {
             val trimmedSeg = segment.trim()
             if (trimmedSeg.isEmpty()) return null
-            val numPrefix = trimmedSeg.takeWhile { it.isDigit() }
-            val num = numPrefix.toIntOrNull() ?: return null
-            parsedSegments.add(num)
+            if (trimmedSeg.all { it.isDigit() }) {
+                val num = trimmedSeg.toIntOrNull() ?: return null
+                parsedSegments.add(num)
+            } else if (index == segments.lastIndex && effectivePreRelease == null) {
+                val numPrefix = trimmedSeg.takeWhile { it.isDigit() }
+                val suffix = trimmedSeg.substring(numPrefix.length).trim()
+                val num = numPrefix.toIntOrNull() ?: return null
+                if (suffix.isEmpty()) return null
+                parsedSegments.add(num)
+                effectivePreRelease = suffix
+            } else {
+                return null
+            }
         }
-        return if (parsedSegments.isNotEmpty()) SemVer(parsedSegments, preReleasePart) else null
+        return if (parsedSegments.isNotEmpty()) SemVer(parsedSegments, effectivePreRelease) else null
     }
 
     sealed class UpdateResult {

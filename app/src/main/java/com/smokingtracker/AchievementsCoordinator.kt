@@ -14,6 +14,7 @@ import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
+import com.smokingtracker.util.LocaleHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 fun interface AchievementNotifier {
     fun notifyUnlocked(achievementIds: List<String>)
@@ -63,11 +64,12 @@ class AndroidAchievementNotifier(
         if (achievements.isEmpty()) return
 
         val isBatch = achievements.size > 1
+        val localizedContext = LocaleHelper.localizedContext(appContext)
 
         try {
             for ((index, achievement) in achievements.withIndex()) {
-                val title = appContext.getString(achievement.titleResId)
-                val desc = appContext.getString(achievement.descResId)
+                val title = localizedContext.getString(achievement.titleResId)
+                val desc = localizedContext.getString(achievement.descResId)
                 val icon = if (achievement.category == AchievementCategory.NO_SMOKE) {
                     R.drawable.ic_crosscigarette
                 } else {
@@ -76,7 +78,7 @@ class AndroidAchievementNotifier(
 
                 val builder = NotificationCompat.Builder(appContext, SmokingTrackerApp.CHANNEL_ID)
                     .setSmallIcon(icon)
-                    .setContentTitle(appContext.getString(R.string.notification_title, title))
+                    .setContentTitle(localizedContext.getString(R.string.notification_title, title))
                     .setContentText(desc)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setContentIntent(contentPendingIntent)
@@ -94,11 +96,11 @@ class AndroidAchievementNotifier(
             }
 
             if (isBatch) {
-                val firstTitle = appContext.getString(achievements.first().titleResId)
+                val firstTitle = localizedContext.getString(achievements.first().titleResId)
                 val summaryBuilder = NotificationCompat.Builder(appContext, SmokingTrackerApp.CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_cigarettebase)
-                    .setContentTitle(appContext.getString(R.string.achievement_unlocked_dialog_title))
-                    .setContentText(appContext.getString(R.string.notification_title, firstTitle))
+                    .setContentTitle(localizedContext.getString(R.string.achievement_unlocked_dialog_title))
+                    .setContentText(localizedContext.getString(R.string.notification_title, firstTitle))
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setContentIntent(contentPendingIntent)
                     .setAutoCancel(true)
@@ -196,13 +198,17 @@ class DefaultAchievementsCoordinator(
 
     private val _newAchievements = Channel<AchievementData>(capacity = Channel.BUFFERED)
     private val mutex = Mutex()
-    private val hasPendingCheck = AtomicBoolean(false)
-    private val suppressNextAlerts = AtomicBoolean(false)
+    private val stateLock = Any()
+    private var hasPendingCheck = false
+    private var suppressPendingAlerts = false
+    private val activeSuppressRequests = AtomicInteger(0)
 
     override val newAchievements: Flow<AchievementData> = _newAchievements.receiveAsFlow()
 
     override fun checkAndUpdate() {
-        hasPendingCheck.set(true)
+        synchronized(stateLock) {
+            hasPendingCheck = true
+        }
         applicationScope.launch(defaultDispatcher) {
             drainPendingChecks()
         }
@@ -210,24 +216,55 @@ class DefaultAchievementsCoordinator(
 
     override suspend fun checkAndUpdateSuspend(suppressAlerts: Boolean) {
         if (suppressAlerts) {
-            suppressNextAlerts.set(true)
+            activeSuppressRequests.incrementAndGet()
         }
-        hasPendingCheck.set(true)
-        withContext(defaultDispatcher) {
-            drainPendingChecks()
+        try {
+            synchronized(stateLock) {
+                hasPendingCheck = true
+                if (suppressAlerts) {
+                    suppressPendingAlerts = true
+                }
+            }
+            withContext(defaultDispatcher) {
+                drainPendingChecks()
+            }
+        } finally {
+            if (suppressAlerts) {
+                activeSuppressRequests.decrementAndGet()
+            }
         }
     }
 
     private suspend fun drainPendingChecks() {
+        var currentSuppress = false
+        var inAttempt = false
         try {
             mutex.withLock {
-                while (hasPendingCheck.compareAndSet(true, false)) {
-                    val suppressAlerts = suppressNextAlerts.getAndSet(false)
-                    performCheckAndUpdate(suppressAlerts = suppressAlerts)
+                while (true) {
+                    val shouldSuppress = synchronized(stateLock) {
+                        if (!hasPendingCheck) {
+                            return@withLock
+                        }
+                        hasPendingCheck = false
+                        val suppress = suppressPendingAlerts
+                        suppressPendingAlerts = false
+                        suppress
+                    }
+                    currentSuppress = shouldSuppress
+                    inAttempt = true
+                    performCheckAndUpdate(suppressAlerts = shouldSuppress)
+                    inAttempt = false
                 }
             }
         } catch (e: CancellationException) {
-            hasPendingCheck.set(true)
+            if (inAttempt) {
+                synchronized(stateLock) {
+                    hasPendingCheck = true
+                    if (currentSuppress) {
+                        suppressPendingAlerts = true
+                    }
+                }
+            }
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to check and update achievements", e)
@@ -283,6 +320,8 @@ class DefaultAchievementsCoordinator(
         val updatedDates = existingDates.toMutableMap()
         val newlyUnlockedIds = ArrayList<String>()
 
+        val effectiveSuppress = suppressAlerts || activeSuppressRequests.get() > 0
+
         for (achievementId in effectiveUnlockedSet) {
             val isNewlyUnlocked = achievementId !in previouslyUnlocked
             val hasExistingDate = updatedDates.containsKey(achievementId)
@@ -299,7 +338,7 @@ class DefaultAchievementsCoordinator(
                 ) ?: now
                 updatedDates[achievementId] = estimated
             }
-            if (!suppressAlerts && isNewlyUnlocked && !hasExistingDate) {
+            if (!effectiveSuppress && isNewlyUnlocked && !hasExistingDate) {
                 newlyUnlockedIds.add(achievementId)
             }
         }
@@ -312,7 +351,7 @@ class DefaultAchievementsCoordinator(
             )
         }
 
-        if (!suppressAlerts && newlyUnlockedIds.isNotEmpty()) {
+        if (!effectiveSuppress && newlyUnlockedIds.isNotEmpty()) {
             achievementNotifier.notifyUnlocked(newlyUnlockedIds)
             for (achievementId in newlyUnlockedIds) {
                 achievementsManager.getAchievementById(achievementId)?.let { ach ->
