@@ -78,7 +78,7 @@ object StreakCalculator {
             val preQuitMax = calculateInternalGapsLongestStreak(
                 sortedEntries = preQuitEntries,
                 zoneId = zoneId,
-                trackingStartMillis = trackingStartMillis,
+                trackingStartMillis = null,
                 today = today
             )
             val postQuitMax = calculateLongestStreak(
@@ -92,7 +92,7 @@ object StreakCalculator {
             calculateLongestStreak(
                 sortedEntries = sortedEntries,
                 zoneId = zoneId,
-                trackingStartMillis = trackingStartMillis,
+                trackingStartMillis = null,
                 today = today
             )
         }

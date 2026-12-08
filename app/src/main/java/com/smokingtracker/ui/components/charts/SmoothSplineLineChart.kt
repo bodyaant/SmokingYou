@@ -583,7 +583,7 @@ fun SmoothSplineLineChart(
                                                 .padding(top = Spacing.xxs)
                                                 .size(width = 12.dp, height = 3.dp)
                                                 // custom: chart indicator corner radius
-                                            .clip(RoundedCornerShape(2.dp))
+                                                .clip(RoundedCornerShape(2.dp))
                                                 .background(
                                                     if (isToday) primaryColor else Color.Transparent
                                                 )
