@@ -811,4 +811,13 @@
     <string name="medical_disclaimer_title">Sağlık ve Veri Bildirimi</string>
     <string name="medical_disclaimer_body">SmokingYou kişisel alışkanlık takibi ve motivasyon için tasarlanmıştır. Paket-Yıl İndeksi, DSÖ iyileşme aşamaları ve kademeli azaltma tahminleri yalnızca bilgilendirme amaçlıdır; tıbbi tavsiye, teşhis veya tedavi yerine geçmez. Sağlık endişelerinizde daima bir sağlık uzmanına danışın.</string>
     <string name="medical_disclaimer_short_hint">Yalnızca kişisel takip ve bilgilendirme amaçlıdır — tıbbi tavsiye değildir.</string>
+    <string name="weekly_comparison_cravings_desc_decrease">İstekler azalıyor! Geçen haftaya göre günde ortalama %1$s daha az istek.</string>
+    <string name="weekly_comparison_cravings_desc_increase">Daha fazla istek aşıldı: geçen haftaya göre günde ortalama %1$s daha fazla istek.</string>
+    <string name="weekly_comparison_cravings_desc_no_change">İstek sıklığı geçen haftayla aynı kaldı.</string>
+    <string name="weekly_comparison_cravings_per_day_unit">istek/gün</string>
+    <string name="weekly_comparison_cravings_total_summary">Toplam: %1$d istek (%2$d gün)</string>
+    <string name="peak_craving_hours_summary">En yoğun dönem: %1$s (%2$d%% oranında)</string>
+    <string name="peak_craving_count_format">%1$s istek</string>
+    <string name="widget_feature_1x1_launcher">1×1 Başlatıcı</string>
+    <string name="error_invalid_pack_size">Geçerli bir paket boyutu girin</string>
 </resources>

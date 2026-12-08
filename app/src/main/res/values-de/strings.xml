@@ -812,4 +812,13 @@
     <string name="medical_disclaimer_title">Hinweis zu Gesundheitsdaten</string>
     <string name="medical_disclaimer_body">SmokingYou dient der persönlichen Gewohnheitsverfolgung und Motivation. Schätzungen wie der Packungsjahre-Index, WHO-Erholungsstufen und Reduktionsprognosen dienen ausschließlich Informationszwecken und ersetzen keine ärztliche Beratung, Diagnose oder Behandlung.</string>
     <string name="medical_disclaimer_short_hint">Nur zur persönlichen Verfolgung und Orientierung — keine medizinische Beratung.</string>
+    <string name="weekly_comparison_cravings_desc_decrease">Das Verlangen lässt nach! Im Schnitt %1$s weniger Verlangen/Tag als letzte Woche.</string>
+    <string name="weekly_comparison_cravings_desc_increase">Mehr Verlangen überwunden: im Schnitt %1$s mehr Verlangen/Tag als letzte Woche.</string>
+    <string name="weekly_comparison_cravings_desc_no_change">Die Häufigkeit des Verlangens entspricht der Vorwoche.</string>
+    <string name="weekly_comparison_cravings_per_day_unit">Verlangen/Tag</string>
+    <string name="weekly_comparison_cravings_total_summary">Gesamt: %1$d Verlangen in %2$d T.</string>
+    <string name="peak_craving_hours_summary">Höchste Intensität: %1$s (%2$d%% aller Verlangen)</string>
+    <string name="peak_craving_count_format">%1$s Verlangen</string>
+    <string name="widget_feature_1x1_launcher">1×1 Launcher</string>
+    <string name="error_invalid_pack_size">Gültige Packungsgröße eingeben</string>
 </resources>

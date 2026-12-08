@@ -14,11 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -144,7 +147,13 @@ fun TriggersTab(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(Spacing.xxl),
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = Spacing.xxl,
+                    end = Spacing.xxl,
+                    top = Spacing.xxl,
+                    bottom = LocalBottomBarClearance.current + Spacing.lg
+                ),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -190,9 +199,9 @@ fun TriggersTab(
                     Icon(
                         imageVector = Icons.Filled.Tune,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
                     )
-                    Spacer(modifier = Modifier.width(Spacing.sm))
+                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                     Text(text = stringResource(R.string.trigger_manage_title))
                 }
             }

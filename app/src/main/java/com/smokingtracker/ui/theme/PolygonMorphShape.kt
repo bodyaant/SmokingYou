@@ -27,9 +27,9 @@ import androidx.graphics.shapes.RoundedPolygon
 import kotlin.math.min
 
 /**
- * Remembered [Shape] interpolating between two normalized [RoundedPolygon]s without per-frame
- * [Path] allocations. Reads [progress] inside [Shape.createOutline] so morph frames invalidate
- * only the draw/clip pass.
+ * Remembered [Shape] interpolating between two normalized [RoundedPolygon]s. Reads [progress]
+ * inside [Shape.createOutline] so morph frames invalidate only the draw/clip pass, returning a
+ * distinct [Path] per outline so concurrent consumers and Compose outline caches stay isolated.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -45,7 +45,6 @@ fun rememberPolygonMorphShape(
     val morph = remember(from, to) { Morph(from, to) }
     return remember(morph, progress, startAngle) {
         object : Shape {
-            private val workPath = Path()
             private val scaleMatrix = Matrix()
 
             override fun createOutline(
@@ -56,18 +55,18 @@ fun rememberPolygonMorphShape(
                 if (size.width <= 0f || size.height <= 0f) {
                     return Outline.Rectangle(Rect(Offset.Zero, size))
                 }
-                workPath.rewind()
+                val path = Path()
                 morph.toPath(
                     progress = progress.value.coerceIn(0f, 1f),
-                    path = workPath,
+                    path = path,
                     startAngle = startAngle,
                 )
                 val minDim = min(size.width, size.height)
                 scaleMatrix.reset()
                 scaleMatrix.scale(x = minDim, y = minDim)
-                workPath.transform(scaleMatrix)
-                workPath.translate(size.center - workPath.getBounds().center)
-                return Outline.Generic(workPath)
+                path.transform(scaleMatrix)
+                path.translate(size.center - path.getBounds().center)
+                return Outline.Generic(path)
             }
         }
     }

@@ -105,7 +105,10 @@ fun PeakSmokingHoursBottomSheet(
                 val startH = selectedHour!!
                 val endH = (selectedHour!! + 1) % 24
                 val formatTime = String.format(locale, "%02d:00–%02d:00", startH, endH)
-                val countStr = stringResource(R.string.history_cigs_count_format, selCount.toString())
+                val countStr = stringResource(
+                    if (isSmokeFreeMode) R.string.peak_craving_count_format else R.string.history_cigs_count_format,
+                    selCount.toString()
+                )
                 stringResource(R.string.peak_hours_selected_format, formatTime, countStr)
             } else if (selectedQuadrant != null) {
                 val (qName, qCount) = when (selectedQuadrant) {
@@ -115,12 +118,19 @@ fun PeakSmokingHoursBottomSheet(
                     else -> stringResource(R.string.day_part_evening).substringBefore(" (") to eveningCount
                 }
                 val qPct = if (rawTotal > 0) ((qCount.toFloat() / total) * 100).toInt() else 0
-                val countFormatted = stringResource(R.string.history_cigs_count_format, qCount.toString())
+                val countFormatted = stringResource(
+                    if (isSmokeFreeMode) R.string.peak_craving_count_format else R.string.history_cigs_count_format,
+                    qCount.toString()
+                )
                 stringResource(R.string.peak_hours_quadrant_format, qName, countFormatted, qPct)
             } else if (rawTotal == 0 || distribution.peakPeriod == null) {
                 stringResource(R.string.peak_hours_no_data)
             } else {
-                stringResource(R.string.peak_hours_summary, periodText, distribution.peakPeriodPercent)
+                stringResource(
+                    if (isSmokeFreeMode) R.string.peak_craving_hours_summary else R.string.peak_hours_summary,
+                    periodText,
+                    distribution.peakPeriodPercent
+                )
             }
 
             Surface(

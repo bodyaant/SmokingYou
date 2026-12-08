@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
@@ -50,6 +52,7 @@ fun WeeklyComparisonBottomSheet(
     comparison: StatisticsManager.WeeklyComparisonData,
     weeklyDate: Calendar,
     vibrationEnabled: Boolean,
+    isSmokeFreeMode: Boolean = false,
     onDismissRequest: () -> Unit
 ) {
     val chartPalette = rememberChartColorPalette()
@@ -82,7 +85,9 @@ fun WeeklyComparisonBottomSheet(
     ) {
         val locale = LocalLocale.current.platformLocale
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             val (badgeBg, badgeFg, badgeText, badgeIcon) = when (comparison.trend) {
@@ -92,12 +97,21 @@ fun WeeklyComparisonBottomSheet(
                     stringResource(R.string.weekly_comparison_decrease, comparison.percentChange),
                     Icons.AutoMirrored.Filled.TrendingDown
                 )
-                StatisticsManager.ComparisonTrend.INCREASED -> Quadruple(
-                    chartPalette.errorContainer,
-                    chartPalette.onErrorContainer,
-                    stringResource(R.string.weekly_comparison_increase, comparison.percentChange),
-                    Icons.AutoMirrored.Filled.TrendingUp
-                )
+                StatisticsManager.ComparisonTrend.INCREASED -> if (isSmokeFreeMode) {
+                    Quadruple(
+                        chartPalette.primaryContainer,
+                        chartPalette.onPrimaryContainer,
+                        stringResource(R.string.weekly_comparison_increase, comparison.percentChange),
+                        Icons.AutoMirrored.Filled.TrendingUp
+                    )
+                } else {
+                    Quadruple(
+                        chartPalette.errorContainer,
+                        chartPalette.onErrorContainer,
+                        stringResource(R.string.weekly_comparison_increase, comparison.percentChange),
+                        Icons.AutoMirrored.Filled.TrendingUp
+                    )
+                }
                 StatisticsManager.ComparisonTrend.NO_CHANGE -> Quadruple(
                     chartPalette.surfaceContainerHighest,
                     MaterialTheme.colorScheme.onSurfaceVariant,
@@ -124,14 +138,16 @@ fun WeeklyComparisonBottomSheet(
                     )
                     val desc = when (comparison.trend) {
                         StatisticsManager.ComparisonTrend.DECREASED -> stringResource(
-                            R.string.weekly_comparison_desc_decrease,
+                            if (isSmokeFreeMode) R.string.weekly_comparison_cravings_desc_decrease else R.string.weekly_comparison_desc_decrease,
                             String.format(locale, "%.1f", Math.abs(comparison.diffDailyAvg))
                         )
                         StatisticsManager.ComparisonTrend.INCREASED -> stringResource(
-                            R.string.weekly_comparison_desc_increase,
+                            if (isSmokeFreeMode) R.string.weekly_comparison_cravings_desc_increase else R.string.weekly_comparison_desc_increase,
                             String.format(locale, "%.1f", Math.abs(comparison.diffDailyAvg))
                         )
-                        StatisticsManager.ComparisonTrend.NO_CHANGE -> stringResource(R.string.weekly_comparison_desc_no_change)
+                        StatisticsManager.ComparisonTrend.NO_CHANGE -> stringResource(
+                            if (isSmokeFreeMode) R.string.weekly_comparison_cravings_desc_no_change else R.string.weekly_comparison_desc_no_change
+                        )
                     }
                     Text(
                         text = desc,
@@ -207,14 +223,16 @@ fun WeeklyComparisonBottomSheet(
                             Text(
                                 text = String.format(locale, "%.1f", comparison.thisWeekDailyAvg),
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                color = if (comparison.trend == StatisticsManager.ComparisonTrend.INCREASED) {
+                                color = if (!isSmokeFreeMode && comparison.trend == StatisticsManager.ComparisonTrend.INCREASED) {
                                     chartPalette.error
                                 } else {
                                     chartPalette.primary
                                 }
                             )
                             Text(
-                                text = stringResource(R.string.weekly_comparison_per_day_unit),
+                                text = stringResource(
+                                    if (isSmokeFreeMode) R.string.weekly_comparison_cravings_per_day_unit else R.string.weekly_comparison_per_day_unit
+                                ),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 2.dp)
@@ -234,7 +252,7 @@ fun WeeklyComparisonBottomSheet(
                                 .fillMaxHeight()
                                 .clip(CircleShape)
                                 .background(
-                                    if (comparison.trend == StatisticsManager.ComparisonTrend.INCREASED) {
+                                    if (!isSmokeFreeMode && comparison.trend == StatisticsManager.ComparisonTrend.INCREASED) {
                                         chartPalette.error
                                     } else {
                                         chartPalette.primary
@@ -244,7 +262,7 @@ fun WeeklyComparisonBottomSheet(
                     }
                     Text(
                         text = stringResource(
-                            R.string.weekly_comparison_total_summary,
+                            if (isSmokeFreeMode) R.string.weekly_comparison_cravings_total_summary else R.string.weekly_comparison_total_summary,
                             comparison.thisWeekCount,
                             comparison.daysElapsedThisWeek
                         ),
@@ -284,7 +302,9 @@ fun WeeklyComparisonBottomSheet(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = stringResource(R.string.weekly_comparison_per_day_unit),
+                                text = stringResource(
+                                    if (isSmokeFreeMode) R.string.weekly_comparison_cravings_per_day_unit else R.string.weekly_comparison_per_day_unit
+                                ),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                 modifier = Modifier.padding(bottom = 2.dp)
@@ -308,7 +328,7 @@ fun WeeklyComparisonBottomSheet(
                     }
                     Text(
                         text = stringResource(
-                            R.string.weekly_comparison_total_summary,
+                            if (isSmokeFreeMode) R.string.weekly_comparison_cravings_total_summary else R.string.weekly_comparison_total_summary,
                             comparison.lastWeekCount,
                             7
                         ),

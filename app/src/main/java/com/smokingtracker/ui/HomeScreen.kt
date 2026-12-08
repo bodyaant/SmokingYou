@@ -536,8 +536,8 @@ internal fun HomeScreenContent(
                     }.sortedByDescending { it.timestamp }
                 }
 
-                val overLimitEntryIds = remember(selectedDateAllEntities, dailyLimit) {
-                    if (dailyLimit > 0) {
+                val overLimitEntryIds = remember(selectedDateAllEntities, dailyLimit, isSmokeFreeMode) {
+                    if (!isSmokeFreeMode && dailyLimit > 0) {
                         val nonResistedAsc = selectedDateAllEntities.filter { !it.isResisted }.sortedBy { it.timestamp }
                         if (nonResistedAsc.size > dailyLimit) {
                             nonResistedAsc.drop(dailyLimit).map { it.id }.toSet()

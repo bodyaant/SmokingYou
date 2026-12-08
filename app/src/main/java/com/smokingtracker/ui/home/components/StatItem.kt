@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.home.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
@@ -36,16 +38,23 @@ fun StatItem(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
 
-    Surface(
-        modifier = if (onClick != null) modifier.bouncyPress(bouncyState) else modifier,
-        onClick = {
-            if (onClick != null) {
+    val itemModifier = if (onClick != null) {
+        modifier
+            .bouncyPress(bouncyState)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button
+            ) {
                 HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                 onClick.invoke()
             }
-        },
-        enabled = onClick != null,
-        interactionSource = interactionSource,
+    } else {
+        modifier
+    }
+
+    Surface(
+        modifier = itemModifier,
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.large
     ) {

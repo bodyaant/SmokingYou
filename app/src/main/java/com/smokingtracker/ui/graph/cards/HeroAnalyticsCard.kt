@@ -16,8 +16,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -576,12 +578,21 @@ fun HeroAnalyticsCard(
                                     stringResource(R.string.weekly_comparison_decrease, weeklyComparison.percentChange),
                                     Icons.AutoMirrored.Filled.TrendingDown
                                 )
-                                StatisticsManager.ComparisonTrend.INCREASED -> Quadruple(
-                                    chartPalette.errorContainer,
-                                    chartPalette.onErrorContainer,
-                                    stringResource(R.string.weekly_comparison_increase, weeklyComparison.percentChange),
-                                    Icons.AutoMirrored.Filled.TrendingUp
-                                )
+                                StatisticsManager.ComparisonTrend.INCREASED -> if (isSmokeFreeMode) {
+                                    Quadruple(
+                                        chartPalette.primaryContainer,
+                                        chartPalette.onPrimaryContainer,
+                                        stringResource(R.string.weekly_comparison_increase, weeklyComparison.percentChange),
+                                        Icons.AutoMirrored.Filled.TrendingUp
+                                    )
+                                } else {
+                                    Quadruple(
+                                        chartPalette.errorContainer,
+                                        chartPalette.onErrorContainer,
+                                        stringResource(R.string.weekly_comparison_increase, weeklyComparison.percentChange),
+                                        Icons.AutoMirrored.Filled.TrendingUp
+                                    )
+                                }
                                 StatisticsManager.ComparisonTrend.NO_CHANGE -> Quadruple(
                                     chartPalette.surfaceContainerHighest,
                                     MaterialTheme.colorScheme.onSurfaceVariant,
@@ -853,7 +864,9 @@ fun HeroAnalyticsCard(
             val peakCount = remember(currentData) { currentData.maxOrNull() ?: 0 }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 val unitText = if (isSmokeFreeMode) {
@@ -862,7 +875,9 @@ fun HeroAnalyticsCard(
                     stringResource(R.string.history_cigs_count_format, "").trim()
                 }
                 MetricKpiCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     title = stringResource(R.string.graph_metric_avg),
                     value = String.format(locale, "%.1f", avgPerUnit),
                     unit = unitText,
@@ -886,7 +901,9 @@ fun HeroAnalyticsCard(
                 }
 
                 MetricKpiCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     title = secondTitle,
                     value = secondValue,
                     unit = secondUnit,

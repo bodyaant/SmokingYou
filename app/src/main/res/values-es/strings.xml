@@ -819,4 +819,13 @@
     <string name="medical_disclaimer_title">Aviso sobre salud y datos</string>
     <string name="medical_disclaimer_body">SmokingYou está diseñado para el seguimiento personal de hábitos y la motivación. Estimaciones como el índice de paquetes-año, las etapas de recuperación de la OMS y las previsiones de reducción son solo informativas y no constituyen consejo médico, diagnóstico ni tratamiento. Consulta siempre a un profesional sanitario ante dudas de salud.</string>
     <string name="medical_disclaimer_short_hint">Solo para seguimiento personal y estimación orientativa; no es consejo médico.</string>
+    <string name="weekly_comparison_cravings_desc_decrease">¡Los antojos disminuyen! En promedio %1$s menos antojos/día que la semana pasada.</string>
+    <string name="weekly_comparison_cravings_desc_increase">Más antojos superados: en promedio %1$s más antojos/día que la semana pasada.</string>
+    <string name="weekly_comparison_cravings_desc_no_change">La frecuencia de antojos se mantiene igual que la semana pasada.</string>
+    <string name="weekly_comparison_cravings_per_day_unit">antojos/día</string>
+    <string name="weekly_comparison_cravings_total_summary">Total: %1$d antojos en %2$d d.</string>
+    <string name="peak_craving_hours_summary">Mayor intensidad: %1$s (%2$d%% de todos los antojos)</string>
+    <string name="peak_craving_count_format">%1$s antojos</string>
+    <string name="widget_feature_1x1_launcher">Lanzador 1×1</string>
+    <string name="error_invalid_pack_size">Introduce un tamaño de paquete válido</string>
 </resources>

@@ -122,7 +122,11 @@ fun PeakSmokingHoursCard(
                     )
                 } else {
                     Text(
-                        text = stringResource(R.string.peak_hours_summary, periodText, distribution.peakPeriodPercent),
+                        text = stringResource(
+                            if (isSmokeFreeMode) R.string.peak_craving_hours_summary else R.string.peak_hours_summary,
+                            periodText,
+                            distribution.peakPeriodPercent
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

@@ -367,6 +367,7 @@ fun GraphScreenContent(
             comparison = weeklyComparison,
             weeklyDate = weeklyDate,
             vibrationEnabled = vibrationEnabled,
+            isSmokeFreeMode = isSmokeFreeMode,
             onDismissRequest = { showWeeklyComparisonSheet = false }
         )
     }
@@ -573,7 +574,12 @@ fun GraphScreenContent(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(Spacing.xxl),
+                                .padding(
+                                    start = Spacing.xxl,
+                                    end = Spacing.xxl,
+                                    top = Spacing.xxl,
+                                    bottom = LocalBottomBarClearance.current + Spacing.lg
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(

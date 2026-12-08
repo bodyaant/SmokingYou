@@ -817,4 +817,13 @@
     <string name="medical_disclaimer_title">Aviso sobre saúde e dados</string>
     <string name="medical_disclaimer_body">O SmokingYou foi criado para acompanhamento pessoal de hábitos e motivação. Estimativas como o índice de maços-ano, as etapas de recuperação da OMS e as previsões de redução têm caráter apenas informativo e não substituem aconselhamento, diagnóstico ou tratamento médico.</string>
     <string name="medical_disclaimer_short_hint">Apenas para acompanhamento pessoal e estimativas informativas — não é orientação médica.</string>
+    <string name="weekly_comparison_cravings_desc_decrease">As vontades estão diminuindo! Em média %1$s menos vontades/dia do que na semana anterior.</string>
+    <string name="weekly_comparison_cravings_desc_increase">Mais vontades superadas: em média %1$s mais vontades/dia do que na semana anterior.</string>
+    <string name="weekly_comparison_cravings_desc_no_change">A frequência de vontades continua igual à da semana anterior.</string>
+    <string name="weekly_comparison_cravings_per_day_unit">vontades/dia</string>
+    <string name="weekly_comparison_cravings_total_summary">Total: %1$d vontades em %2$d d.</string>
+    <string name="peak_craving_hours_summary">Pico de intensidade: %1$s (%2$d%% de todas as vontades)</string>
+    <string name="peak_craving_count_format">%1$s vontades</string>
+    <string name="widget_feature_1x1_launcher">Launcher 1×1</string>
+    <string name="error_invalid_pack_size">Insira um tamanho de maço válido</string>
 </resources>

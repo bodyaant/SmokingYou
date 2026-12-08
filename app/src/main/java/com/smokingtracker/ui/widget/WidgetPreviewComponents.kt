@@ -14,8 +14,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -414,17 +416,37 @@ fun WidgetFeatureBadges(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (selectedOption == WidgetOption.TIMER_3X1) {
-            FeatureBadge(text = stringResource(R.string.widget_feature_bg_update), modifier = Modifier.weight(1f))
-            FeatureBadge(text = stringResource(R.string.action_resisted_craving), modifier = Modifier.weight(1f))
-            FeatureBadge(text = stringResource(R.string.widget_feature_one_tap), modifier = Modifier.weight(1f))
+            FeatureBadge(
+                text = stringResource(R.string.widget_feature_bg_update),
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
+            FeatureBadge(
+                text = stringResource(R.string.action_resisted_craving),
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
+            FeatureBadge(
+                text = stringResource(R.string.widget_feature_one_tap),
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
         } else {
-            FeatureBadge(text = stringResource(R.string.widget_feature_one_tap), modifier = Modifier.weight(1f))
-            FeatureBadge(text = stringResource(R.string.widget_feature_instant), modifier = Modifier.weight(1.3f))
-            FeatureBadge(text = "1×1 Launcher", modifier = Modifier.weight(1f))
+            FeatureBadge(
+                text = stringResource(R.string.widget_feature_one_tap),
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
+            FeatureBadge(
+                text = stringResource(R.string.widget_feature_instant),
+                modifier = Modifier.weight(1.3f).fillMaxHeight()
+            )
+            FeatureBadge(
+                text = stringResource(R.string.widget_feature_1x1_launcher),
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
         }
     }
 }

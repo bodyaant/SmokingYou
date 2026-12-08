@@ -30,7 +30,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -40,8 +44,10 @@ import com.smokingtracker.R
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -108,17 +114,18 @@ fun TriggerManagementBottomSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
-
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Spacing.lg, bottom = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = stringResource(R.string.trigger_custom_section),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics { heading() }
                 )
                 if (customTriggers.isNotEmpty()) {
                     Surface(
@@ -129,13 +136,11 @@ fun TriggerManagementBottomSheet(
                         Text(
                             text = customTriggers.size.toString(),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
                         )
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             if (customTriggers.isEmpty()) {
                 Card(
@@ -242,29 +247,19 @@ fun TriggerManagementBottomSheet(
                 onClick = {
                     showAddDialog = true
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.trigger_add_custom),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                )
+                Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                Text(text = stringResource(R.string.trigger_add_custom))
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(R.string.trigger_standard_section),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 10.dp)
+            SettingsSectionHeader(
+                text = stringResource(R.string.trigger_standard_section)
             )
 
             val standardTriggers = TriggerType.allEntries()
@@ -296,21 +291,23 @@ fun AddTriggerDialog(
 ) {
     var nameInput by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
+    val resources = LocalResources.current
+    val locale = LocalLocale.current.platformLocale
     val haptic = LocalHapticFeedback.current
 
     val trimmed = nameInput.trim()
-    val formattedName = remember(trimmed) {
+    val formattedName = remember(trimmed, locale) {
         if (trimmed.isEmpty()) "" else trimmed.replaceFirstChar {
-            if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString()
+            if (it.isLowerCase()) it.titlecase(locale) else it.toString()
         }
     }
 
-    val isDuplicate = remember(formattedName, customTriggers, context) {
+    val isDuplicate = remember(formattedName, customTriggers, resources) {
         if (formattedName.isEmpty()) false else {
             customTriggers.any { it.equals(formattedName, ignoreCase = true) } ||
             TriggerType.allEntries().any {
                 it.key.equals(formattedName, ignoreCase = true) ||
-                    context.getString(it.labelResId).equals(formattedName, ignoreCase = true)
+                    resources.getString(it.labelResId).equals(formattedName, ignoreCase = true)
             }
         }
     }

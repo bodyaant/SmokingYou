@@ -44,7 +44,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -144,7 +147,8 @@ fun AchievementDetailBottomSheet(
                         text = titleText,
                         style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
                         color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading() }
                     )
 
                     Text(
@@ -242,7 +246,7 @@ fun AchievementDetailBottomSheet(
                             }
 
                             LinearWavyProgressIndicator(
-                                progress = { progress.fraction },
+                                progress = { progress.fraction.coerceIn(0f, 1f) },
                                 modifier = Modifier.fillMaxWidth(),
                                 color = MaterialTheme.colorScheme.primary,
                                 trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
@@ -259,15 +263,17 @@ fun AchievementDetailBottomSheet(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 val locale = LocalLocale.current.platformLocale
+                                val resources = LocalResources.current
                                 val remainingText = remember(
                                     progress.remainingDurationMs,
                                     progress.remainingDisplay,
+                                    resources,
                                     locale
                                 ) {
                                     progress.remainingDurationMs?.let { remMs ->
                                         SmokeFreeTimerFormatter.formatRemaining(
                                             remainingMillis = remMs,
-                                            resources = context.resources,
+                                            resources = resources,
                                             locale = locale
                                         )
                                     } ?: progress.remainingDisplay
@@ -287,6 +293,7 @@ fun AchievementDetailBottomSheet(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 if (isUnlocked) {
+                    val shareText = stringResource(R.string.ach_share_text, titleText, descText)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -295,7 +302,7 @@ fun AchievementDetailBottomSheet(
                             onClick = {
                                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, context.getString(R.string.ach_share_text, titleText, descText))
+                                    putExtra(Intent.EXTRA_TEXT, shareText)
                                 }
                                 context.startActivity(Intent.createChooser(sendIntent, null))
                             },
@@ -304,13 +311,10 @@ fun AchievementDetailBottomSheet(
                             Icon(
                                 imageVector = Icons.Rounded.Share,
                                 contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(ButtonDefaults.IconSize)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.ach_share),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(text = stringResource(R.string.ach_share))
                         }
 
                         Button(
@@ -318,10 +322,7 @@ fun AchievementDetailBottomSheet(
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
-                            Text(
-                                text = stringResource(R.string.ach_close),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                            Text(text = stringResource(R.string.ach_close))
                         }
                     }
                 } else {
@@ -330,10 +331,7 @@ fun AchievementDetailBottomSheet(
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text(
-                            text = stringResource(R.string.ach_close),
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        Text(text = stringResource(R.string.ach_close))
                     }
                 }
             }

@@ -823,4 +823,13 @@
     <string name="medical_disclaimer_title">Information santé et données</string>
     <string name="medical_disclaimer_body">SmokingYou est conçu pour le suivi personnel de vos habitudes et votre motivation. Les estimations telles que l\'indice paquets-années, les étapes de récupération de l\'OMS et les prévisions de réduction sont purement informatives et ne constituent ni un avis médical, ni un diagnostic, ni un traitement. Consultez toujours un professionnel de santé en cas de doute.</string>
     <string name="medical_disclaimer_short_hint">Uniquement à des fins de suivi personnel et d\'information — pas un avis médical.</string>
+    <string name="weekly_comparison_cravings_desc_decrease">Les envies diminuent ! En moyenne %1$s envies/jour en moins par rapport à la semaine précédente.</string>
+    <string name="weekly_comparison_cravings_desc_increase">Plus d\'envies surmontées : en moyenne %1$s envies/jour en plus par rapport à la semaine précédente.</string>
+    <string name="weekly_comparison_cravings_desc_no_change">La fréquence des envies reste identique à la semaine précédente.</string>
+    <string name="weekly_comparison_cravings_per_day_unit">envies/jour</string>
+    <string name="weekly_comparison_cravings_total_summary">Total : %1$d envies sur %2$d j.</string>
+    <string name="peak_craving_hours_summary">Pic d\'intensité : %1$s (%2$d%% de toutes les envies)</string>
+    <string name="peak_craving_count_format">%1$s envies</string>
+    <string name="widget_feature_1x1_launcher">Lanceur 1×1</string>
+    <string name="error_invalid_pack_size">Saisissez une taille de paquet valide</string>
 </resources>

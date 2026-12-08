@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,6 +43,7 @@ import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.theme.Spacing
 
 enum class BackupRestoreState {
     CHOOSE_FILE,
@@ -125,6 +128,7 @@ fun BackupBottomSheet(
             stringResource(R.string.backup_start_action)
         },
         selectedFileName = selectedFileName,
+        hasSelectedFile = selectedUri != null,
         pickerIcon = Icons.Filled.Folder,
         errorMessage = errorMessage
     )
@@ -227,6 +231,7 @@ fun RestoreBottomSheet(
             stringResource(R.string.restore_start_action)
         },
         selectedFileName = selectedFileName,
+        hasSelectedFile = selectedUri != null,
         pickerIcon = Icons.AutoMirrored.Filled.InsertDriveFile,
         errorMessage = errorMessage
     )
@@ -245,6 +250,7 @@ private fun BackupRestoreBottomSheetTemplate(
     fileSelectorPrompt: String,
     actionButtonText: String,
     selectedFileName: String?,
+    hasSelectedFile: Boolean,
     pickerIcon: ImageVector,
     errorMessage: String? = null
 ) {
@@ -301,9 +307,10 @@ private fun BackupRestoreBottomSheetTemplate(
 
             Text(
                 text = titleText,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() }
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -321,7 +328,7 @@ private fun BackupRestoreBottomSheetTemplate(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.extraLarge)
+                    .clip(MaterialTheme.shapes.largeIncreased)
                     .background(animatedCardBg)
                     .clickable(
                         enabled = state == BackupRestoreState.CHOOSE_FILE,
@@ -411,7 +418,7 @@ private fun BackupRestoreBottomSheetTemplate(
                 )
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(Spacing.xl))
 
             Row(
                 horizontalArrangement = Arrangement.End,
@@ -431,7 +438,7 @@ private fun BackupRestoreBottomSheetTemplate(
                     onClick = {
                         if (state == BackupRestoreState.DONE) {
                             onDismissRequest()
-                        } else if (selectedFileName == null) {
+                        } else if (!hasSelectedFile) {
                             openPicker()
                         } else {
                             onStartAction()

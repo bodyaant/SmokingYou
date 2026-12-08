@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -171,7 +172,8 @@ fun PackSettingsBottomSheet(
                     Text(
                         text = stringResource(R.string.settings_pack_params),
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() }
                     )
                     Text(
                         text = stringResource(R.string.pack_settings_desc),
@@ -342,6 +344,11 @@ fun PackSettingsBottomSheet(
                         shape = MaterialTheme.shapes.large,
                         singleLine = true,
                         isError = !sizeValid,
+                        supportingText = if (!sizeValid) {
+                            { Text(stringResource(R.string.error_invalid_pack_size)) }
+                        } else {
+                            null
+                        },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),

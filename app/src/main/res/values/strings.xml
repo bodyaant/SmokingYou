@@ -812,4 +812,13 @@
     <string name="medical_disclaimer_title">Health &amp; Data Notice</string>
     <string name="medical_disclaimer_body">SmokingYou is designed for personal habit tracking and motivation. Estimates such as the Pack-Years index, WHO recovery milestones, and gradual reduction forecasts are for informational purposes only and do not constitute medical advice, diagnosis, or treatment. Always consult a healthcare professional with health concerns.</string>
     <string name="medical_disclaimer_short_hint">For personal tracking and informational estimates only — not medical advice.</string>
+    <string name="weekly_comparison_cravings_desc_decrease">Cravings are easing! On average %1$s fewer cravings/day than the previous week.</string>
+    <string name="weekly_comparison_cravings_desc_increase">More cravings resisted: on average %1$s more cravings/day than the previous week.</string>
+    <string name="weekly_comparison_cravings_desc_no_change">Craving pace remains the same as the previous week.</string>
+    <string name="weekly_comparison_cravings_per_day_unit">cravings/day</string>
+    <string name="weekly_comparison_cravings_total_summary">Total: %1$d cravings across %2$d d.</string>
+    <string name="peak_craving_hours_summary">Peak intensity: %1$s (%2$d%% of all cravings)</string>
+    <string name="peak_craving_count_format">%1$s cravings</string>
+    <string name="widget_feature_1x1_launcher">1×1 Launcher</string>
+    <string name="error_invalid_pack_size">Enter a valid pack size</string>
 </resources>

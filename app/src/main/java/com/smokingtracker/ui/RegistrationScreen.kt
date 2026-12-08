@@ -97,6 +97,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -110,6 +111,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -1239,7 +1241,10 @@ private fun SmokeFreeSetupPage(
             } else {
                 stringResource(R.string.settings_tap_configure)
             }
-            Text(text = stringResource(R.string.onboarding_quit_custom_date, dateText))
+            Text(
+                text = stringResource(R.string.onboarding_quit_custom_date, dateText),
+                textAlign = TextAlign.Center,
+            )
         }
 
         SettingsSwitchRow(
@@ -1266,6 +1271,7 @@ private fun SmokeFreeSetupPage(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PastHabitBaselineControls(
     dailyAvg: Int,
@@ -1309,7 +1315,7 @@ private fun PastHabitBaselineControls(
                             }
                         },
                         enabled = dailyAvg > MIN_BASELINE_AVG,
-                        shape = CircleShape,
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Remove,
@@ -1321,10 +1327,14 @@ private fun PastHabitBaselineControls(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .padding(horizontal = Spacing.sm),
                     ) {
                         Text(
                             text = stringResource(R.string.history_daily_avg_unit, dailyAvg),
                             style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                         )
                     }
@@ -1337,7 +1347,7 @@ private fun PastHabitBaselineControls(
                             }
                         },
                         enabled = dailyAvg < MAX_BASELINE_AVG,
-                        shape = CircleShape,
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Add,
@@ -1487,8 +1497,10 @@ private fun PackAndCurrencyPage(
     var lastValidPrice by remember { mutableStateOf<Float?>(null) }
     var lastValidSize by remember { mutableIntStateOf(UserPreferences.DEFAULT_PACK_SIZE) }
     if (showPricePreview && cleanPrice != null && effectivePackSize != null) {
-        lastValidPrice = cleanPrice
-        lastValidSize = effectivePackSize
+        SideEffect {
+            lastValidPrice = cleanPrice
+            lastValidSize = effectivePackSize
+        }
     }
 
     Column(
@@ -1645,6 +1657,11 @@ private fun PackAndCurrencyPage(
                     shape = MaterialTheme.shapes.large,
                     singleLine = true,
                     isError = !sizeValid,
+                    supportingText = if (!sizeValid) {
+                        { Text(stringResource(R.string.error_invalid_pack_size)) }
+                    } else {
+                        null
+                    },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number,
                         imeAction = ImeAction.Done,
@@ -1799,6 +1816,7 @@ private fun NotificationPermissionPage(
                 text = stringResource(
                     if (hasPermission) R.string.onboarding_notif_granted else R.string.onboarding_notif_allow,
                 ),
+                textAlign = TextAlign.Center,
             )
         }
     }

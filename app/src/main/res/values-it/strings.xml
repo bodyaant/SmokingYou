@@ -821,4 +821,13 @@
     <string name="medical_disclaimer_title">Avviso su salute e dati</string>
     <string name="medical_disclaimer_body">SmokingYou è progettato per il monitoraggio personale delle abitudini e la motivazione. Stime come l\'indice pacchetti-anno, le fasi di recupero dell\'OMS e le previsioni di riduzione hanno solo scopo informativo e non costituiscono consulenza medica, diagnosi o trattamento. Consulta sempre un medico per dubbi sulla salute.</string>
     <string name="medical_disclaimer_short_hint">Solo per monitoraggio personale e stime informative — non è un parere medico.</string>
+    <string name="weekly_comparison_cravings_desc_decrease">Le voglie diminuiscono! In media %1$s voglie/giorno in meno rispetto alla settimana scorsa.</string>
+    <string name="weekly_comparison_cravings_desc_increase">Più voglie superate: in media %1$s voglie/giorno in più rispetto alla settimana scorsa.</string>
+    <string name="weekly_comparison_cravings_desc_no_change">La frequenza delle voglie resta uguale alla settimana scorsa.</string>
+    <string name="weekly_comparison_cravings_per_day_unit">voglie/giorno</string>
+    <string name="weekly_comparison_cravings_total_summary">Totale: %1$d voglie in %2$d g.</string>
+    <string name="peak_craving_hours_summary">Picco di intensità: %1$s (%2$d%% di tutte le voglie)</string>
+    <string name="peak_craving_count_format">%1$s voglie</string>
+    <string name="widget_feature_1x1_launcher">Launcher 1×1</string>
+    <string name="error_invalid_pack_size">Inserisci una dimensione del pacchetto valida</string>
 </resources>

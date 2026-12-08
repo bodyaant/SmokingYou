@@ -2,7 +2,6 @@ package com.smokingtracker.ui
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -21,6 +20,7 @@ import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DailyLimitCounterCard(
     limitValue: Int,
@@ -56,7 +56,7 @@ fun DailyLimitCounterCard(
                     },
                     enabled = limitValue > TaperingCalculator.MIN_DAILY_LIMIT,
                     modifier = Modifier.size(48.dp),
-                    shape = CircleShape
+                    shapes = IconButtonDefaults.shapes()
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Remove,
@@ -86,7 +86,7 @@ fun DailyLimitCounterCard(
                     },
                     enabled = limitValue < TaperingCalculator.MAX_DAILY_LIMIT,
                     modifier = Modifier.size(48.dp),
-                    shape = CircleShape
+                    shapes = IconButtonDefaults.shapes()
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Add,

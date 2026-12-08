@@ -16,6 +16,7 @@ import com.smokingtracker.R
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.domain.statistics.HealthRiskCalculator
+import com.smokingtracker.ui.components.statistics.currencySymbol
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import java.text.SimpleDateFormat
@@ -143,12 +144,13 @@ fun LazyListScope.generalSettingsSection(
     }
     item(key = "pack_params") {
         val currentPlatformLocale = LocalLocale.current.platformLocale
+        val symbol = remember(currency) { currencySymbol(currency) }
         val packSubtitle = if (packPrice > 0f) {
             val formattedPrice = if (packPrice % 1f == 0f) packPrice.toInt().toString() else packPrice.toString()
             val pricePerCig = if (packSize > 0) packPrice / packSize else 0f
             val formattedPerCig = String.format(currentPlatformLocale, "%.2f", pricePerCig)
-            val base = stringResource(R.string.settings_pack_subtitle_pattern, formattedPrice, currency, packSize)
-            val rate = stringResource(R.string.pack_subtitle_piece_rate, formattedPerCig, currency)
+            val base = stringResource(R.string.settings_pack_subtitle_pattern, formattedPrice, symbol, packSize)
+            val rate = stringResource(R.string.pack_subtitle_piece_rate, formattedPerCig, symbol)
             "$base • $rate"
         } else {
             stringResource(R.string.settings_tap_configure)

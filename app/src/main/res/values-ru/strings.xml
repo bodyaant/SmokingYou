@@ -812,4 +812,13 @@
     <string name="medical_disclaimer_title">О показателях здоровья</string>
     <string name="medical_disclaimer_body">SmokingYou создан для личного учёта привычки и мотивации. Расчёты индекса пачко-лет, этапы восстановления ВОЗ и прогнозы снижения носят исключительно информационный характер и не заменяют консультацию, диагностику или лечение у врача.</string>
     <string name="medical_disclaimer_short_hint">Только для личного учёта и ориентировочной оценки — не является медицинской рекомендацией.</string>
+    <string name="weekly_comparison_cravings_desc_decrease">Тяга ослабевает! В среднем на %1$s позывов/день меньше, чем на прошлой неделе.</string>
+    <string name="weekly_comparison_cravings_desc_increase">Преодолено больше позывов: в среднем на %1$s позывов/день больше, чем на прошлой неделе.</string>
+    <string name="weekly_comparison_cravings_desc_no_change">Частота позывов осталась на уровне прошлой недели.</string>
+    <string name="weekly_comparison_cravings_per_day_unit">позывов/день</string>
+    <string name="weekly_comparison_cravings_total_summary">Всего: %1$d позывов за %2$d д.</string>
+    <string name="peak_craving_hours_summary">Пик тяги: %1$s (%2$d%% всех позывов)</string>
+    <string name="peak_craving_count_format">%1$s позывов</string>
+    <string name="widget_feature_1x1_launcher">1×1 лаунчер</string>
+    <string name="error_invalid_pack_size">Введите корректный размер пачки</string>
 </resources>
