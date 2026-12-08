@@ -44,24 +44,14 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toPath
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -75,17 +65,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.graphics.shapes.Morph
-import androidx.graphics.shapes.RoundedPolygon
 import com.smokingtracker.R
 import com.smokingtracker.data.AppIconPreset
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
-import kotlin.math.min
+import com.smokingtracker.ui.theme.rememberPolygonMorphShape
 
 data class AppIconOption(
     val preset: AppIconPreset,
@@ -433,50 +419,6 @@ private fun AdaptiveAppIconPreview(
             contentScale = ContentScale.Fit,
             modifier = Modifier.requiredSize(width = layerWidth, height = layerHeight),
         )
-    }
-}
-
-/**
- * Remembered [Shape] interpolating between two normalized [RoundedPolygon]s without per-frame
- * [Path] allocations. Reads [progress] inside [Shape.createOutline] so morph frames invalidate
- * only the draw/clip pass.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun rememberPolygonMorphShape(
-    from: RoundedPolygon,
-    to: RoundedPolygon,
-    progress: State<Float>,
-    startAngle: Int = 0,
-): Shape {
-    val morph = remember(from, to) { Morph(from, to) }
-    return remember(morph, progress, startAngle) {
-        object : Shape {
-            private val workPath = Path()
-            private val scaleMatrix = Matrix()
-
-            override fun createOutline(
-                size: Size,
-                layoutDirection: LayoutDirection,
-                density: Density,
-            ): Outline {
-                if (size.width <= 0f || size.height <= 0f) {
-                    return Outline.Rectangle(Rect(Offset.Zero, size))
-                }
-                workPath.rewind()
-                morph.toPath(
-                    progress = progress.value.coerceIn(0f, 1f),
-                    path = workPath,
-                    startAngle = startAngle,
-                )
-                val minDim = min(size.width, size.height)
-                scaleMatrix.reset()
-                scaleMatrix.scale(x = minDim, y = minDim)
-                workPath.transform(scaleMatrix)
-                workPath.translate(size.center - workPath.getBounds().center)
-                return Outline.Generic(workPath)
-            }
-        }
     }
 }
 
