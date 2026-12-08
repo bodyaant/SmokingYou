@@ -73,6 +73,7 @@ fun MainApp(viewModel: MainViewModel) {
     val isRegistered by viewModel.isRegistered.collectAsStateWithLifecycle()
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
     val expressiveNavBar by viewModel.expressiveNavBar.collectAsStateWithLifecycle()
+    val onboardingRestoreState by viewModel.onboardingRestoreState.collectAsStateWithLifecycle()
     val motion = MaterialTheme.motionScheme
 
     AnimatedContent(
@@ -99,6 +100,11 @@ fun MainApp(viewModel: MainViewModel) {
                         baselineDailyAvg = config.baselineDailyAvg,
                     )
                 },
+                restoreOperationState = onboardingRestoreState,
+                onRestoreBackup = { uri, onSuccess, onError ->
+                    viewModel.restoreBackupFromOnboarding(uri, onSuccess, onError)
+                },
+                onResetRestoreState = { viewModel.resetOnboardingRestoreState() },
             )
             true -> AuthenticatedAppShell(
                 mainViewModel = viewModel,

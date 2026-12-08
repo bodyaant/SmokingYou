@@ -805,4 +805,11 @@
     <string name="onboarding_notif_granted">Уведомления разрешены</string>
     <string name="btn_decrease">Уменьшить</string>
     <string name="btn_increase">Увеличить</string>
+    <string name="onboarding_pack_preview_per_cig">%1$s за сигарету</string>
+    <string name="onboarding_pack_preview_monthly">≈ %1$s / мес.</string>
+    <string name="onboarding_pack_preview_saved_monthly">≈ %1$s / мес. экономии</string>
+    <string name="onboarding_medical_disclaimer_link">Не является медицинским приложением · Подробнее</string>
+    <string name="medical_disclaimer_title">О показателях здоровья</string>
+    <string name="medical_disclaimer_body">SmokingYou создан для личного учёта привычки и мотивации. Расчёты индекса пачко-лет, этапы восстановления ВОЗ и прогнозы снижения носят исключительно информационный характер и не заменяют консультацию, диагностику или лечение у врача.</string>
+    <string name="medical_disclaimer_short_hint">Только для личного учёта и ориентировочной оценки — не является медицинской рекомендацией.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.smokingtracker
 
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,8 +18,10 @@ import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -27,6 +30,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicLong
 
 data class MainUiState(
@@ -52,12 +56,17 @@ class MainViewModel(
     private val achievementsCoordinator: AchievementsCoordinator,
     private val widgetUpdateManager: WidgetUpdateManager? = null,
     private val achievementsManager: AchievementsManager = AchievementsManager(),
+    private val backupManager: BackupManager? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
 
     private val registerMutex = Mutex()
     private val lastRegisterTimestampNs = AtomicLong(0L)
+
+    private val _onboardingRestoreState = MutableStateFlow<BackupRestoreUiState>(BackupRestoreUiState.Idle)
+    val onboardingRestoreState: StateFlow<BackupRestoreUiState> = _onboardingRestoreState.asStateFlow()
 
     val isRegistered: StateFlow<Boolean?> = appMetaPreferences.isRegistered.stateIn(
         scope = viewModelScope,
@@ -294,6 +303,49 @@ class MainViewModel(
                     achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = true)
                     widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
                 }
+            }
+        }
+    }
+
+    fun resetOnboardingRestoreState() {
+        _onboardingRestoreState.value = BackupRestoreUiState.Idle
+    }
+
+    fun restoreBackupFromOnboarding(
+        uri: Uri,
+        onSuccess: () -> Unit = {},
+        onError: () -> Unit = {}
+    ) {
+        if (!registerMutex.tryLock()) {
+            return
+        }
+        val manager = backupManager
+        if (manager == null) {
+            _onboardingRestoreState.value = BackupRestoreUiState.Error(null)
+            registerMutex.unlock()
+            onError()
+            return
+        }
+        _onboardingRestoreState.value = BackupRestoreUiState.Loading
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                manager.restore(uri)
+                _onboardingRestoreState.value = BackupRestoreUiState.Done
+                withContext(mainDispatcher) {
+                    onSuccess()
+                }
+            } catch (e: CancellationException) {
+                _onboardingRestoreState.value = BackupRestoreUiState.Idle
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Onboarding restore failed for uri=$uri", e)
+                val errorMessage = e.localizedMessage ?: e.message
+                _onboardingRestoreState.value = BackupRestoreUiState.Error(errorMessage)
+                withContext(mainDispatcher) {
+                    onError()
+                }
+            } finally {
+                registerMutex.unlock()
             }
         }
     }

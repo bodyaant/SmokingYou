@@ -810,4 +810,11 @@
     <string name="onboarding_notif_granted">Notificações ativadas</string>
     <string name="btn_decrease">Diminuir</string>
     <string name="btn_increase">Aumentar</string>
+    <string name="onboarding_pack_preview_per_cig">%1$s por cigarro</string>
+    <string name="onboarding_pack_preview_monthly">≈ %1$s / mês</string>
+    <string name="onboarding_pack_preview_saved_monthly">≈ %1$s / mês economizados</string>
+    <string name="onboarding_medical_disclaimer_link">Não é um app médico · Saiba mais</string>
+    <string name="medical_disclaimer_title">Aviso sobre saúde e dados</string>
+    <string name="medical_disclaimer_body">O SmokingYou foi criado para acompanhamento pessoal de hábitos e motivação. Estimativas como o índice de maços-ano, as etapas de recuperação da OMS e as previsões de redução têm caráter apenas informativo e não substituem aconselhamento, diagnóstico ou tratamento médico.</string>
+    <string name="medical_disclaimer_short_hint">Apenas para acompanhamento pessoal e estimativas informativas — não é orientação médica.</string>
 </resources>

@@ -107,6 +107,8 @@ fun PackYearsBottomSheet(
             }
 
             SheetHint(stringResource(riskDescRes))
+
+            SheetHint(stringResource(R.string.medical_disclaimer_short_hint))
         }
     }
 }

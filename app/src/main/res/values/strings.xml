@@ -805,4 +805,11 @@
     <string name="onboarding_notif_granted">Notifications enabled</string>
     <string name="btn_decrease">Decrease</string>
     <string name="btn_increase">Increase</string>
+    <string name="onboarding_pack_preview_per_cig">%1$s per cigarette</string>
+    <string name="onboarding_pack_preview_monthly">≈ %1$s / month</string>
+    <string name="onboarding_pack_preview_saved_monthly">≈ %1$s / month saved</string>
+    <string name="onboarding_medical_disclaimer_link">Not a medical app · Learn more</string>
+    <string name="medical_disclaimer_title">Health &amp; Data Notice</string>
+    <string name="medical_disclaimer_body">SmokingYou is designed for personal habit tracking and motivation. Estimates such as the Pack-Years index, WHO recovery milestones, and gradual reduction forecasts are for informational purposes only and do not constitute medical advice, diagnosis, or treatment. Always consult a healthcare professional with health concerns.</string>
+    <string name="medical_disclaimer_short_hint">For personal tracking and informational estimates only — not medical advice.</string>
 </resources>

@@ -136,7 +136,8 @@ fun RestoreBottomSheet(
     onDismissRequest: () -> Unit,
     onRestoreData: (Uri, onSuccess: () -> Unit, onError: () -> Unit) -> Unit,
     operationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
-    onResetOperationState: () -> Unit = {}
+    onResetOperationState: () -> Unit = {},
+    skipConfirmation: Boolean = false,
 ) {
     val context = LocalContext.current
     var selectedUri by rememberSaveable(stateSaver = UriSaver) { mutableStateOf<Uri?>(null) }
@@ -201,8 +202,17 @@ fun RestoreBottomSheet(
         },
         openPicker = { restoreLauncher.launch(arrayOf("application/json")) },
         onStartAction = {
-            if (selectedUri != null) {
-                showRestoreConfirmDialog = true
+            selectedUri?.let { uri ->
+                if (skipConfirmation) {
+                    localState = BackupRestoreState.LOADING
+                    onRestoreData(
+                        uri,
+                        { localState = BackupRestoreState.DONE },
+                        { localState = BackupRestoreState.CHOOSE_FILE }
+                    )
+                } else {
+                    showRestoreConfirmDialog = true
+                }
             }
         },
         headerIcon = Icons.Filled.Restore,

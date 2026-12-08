@@ -803,4 +803,11 @@
     <string name="onboarding_notif_granted">Сповіщення дозволено</string>
     <string name="btn_decrease">Зменшити</string>
     <string name="btn_increase">Збільшити</string>
+    <string name="onboarding_pack_preview_per_cig">%1$s за сигарету</string>
+    <string name="onboarding_pack_preview_monthly">≈ %1$s / міс.</string>
+    <string name="onboarding_pack_preview_saved_monthly">≈ %1$s / міс. економії</string>
+    <string name="onboarding_medical_disclaimer_link">Не є медичним додатком · Докладніше</string>
+    <string name="medical_disclaimer_title">Про показники здоров\'я</string>
+    <string name="medical_disclaimer_body">SmokingYou створено для особистого обліку звички та мотивації. Розрахунки індексу пачко-років, етапи відновлення ВООЗ і прогнози зменшення мають виключно інформаційний характер і не замінюють консультацію, діагностику чи лікування у лікаря.</string>
+    <string name="medical_disclaimer_short_hint">Лише для особистого обліку та орієнтовної оцінки — не є медичною рекомендацією.</string>
 </resources>

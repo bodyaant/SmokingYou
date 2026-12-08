@@ -792,4 +792,11 @@
     <string name="onboarding_notif_granted">通知已开启</string>
     <string name="btn_decrease">减少</string>
     <string name="btn_increase">增加</string>
+    <string name="onboarding_pack_preview_per_cig">每支 %1$s</string>
+    <string name="onboarding_pack_preview_monthly">≈ 每月 %1$s</string>
+    <string name="onboarding_pack_preview_saved_monthly">≈ 每月节省 %1$s</string>
+    <string name="onboarding_medical_disclaimer_link">非医疗应用 · 了解更多</string>
+    <string name="medical_disclaimer_title">健康与数据声明</string>
+    <string name="medical_disclaimer_body">SmokingYou 仅用于个人习惯记录与自我激励。吸烟包年指数、世卫组织 (WHO) 康复阶段以及减量预测等估算仅供参考，不构成医疗建议、诊断或治疗。如有健康问题，请务必咨询专业医生。</string>
+    <string name="medical_disclaimer_short_hint">仅用于个人记录与信息参考 — 不构成医疗建议。</string>
 </resources>

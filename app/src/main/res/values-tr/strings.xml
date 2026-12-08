@@ -804,4 +804,11 @@
     <string name="onboarding_notif_granted">Bildirimler etkin</string>
     <string name="btn_decrease">Azalt</string>
     <string name="btn_increase">Artır</string>
+    <string name="onboarding_pack_preview_per_cig">Sigara başına %1$s</string>
+    <string name="onboarding_pack_preview_monthly">≈ ayda %1$s</string>
+    <string name="onboarding_pack_preview_saved_monthly">≈ ayda %1$s tasarruf</string>
+    <string name="onboarding_medical_disclaimer_link">Tıbbi bir uygulama değildir · Bilgi al</string>
+    <string name="medical_disclaimer_title">Sağlık ve Veri Bildirimi</string>
+    <string name="medical_disclaimer_body">SmokingYou kişisel alışkanlık takibi ve motivasyon için tasarlanmıştır. Paket-Yıl İndeksi, DSÖ iyileşme aşamaları ve kademeli azaltma tahminleri yalnızca bilgilendirme amaçlıdır; tıbbi tavsiye, teşhis veya tedavi yerine geçmez. Sağlık endişelerinizde daima bir sağlık uzmanına danışın.</string>
+    <string name="medical_disclaimer_short_hint">Yalnızca kişisel takip ve bilgilendirme amaçlıdır — tıbbi tavsiye değildir.</string>
 </resources>

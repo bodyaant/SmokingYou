@@ -177,8 +177,10 @@ val appModule = module {
             achievementsCoordinator = get(),
             widgetUpdateManager = get(),
             achievementsManager = get(),
+            backupManager = get(),
             ioDispatcher = get(IoDispatcherQualifier),
-            defaultDispatcher = get(DefaultDispatcherQualifier)
+            defaultDispatcher = get(DefaultDispatcherQualifier),
+            mainDispatcher = get(MainDispatcherQualifier)
         )
     }
     viewModel {

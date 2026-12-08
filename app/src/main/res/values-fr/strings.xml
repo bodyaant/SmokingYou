@@ -816,4 +816,11 @@
     <string name="onboarding_notif_granted">Notifications activées</string>
     <string name="btn_decrease">Diminuer</string>
     <string name="btn_increase">Augmenter</string>
+    <string name="onboarding_pack_preview_per_cig">%1$s par cigarette</string>
+    <string name="onboarding_pack_preview_monthly">≈ %1$s / mois</string>
+    <string name="onboarding_pack_preview_saved_monthly">≈ %1$s / mois économisés</string>
+    <string name="onboarding_medical_disclaimer_link">Application non médicale · En savoir plus</string>
+    <string name="medical_disclaimer_title">Information santé et données</string>
+    <string name="medical_disclaimer_body">SmokingYou est conçu pour le suivi personnel de vos habitudes et votre motivation. Les estimations telles que l\'indice paquets-années, les étapes de récupération de l\'OMS et les prévisions de réduction sont purement informatives et ne constituent ni un avis médical, ni un diagnostic, ni un traitement. Consultez toujours un professionnel de santé en cas de doute.</string>
+    <string name="medical_disclaimer_short_hint">Uniquement à des fins de suivi personnel et d\'information — pas un avis médical.</string>
 </resources>

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.statistics.WhoRecoveryMilestone
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -113,7 +114,8 @@ fun WhoRecoveryBottomSheet(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 420.dp),
+                    .weight(1f, fill = false)
+                    .heightIn(max = 380.dp),
                 contentPadding = PaddingValues(bottom = Spacing.xs),
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
@@ -203,6 +205,8 @@ fun WhoRecoveryBottomSheet(
                     }
                 }
             }
+
+            SheetHint(stringResource(R.string.medical_disclaimer_short_hint))
         }
     }
 }
