@@ -12,8 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brightness4
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
@@ -25,7 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,11 +61,12 @@ fun AppearanceSettingsScreen(
     val colorPreset by viewModel.colorPreset.collectAsStateWithLifecycle()
     val appIcon by viewModel.appIcon.collectAsStateWithLifecycle()
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
+    val showTimerMilestone by viewModel.showTimerMilestone.collectAsStateWithLifecycle()
     val useCustomVariableFont by viewModel.useCustomVariableFont.collectAsStateWithLifecycle()
     val customFontWeight by viewModel.customFontWeight.collectAsStateWithLifecycle()
     val customFontWidth by viewModel.customFontWidth.collectAsStateWithLifecycle()
     val customFontRoundness by viewModel.customFontRoundness.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
 
     val useDarkTheme = when (themePreference) {
         ThemePreference.LIGHT -> false
@@ -103,7 +105,7 @@ fun AppearanceSettingsScreen(
             }
 
             item(key = "card_theme") {
-                SelectorGroup(index = 0, count = 3) {
+                SelectorGroup(index = 0, count = 2) {
                     ThemeSegmentedButton(
                         currentTheme = themePreference,
                         onThemeChange = viewModel::updateThemePreference,
@@ -119,26 +121,9 @@ fun AppearanceSettingsScreen(
                     checked = amoledTheme && useDarkTheme,
                     onCheckedChange = viewModel::updateAmoledTheme,
                     index = 1,
-                    count = 3,
+                    count = 2,
                     icon = Icons.Filled.Brightness4,
                     enabled = useDarkTheme,
-                )
-            }
-
-            item(key = "card_vibration") {
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_vibration),
-                    supporting = stringResource(R.string.settings_vibration_desc),
-                    checked = vibrationEnabled,
-                    onCheckedChange = { enabled ->
-                        viewModel.updateVibrationEnabled(enabled)
-                        if (enabled) {
-                            HapticFeedbackHelper.performClick(true, null, context)
-                        }
-                    },
-                    index = 2,
-                    count = 3,
-                    icon = Icons.Filled.TouchApp,
                 )
             }
 
@@ -149,7 +134,7 @@ fun AppearanceSettingsScreen(
             item(key = "card_color_preset") {
                 SelectorGroup(
                     index = 0,
-                    count = 2,
+                    count = 1,
                     contentPadding = PaddingValues(vertical = Spacing.lg),
                 ) {
                     ColorPresetSelector(
@@ -162,15 +147,31 @@ fun AppearanceSettingsScreen(
                 }
             }
 
+            item(key = "header_interface") {
+                SettingsSectionHeader(stringResource(R.string.settings_appearance_section_interface))
+            }
+
             item(key = "card_expressive_navbar") {
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_expressive_navbar),
                     supporting = stringResource(R.string.settings_expressive_navbar_desc),
                     checked = expressiveNavBar,
                     onCheckedChange = viewModel::updateExpressiveNavBar,
-                    index = 1,
+                    index = 0,
                     count = 2,
                     icon = Icons.Filled.Palette,
+                )
+            }
+
+            item(key = "card_timer_milestone") {
+                SettingsSwitchRow(
+                    title = stringResource(R.string.settings_timer_milestone),
+                    supporting = stringResource(R.string.settings_timer_milestone_desc),
+                    checked = showTimerMilestone,
+                    onCheckedChange = viewModel::setShowTimerMilestone,
+                    index = 1,
+                    count = 2,
+                    icon = Icons.Filled.EmojiEvents,
                 )
             }
 
@@ -179,13 +180,11 @@ fun AppearanceSettingsScreen(
             }
 
             item(key = "card_app_icon") {
-                SelectorGroup {
-                    AppIconSelector(
-                        currentIcon = appIcon,
-                        onIconChange = viewModel::updateAppIcon,
-                        vibrationEnabled = vibrationEnabled
-                    )
-                }
+                AppIconSelector(
+                    currentIcon = appIcon,
+                    onIconChange = viewModel::updateAppIcon,
+                    vibrationEnabled = vibrationEnabled
+                )
             }
 
             item(key = "header_font") {
@@ -207,6 +206,28 @@ fun AppearanceSettingsScreen(
                     onCustomFontRoundnessChange = viewModel::updateCustomFontRoundness,
                     onResetCustomFont = viewModel::resetCustomFontToPreset,
                     vibrationEnabled = vibrationEnabled
+                )
+            }
+
+            item(key = "header_feedback") {
+                SettingsSectionHeader(stringResource(R.string.settings_appearance_section_feedback))
+            }
+
+            item(key = "card_vibration") {
+                SettingsSwitchRow(
+                    title = stringResource(R.string.settings_vibration),
+                    supporting = stringResource(R.string.settings_vibration_desc),
+                    checked = vibrationEnabled,
+                    hapticEnabled = false,
+                    onCheckedChange = { enabled ->
+                        viewModel.updateVibrationEnabled(enabled)
+                        if (enabled) {
+                            HapticFeedbackHelper.performToggle(true, true, haptic)
+                        }
+                    },
+                    index = 0,
+                    count = 1,
+                    icon = Icons.Filled.Vibration,
                 )
             }
         }

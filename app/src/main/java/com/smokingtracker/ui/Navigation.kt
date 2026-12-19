@@ -32,6 +32,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,7 @@ import com.smokingtracker.AchievementsViewModel
 import com.smokingtracker.HomeViewModel
 import com.smokingtracker.MainUiState
 import com.smokingtracker.MainViewModel
+import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.StatisticsViewModel
 import com.smokingtracker.ui.components.HomeFabMenu
 import com.smokingtracker.ui.navigation.AppRoute
@@ -59,8 +61,12 @@ import com.smokingtracker.ui.navigation.GlobalOverlayHost
 import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import com.smokingtracker.ui.navigation.NavBarDefaults
 import com.smokingtracker.ui.navigation.Navigator
+import com.smokingtracker.ui.navigation.StatDetailKind
 import com.smokingtracker.ui.navigation.rememberNavigationState
 import com.smokingtracker.ui.navigation.shouldShowBottomBar
+import com.smokingtracker.ui.statistics.detail.StatDetailRouteHost
+import com.smokingtracker.ui.widget.WidgetSettingsScreen
+import com.smokingtracker.widget.WidgetLaunchAction
 import org.koin.androidx.compose.koinViewModel
 
 private const val MetadataTopLevelKey = "smoking_you_top_level"
@@ -87,7 +93,8 @@ fun MainApp(viewModel: MainViewModel, uiState: MainUiState) {
         when (registered) {
             null -> Box(modifier = Modifier.fillMaxSize())
             false -> RegistrationScreen(
-                onRegister = { config ->
+                onRegister = {},
+                onSubmitWithResult = { config, onFinished ->
                     viewModel.registerUser(
                         appMode = config.appMode,
                         quitDateMillis = config.quitDateMillis,
@@ -99,6 +106,7 @@ fun MainApp(viewModel: MainViewModel, uiState: MainUiState) {
                         currency = config.currency,
                         baselineStartDate = config.baselineStartDate,
                         baselineDailyAvg = config.baselineDailyAvg,
+                        onFinished = onFinished,
                     )
                 },
                 restoreOperationState = onboardingRestoreState,
@@ -125,11 +133,42 @@ private fun AuthenticatedAppShell(
     val homeViewModel: HomeViewModel = koinViewModel()
     val statisticsViewModel: StatisticsViewModel = koinViewModel()
     val achievementsViewModel: AchievementsViewModel = koinViewModel()
+    val settingsViewModel: SettingsViewModel = koinViewModel()
     val homeAppMode by homeViewModel.appMode.collectAsStateWithLifecycle()
+    val openAchievementsEvent by mainViewModel.openAchievementsEvent.collectAsStateWithLifecycle()
+    val pendingWidgetLaunchAction by mainViewModel.pendingWidgetLaunchAction.collectAsStateWithLifecycle()
 
     val navigationState = rememberNavigationState(startRoute = AppRoute.Home)
     val navigator = remember(navigationState) { Navigator(navigationState) }
     val currentRoute = navigationState.currentRoute
+
+    LaunchedEffect(openAchievementsEvent) {
+        if (openAchievementsEvent) {
+            navigator.navigate(AppRoute.Achievements)
+            mainViewModel.consumeOpenAchievementsEvent()
+        }
+    }
+
+    LaunchedEffect(pendingWidgetLaunchAction, homeAppMode) {
+        val action = pendingWidgetLaunchAction ?: return@LaunchedEffect
+        when (action) {
+            WidgetLaunchAction.OPEN_MINDFUL_PAUSE -> {
+                navigator.navigate(AppRoute.Home)
+                homeViewModel.triggerFabMindfulPause()
+            }
+            WidgetLaunchAction.OPEN_LOG_WITH_TRIGGER -> {
+                navigator.navigate(AppRoute.Home)
+                if (homeAppMode == com.smokingtracker.data.preferences.AppMode.SMOKE_FREE) {
+                    homeViewModel.triggerFabResisted()
+                } else {
+                    homeViewModel.triggerFabSmoked()
+                }
+            }
+            WidgetLaunchAction.OPEN_SAVINGS -> navigator.navigate(AppRoute.StatDetail(StatDetailKind.MONEY_SAVED))
+            WidgetLaunchAction.OPEN_WHO_RECOVERY -> navigator.navigate(AppRoute.StatDetail(StatDetailKind.WHO_RECOVERY))
+        }
+        mainViewModel.consumeWidgetLaunchAction()
+    }
 
     var isFabMenuExpanded by rememberSaveable { mutableStateOf(false) }
 
@@ -154,6 +193,7 @@ private fun AuthenticatedAppShell(
         homeViewModel,
         statisticsViewModel,
         achievementsViewModel,
+        settingsViewModel,
         navigator,
         vibrationEnabled,
     ) {
@@ -163,8 +203,8 @@ private fun AuthenticatedAppShell(
                     viewModel = homeViewModel,
                     vibrationEnabled = vibrationEnabled,
                     onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements) },
-                    onNavigateToGraphs = { target ->
-                        statisticsViewModel.setGraphScrollTarget(target)
+                    onNavigateToGraphs = { target, dateMillis ->
+                        statisticsViewModel.setGraphScrollTarget(target, dateMillis)
                         navigator.navigate(AppRoute.Graph)
                     },
                 )
@@ -173,22 +213,34 @@ private fun AuthenticatedAppShell(
                 GraphScreen(
                     viewModel = statisticsViewModel,
                     onNavigateToSettings = { navigator.navigate(AppRoute.Personal) },
+                    onNavigateToBaseline = { navigator.navigate(AppRoute.BaselineSettings) },
+                    onNavigateToTriggers = { navigator.navigate(AppRoute.TriggerManagement) },
+                    onNavigateToStatDetail = { kind -> navigator.navigate(AppRoute.StatDetail(kind)) },
                 )
             }
             entry<AppRoute.Personal>(metadata = TopLevelEntryMetadata) {
                 PersonalScreen(
+                    viewModel = settingsViewModel,
                     onNavigateToAbout = { navigator.navigate(AppRoute.About) },
                     onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements) },
                     onNavigateToAppearance = { navigator.navigate(AppRoute.AppearanceSettings) },
+                    onNavigateToDailyLimit = { navigator.navigate(AppRoute.DailyLimitSettings) },
+                    onNavigateToBaseline = { navigator.navigate(AppRoute.BaselineSettings) },
+                    onNavigateToNotifications = { navigator.navigate(AppRoute.NotificationSettings) },
+                    onNavigateToTriggers = { navigator.navigate(AppRoute.TriggerManagement) },
+                    onNavigateToWidgets = { navigator.navigate(AppRoute.WidgetSettings) },
                 )
             }
             entry<AppRoute.About> {
                 val updateCheckState by mainViewModel.updateCheckState.collectAsStateWithLifecycle()
+                val checkUpdatesOnStart by settingsViewModel.checkUpdatesOnStart.collectAsStateWithLifecycle()
                 AboutScreen(
                     onBack = navigator::goBack,
                     updateCheckState = updateCheckState,
                     onCheckForUpdates = { mainViewModel.checkForUpdates(isManual = true) },
                     onResetUpdateCheckState = { mainViewModel.resetUpdateCheckState() },
+                    checkUpdatesOnStart = checkUpdatesOnStart,
+                    onCheckUpdatesOnStartChange = settingsViewModel::updateCheckUpdatesOnStart,
                     vibrationEnabled = vibrationEnabled,
                 )
             }
@@ -200,6 +252,43 @@ private fun AuthenticatedAppShell(
             }
             entry<AppRoute.AppearanceSettings> {
                 AppearanceSettingsScreen(onBack = navigator::goBack)
+            }
+            entry<AppRoute.DailyLimitSettings> {
+                DailyLimitScreen(
+                    viewModel = settingsViewModel,
+                    onBack = navigator::goBack,
+                )
+            }
+            entry<AppRoute.BaselineSettings> {
+                BaselineScreen(
+                    viewModel = settingsViewModel,
+                    onBack = navigator::goBack,
+                )
+            }
+            entry<AppRoute.NotificationSettings> {
+                NotificationSettingsScreen(
+                    viewModel = settingsViewModel,
+                    onBack = navigator::goBack,
+                )
+            }
+            entry<AppRoute.TriggerManagement> {
+                TriggerManagementScreen(
+                    viewModel = settingsViewModel,
+                    onBack = navigator::goBack,
+                )
+            }
+            entry<AppRoute.WidgetSettings> {
+                WidgetSettingsScreen(
+                    onBack = navigator::goBack,
+                )
+            }
+            entry<AppRoute.StatDetail> { route ->
+                StatDetailRouteHost(
+                    kind = route.kind,
+                    viewModel = statisticsViewModel,
+                    onEditBaseline = { navigator.navigate(AppRoute.BaselineSettings) },
+                    onBack = navigator::goBack,
+                )
             }
         }
     }
@@ -271,7 +360,6 @@ private fun AuthenticatedAppShell(
                 BottomNavigationBar(
                     selectedRoute = navigationState.topLevelRoute,
                     onSelectRoute = navigator::navigate,
-                    vibrationEnabled = vibrationEnabled,
                     expressiveColors = expressiveNavBar,
                 )
             }

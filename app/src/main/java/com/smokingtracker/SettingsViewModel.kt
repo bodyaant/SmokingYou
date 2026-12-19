@@ -204,12 +204,6 @@ class SettingsViewModel(
         initialValue = true
     )
 
-    val showTimerMilestone: StateFlow<Boolean> = userPreferences.showTimerMilestone.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = true
-    )
-
     val appMode: StateFlow<AppMode> = userPreferences.appMode.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -276,14 +270,20 @@ class SettingsViewModel(
     }
 
     fun setTaperingPlanSettings(enabled: Boolean, intervalDays: Int) {
-        val safeIntervalDays = intervalDays.coerceIn(1, 365)
+        val safeIntervalDays = com.smokingtracker.domain.statistics.TaperingCalculator.validateIntervalDays(intervalDays)
         safeLaunch(ioDispatcher) {
+            val wasEnabled = userPreferences.taperingPlanEnabled.first()
             userPreferences.setTaperingPlanEnabled(enabled)
             userPreferences.setTaperingIntervalDays(safeIntervalDays)
             val now = System.currentTimeMillis()
             val lastCheckin = userPreferences.lastTaperingCheckinDate.first()
-            if (enabled && (lastCheckin <= 0L || lastCheckin > now)) {
-                userPreferences.updateLastTaperingCheckinDate(now)
+            if (enabled) {
+                if (!wasEnabled || lastCheckin <= 0L || lastCheckin > now) {
+                    userPreferences.updateLastTaperingCheckinDate(now)
+                    userPreferences.updateTaperingSnoozeUntil(0L)
+                }
+            } else {
+                userPreferences.updateTaperingSnoozeUntil(0L)
             }
         }
     }
@@ -400,19 +400,21 @@ class SettingsViewModel(
         }
     }
 
-    fun setShowTimerMilestone(enabled: Boolean) {
-        safeLaunch(ioDispatcher) {
-            userPreferences.setShowTimerMilestone(enabled)
-        }
-    }
-
     fun setDailyLimit(limit: Int) {
         if (limit < 0) {
             Log.w(TAG, "Ignoring negative daily limit: $limit")
             return
         }
         safeLaunch(ioDispatcher) {
+            val oldLimit = userPreferences.dailyLimit.first()
             userPreferences.setDailyLimit(limit)
+            if (limit == 0) {
+                userPreferences.setTaperingPlanEnabled(false)
+                userPreferences.updateTaperingSnoozeUntil(0L)
+            } else if (oldLimit != limit && userPreferences.taperingPlanEnabled.first()) {
+                userPreferences.updateLastTaperingCheckinDate(System.currentTimeMillis())
+                userPreferences.updateTaperingSnoozeUntil(0L)
+            }
             ongoingNotificationManager.update()
             widgetUpdateManager.updateAllAsync()
             achievementsCoordinator.checkAndUpdateSuspend()
@@ -434,7 +436,7 @@ class SettingsViewModel(
         safeLaunch(ioDispatcher) {
             val oldPrice = userPreferences.packPrice.first()
             userPreferences.savePackDetails(price, size, safeCurrency)
-            if (oldPrice > 0f && price != oldPrice) {
+            if (oldPrice > 0f && price > 0f && price != oldPrice) {
                 appMetaPreferences.setHasChangedPackPrice(true)
             }
             achievementsCoordinator.checkAndUpdateSuspend()
@@ -539,7 +541,6 @@ class SettingsViewModel(
 
     fun recordLanguageChange(languageTag: String) {
         val cleanTag = languageTag.trim()
-        if (cleanTag.isEmpty()) return
         safeLaunch(ioDispatcher) {
             languageChangeMutex.withLock {
                 val previousStoredTag = themePreferences.appLanguageTag.first()?.trim().orEmpty()
@@ -560,25 +561,17 @@ class SettingsViewModel(
 
     fun saveBaseline(
         startDate: Long,
-        dailyAvg: Int,
-        packPrice: Float = this.packPrice.value,
-        packSize: Int = this.packSize.value
+        dailyAvg: Int
     ) {
         val now = System.currentTimeMillis()
-        if (startDate <= 0L || startDate > now || dailyAvg <= 0) {
+        if (!isValidHistoricalStartDate(startDate, now) || dailyAvg <= 0) {
             Log.w(TAG, "Ignoring invalid baseline: startDate=$startDate, dailyAvg=$dailyAvg")
             return
         }
-        val safePrice = if (packPrice.isFinite() && packPrice >= 0f) packPrice else 0f
-        val safeSize = if (packSize > 0) packSize else UserPreferences.DEFAULT_PACK_SIZE
         safeLaunch(ioDispatcher) {
-            val existingPriorities = userPreferences.historicalTriggerPriorities.first()
             userPreferences.saveHistoricalBaseline(
                 startDate = startDate,
-                dailyAvg = dailyAvg,
-                packPrice = safePrice,
-                packSize = safeSize,
-                triggerPriorities = existingPriorities
+                dailyAvg = dailyAvg
             )
             achievementsCoordinator.checkAndUpdateSuspend()
         }

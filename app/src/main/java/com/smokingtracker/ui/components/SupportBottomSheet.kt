@@ -58,7 +58,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -75,7 +74,6 @@ import com.smokingtracker.ui.designsystem.AppSheetContent
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.ContainerIcon
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -149,8 +147,6 @@ private fun SupportSheetBody(
     onOpenBoosty: () -> Unit,
     onCopyWallet: (CryptoWallet) -> Unit,
 ) {
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
     val motion = MaterialTheme.motionScheme
     val scope = rememberCoroutineScope()
 
@@ -203,7 +199,6 @@ private fun SupportSheetBody(
                             role = Role.Image,
                             onClickLabel = title,
                         ) {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                             scope.launch {
                                 carouselState.animateScrollToItem(index, motion.defaultSpatialSpec())
                             }
@@ -278,10 +273,7 @@ private fun SupportSheetBody(
         }
 
         Card(
-            onClick = {
-                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                onOpenBoosty()
-            },
+            onClick = onOpenBoosty,
             shape = MaterialTheme.shapes.largeIncreased,
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -347,7 +339,6 @@ private fun SupportSheetBody(
                         count = cryptoWallets.size,
                         copied = isCopied,
                         onCopy = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                             copiedNetwork = wallet.network
                             onCopyWallet(wallet)
                         },

@@ -41,7 +41,6 @@ import com.smokingtracker.ui.designsystem.AppSheetContent
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.ContainerIcon
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 
 private data class OpenSourceLibrary(
@@ -86,8 +85,6 @@ private fun LicensesSheetBody(
     vibrationEnabled: Boolean,
     onOpenUrl: (String) -> Unit,
 ) {
-    val context = LocalContext.current
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -128,10 +125,7 @@ private fun LicensesSheetBody(
                 )
 
                 FilledTonalButton(
-                    onClick = {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, null, context)
-                        onOpenUrl(GPL_LICENSE_URL)
-                    },
+                    onClick = { onOpenUrl(GPL_LICENSE_URL) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.about_license_view_full))
@@ -164,7 +158,6 @@ private fun LicensesSheetBody(
                         index = index,
                         count = openSourceLibraries.size,
                         onClick = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, null, context)
                             onOpenUrl(library.url)
                         },
                         trailing = {

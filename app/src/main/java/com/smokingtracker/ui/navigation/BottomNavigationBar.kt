@@ -32,9 +32,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,7 +44,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.ui.theme.AppTheme
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 
 /**
@@ -82,11 +79,8 @@ fun BottomNavigationBar(
     onSelectRoute: (AppRoute.TopLevel) -> Unit,
     modifier: Modifier = Modifier,
     routes: List<AppRoute.TopLevel> = TopLevelRoutes,
-    vibrationEnabled: Boolean = true,
     expressiveColors: Boolean = false,
 ) {
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     val motion = MaterialTheme.motionScheme
     val windowWidthDp = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
@@ -142,13 +136,10 @@ fun BottomNavigationBar(
             ) {
                 ToggleButton(
                     checked = selected,
-                    onCheckedChange = {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onSelectRoute(route)
-                    },
+                    onCheckedChange = { onSelectRoute(route) },
                     shapes = ToggleButtonShapes(
                         shape = CircleShape,
-                        pressedShape = MaterialTheme.shapes.large,
+                        pressedShape = CircleShape,
                         checkedShape = CircleShape,
                     ),
                     colors = toggleColors,

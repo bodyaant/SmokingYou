@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -28,6 +27,20 @@ import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.util.LocaleHelper
 
+// Endonyms grouped alphabetically by script: Latin -> Cyrillic -> CJK.
+private val SUPPORTED_LANGUAGES = listOf(
+    "de" to "Deutsch",
+    "en" to "English",
+    "es" to "Español",
+    "fr" to "Français",
+    "it" to "Italiano",
+    "pt" to "Português",
+    "tr" to "Türkçe",
+    "ru" to "Русский",
+    "uk" to "Українська",
+    "zh" to "中文",
+)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LanguageBottomSheet(
@@ -35,21 +48,9 @@ fun LanguageBottomSheet(
     onRecordLanguageChange: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val currentPlatformLocale = LocalLocale.current.platformLocale
-    val currentLocale = currentPlatformLocale.language
+    val selectedLanguageTag = LocaleHelper.getSelectedLanguageTag(context)
 
-    val languages = listOf(
-        "en" to "English",
-        "ru" to "Русский",
-        "es" to "Español",
-        "de" to "Deutsch",
-        "fr" to "Français",
-        "tr" to "Türkçe",
-        "it" to "Italiano",
-        "pt" to "Português",
-        "uk" to "Українська",
-        "zh" to "中文"
-    )
+    val languages = listOf("" to stringResource(R.string.language_system)) + SUPPORTED_LANGUAGES
 
     AppBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -62,7 +63,11 @@ fun LanguageBottomSheet(
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
             languages.forEachIndexed { index, (langCode, langName) ->
-                val isSelected = currentLocale == langCode
+                val isSelected = if (langCode.isEmpty()) {
+                    selectedLanguageTag == null
+                } else {
+                    selectedLanguageTag.equals(langCode, ignoreCase = true)
+                }
                 SegmentedListItem(
                     onClick = {
                         LocaleHelper.changeLanguage(context, langCode)

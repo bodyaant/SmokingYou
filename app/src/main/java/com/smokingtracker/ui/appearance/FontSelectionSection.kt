@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +23,6 @@ import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -87,8 +87,6 @@ fun FontSelectionSection(
     modifier: Modifier = Modifier,
     vibrationEnabled: Boolean = true,
 ) {
-    val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
     val motion = MaterialTheme.motionScheme
 
     var lastGsFlexPreset by remember {
@@ -104,9 +102,9 @@ fun FontSelectionSection(
     val isGsFlexSelected = currentPreset != FontPreset.SYSTEM
     val isCustomActive = isGsFlexSelected && useCustomVariableFont
     val segmentCount = when {
-        !isGsFlexSelected -> 1
-        !useCustomVariableFont -> 2
-        else -> 3
+        !isGsFlexSelected -> 2
+        !useCustomVariableFont -> 3
+        else -> 4
     }
 
     val gsFlexLabel = stringResource(R.string.font_family_gs_flex)
@@ -140,7 +138,7 @@ fun FontSelectionSection(
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(Spacing.lg),
@@ -158,11 +156,21 @@ fun FontSelectionSection(
                         else -> presetLabels[canonicalBuiltInGsFlexOrDefault(currentPreset)] ?: gsFlexLabel
                     },
                 )
+            }
+        }
 
-                Spacer(modifier = Modifier.height(Spacing.lg))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                Spacer(modifier = Modifier.height(Spacing.lg))
+        Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
 
+        Surface(
+            shape = ListItemDefaults.segmentedShapes(index = 1, count = segmentCount).shape,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Spacing.lg),
+            ) {
                 SegmentedSelector(
                     options = listOf(true, false),
                     selected = isGsFlexSelected,
@@ -218,13 +226,10 @@ fun FontSelectionSection(
                     title = stringResource(R.string.settings_custom_variable_font),
                     supporting = stringResource(R.string.settings_custom_variable_font_desc),
                     checked = useCustomVariableFont,
-                    onCheckedChange = { enabled ->
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onUseCustomVariableFontChange(enabled)
-                    },
-                    // Keep count >= 2 so index = 1 stays in bounds while collapsing to System.
-                    index = 1,
-                    count = if (useCustomVariableFont) 3 else 2,
+                    onCheckedChange = onUseCustomVariableFontChange,
+                    // Keep count >= 3 so index = 2 stays in bounds while collapsing to System.
+                    index = 2,
+                    count = if (useCustomVariableFont) 4 else 3,
                     icon = Icons.Filled.Tune,
                 )
             }
@@ -240,7 +245,7 @@ fun FontSelectionSection(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
                 Surface(
-                    shape = ListItemDefaults.segmentedShapes(index = 2, count = 3).shape,
+                    shape = ListItemDefaults.segmentedShapes(index = 3, count = 4).shape,
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -371,10 +376,7 @@ private fun CustomFontAxesControls(
                 modifier = Modifier.weight(1f),
             )
             TextButton(
-                onClick = {
-                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                    onResetClick()
-                },
+                onClick = onResetClick,
                 enabled = isModifiedFromPreset,
             ) {
                 Icon(
@@ -431,7 +433,6 @@ private fun FontAxisSlider(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
     val coercedValue = value.coerceIn(valueRange.start, valueRange.endInclusive)
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -456,7 +457,7 @@ private fun FontAxisSlider(
             onValueChange = { raw ->
                 val stepped = snapFontAxisValue(raw, valueRange, stepSize)
                 if (abs(stepped - coercedValue) >= 0.5f) {
-                    HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                    HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                     onSteppedValueChange(stepped)
                 }
             },

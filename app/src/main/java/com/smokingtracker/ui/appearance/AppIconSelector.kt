@@ -37,7 +37,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
@@ -154,20 +153,32 @@ fun AppIconSelector(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
-        AppIconHeroHeader(selectedOption = selectedOption)
+        Surface(
+            shape = ListItemDefaults.segmentedShapes(index = 0, count = 2).shape,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            AppIconHeroHeader(
+                selectedOption = selectedOption,
+                modifier = Modifier.padding(Spacing.lg),
+            )
+        }
 
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-        )
-
-        AppIconOptionGrid(
-            options = options,
-            currentIcon = currentIcon,
-            vibrationEnabled = vibrationEnabled,
-            onIconChange = onIconChange,
-        )
+        Surface(
+            shape = ListItemDefaults.segmentedShapes(index = 1, count = 2).shape,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            AppIconOptionGrid(
+                options = options,
+                currentIcon = currentIcon,
+                vibrationEnabled = vibrationEnabled,
+                onIconChange = onIconChange,
+                modifier = Modifier.padding(Spacing.lg),
+            )
+        }
     }
 }
 
@@ -346,7 +357,7 @@ private fun AppIconOptionTile(
             selected = isSelected,
             onClick = {
                 if (!isSelected) {
-                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                    HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                     onSelect()
                 }
             },
@@ -430,19 +441,14 @@ private fun AppIconSelectorPreviewCard(
 ) {
     val darkTheme = isSystemInDarkTheme()
     AppTheme(useDarkTheme = darkTheme) {
-        Surface(
-            shape = ListItemDefaults.segmentedShapes(0, 1).shape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(Spacing.lg),
-        ) {
-            Box(modifier = Modifier.padding(Spacing.lg)) {
-                AppIconSelector(
-                    currentIcon = currentIcon,
-                    onIconChange = {},
-                )
-            }
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            AppIconSelector(
+                currentIcon = currentIcon,
+                onIconChange = {},
+                modifier = modifier
+                    .fillMaxWidth()
+                    .padding(Spacing.lg),
+            )
         }
     }
 }

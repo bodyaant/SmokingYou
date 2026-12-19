@@ -167,7 +167,6 @@ private fun ColorPresetButton(
     uncheckedIcon: ImageVector? = null,
 ) {
     val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
     val motion = MaterialTheme.motionScheme
     val swatchSize = ToggleButtonDefaults.MinHeight
 
@@ -175,7 +174,7 @@ private fun ColorPresetButton(
         checked = checked,
         onCheckedChange = {
             if (!checked) {
-                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                 onSelect()
             }
         },

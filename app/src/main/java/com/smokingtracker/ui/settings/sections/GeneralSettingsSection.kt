@@ -46,6 +46,7 @@ fun LazyListScope.generalSettingsSection(
     item(key = "section_goals") {
         SettingsSectionHeader(
             text = stringResource(R.string.settings_section_goals),
+            first = true,
         )
     }
     item(key = "app_mode") {

@@ -24,13 +24,8 @@ import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.resolveQuitTimestampFromPickerMillis
 import com.smokingtracker.ui.BackupBottomSheet
-import com.smokingtracker.ui.BaselineBottomSheet
-import com.smokingtracker.ui.DailyLimitBottomSheet
-import com.smokingtracker.ui.NotificationSettingsBottomSheet
 import com.smokingtracker.ui.PackSettingsBottomSheet
 import com.smokingtracker.ui.RestoreBottomSheet
-import com.smokingtracker.ui.TriggerManagementBottomSheet
-import com.smokingtracker.ui.WidgetSettingsBottomSheet
 import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.ui.settings.dialogs.AppModeBottomSheet
 import com.smokingtracker.ui.settings.dialogs.LanguageBottomSheet
@@ -56,7 +51,6 @@ fun SettingsTab(
     packPrice: Float,
     packSize: Int,
     currency: String,
-    checkUpdatesOnStart: Boolean,
     taperingPlanEnabled: Boolean = false,
     taperingIntervalDays: Int = 7,
     hasHistoricalBaseline: Boolean = false,
@@ -66,60 +60,38 @@ fun SettingsTab(
     disabledDefaultTriggers: Set<String> = emptySet(),
     ongoingNotificationEnabled: Boolean = false,
     notificationLowPriority: Boolean = true,
-    notificationShowTimer: Boolean = true,
-    notificationShowProgress: Boolean = true,
-    notificationShowAddButton: Boolean = true,
-    notificationShowResistButton: Boolean = false,
     widgetShowResistButton: Boolean = true,
     quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
-    showLimitOnGraph: Boolean = true,
-    showTimerMilestone: Boolean = true,
     vibrationEnabled: Boolean = true,
     backupOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     restoreOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     onResetBackupState: () -> Unit = {},
     onResetRestoreState: () -> Unit = {},
-    onAddCustomTrigger: (String, (String?) -> Unit) -> Unit = { _, _ -> },
-    onRemoveCustomTrigger: (String) -> Unit = {},
-    onToggleDefaultTrigger: (String, Boolean) -> Unit = { _, _ -> },
-    onSetTaperingPlanSettings: (Boolean, Int) -> Unit = { _, _ -> },
-    onSetShowLimitOnGraph: (Boolean) -> Unit = {},
-    onSetShowTimerMilestone: (Boolean) -> Unit = {},
-    onOngoingNotificationEnabledChange: (Boolean) -> Unit = {},
-    onNotificationLowPriorityChange: (Boolean) -> Unit = {},
-    onNotificationShowTimerChange: (Boolean) -> Unit = {},
-    onNotificationShowProgressChange: (Boolean) -> Unit = {},
-    onNotificationShowAddButtonChange: (Boolean) -> Unit = {},
-    onNotificationShowResistButtonChange: (Boolean) -> Unit = {},
     onWidgetShowResistButtonChange: (Boolean) -> Unit = {},
     onQuickAddWidgetActionChange: (QuickAddWidgetAction) -> Unit = {},
     onThemeChange: (ThemePreference) -> Unit = {},
-    onSetDailyLimit: (Int) -> Unit = {},
     onSwitchToSmokeFreeMode: (Long) -> Unit = {},
     onSwitchToTrackingMode: () -> Unit = {},
     onUpdateQuitDateMillis: (Long) -> Unit = {},
     onFontPresetChange: (FontPreset) -> Unit = {},
     onUpdatePackDetails: (Float, Int, String) -> Unit = { _, _, _ -> },
-    onCheckUpdatesOnStartChange: (Boolean) -> Unit = {},
     onBackupData: (Uri, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     onRestoreData: (Uri, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     onRecordLanguageChange: (String) -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
     onNavigateToAchievements: () -> Unit = {},
     onNavigateToAppearance: () -> Unit = {},
-    onSaveBaseline: (Long, Int) -> Unit = { _, _ -> },
-    onClearBaseline: () -> Unit = {},
-    onResetAllData: () -> Unit = {}
+    onNavigateToDailyLimit: () -> Unit = {},
+    onNavigateToBaseline: () -> Unit = {},
+    onNavigateToNotifications: () -> Unit = {},
+    onNavigateToTriggers: () -> Unit = {},
+    onNavigateToWidgets: () -> Unit = {},
+    onResetAllData: () -> Unit = {},
 ) {
     var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
-    var showLimitDialog by rememberSaveable { mutableStateOf(false) }
     var showPackDialog by rememberSaveable { mutableStateOf(false) }
-    var showBaselineSheet by rememberSaveable { mutableStateOf(false) }
-    var showWidgetDialog by rememberSaveable { mutableStateOf(false) }
     var showBackupSheet by rememberSaveable { mutableStateOf(false) }
     var showRestoreSheet by rememberSaveable { mutableStateOf(false) }
-    var showTriggerManagementSheet by rememberSaveable { mutableStateOf(false) }
-    var showNotificationSettingsSheet by rememberSaveable { mutableStateOf(false) }
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     var showAppModeSheet by rememberSaveable { mutableStateOf(false) }
     var showQuitDatePicker by rememberSaveable { mutableStateOf(false) }
@@ -149,7 +121,6 @@ fun SettingsTab(
                 Toast.makeText(context, quitDateUpdatedToast, Toast.LENGTH_SHORT).show()
             },
             onDismissRequest = { showQuitDatePicker = false },
-            vibrationEnabled = vibrationEnabled,
         )
     }
 
@@ -181,57 +152,10 @@ fun SettingsTab(
         )
     }
 
-    if (showTriggerManagementSheet) {
-        TriggerManagementBottomSheet(
-            customTriggers = customTriggers,
-            disabledDefaultTriggers = disabledDefaultTriggers,
-            onAddCustomTrigger = onAddCustomTrigger,
-            onRemoveCustomTrigger = onRemoveCustomTrigger,
-            onToggleDefaultTrigger = onToggleDefaultTrigger,
-            onDismissRequest = { showTriggerManagementSheet = false },
-            vibrationEnabled = vibrationEnabled
-        )
-    }
-
-    if (showNotificationSettingsSheet) {
-        NotificationSettingsBottomSheet(
-            enabled = ongoingNotificationEnabled,
-            onEnabledChange = onOngoingNotificationEnabledChange,
-            lowPriority = notificationLowPriority,
-            onLowPriorityChange = onNotificationLowPriorityChange,
-            showTimer = notificationShowTimer,
-            onShowTimerChange = onNotificationShowTimerChange,
-            showProgress = notificationShowProgress,
-            onShowProgressChange = onNotificationShowProgressChange,
-            showAddButton = notificationShowAddButton,
-            onShowAddButtonChange = onNotificationShowAddButtonChange,
-            showResistButton = notificationShowResistButton,
-            onShowResistButtonChange = onNotificationShowResistButtonChange,
-            dailyLimit = dailyLimit,
-            appMode = appMode,
-            onDismissRequest = { showNotificationSettingsSheet = false },
-            vibrationEnabled = vibrationEnabled
-        )
-    }
-
     if (showLanguageDialog) {
         LanguageBottomSheet(
             onDismissRequest = { showLanguageDialog = false },
             onRecordLanguageChange = onRecordLanguageChange
-        )
-    }
-
-    if (showLimitDialog) {
-        DailyLimitBottomSheet(
-            dailyLimit = dailyLimit,
-            taperingPlanEnabled = taperingPlanEnabled,
-            taperingIntervalDays = taperingIntervalDays,
-            showLimitOnGraph = showLimitOnGraph,
-            onSetDailyLimit = onSetDailyLimit,
-            onSetTaperingPlanSettings = onSetTaperingPlanSettings,
-            onSetShowLimitOnGraph = onSetShowLimitOnGraph,
-            onDismissRequest = { showLimitDialog = false },
-            vibrationEnabled = vibrationEnabled
         )
     }
 
@@ -244,36 +168,6 @@ fun SettingsTab(
             onUpdatePackDetails = onUpdatePackDetails,
             onDismissRequest = { showPackDialog = false },
             vibrationEnabled = vibrationEnabled
-        )
-    }
-
-    if (showBaselineSheet) {
-        BaselineBottomSheet(
-            hasBaseline = hasHistoricalBaseline,
-            historicalStartDate = historicalStartDate,
-            historicalDailyAvg = historicalDailyAvg,
-            packPrice = packPrice,
-            packSize = packSize,
-            currency = currency,
-            onSaveBaseline = onSaveBaseline,
-            onClearBaseline = onClearBaseline,
-            onDismissRequest = { showBaselineSheet = false },
-            appMode = appMode,
-            quitDateMillis = quitDateMillis,
-            vibrationEnabled = vibrationEnabled
-        )
-    }
-
-    if (showWidgetDialog) {
-        WidgetSettingsBottomSheet(
-            widgetShowResistButton = widgetShowResistButton,
-            onWidgetShowResistButtonChange = onWidgetShowResistButtonChange,
-            quickAddWidgetAction = quickAddWidgetAction,
-            onQuickAddWidgetActionChange = onQuickAddWidgetActionChange,
-            appMode = appMode,
-            dailyLimit = dailyLimit,
-            vibrationEnabled = vibrationEnabled,
-            onDismissRequest = { showWidgetDialog = false }
         )
     }
 
@@ -295,19 +189,6 @@ fun SettingsTab(
         ),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        interfaceSettingsSection(
-            showTimerMilestone = showTimerMilestone,
-            vibrationEnabled = vibrationEnabled,
-            onShowTimerMilestoneChange = onSetShowTimerMilestone,
-            onAppearanceClick = onNavigateToAppearance,
-            onLanguageClick = { showLanguageDialog = true },
-            onWidgetsClick = { showWidgetDialog = true }
-        )
-        notificationSettingsSection(
-            ongoingNotificationEnabled = ongoingNotificationEnabled,
-            notificationLowPriority = notificationLowPriority,
-            onNotificationClick = { showNotificationSettingsSheet = true }
-        )
         generalSettingsSection(
             appMode = appMode,
             quitDateMillis = quitDateMillis,
@@ -324,10 +205,20 @@ fun SettingsTab(
             currency = currency,
             onAppModeClick = { showAppModeSheet = true },
             onQuitDateClick = { showQuitDatePicker = true },
-            onLimitClick = { showLimitDialog = true },
-            onBaselineClick = { showBaselineSheet = true },
-            onTriggersClick = { showTriggerManagementSheet = true },
-            onPackParamsClick = { showPackDialog = true }
+            onLimitClick = onNavigateToDailyLimit,
+            onBaselineClick = onNavigateToBaseline,
+            onTriggersClick = onNavigateToTriggers,
+            onPackParamsClick = { showPackDialog = true },
+        )
+        interfaceSettingsSection(
+            onAppearanceClick = onNavigateToAppearance,
+            onLanguageClick = { showLanguageDialog = true },
+        )
+        notificationSettingsSection(
+            ongoingNotificationEnabled = ongoingNotificationEnabled,
+            notificationLowPriority = notificationLowPriority,
+            onNotificationClick = onNavigateToNotifications,
+            onWidgetsClick = onNavigateToWidgets,
         )
         backupSettingsSection(
             onBackupClick = { showBackupSheet = true },
@@ -335,8 +226,6 @@ fun SettingsTab(
             onResetDataClick = { showResetDialog = true }
         )
         infoSettingsSection(
-            checkUpdatesOnStart = checkUpdatesOnStart,
-            onCheckUpdatesOnStartChange = onCheckUpdatesOnStartChange,
             onAboutClick = onNavigateToAbout,
         )
     }

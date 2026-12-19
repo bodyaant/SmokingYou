@@ -9,7 +9,9 @@ import com.smokingtracker.data.FontPreset
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
+import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.ui.theme.VariableFontFactory
+import com.smokingtracker.widget.WidgetUpdateManager
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -36,12 +38,14 @@ import kotlinx.coroutines.sync.withLock
 @OptIn(FlowPreview::class)
 class AppearanceViewModel(
     private val themePreferences: ThemePreferences,
+    private val userPreferences: UserPreferences,
     private val appMetaPreferences: AppMetaPreferences,
     private val achievementsCoordinator: AchievementsCoordinator,
     private val appIconManager: AppIconManager,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val applicationScope: CoroutineScope? = null
+    private val applicationScope: CoroutineScope? = null,
+    private val widgetUpdateManager: WidgetUpdateManager? = null
 ) : ViewModel() {
 
     private val iconMutex = Mutex()
@@ -89,6 +93,12 @@ class AppearanceViewModel(
     )
 
     val vibrationEnabled: StateFlow<Boolean> = themePreferences.vibrationEnabled.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true
+    )
+
+    val showTimerMilestone: StateFlow<Boolean> = userPreferences.showTimerMilestone.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = true
@@ -231,6 +241,12 @@ class AppearanceViewModel(
         }
     }
 
+    fun setShowTimerMilestone(enabled: Boolean) {
+        safeLaunch(ioDispatcher) {
+            userPreferences.setShowTimerMilestone(enabled)
+        }
+    }
+
     fun updateColorPreset(preset: ColorPreset) {
         safeLaunch(ioDispatcher) {
             themePreferences.saveColorPreset(preset)
@@ -244,6 +260,7 @@ class AppearanceViewModel(
                 if (currentIcon == preset) return@withLock
                 themePreferences.saveAppIcon(preset)
                 appIconManager.applyIcon(preset)
+                widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
             }
         }
     }

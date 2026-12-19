@@ -35,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -65,7 +64,6 @@ fun AppModeBottomSheet(
     onDismissRequest: () -> Unit,
     vibrationEnabled: Boolean = true,
 ) {
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val locale = LocalLocale.current.platformLocale
     val dateFormat = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
@@ -92,7 +90,6 @@ fun AppModeBottomSheet(
                 usesNowAsQuitDate = false
             },
             onDismissRequest = { showDatePicker = false },
-            vibrationEnabled = vibrationEnabled,
         )
     }
 
@@ -196,10 +193,7 @@ fun AppModeBottomSheet(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     FilledTonalButton(
-                        onClick = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            showDatePicker = true
-                        },
+                        onClick = { showDatePicker = true },
                         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                     ) {
                         Icon(
@@ -223,7 +217,9 @@ fun AppModeBottomSheet(
             val primaryButtonHeight = ButtonDefaults.MediumContainerHeight
             Button(
                 onClick = {
-                    HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic, context)
+                    if (selectedMode == AppMode.SMOKE_FREE && currentMode != AppMode.SMOKE_FREE) {
+                        HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic)
+                    }
                     if (selectedMode == AppMode.SMOKE_FREE) {
                         val effectiveQuitDate = if (usesNowAsQuitDate && currentMode != AppMode.SMOKE_FREE) {
                             System.currentTimeMillis()

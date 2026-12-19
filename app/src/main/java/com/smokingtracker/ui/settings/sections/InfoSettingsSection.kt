@@ -3,17 +3,13 @@ package com.smokingtracker.ui.settings.sections
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.ui.res.stringResource
 import com.smokingtracker.BuildConfig
 import com.smokingtracker.R
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
-import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 
 fun LazyListScope.infoSettingsSection(
-    checkUpdatesOnStart: Boolean,
-    onCheckUpdatesOnStartChange: (Boolean) -> Unit,
     onAboutClick: () -> Unit,
 ) {
     item(key = "section_info") {
@@ -27,19 +23,8 @@ fun LazyListScope.infoSettingsSection(
             title = stringResource(R.string.about_app),
             supporting = "${BuildConfig.VERSION_NAME} · ${stringResource(R.string.about_app_desc)}",
             index = 0,
-            count = 2,
+            count = 1,
             onClick = onAboutClick,
-        )
-    }
-    item(key = "check_updates_on_start") {
-        SettingsSwitchRow(
-            icon = Icons.Filled.SystemUpdate,
-            title = stringResource(R.string.settings_check_updates_on_start),
-            supporting = stringResource(R.string.settings_check_updates_on_start_desc),
-            checked = checkUpdatesOnStart,
-            onCheckedChange = onCheckUpdatesOnStartChange,
-            index = 1,
-            count = 2,
         )
     }
 }

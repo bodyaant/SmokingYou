@@ -32,7 +32,12 @@ fun PersonalScreen(
     viewModel: SettingsViewModel = koinViewModel(),
     onNavigateToAbout: () -> Unit,
     onNavigateToAchievements: () -> Unit,
-    onNavigateToAppearance: () -> Unit
+    onNavigateToAppearance: () -> Unit,
+    onNavigateToDailyLimit: () -> Unit = {},
+    onNavigateToBaseline: () -> Unit = {},
+    onNavigateToNotifications: () -> Unit = {},
+    onNavigateToTriggers: () -> Unit = {},
+    onNavigateToWidgets: () -> Unit = {},
 ) {
     val themePreference by viewModel.themePreference.collectAsStateWithLifecycle()
     val appMode by viewModel.appMode.collectAsStateWithLifecycle()
@@ -42,7 +47,6 @@ fun PersonalScreen(
     val packPrice by viewModel.packPrice.collectAsStateWithLifecycle()
     val packSize by viewModel.packSize.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
-    val checkUpdatesOnStart by viewModel.checkUpdatesOnStart.collectAsStateWithLifecycle()
     val taperingPlanEnabled by viewModel.taperingPlanEnabled.collectAsStateWithLifecycle()
     val taperingIntervalDays by viewModel.taperingIntervalDays.collectAsStateWithLifecycle()
     val hasHistoricalBaseline by viewModel.hasHistoricalBaseline.collectAsStateWithLifecycle()
@@ -52,14 +56,8 @@ fun PersonalScreen(
     val disabledDefaultTriggers by viewModel.disabledDefaultTriggers.collectAsStateWithLifecycle()
     val ongoingNotificationEnabled by viewModel.ongoingNotificationEnabled.collectAsStateWithLifecycle()
     val notificationLowPriority by viewModel.notificationLowPriority.collectAsStateWithLifecycle()
-    val notificationShowTimer by viewModel.notificationShowTimer.collectAsStateWithLifecycle()
-    val notificationShowProgress by viewModel.notificationShowProgress.collectAsStateWithLifecycle()
-    val notificationShowAddButton by viewModel.notificationShowAddButton.collectAsStateWithLifecycle()
-    val notificationShowResistButton by viewModel.notificationShowResistButton.collectAsStateWithLifecycle()
     val widgetShowResistButton by viewModel.widgetShowResistButton.collectAsStateWithLifecycle()
     val quickAddWidgetAction by viewModel.quickAddWidgetAction.collectAsStateWithLifecycle()
-    val showLimitOnGraph by viewModel.showLimitOnGraph.collectAsStateWithLifecycle()
-    val showTimerMilestone by viewModel.showTimerMilestone.collectAsStateWithLifecycle()
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
     val backupOperationState by viewModel.backupOperationState.collectAsStateWithLifecycle()
     val restoreOperationState by viewModel.restoreOperationState.collectAsStateWithLifecycle()
@@ -73,17 +71,12 @@ fun PersonalScreen(
         packPrice = packPrice,
         packSize = packSize,
         currency = currency,
-        checkUpdatesOnStart = checkUpdatesOnStart,
         taperingPlanEnabled = taperingPlanEnabled,
         taperingIntervalDays = taperingIntervalDays,
         customTriggers = customTriggers,
         disabledDefaultTriggers = disabledDefaultTriggers,
         ongoingNotificationEnabled = ongoingNotificationEnabled,
         notificationLowPriority = notificationLowPriority,
-        notificationShowTimer = notificationShowTimer,
-        notificationShowProgress = notificationShowProgress,
-        notificationShowAddButton = notificationShowAddButton,
-        notificationShowResistButton = notificationShowResistButton,
         widgetShowResistButton = widgetShowResistButton,
         quickAddWidgetAction = quickAddWidgetAction,
         vibrationEnabled = vibrationEnabled,
@@ -91,42 +84,29 @@ fun PersonalScreen(
         restoreOperationState = restoreOperationState,
         onResetBackupState = viewModel::resetBackupOperationState,
         onResetRestoreState = viewModel::resetRestoreOperationState,
-        onAddCustomTrigger = viewModel::addCustomTrigger,
-        onRemoveCustomTrigger = viewModel::removeCustomTrigger,
-        onToggleDefaultTrigger = viewModel::toggleDefaultTrigger,
-        onSetTaperingPlanSettings = viewModel::setTaperingPlanSettings,
-        onOngoingNotificationEnabledChange = viewModel::updateOngoingNotificationEnabled,
-        onNotificationLowPriorityChange = viewModel::updateNotificationLowPriority,
-        onNotificationShowTimerChange = viewModel::updateNotificationShowTimer,
-        onNotificationShowProgressChange = viewModel::updateNotificationShowProgress,
-        onNotificationShowAddButtonChange = viewModel::updateNotificationShowAddButton,
-        onNotificationShowResistButtonChange = viewModel::updateNotificationShowResistButton,
         onWidgetShowResistButtonChange = viewModel::updateWidgetShowResistButton,
         onQuickAddWidgetActionChange = viewModel::updateQuickAddWidgetAction,
         onThemeChange = viewModel::updateThemePreference,
-        showLimitOnGraph = showLimitOnGraph,
-        onSetShowLimitOnGraph = viewModel::setShowLimitOnGraph,
-        showTimerMilestone = showTimerMilestone,
-        onSetShowTimerMilestone = viewModel::setShowTimerMilestone,
-        onSetDailyLimit = viewModel::setDailyLimit,
         onSwitchToSmokeFreeMode = { quitMillis -> viewModel.switchToSmokeFreeMode(quitMillis) },
         onSwitchToTrackingMode = viewModel::switchToTrackingMode,
         onUpdateQuitDateMillis = { quitMillis -> viewModel.updateQuitDateMillis(quitMillis) },
         onFontPresetChange = viewModel::updateFontPreset,
         onUpdatePackDetails = viewModel::updatePackDetails,
-        onCheckUpdatesOnStartChange = viewModel::updateCheckUpdatesOnStart,
         onBackupData = { uri, onSuccess, onError -> viewModel.backupData(uri, onSuccess, onError) },
         onRestoreData = { uri, onSuccess, onError -> viewModel.restoreData(uri, onSuccess, onError) },
         onRecordLanguageChange = { tag -> viewModel.recordLanguageChange(tag) },
         onNavigateToAbout = onNavigateToAbout,
         onNavigateToAchievements = onNavigateToAchievements,
         onNavigateToAppearance = onNavigateToAppearance,
+        onNavigateToDailyLimit = onNavigateToDailyLimit,
+        onNavigateToBaseline = onNavigateToBaseline,
+        onNavigateToNotifications = onNavigateToNotifications,
+        onNavigateToTriggers = onNavigateToTriggers,
+        onNavigateToWidgets = onNavigateToWidgets,
         hasHistoricalBaseline = hasHistoricalBaseline,
         historicalStartDate = historicalStartDate,
         historicalDailyAvg = historicalDailyAvg,
-        onSaveBaseline = viewModel::saveBaseline,
-        onClearBaseline = viewModel::clearHistoricalBaseline,
-        onResetAllData = viewModel::resetAllSmokingData
+        onResetAllData = viewModel::resetAllSmokingData,
     )
 }
 
@@ -141,60 +121,42 @@ fun PersonalScreenContent(
     packPrice: Float,
     packSize: Int,
     currency: String,
-    checkUpdatesOnStart: Boolean,
     taperingPlanEnabled: Boolean = false,
     taperingIntervalDays: Int = 7,
     customTriggers: List<String> = emptyList(),
     disabledDefaultTriggers: Set<String> = emptySet(),
     ongoingNotificationEnabled: Boolean = false,
     notificationLowPriority: Boolean = true,
-    notificationShowTimer: Boolean = true,
-    notificationShowProgress: Boolean = true,
-    notificationShowAddButton: Boolean = true,
-    notificationShowResistButton: Boolean = false,
     widgetShowResistButton: Boolean = true,
     quickAddWidgetAction: QuickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE,
-    showLimitOnGraph: Boolean = true,
-    showTimerMilestone: Boolean = true,
     vibrationEnabled: Boolean = true,
     backupOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     restoreOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     onResetBackupState: () -> Unit = {},
     onResetRestoreState: () -> Unit = {},
-    onAddCustomTrigger: (String, (String?) -> Unit) -> Unit = { _, _ -> },
-    onRemoveCustomTrigger: (String) -> Unit = {},
-    onToggleDefaultTrigger: (String, Boolean) -> Unit = { _, _ -> },
-    onSetTaperingPlanSettings: (Boolean, Int) -> Unit = { _, _ -> },
-    onSetShowLimitOnGraph: (Boolean) -> Unit = {},
-    onSetShowTimerMilestone: (Boolean) -> Unit = {},
-    onOngoingNotificationEnabledChange: (Boolean) -> Unit = {},
-    onNotificationLowPriorityChange: (Boolean) -> Unit = {},
-    onNotificationShowTimerChange: (Boolean) -> Unit = {},
-    onNotificationShowProgressChange: (Boolean) -> Unit = {},
-    onNotificationShowAddButtonChange: (Boolean) -> Unit = {},
-    onNotificationShowResistButtonChange: (Boolean) -> Unit = {},
     onWidgetShowResistButtonChange: (Boolean) -> Unit = {},
     onQuickAddWidgetActionChange: (QuickAddWidgetAction) -> Unit = {},
     onThemeChange: (ThemePreference) -> Unit = {},
-    onSetDailyLimit: (Int) -> Unit = {},
     onSwitchToSmokeFreeMode: (Long) -> Unit = {},
     onSwitchToTrackingMode: () -> Unit = {},
     onUpdateQuitDateMillis: (Long) -> Unit = {},
     onFontPresetChange: (FontPreset) -> Unit = {},
     onUpdatePackDetails: (Float, Int, String) -> Unit = { _, _, _ -> },
-    onCheckUpdatesOnStartChange: (Boolean) -> Unit = {},
     onBackupData: (Uri, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     onRestoreData: (Uri, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
     onRecordLanguageChange: (String) -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
     onNavigateToAchievements: () -> Unit = {},
     onNavigateToAppearance: () -> Unit = {},
+    onNavigateToDailyLimit: () -> Unit = {},
+    onNavigateToBaseline: () -> Unit = {},
+    onNavigateToNotifications: () -> Unit = {},
+    onNavigateToTriggers: () -> Unit = {},
+    onNavigateToWidgets: () -> Unit = {},
     hasHistoricalBaseline: Boolean = false,
     historicalStartDate: Long = 0L,
     historicalDailyAvg: Int = 0,
-    onSaveBaseline: (Long, Int) -> Unit = { _, _ -> },
-    onClearBaseline: () -> Unit = {},
-    onResetAllData: () -> Unit = {}
+    onResetAllData: () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -206,7 +168,7 @@ fun PersonalScreenContent(
                 title = stringResource(R.string.personal_title),
                 scrollBehavior = scrollBehavior,
             )
-        }
+        },
     ) { paddingValues ->
         SettingsTab(
             modifier = Modifier
@@ -220,60 +182,42 @@ fun PersonalScreenContent(
             packPrice = packPrice,
             packSize = packSize,
             currency = currency,
-            checkUpdatesOnStart = checkUpdatesOnStart,
             taperingPlanEnabled = taperingPlanEnabled,
             taperingIntervalDays = taperingIntervalDays,
             customTriggers = customTriggers,
             disabledDefaultTriggers = disabledDefaultTriggers,
             ongoingNotificationEnabled = ongoingNotificationEnabled,
             notificationLowPriority = notificationLowPriority,
-            notificationShowTimer = notificationShowTimer,
-            notificationShowProgress = notificationShowProgress,
-            notificationShowAddButton = notificationShowAddButton,
-            notificationShowResistButton = notificationShowResistButton,
             widgetShowResistButton = widgetShowResistButton,
             quickAddWidgetAction = quickAddWidgetAction,
-            showLimitOnGraph = showLimitOnGraph,
-            showTimerMilestone = showTimerMilestone,
             vibrationEnabled = vibrationEnabled,
             backupOperationState = backupOperationState,
             restoreOperationState = restoreOperationState,
             onResetBackupState = onResetBackupState,
             onResetRestoreState = onResetRestoreState,
-            onAddCustomTrigger = onAddCustomTrigger,
-            onRemoveCustomTrigger = onRemoveCustomTrigger,
-            onToggleDefaultTrigger = onToggleDefaultTrigger,
-            onSetTaperingPlanSettings = onSetTaperingPlanSettings,
-            onSetShowLimitOnGraph = onSetShowLimitOnGraph,
-            onSetShowTimerMilestone = onSetShowTimerMilestone,
-            onOngoingNotificationEnabledChange = onOngoingNotificationEnabledChange,
-            onNotificationLowPriorityChange = onNotificationLowPriorityChange,
-            onNotificationShowTimerChange = onNotificationShowTimerChange,
-            onNotificationShowProgressChange = onNotificationShowProgressChange,
-            onNotificationShowAddButtonChange = onNotificationShowAddButtonChange,
-            onNotificationShowResistButtonChange = onNotificationShowResistButtonChange,
             onWidgetShowResistButtonChange = onWidgetShowResistButtonChange,
             onQuickAddWidgetActionChange = onQuickAddWidgetActionChange,
             onThemeChange = onThemeChange,
-            onSetDailyLimit = onSetDailyLimit,
             onSwitchToSmokeFreeMode = onSwitchToSmokeFreeMode,
             onSwitchToTrackingMode = onSwitchToTrackingMode,
             onUpdateQuitDateMillis = onUpdateQuitDateMillis,
             onFontPresetChange = onFontPresetChange,
             onUpdatePackDetails = onUpdatePackDetails,
-            onCheckUpdatesOnStartChange = onCheckUpdatesOnStartChange,
             onBackupData = onBackupData,
             onRestoreData = onRestoreData,
             onRecordLanguageChange = onRecordLanguageChange,
             onNavigateToAbout = onNavigateToAbout,
             onNavigateToAchievements = onNavigateToAchievements,
             onNavigateToAppearance = onNavigateToAppearance,
+            onNavigateToDailyLimit = onNavigateToDailyLimit,
+            onNavigateToBaseline = onNavigateToBaseline,
+            onNavigateToNotifications = onNavigateToNotifications,
+            onNavigateToTriggers = onNavigateToTriggers,
+            onNavigateToWidgets = onNavigateToWidgets,
             hasHistoricalBaseline = hasHistoricalBaseline,
             historicalStartDate = historicalStartDate,
             historicalDailyAvg = historicalDailyAvg,
-            onSaveBaseline = onSaveBaseline,
-            onClearBaseline = onClearBaseline,
-            onResetAllData = onResetAllData
+            onResetAllData = onResetAllData,
         )
     }
 }

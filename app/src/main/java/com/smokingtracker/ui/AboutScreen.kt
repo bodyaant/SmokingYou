@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
@@ -60,7 +61,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -79,9 +79,9 @@ import com.smokingtracker.ui.components.openSafeUri
 import com.smokingtracker.ui.designsystem.AppTopAppBar
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
+import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.ContainerIcon
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
@@ -96,6 +96,8 @@ fun AboutScreen(
     updateCheckState: UpdateCheckState = UpdateCheckState.Idle,
     onCheckForUpdates: () -> Unit = {},
     onResetUpdateCheckState: () -> Unit = {},
+    checkUpdatesOnStart: Boolean = false,
+    onCheckUpdatesOnStartChange: (Boolean) -> Unit = {},
     vibrationEnabled: Boolean = true,
 ) {
     var showSupportSheet by rememberSaveable { mutableStateOf(false) }
@@ -104,7 +106,6 @@ fun AboutScreen(
 
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
 
     val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
     val versionCopyPayload = "SmokingYou $version (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})"
@@ -160,18 +161,15 @@ fun AboutScreen(
                         version = version,
                         versionCopied = versionCopied,
                         onCopyVersion = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                             copyToClipboard(context, "SmokingYou Version", versionCopyPayload, versionCopiedMessage)
                             versionCopied = true
                         },
                     )
                     DeveloperIdentitySegment(
                         onGitHubClick = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                             openSafeUri(uriHandler, context, GITHUB_REPO_URL)
                         },
                         onTelegramClick = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                             openSafeUri(uriHandler, context, TELEGRAM_URL)
                         },
                     )
@@ -181,7 +179,6 @@ fun AboutScreen(
             item(key = "support_card") {
                 SupportHighlightCard(
                     onSupportClick = {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                         showSupportSheet = true
                     },
                 )
@@ -196,19 +193,24 @@ fun AboutScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                         UpdateCheckRow(
                             updateCheckState = updateCheckState,
-                            onCheckForUpdates = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                onCheckForUpdates()
-                            },
+                            onCheckForUpdates = onCheckForUpdates,
+                        )
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.settings_check_updates_on_start),
+                            supporting = stringResource(R.string.settings_check_updates_on_start_desc),
+                            icon = Icons.Filled.Autorenew,
+                            checked = checkUpdatesOnStart,
+                            onCheckedChange = onCheckUpdatesOnStartChange,
+                            index = 1,
+                            count = 4,
                         )
                         SettingsRow(
                             title = stringResource(R.string.about_report_bug),
                             supporting = stringResource(R.string.about_report_bug_desc),
                             icon = Icons.Filled.BugReport,
-                            index = 1,
-                            count = 3,
+                            index = 2,
+                            count = 4,
                             onClick = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                                 openSafeUri(uriHandler, context, GITHUB_ISSUES_URL)
                             },
                             trailing = {
@@ -222,10 +224,9 @@ fun AboutScreen(
                             title = stringResource(R.string.about_licenses),
                             supporting = stringResource(R.string.about_licenses_desc),
                             icon = Icons.Filled.Gavel,
-                            index = 2,
-                            count = 3,
+                            index = 3,
+                            count = 4,
                             onClick = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                                 showLicensesSheet = true
                             },
                         )
@@ -508,7 +509,7 @@ private fun UpdateCheckRow(
         supporting = supporting,
         icon = Icons.Filled.SystemUpdate,
         index = 0,
-        count = 3,
+        count = 4,
         enabled = updateCheckState !is UpdateCheckState.Checking,
         onClick = onCheckForUpdates,
         trailing = trailing,
