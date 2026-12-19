@@ -21,9 +21,15 @@ import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WidgetColorSource
+import com.smokingtracker.data.preferences.WidgetPreferences
+import com.smokingtracker.data.preferences.WidgetShapeStyle
+import com.smokingtracker.data.preferences.WidgetThemeMode
+import com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
 import com.smokingtracker.notification.OngoingNotificationManager
+import com.smokingtracker.util.LocaleHelper
 import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -51,7 +57,9 @@ class BackupManager(
     private val widgetUpdateManager: WidgetUpdateManager,
     private val gson: Gson = Gson(),
     private val ongoingNotificationManager: OngoingNotificationManager? = null,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
+    private val widgetPreferences: WidgetPreferences? = null,
 ) {
 
     suspend fun backup(uri: Uri): Unit = withContext(ioDispatcher) {
@@ -136,13 +144,8 @@ class BackupManager(
                     .takeIf { it in 1..MAX_TAPERING_DAYS } ?: UserPreferences.DEFAULT_TAPERING_INTERVAL_DAYS,
                 lastTaperingCheckinDateVal = sanitizeTimestampOrZero(data.lastTaperingCheckinDate, now),
                 hasHistoricalBaselineVal = data.hasHistoricalBaseline ?: false,
-                historicalStartDateVal = sanitizeTimestampOrZero(data.historicalStartDate, now),
+                historicalStartDateVal = sanitizeHistoricalStartDateOrZero(data.historicalStartDate, now),
                 historicalDailyAvgVal = (data.historicalDailyAvg ?: 0).coerceIn(0, MAX_DAILY_LIMIT),
-                historicalPackPriceVal = sanitizeNonNegativeFloat(data.historicalPackPrice, 0f),
-                historicalPackSizeVal = (data.historicalPackSize ?: UserPreferences.DEFAULT_PACK_SIZE)
-                    .takeIf { it in 1..MAX_PACK_SIZE } ?: UserPreferences.DEFAULT_PACK_SIZE,
-                historicalTriggerPrioritiesVal = (data.historicalTriggerPriorities ?: emptyList())
-                    .mapNotNull { it?.trim()?.takeIf(String::isNotEmpty) },
                 savingsGoalTitleVal = data.savingsGoalTitle?.trim().orEmpty(),
                 savingsGoalAmountVal = sanitizeNonNegativeFloat(data.savingsGoalAmount, 0f),
                 widgetShowResistButtonVal = data.widgetShowResistButton ?: true,
@@ -164,15 +167,30 @@ class BackupManager(
                 showLimitOnGraphVal = data.showLimitOnGraph ?: true
             )
 
+            widgetPreferences?.restoreWidgetPreferences(
+                colorSourceVal = data.widgetColorSource,
+                themeModeVal = data.widgetThemeMode,
+                backgroundOpacityVal = data.widgetBackgroundOpacity,
+                shapeStyleVal = data.widgetShapeStyle,
+                timerShowSecondsVal = data.widgetTimerShowSeconds,
+                timerSecondaryMetricVal = data.widgetTimerSecondaryMetric,
+                quickAddShowCounterVal = data.widgetQuickAddShowCounter,
+                quickAddShowLabelVal = data.widgetQuickAddShowLabel,
+                quickAddFullShapeVal = data.widgetQuickAddFullShape,
+                dailySummaryShowActionsVal = data.widgetDailySummaryShowActions,
+                savingsShowGoalVal = data.widgetSavingsShowGoal,
+            )
+
+            val validAchievementIds = AchievementsManager().achievementsList.map { it.id }.toSet()
             val sanitizedAchievements = (data.unlockedAchievements ?: emptySet())
-                .mapNotNull { it?.trim()?.takeIf(String::isNotEmpty) }
+                .mapNotNull { it?.trim()?.takeIf { id -> id in validAchievementIds } }
                 .toSet()
 
             val sanitizedUnlockDates = (data.achievementUnlockDates ?: emptyMap())
                 .entries
                 .mapNotNull { (k, v) ->
                     val key = k?.trim()
-                    if (!key.isNullOrEmpty() && v != null && v in 1L..now + MAX_FUTURE_DRIFT_MS) {
+                    if (key != null && key in validAchievementIds && v != null && v in 1L..now + MAX_FUTURE_DRIFT_MS) {
                         key to v
                     } else {
                         null
@@ -184,12 +202,13 @@ class BackupManager(
                 .mapNotNull { ts -> ts?.takeIf { it in 1L..now + MAX_FUTURE_DRIFT_MS } }
 
             appMetaPreferences.restoreAppMetaPreferences(
-                isReg = data.isRegistered ?: true,
+                isReg = true,
                 achievements = sanitizedAchievements,
                 achievementUnlockDatesVal = sanitizedUnlockDates,
                 hasBackupVal = data.hasMadeBackup ?: false,
                 hasPriceChangedVal = data.hasChangedPackPrice ?: false,
                 hasCancelled10sVal = data.hasCancelledWithin10s ?: false,
+                hasCompletedMindfulPauseVal = data.hasCompletedMindfulPause ?: false,
                 launchesVal = sanitizedLaunches,
                 checkUpdatesOnStartVal = data.checkUpdatesOnStart ?: false,
                 themeLangChangeCountVal = (data.themeLangChangeCount ?: 0).coerceAtLeast(0),
@@ -198,6 +217,16 @@ class BackupManager(
                 analyticsVisitDateVal = sanitizeTimestampOrZero(data.analyticsVisitDate, now)
             )
 
+            appIconManager.applyIcon(appIconPreset)
+            val restoredLangTag = data.appLanguageTag?.trim().orEmpty()
+            runCatching {
+                withContext(mainDispatcher) {
+                    LocaleHelper.changeLanguage(application, restoredLangTag)
+                }
+            }.onFailure { e ->
+                Log.w(TAG, "Failed to apply restored language tag: '$restoredLangTag'", e)
+            }
+
             achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = true)
             if (ongoingNotificationManager != null) {
                 ongoingNotificationManager.updateSuspend(application)
@@ -205,7 +234,6 @@ class BackupManager(
                 OngoingNotificationManager.updateSuspend(application)
             }
             widgetUpdateManager.updateAll(application, forceStaticWidgets = true)
-            appIconManager.applyIcon(appIconPreset)
         } catch (e: CancellationException) {
             withContext(NonCancellable) {
                 try {
@@ -228,121 +256,11 @@ class BackupManager(
         }
     }
 
-    internal fun parseAndValidateBackupJson(rawJson: String): BackupData {
-        val trimmed = rawJson.trim()
-        if (trimmed.isEmpty()) {
-            throw IllegalArgumentException("Backup file is empty")
-        }
-
-        val jsonElement = try {
-            JsonParser.parseString(trimmed)
-        } catch (e: Exception) {
-            throw IllegalArgumentException("Invalid JSON format in backup file", e)
-        }
-
-        if (!jsonElement.isJsonObject) {
-            throw IllegalArgumentException("Backup root must be a JSON object")
-        }
-
-        val jsonObj: JsonObject = jsonElement.asJsonObject
-        val hasEntriesField = jsonObj.has("entries") && !jsonObj.get("entries").isJsonNull
-        val hasLegacyEntriesField = jsonObj.has("smokingEntries") && !jsonObj.get("smokingEntries").isJsonNull
-        if (!hasEntriesField && !hasLegacyEntriesField) {
-            throw IllegalArgumentException("Backup JSON is missing required 'entries' or 'smokingEntries' field")
-        }
-
-        val hasKnownMetadata = jsonObj.has("isRegistered") ||
-            jsonObj.has("appTheme") ||
-            jsonObj.has("unlockedAchievements") ||
-            jsonObj.has("dailyLimit") ||
-            jsonObj.has("packPrice") ||
-            jsonObj.has("version")
-        if (!hasKnownMetadata) {
-            throw IllegalArgumentException("Unrecognized backup schema: missing core application metadata")
-        }
-
-        val data = try {
-            gson.fromJson(jsonObj, BackupData::class.java)
-        } catch (e: Exception) {
-            throw IllegalArgumentException("Failed to deserialize BackupData", e)
-        } ?: throw IllegalArgumentException("Backup data is null")
-
-        val version = data.version ?: CURRENT_BACKUP_VERSION
-        if (version !in 1..CURRENT_BACKUP_VERSION) {
-            throw IllegalArgumentException("Unsupported backup version: $version (max supported: $CURRENT_BACKUP_VERSION)")
-        }
-
-        return data
-    }
-
-    internal fun sanitizeBackupEntries(data: BackupData, nowMillis: Long = System.currentTimeMillis()): List<SmokingEntryEntity> {
-        val maxAllowedTimestamp = nowMillis + MAX_FUTURE_DRIFT_MS
-
-        val parsedLegacyTriggers: Map<Long, String> = data.entryTriggers
-            ?.entries
-            ?.mapNotNull { (k, v) ->
-                val ts = k?.trim()?.toLongOrNull()
-                val sanitizedTrigger = sanitizeTriggerValue(v)
-                if (ts != null && ts in 1L..maxAllowedTimestamp && sanitizedTrigger != null) {
-                    ts to sanitizedTrigger
-                } else {
-                    null
-                }
-            }
-            ?.toMap()
-            ?: emptyMap()
-
-        val rawEntries: List<BackupEntry> = when {
-            data.entries != null -> data.entries.filterNotNull()
-            data.smokingEntries != null -> data.smokingEntries.filterNotNull().map { ts ->
-                BackupEntry(
-                    timestamp = ts,
-                    trigger = parsedLegacyTriggers[ts],
-                    isResisted = false
-                )
-            }
-            else -> throw IllegalArgumentException("Backup contains neither 'entries' nor 'smokingEntries'")
-        }
-
-        return rawEntries
-            .asSequence()
-            .mapNotNull { entry ->
-                val ts = entry.timestamp ?: return@mapNotNull null
-                if (ts !in 1L..maxAllowedTimestamp) return@mapNotNull null
-                val cleanTrigger = sanitizeTriggerValue(entry.trigger)
-                val resisted = entry.isResisted ?: false
-                SmokingEntryEntity(
-                    timestamp = ts,
-                    trigger = cleanTrigger,
-                    isResisted = resisted
-                )
-            }
-            .distinctBy { Triple(it.timestamp, it.isResisted, it.trigger) }
-            .sortedBy { it.timestamp }
-            .toList()
-    }
-
-    private fun sanitizeTriggerValue(raw: String?): String? {
-        val normalized = raw?.let(TriggerItem::normalizeCustomName)?.takeIf { it.isNotEmpty() }
-            ?: return null
-        return TriggerType.fromKey(normalized)?.key ?: normalized
-    }
-
-    private fun sanitizeFloat(value: Float?, defaultVal: Float): Float {
-        return if (value != null && value.isFinite()) value else defaultVal
-    }
-
-    private fun sanitizeNonNegativeFloat(value: Float?, defaultVal: Float): Float {
-        return if (value != null && value.isFinite() && value >= 0f) value else defaultVal
-    }
-
-    private fun sanitizeTimestampOrZero(value: Long?, nowMillis: Long): Long {
-        if (value == null || value <= 0L) return 0L
-        return if (value <= nowMillis + MAX_FUTURE_DRIFT_MS) value else nowMillis
-    }
+    internal fun parseAndValidateBackupJson(rawJson: String): BackupData = parseBackupData(rawJson, gson)
 
     private suspend fun captureLocalSnapshot(entries: List<SmokingEntryEntity>): LocalSnapshot {
         val meta = appMetaPreferences.getAchievementMetaSnapshot()
+        val widgetGlobal = widgetPreferences?.globalConfig?.first()
         return LocalSnapshot(
             entries = entries,
             isRegistered = meta.isRegistered,
@@ -351,6 +269,7 @@ class BackupManager(
             hasMadeBackup = meta.hasMadeBackup,
             hasChangedPackPrice = meta.hasChangedPackPrice,
             hasCancelledWithin10s = meta.hasCancelledWithin10s,
+            hasCompletedMindfulPause = meta.hasCompletedMindfulPause,
             appLaunchDates = meta.appLaunchDates,
             checkUpdatesOnStart = appMetaPreferences.checkUpdatesOnStart.first(),
             themeLangChangeCount = meta.themeLangChangeCount,
@@ -368,7 +287,10 @@ class BackupManager(
             customFontWidth = themePreferences.customFontWidth.first(),
             customFontRoundness = themePreferences.customFontRoundness.first(),
             appIcon = themePreferences.appIcon.first().name,
-            appLanguageTag = themePreferences.appLanguageTag.first(),
+            appLanguageTag = themePreferences.appLanguageTag.first()
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: LocaleHelper.getSelectedLanguageTag(application),
             dailyLimit = userPreferences.dailyLimit.first(),
             packPrice = userPreferences.packPrice.first(),
             packSize = userPreferences.packSize.first(),
@@ -379,9 +301,6 @@ class BackupManager(
             hasHistoricalBaseline = userPreferences.hasHistoricalBaseline.first(),
             historicalStartDate = userPreferences.historicalStartDate.first(),
             historicalDailyAvg = userPreferences.historicalDailyAvg.first(),
-            historicalPackPrice = userPreferences.historicalPackPrice.first(),
-            historicalPackSize = userPreferences.historicalPackSize.first(),
-            historicalTriggerPriorities = userPreferences.historicalTriggerPriorities.first(),
             savingsGoalTitle = userPreferences.savingsGoalTitle.first(),
             savingsGoalAmount = userPreferences.savingsGoalAmount.first(),
             widgetShowResistButton = userPreferences.widgetShowResistButton.first(),
@@ -397,7 +316,18 @@ class BackupManager(
             notificationShowTimer = notificationPreferences.notificationShowTimer.first(),
             notificationShowProgress = notificationPreferences.notificationShowProgress.first(),
             notificationShowAddButton = notificationPreferences.notificationShowAddButton.first(),
-            notificationShowResistButton = notificationPreferences.notificationShowResistButton.first()
+            notificationShowResistButton = notificationPreferences.notificationShowResistButton.first(),
+            widgetColorSource = widgetGlobal?.colorSource?.name ?: WidgetColorSource.SYSTEM_DYNAMIC.name,
+            widgetThemeMode = widgetGlobal?.themeMode?.name ?: WidgetThemeMode.FOLLOW_SYSTEM.name,
+            widgetBackgroundOpacity = widgetGlobal?.backgroundOpacity ?: 100,
+            widgetShapeStyle = widgetGlobal?.shapeStyle?.name ?: WidgetShapeStyle.COOKIE_9.name,
+            widgetTimerShowSeconds = widgetGlobal?.timerShowSeconds ?: false,
+            widgetTimerSecondaryMetric = widgetGlobal?.timerSecondaryMetric?.name ?: WidgetTimerSecondaryMetric.TODAY_COUNT.name,
+            widgetQuickAddShowCounter = widgetGlobal?.quickAddShowCounter ?: true,
+            widgetQuickAddShowLabel = widgetGlobal?.quickAddShowLabel ?: true,
+            widgetQuickAddFullShape = widgetGlobal?.quickAddFullShape ?: true,
+            widgetDailySummaryShowActions = widgetGlobal?.dailySummaryShowActions ?: true,
+            widgetSavingsShowGoal = widgetGlobal?.savingsShowGoal ?: true,
         )
     }
 
@@ -432,9 +362,6 @@ class BackupManager(
             hasHistoricalBaselineVal = snapshot.hasHistoricalBaseline,
             historicalStartDateVal = snapshot.historicalStartDate,
             historicalDailyAvgVal = snapshot.historicalDailyAvg,
-            historicalPackPriceVal = snapshot.historicalPackPrice,
-            historicalPackSizeVal = snapshot.historicalPackSize,
-            historicalTriggerPrioritiesVal = snapshot.historicalTriggerPriorities,
             savingsGoalTitleVal = snapshot.savingsGoalTitle,
             savingsGoalAmountVal = snapshot.savingsGoalAmount,
             widgetShowResistButtonVal = snapshot.widgetShowResistButton,
@@ -454,6 +381,19 @@ class BackupManager(
             widgetShowResistButtonVal = snapshot.widgetShowResistButton,
             showLimitOnGraphVal = snapshot.showLimitOnGraph
         )
+        widgetPreferences?.restoreWidgetPreferences(
+            colorSourceVal = snapshot.widgetColorSource,
+            themeModeVal = snapshot.widgetThemeMode,
+            backgroundOpacityVal = snapshot.widgetBackgroundOpacity,
+            shapeStyleVal = snapshot.widgetShapeStyle,
+            timerShowSecondsVal = snapshot.widgetTimerShowSeconds,
+            timerSecondaryMetricVal = snapshot.widgetTimerSecondaryMetric,
+            quickAddShowCounterVal = snapshot.widgetQuickAddShowCounter,
+            quickAddShowLabelVal = snapshot.widgetQuickAddShowLabel,
+            quickAddFullShapeVal = snapshot.widgetQuickAddFullShape,
+            dailySummaryShowActionsVal = snapshot.widgetDailySummaryShowActions,
+            savingsShowGoalVal = snapshot.widgetSavingsShowGoal,
+        )
         appMetaPreferences.restoreAppMetaPreferences(
             isReg = snapshot.isRegistered,
             achievements = snapshot.unlockedAchievements,
@@ -461,6 +401,7 @@ class BackupManager(
             hasBackupVal = snapshot.hasMadeBackup,
             hasPriceChangedVal = snapshot.hasChangedPackPrice,
             hasCancelled10sVal = snapshot.hasCancelledWithin10s,
+            hasCompletedMindfulPauseVal = snapshot.hasCompletedMindfulPause,
             launchesVal = snapshot.appLaunchDates,
             checkUpdatesOnStartVal = snapshot.checkUpdatesOnStart,
             themeLangChangeCountVal = snapshot.themeLangChangeCount,
@@ -473,6 +414,23 @@ class BackupManager(
         } catch (e: Exception) {
             Log.w(TAG, "Failed to restore app icon during rollback", e)
         }
+        runCatching {
+            withContext(mainDispatcher) {
+                LocaleHelper.changeLanguage(application, snapshot.appLanguageTag.orEmpty())
+            }
+        }.onFailure { e ->
+            Log.w(TAG, "Failed to restore language during rollback", e)
+        }
+        runCatching {
+            if (ongoingNotificationManager != null) {
+                ongoingNotificationManager.updateSuspend(application)
+            } else {
+                OngoingNotificationManager.updateSuspend(application)
+            }
+            widgetUpdateManager.updateAll(application, forceStaticWidgets = true)
+        }.onFailure { e ->
+            Log.w(TAG, "Failed to refresh notifications/widgets during rollback", e)
+        }
     }
 
     private data class LocalSnapshot(
@@ -483,6 +441,7 @@ class BackupManager(
         val hasMadeBackup: Boolean,
         val hasChangedPackPrice: Boolean,
         val hasCancelledWithin10s: Boolean,
+        val hasCompletedMindfulPause: Boolean,
         val appLaunchDates: List<Long>,
         val checkUpdatesOnStart: Boolean,
         val themeLangChangeCount: Int,
@@ -511,9 +470,6 @@ class BackupManager(
         val hasHistoricalBaseline: Boolean,
         val historicalStartDate: Long,
         val historicalDailyAvg: Int,
-        val historicalPackPrice: Float,
-        val historicalPackSize: Int,
-        val historicalTriggerPriorities: List<String>,
         val savingsGoalTitle: String,
         val savingsGoalAmount: Float,
         val widgetShowResistButton: Boolean,
@@ -529,7 +485,18 @@ class BackupManager(
         val notificationShowTimer: Boolean,
         val notificationShowProgress: Boolean,
         val notificationShowAddButton: Boolean,
-        val notificationShowResistButton: Boolean
+        val notificationShowResistButton: Boolean,
+        val widgetColorSource: String = WidgetColorSource.SYSTEM_DYNAMIC.name,
+        val widgetThemeMode: String = WidgetThemeMode.FOLLOW_SYSTEM.name,
+        val widgetBackgroundOpacity: Int = 100,
+        val widgetShapeStyle: String = WidgetShapeStyle.COOKIE_9.name,
+        val widgetTimerShowSeconds: Boolean = false,
+        val widgetTimerSecondaryMetric: String = WidgetTimerSecondaryMetric.TODAY_COUNT.name,
+        val widgetQuickAddShowCounter: Boolean = true,
+        val widgetQuickAddShowLabel: Boolean = true,
+        val widgetQuickAddFullShape: Boolean = true,
+        val widgetDailySummaryShowActions: Boolean = true,
+        val widgetSavingsShowGoal: Boolean = true,
     ) {
         fun toBackupData(): BackupData = BackupData(
             version = CURRENT_BACKUP_VERSION,
@@ -552,6 +519,7 @@ class BackupManager(
             hasMadeBackup = hasMadeBackup,
             hasChangedPackPrice = hasChangedPackPrice,
             hasCancelledWithin10s = hasCancelledWithin10s,
+            hasCompletedMindfulPause = hasCompletedMindfulPause,
             appLaunchDates = appLaunchDates,
             useCustomVariableFont = useCustomVariableFont,
             customFontWeight = customFontWeight,
@@ -563,9 +531,6 @@ class BackupManager(
             hasHistoricalBaseline = hasHistoricalBaseline,
             historicalStartDate = historicalStartDate,
             historicalDailyAvg = historicalDailyAvg,
-            historicalPackPrice = historicalPackPrice,
-            historicalPackSize = historicalPackSize,
-            historicalTriggerPriorities = historicalTriggerPriorities,
             savingsGoalTitle = savingsGoalTitle,
             savingsGoalAmount = savingsGoalAmount,
             widgetShowResistButton = widgetShowResistButton,
@@ -588,7 +553,18 @@ class BackupManager(
             notificationShowTimer = notificationShowTimer,
             notificationShowProgress = notificationShowProgress,
             notificationShowAddButton = notificationShowAddButton,
-            notificationShowResistButton = notificationShowResistButton
+            notificationShowResistButton = notificationShowResistButton,
+            widgetColorSource = widgetColorSource,
+            widgetThemeMode = widgetThemeMode,
+            widgetBackgroundOpacity = widgetBackgroundOpacity,
+            widgetShapeStyle = widgetShapeStyle,
+            widgetTimerShowSeconds = widgetTimerShowSeconds,
+            widgetTimerSecondaryMetric = widgetTimerSecondaryMetric,
+            widgetQuickAddShowCounter = widgetQuickAddShowCounter,
+            widgetQuickAddShowLabel = widgetQuickAddShowLabel,
+            widgetQuickAddFullShape = widgetQuickAddFullShape,
+            widgetDailySummaryShowActions = widgetDailySummaryShowActions,
+            widgetSavingsShowGoal = widgetSavingsShowGoal,
         )
     }
 
@@ -621,6 +597,7 @@ class BackupManager(
         @SerializedName("hasMadeBackup") val hasMadeBackup: Boolean? = false,
         @SerializedName("hasChangedPackPrice") val hasChangedPackPrice: Boolean? = false,
         @SerializedName("hasCancelledWithin10s") val hasCancelledWithin10s: Boolean? = false,
+        @SerializedName("hasCompletedMindfulPause") val hasCompletedMindfulPause: Boolean? = false,
         @SerializedName("appLaunchDates") val appLaunchDates: List<Long?>? = emptyList(),
         @SerializedName("useCustomVariableFont") val useCustomVariableFont: Boolean? = false,
         @SerializedName("customFontWeight") val customFontWeight: Int? = 500,
@@ -632,9 +609,6 @@ class BackupManager(
         @SerializedName("hasHistoricalBaseline") val hasHistoricalBaseline: Boolean? = false,
         @SerializedName("historicalStartDate") val historicalStartDate: Long? = 0L,
         @SerializedName("historicalDailyAvg") val historicalDailyAvg: Int? = 0,
-        @SerializedName("historicalPackPrice") val historicalPackPrice: Float? = 0f,
-        @SerializedName("historicalPackSize") val historicalPackSize: Int? = UserPreferences.DEFAULT_PACK_SIZE,
-        @SerializedName("historicalTriggerPriorities") val historicalTriggerPriorities: List<String?>? = emptyList(),
         @SerializedName("savingsGoalTitle") val savingsGoalTitle: String? = "",
         @SerializedName("savingsGoalAmount") val savingsGoalAmount: Float? = 0f,
         @SerializedName("widgetShowResistButton") val widgetShowResistButton: Boolean? = true,
@@ -657,7 +631,18 @@ class BackupManager(
         @SerializedName("notificationShowTimer") val notificationShowTimer: Boolean? = true,
         @SerializedName("notificationShowProgress") val notificationShowProgress: Boolean? = true,
         @SerializedName("notificationShowAddButton") val notificationShowAddButton: Boolean? = true,
-        @SerializedName("notificationShowResistButton") val notificationShowResistButton: Boolean? = false
+        @SerializedName("notificationShowResistButton") val notificationShowResistButton: Boolean? = false,
+        @SerializedName("widgetColorSource") val widgetColorSource: String? = null,
+        @SerializedName("widgetThemeMode") val widgetThemeMode: String? = null,
+        @SerializedName("widgetBackgroundOpacity") val widgetBackgroundOpacity: Int? = null,
+        @SerializedName("widgetShapeStyle") val widgetShapeStyle: String? = null,
+        @SerializedName("widgetTimerShowSeconds") val widgetTimerShowSeconds: Boolean? = null,
+        @SerializedName("widgetTimerSecondaryMetric") val widgetTimerSecondaryMetric: String? = null,
+        @SerializedName("widgetQuickAddShowCounter") val widgetQuickAddShowCounter: Boolean? = null,
+        @SerializedName("widgetQuickAddShowLabel") val widgetQuickAddShowLabel: Boolean? = null,
+        @SerializedName("widgetQuickAddFullShape") val widgetQuickAddFullShape: Boolean? = null,
+        @SerializedName("widgetDailySummaryShowActions") val widgetDailySummaryShowActions: Boolean? = null,
+        @SerializedName("widgetSavingsShowGoal") val widgetSavingsShowGoal: Boolean? = null,
     )
 
     companion object {
@@ -667,5 +652,126 @@ class BackupManager(
         private const val MAX_DAILY_LIMIT = 500
         private const val MAX_PACK_SIZE = 1000
         private const val MAX_TAPERING_DAYS = 365
+
+        internal fun parseBackupData(json: String, gson: Gson = Gson()): BackupData {
+            val trimmed = json.trim()
+            if (trimmed.isEmpty()) {
+                throw IllegalArgumentException("Backup file is empty")
+            }
+
+            val jsonElement = try {
+                JsonParser.parseString(trimmed)
+            } catch (e: Exception) {
+                throw IllegalArgumentException("Invalid JSON format in backup file", e)
+            }
+
+            if (!jsonElement.isJsonObject) {
+                throw IllegalArgumentException("Backup root must be a JSON object")
+            }
+
+            val jsonObj: JsonObject = jsonElement.asJsonObject
+            val hasEntriesField = jsonObj.has("entries") && !jsonObj.get("entries").isJsonNull
+            val hasLegacyEntriesField = jsonObj.has("smokingEntries") && !jsonObj.get("smokingEntries").isJsonNull
+            if (!hasEntriesField && !hasLegacyEntriesField) {
+                throw IllegalArgumentException("Backup JSON is missing required 'entries' or 'smokingEntries' field")
+            }
+
+            val hasKnownMetadata = jsonObj.has("isRegistered") ||
+                jsonObj.has("appTheme") ||
+                jsonObj.has("unlockedAchievements") ||
+                jsonObj.has("dailyLimit") ||
+                jsonObj.has("packPrice") ||
+                jsonObj.has("version")
+            if (!hasKnownMetadata) {
+                throw IllegalArgumentException("Unrecognized backup schema: missing core application metadata")
+            }
+
+            val data = try {
+                gson.fromJson(jsonObj, BackupData::class.java)
+            } catch (e: Exception) {
+                throw IllegalArgumentException("Failed to deserialize BackupData", e)
+            } ?: throw IllegalArgumentException("Backup data is null")
+
+            val version = data.version ?: CURRENT_BACKUP_VERSION
+            if (version !in 1..CURRENT_BACKUP_VERSION) {
+                throw IllegalArgumentException("Unsupported backup version: $version (max supported: $CURRENT_BACKUP_VERSION)")
+            }
+
+            return data
+        }
+
+        internal fun sanitizeBackupEntries(
+            data: BackupData,
+            nowMillis: Long = System.currentTimeMillis()
+        ): List<SmokingEntryEntity> {
+            val maxAllowedTimestamp = nowMillis + MAX_FUTURE_DRIFT_MS
+
+            val parsedLegacyTriggers: Map<Long, String> = data.entryTriggers
+                ?.entries
+                ?.mapNotNull { (k, v) ->
+                    val ts = k?.trim()?.toLongOrNull()
+                    val sanitizedTrigger = sanitizeTriggerValue(v)
+                    if (ts != null && ts in 1L..maxAllowedTimestamp && sanitizedTrigger != null) {
+                        ts to sanitizedTrigger
+                    } else {
+                        null
+                    }
+                }
+                ?.toMap()
+                ?: emptyMap()
+
+            val rawEntries: List<BackupEntry> = when {
+                data.entries != null -> data.entries.filterNotNull()
+                data.smokingEntries != null -> data.smokingEntries.filterNotNull().map { ts ->
+                    BackupEntry(
+                        timestamp = ts,
+                        trigger = parsedLegacyTriggers[ts],
+                        isResisted = false
+                    )
+                }
+                else -> throw IllegalArgumentException("Backup contains neither 'entries' nor 'smokingEntries'")
+            }
+
+            return rawEntries
+                .asSequence()
+                .mapNotNull { entry ->
+                    val ts = entry.timestamp ?: return@mapNotNull null
+                    if (ts !in 1L..maxAllowedTimestamp) return@mapNotNull null
+                    val cleanTrigger = sanitizeTriggerValue(entry.trigger)
+                    val resisted = entry.isResisted ?: false
+                    SmokingEntryEntity(
+                        timestamp = ts,
+                        trigger = cleanTrigger,
+                        isResisted = resisted
+                    )
+                }
+                .distinctBy { Triple(it.timestamp, it.isResisted, it.trigger) }
+                .sortedBy { it.timestamp }
+                .toList()
+        }
+
+        internal fun sanitizeTriggerValue(raw: String?): String? {
+            val normalized = raw?.let(TriggerItem::normalizeCustomName)?.takeIf { it.isNotEmpty() }
+                ?: return null
+            return TriggerType.fromKey(normalized)?.key ?: normalized
+        }
+
+        internal fun sanitizeFloat(value: Float?, defaultVal: Float): Float {
+            return if (value != null && value.isFinite()) value else defaultVal
+        }
+
+        internal fun sanitizeNonNegativeFloat(value: Float?, defaultVal: Float): Float {
+            return if (value != null && value.isFinite() && value >= 0f) value else defaultVal
+        }
+
+        internal fun sanitizeTimestampOrZero(value: Long?, nowMillis: Long): Long {
+            if (value == null || value <= 0L) return 0L
+            return if (value <= nowMillis + MAX_FUTURE_DRIFT_MS) value else nowMillis
+        }
+
+        internal fun sanitizeHistoricalStartDateOrZero(value: Long?, nowMillis: Long): Long {
+            if (value == null || value == 0L || value < MIN_VALID_HISTORICAL_MILLIS) return 0L
+            return if (value <= nowMillis + MAX_FUTURE_DRIFT_MS) value else nowMillis
+        }
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,8 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
-import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.ui.theme.Spacing
 
 enum class BackupRestoreState {
@@ -141,7 +143,6 @@ fun RestoreBottomSheet(
     onRestoreData: (Uri, onSuccess: () -> Unit, onError: () -> Unit) -> Unit,
     operationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     onResetOperationState: () -> Unit = {},
-    skipConfirmation: Boolean = false,
 ) {
     val context = LocalContext.current
     var selectedUri by rememberSaveable(stateSaver = UriSaver) { mutableStateOf<Uri?>(null) }
@@ -173,50 +174,25 @@ fun RestoreBottomSheet(
         }
     }
 
-    var showRestoreConfirmDialog by rememberSaveable { mutableStateOf(false) }
-
-    if (showRestoreConfirmDialog && selectedUri != null) {
-        AppAlertDialog(
-            onDismissRequest = { showRestoreConfirmDialog = false },
-            title = stringResource(R.string.restore_dialog_title),
-            text = stringResource(R.string.restore_dialog_desc),
-            confirmText = stringResource(R.string.restore_start_action),
-            onConfirm = {
-                showRestoreConfirmDialog = false
-                selectedUri?.let { uri ->
-                    localState = BackupRestoreState.LOADING
-                    onRestoreData(
-                        uri,
-                        { localState = BackupRestoreState.DONE },
-                        { localState = BackupRestoreState.CHOOSE_FILE }
-                    )
-                }
-            },
-            icon = Icons.Filled.Restore,
-            dismissText = stringResource(R.string.backup_restore_cancel),
-            vibrationEnabled = false
-        )
-    }
-
     BackupRestoreBottomSheetTemplate(
         state = restoreState,
         onDismissRequest = {
             onResetOperationState()
             onDismissRequest()
         },
-        openPicker = { restoreLauncher.launch(arrayOf("application/json")) },
+        openPicker = {
+            restoreLauncher.launch(
+                arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")
+            )
+        },
         onStartAction = {
             selectedUri?.let { uri ->
-                if (skipConfirmation) {
-                    localState = BackupRestoreState.LOADING
-                    onRestoreData(
-                        uri,
-                        { localState = BackupRestoreState.DONE },
-                        { localState = BackupRestoreState.CHOOSE_FILE }
-                    )
-                } else {
-                    showRestoreConfirmDialog = true
-                }
+                localState = BackupRestoreState.LOADING
+                onRestoreData(
+                    uri,
+                    { localState = BackupRestoreState.DONE },
+                    { localState = BackupRestoreState.CHOOSE_FILE }
+                )
             }
         },
         headerIcon = Icons.Filled.Restore,
@@ -254,7 +230,21 @@ private fun BackupRestoreBottomSheetTemplate(
     pickerIcon: ImageVector,
     errorMessage: String? = null
 ) {
+    val vibrationEnabled = LocalVibrationEnabled.current
+    val haptic = LocalHapticFeedback.current
     val motion = MaterialTheme.motionScheme
+
+    LaunchedEffect(state) {
+        if (state == BackupRestoreState.DONE) {
+            HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic)
+        }
+    }
+
+    LaunchedEffect(errorMessage) {
+        if (!errorMessage.isNullOrBlank()) {
+            HapticFeedbackHelper.performError(vibrationEnabled, haptic)
+        }
+    }
     val animatedCardBg by animateColorAsState(
         targetValue = when (state) {
             BackupRestoreState.DONE -> MaterialTheme.colorScheme.primaryContainer

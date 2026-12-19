@@ -1,0 +1,190 @@
+package com.smokingtracker
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BackupManagerTest {
+
+    @Test
+    fun `parseBackupData parses current json with language and pre-1970 historicalStartDate`() {
+        val pre1970 = -143_769_600_000L // 1965-06-12 UTC
+        val json = """
+            {
+              "version": 4,
+              "isRegistered": true,
+              "entries": [
+                {"timestamp": 1700000000000, "trigger": "stress", "isResisted": false},
+                {"timestamp": 1700003600000, "trigger": "Custom Pause", "isResisted": true}
+              ],
+              "appTheme": "DARK",
+              "dailyLimit": 8,
+              "appLanguageTag": "ru",
+              "hasHistoricalBaseline": true,
+              "historicalStartDate": $pre1970,
+              "historicalDailyAvg": 15
+            }
+        """.trimIndent()
+
+        val data = BackupManager.parseBackupData(json)
+        assertEquals(4, data.version)
+        assertEquals("ru", data.appLanguageTag)
+        assertEquals(pre1970, data.historicalStartDate)
+        assertEquals(2, data.entries?.size)
+    }
+
+    @Test
+    fun `parseBackupData supports legacy smokingEntries, entryTriggers, and removed historicalPack fields`() {
+        val json = """
+            {
+              "version": 2,
+              "isRegistered": true,
+              "smokingEntries": [1700005000000, 1700001000000],
+              "entryTriggers": {
+                "1700005000000": "coffee",
+                "1700001000000": "stress"
+              },
+              "dailyLimit": 10,
+              "historicalPackPrice": 250.0,
+              "historicalPackSize": 20,
+              "historicalTriggerPriorities": ["Stress", "Routine"]
+            }
+        """.trimIndent()
+
+        val data = BackupManager.parseBackupData(json)
+        val entries = BackupManager.sanitizeBackupEntries(data, nowMillis = 1_700_010_000_000L)
+
+        assertEquals(2, entries.size)
+        // Sorted ascending
+        assertEquals(1_700_001_000_000L, entries[0].timestamp)
+        assertEquals("Stress", entries[0].trigger)
+        assertFalse(entries[0].isResisted)
+
+        assertEquals(1_700_005_000_000L, entries[1].timestamp)
+        assertEquals("coffee", entries[1].trigger)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `parseBackupData rejects malformed json`() {
+        BackupManager.parseBackupData("{not valid json")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `parseBackupData rejects json array root`() {
+        BackupManager.parseBackupData("[1, 2, 3]")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `parseBackupData rejects json missing entries and smokingEntries`() {
+        BackupManager.parseBackupData("""{"version": 4, "isRegistered": true}""")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `parseBackupData rejects json missing core metadata`() {
+        BackupManager.parseBackupData("""{"entries": []}""")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `parseBackupData rejects unsupported future version`() {
+        BackupManager.parseBackupData("""{"version": 999, "isRegistered": true, "entries": []}""")
+    }
+
+    @Test
+    fun `sanitizeBackupEntries filters invalid timestamps, normalizes built-in triggers, deduplicates, and sorts`() {
+        val now = 1_700_000_000_000L
+        val tooFarFuture = now + 48L * 60L * 60L * 1000L
+        val data = BackupManager.BackupData(
+            version = 4,
+            isRegistered = true,
+            entries = listOf(
+                BackupManager.BackupEntry(timestamp = -50L, trigger = "Stress", isResisted = false),
+                BackupManager.BackupEntry(timestamp = 0L, trigger = "Stress", isResisted = false),
+                BackupManager.BackupEntry(timestamp = tooFarFuture, trigger = "Stress", isResisted = false),
+                BackupManager.BackupEntry(timestamp = 1_699_000_005_000L, trigger = "  stress ", isResisted = false),
+                BackupManager.BackupEntry(timestamp = 1_699_000_005_000L, trigger = "STRESS", isResisted = false),
+                BackupManager.BackupEntry(timestamp = 1_699_000_005_000L, trigger = "stress", isResisted = true),
+                BackupManager.BackupEntry(timestamp = 1_699_000_001_000L, trigger = "   ", isResisted = false),
+            ),
+        )
+
+        val result = BackupManager.sanitizeBackupEntries(data, nowMillis = now)
+
+        assertEquals(3, result.size)
+        assertEquals(1_699_000_001_000L, result[0].timestamp)
+        assertNull(result[0].trigger)
+
+        assertEquals(1_699_000_005_000L, result[1].timestamp)
+        assertEquals("Stress", result[1].trigger)
+        assertFalse(result[1].isResisted)
+
+        assertEquals(1_699_000_005_000L, result[2].timestamp)
+        assertEquals("Stress", result[2].trigger)
+        assertTrue(result[2].isResisted)
+    }
+
+    @Test
+    fun `sanitizeHistoricalStartDateOrZero preserves valid pre-1970 dates and clamps invalid or future dates`() {
+        val now = 1_700_000_000_000L
+        val validPre1970 = -143_769_600_000L // 1965
+        val tooOld = MIN_VALID_HISTORICAL_MILLIS - 86_400_000L
+
+        assertEquals(validPre1970, BackupManager.sanitizeHistoricalStartDateOrZero(validPre1970, now))
+        assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(0L, now))
+        assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(tooOld, now))
+        assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(null, now))
+        assertEquals(now, BackupManager.sanitizeHistoricalStartDateOrZero(now + 100_000_000_000L, now))
+    }
+
+    @Test
+    fun `parseBackupData handles new widget fields and legacy backups omitting them`() {
+        val newJson = """
+            {
+              "version": 4,
+              "isRegistered": true,
+              "entries": [],
+              "widgetColorSource": "APP_THEME",
+              "widgetThemeMode": "DARK",
+              "widgetBackgroundOpacity": 75,
+              "widgetShapeStyle": "COOKIE_12",
+              "widgetTimerShowSeconds": true,
+              "widgetTimerSecondaryMetric": "SAVINGS",
+              "widgetQuickAddShowCounter": false,
+              "widgetQuickAddShowLabel": true,
+              "widgetQuickAddFullShape": false,
+              "widgetDailySummaryShowActions": false,
+              "widgetSavingsShowGoal": false
+            }
+        """.trimIndent()
+        val parsed = BackupManager.parseBackupData(newJson)
+        assertEquals("APP_THEME", parsed.widgetColorSource)
+        assertEquals("DARK", parsed.widgetThemeMode)
+        assertEquals(75, parsed.widgetBackgroundOpacity)
+        assertEquals("COOKIE_12", parsed.widgetShapeStyle)
+        assertEquals(true, parsed.widgetTimerShowSeconds)
+        assertEquals("SAVINGS", parsed.widgetTimerSecondaryMetric)
+        assertEquals(false, parsed.widgetQuickAddShowCounter)
+        assertEquals(true, parsed.widgetQuickAddShowLabel)
+        assertEquals(false, parsed.widgetQuickAddFullShape)
+        assertEquals(false, parsed.widgetDailySummaryShowActions)
+        assertEquals(false, parsed.widgetSavingsShowGoal)
+
+        val legacyJson = """{"version": 4, "isRegistered": true, "entries": []}"""
+        val legacy = BackupManager.parseBackupData(legacyJson)
+        assertNull(legacy.widgetColorSource)
+        assertNull(legacy.widgetBackgroundOpacity)
+        assertNull(legacy.widgetShapeStyle)
+    }
+
+    @Test
+    fun `sanitizeNonNegativeFloat rejects NaN, Infinity, and negatives`() {
+        assertEquals(12.5f, BackupManager.sanitizeNonNegativeFloat(12.5f, 0f), 0.001f)
+        assertEquals(0f, BackupManager.sanitizeNonNegativeFloat(0f, 5f), 0.001f)
+        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(-1f, 7f), 0.001f)
+        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(Float.NaN, 7f), 0.001f)
+        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(Float.POSITIVE_INFINITY, 7f), 0.001f)
+        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(Float.NEGATIVE_INFINITY, 7f), 0.001f)
+        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(null, 7f), 0.001f)
+    }
+}
