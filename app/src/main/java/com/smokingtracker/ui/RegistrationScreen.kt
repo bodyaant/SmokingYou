@@ -111,6 +111,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -164,9 +165,11 @@ import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.rememberPolygonMorphShape
 import com.smokingtracker.ui.theme.rememberStepMorphShape
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -227,7 +230,7 @@ private enum class QuitDatePreset {
     MONTH_AGO,
 }
 
-private val BASELINE_AVG_PRESETS = listOf(5, 10, 15, 20, 30)
+private val BASELINE_AVG_PRESETS = listOf(5, 10, 15, 20, 25)
 private val BASELINE_YEARS_PRESETS = listOf(1, 3, 5, 10, 20)
 private const val MIN_BASELINE_AVG = 1
 private const val MAX_BASELINE_AVG = 50
@@ -237,12 +240,14 @@ private const val MAX_BASELINE_YEARS = 30
 @Composable
 fun RegistrationScreen(
     onRegister: (OnboardingConfig) -> Unit,
+    onSubmitWithResult: ((OnboardingConfig, (Boolean) -> Unit) -> Unit)? = null,
     restoreOperationState: BackupRestoreUiState = BackupRestoreUiState.Idle,
     onRestoreBackup: ((Uri, onSuccess: () -> Unit, onError: () -> Unit) -> Unit)? = null,
     onResetRestoreState: () -> Unit = {},
 ) {
     RegistrationScreenContent(
         onRegister = onRegister,
+        onSubmitWithResult = onSubmitWithResult,
         restoreOperationState = restoreOperationState,
         onRestoreBackup = onRestoreBackup,
         onResetRestoreState = onResetRestoreState,
@@ -266,6 +271,7 @@ private val features = listOf(
 @Composable
 internal fun RegistrationScreenContent(
     onRegister: (OnboardingConfig) -> Unit,
+    onSubmitWithResult: ((OnboardingConfig, (Boolean) -> Unit) -> Unit)? = null,
     initialPage: Int = 0,
     initialGoal: OnboardingGoal = OnboardingGoal.TRACK_ONLY,
     includeNotificationsStep: Boolean? = null,
@@ -275,6 +281,7 @@ internal fun RegistrationScreenContent(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val vibrationEnabled = LocalVibrationEnabled.current
     val focusManager = LocalFocusManager.current
     val isInspectionMode = LocalInspectionMode.current
     val locale = LocalLocale.current.platformLocale
@@ -480,12 +487,28 @@ internal fun RegistrationScreenContent(
         }
     }
 
+    LaunchedEffect(isSubmitting) {
+        if (isSubmitting) {
+            delay(6_000L)
+            isSubmitting = false
+        }
+    }
+
     fun submitOnboarding() {
         if (isSubmitting) return
         isSubmitting = true
         focusManager.clearFocus()
-        HapticFeedbackHelper.performSuccess(true, haptic, context)
-        onRegister(buildConfig())
+        HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic)
+        val config = buildConfig()
+        if (onSubmitWithResult != null) {
+            onSubmitWithResult(config) { success ->
+                if (!success) {
+                    isSubmitting = false
+                }
+            }
+        } else {
+            onRegister(config)
+        }
     }
 
     if (showRestoreSheet && onRestoreBackup != null) {
@@ -497,7 +520,6 @@ internal fun RegistrationScreenContent(
             onRestoreData = onRestoreBackup,
             operationState = restoreOperationState,
             onResetOperationState = onResetRestoreState,
-            skipConfirmation = true,
         )
     }
 
@@ -551,7 +573,6 @@ internal fun RegistrationScreenContent(
                         AppTopBarIconButton(
                             onClick = {
                                 if (!pagerState.isScrollInProgress && !isSubmitting) {
-                                    HapticFeedbackHelper.performClick(true, haptic, context)
                                     navigateToPage(pagerState.settledPage - 1)
                                 }
                             },
@@ -598,7 +619,6 @@ internal fun RegistrationScreenContent(
                         TextButton(
                             onClick = {
                                 if (!pagerState.isScrollInProgress && !isSubmitting) {
-                                    HapticFeedbackHelper.performClick(true, haptic, context)
                                     val settled = pagerState.settledPage.coerceIn(0, steps.lastIndex)
                                     when (steps[settled]) {
                                         OnboardingStep.PACK -> {
@@ -723,7 +743,6 @@ internal fun RegistrationScreenContent(
                     OnboardingStep.NOTIFICATIONS -> NotificationPermissionPage(
                         hasPermission = hasNotifPermission,
                         onRequestPermission = {
-                            HapticFeedbackHelper.performClick(true, haptic, context)
                             handleNotificationPermissionRequest(
                                 context = context,
                                 permissionRequestedOnce = permissionRequestedOnce,
@@ -752,7 +771,6 @@ internal fun RegistrationScreenContent(
                         if (settled == steps.lastIndex) {
                             submitOnboarding()
                         } else {
-                            HapticFeedbackHelper.performClick(true, haptic, context)
                             navigateToPage(settled + 1)
                         }
                     },
@@ -793,10 +811,7 @@ internal fun RegistrationScreenContent(
                     exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
                 ) {
                     TextButton(
-                        onClick = {
-                            HapticFeedbackHelper.performClick(true, haptic, context)
-                            showMedicalDisclaimerSheet = true
-                        },
+                        onClick = { showMedicalDisclaimerSheet = true },
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
@@ -824,6 +839,7 @@ private fun WelcomePage(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val vibrationEnabled = LocalVibrationEnabled.current
     val cookie12 = MaterialShapes.Cookie12Sided.toShape()
     val infiniteTransition = rememberInfiniteTransition(label = "welcome_pulse")
     val pulseScale by infiniteTransition.animateFloat(
@@ -899,10 +915,7 @@ private fun WelcomePage(
 
         if (onOpenRestoreBackup != null) {
             TextButton(
-                onClick = {
-                    HapticFeedbackHelper.performClick(true, haptic, context)
-                    onOpenRestoreBackup()
-                },
+                onClick = onOpenRestoreBackup,
             ) {
                 Icon(
                     imageVector = Icons.Filled.Restore,
@@ -924,6 +937,7 @@ private fun GoalSelectionPage(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val vibrationEnabled = LocalVibrationEnabled.current
     val motion = MaterialTheme.motionScheme
 
     Column(
@@ -998,7 +1012,9 @@ private fun GoalSelectionPage(
                         .fillMaxWidth()
                         .clip(MaterialTheme.shapes.extraLarge)
                         .clickable(role = Role.RadioButton) {
-                            HapticFeedbackHelper.performClick(true, haptic, context)
+                            if (!selected) {
+                                HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
+                            }
                             onSelectGoal(goal)
                         },
                     shape = MaterialTheme.shapes.extraLarge,
@@ -1082,6 +1098,7 @@ private fun ReduceSetupPage(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val vibrationEnabled = LocalVibrationEnabled.current
     val locale = LocalLocale.current.platformLocale
     val motion = MaterialTheme.motionScheme
 
@@ -1101,15 +1118,8 @@ private fun ReduceSetupPage(
         DailyLimitCounterCard(
             limitValue = limitValue,
             onLimitChanged = onLimitChanged,
-            vibrationEnabled = true,
+            vibrationEnabled = vibrationEnabled,
             haptic = haptic,
-            context = context,
-        )
-
-        DailyLimitPresetsRow(
-            currentLimit = limitValue,
-            onPresetSelected = onLimitChanged,
-            vibrationEnabled = true,
         )
 
         SettingsSwitchRow(
@@ -1129,9 +1139,8 @@ private fun ReduceSetupPage(
                 TaperingIntervalSelector(
                     taperingInterval = taperingInterval,
                     onIntervalChanged = onIntervalChanged,
-                    vibrationEnabled = true,
+                    vibrationEnabled = vibrationEnabled,
                     haptic = haptic,
-                    context = context,
                 )
                 val daysToZero = TaperingCalculator.calculateTotalDaysToZero(limitValue, taperingInterval)
                 val targetDateStr = TaperingCalculator.formatTargetDate(
@@ -1181,6 +1190,7 @@ private fun SmokeFreeSetupPage(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val vibrationEnabled = LocalVibrationEnabled.current
     val locale = LocalLocale.current.platformLocale
     val motion = MaterialTheme.motionScheme
     val dateFormat = remember(locale) { SimpleDateFormat("d MMM yyyy", locale) }
@@ -1224,10 +1234,7 @@ private fun SmokeFreeSetupPage(
         )
 
         FilledTonalButton(
-            onClick = {
-                HapticFeedbackHelper.performClick(true, haptic, context)
-                onPickCustomQuitDate()
-            },
+            onClick = onPickCustomQuitDate,
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -1283,6 +1290,7 @@ private fun PastHabitBaselineControls(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val vibrationEnabled = LocalVibrationEnabled.current
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -1311,7 +1319,6 @@ private fun PastHabitBaselineControls(
                     FilledTonalIconButton(
                         onClick = {
                             if (dailyAvg > MIN_BASELINE_AVG) {
-                                HapticFeedbackHelper.performClick(true, haptic, context)
                                 onDailyAvgChange(dailyAvg - 1)
                             }
                         },
@@ -1343,7 +1350,6 @@ private fun PastHabitBaselineControls(
                     FilledTonalIconButton(
                         onClick = {
                             if (dailyAvg < MAX_BASELINE_AVG) {
-                                HapticFeedbackHelper.performClick(true, haptic, context)
                                 onDailyAvgChange(dailyAvg + 1)
                             }
                         },
@@ -1405,7 +1411,7 @@ private fun PastHabitBaselineControls(
                         val next = value.roundToInt().coerceIn(MIN_BASELINE_YEARS, MAX_BASELINE_YEARS)
                         if (next != yearsSmoked) {
                             onYearsSmokedChange(next)
-                            HapticFeedbackHelper.performTick(true, haptic, context)
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                         }
                     },
                     valueRange = MIN_BASELINE_YEARS.toFloat()..MAX_BASELINE_YEARS.toFloat(),
@@ -1477,6 +1483,7 @@ private fun PackAndCurrencyPage(
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val vibrationEnabled = LocalVibrationEnabled.current
     val focusManager = LocalFocusManager.current
     val locale = LocalLocale.current.platformLocale
     val motion = MaterialTheme.motionScheme
@@ -1548,7 +1555,7 @@ private fun PackAndCurrencyPage(
                         checked = isSelected,
                         onCheckedChange = {
                             if (!isSelected) {
-                                HapticFeedbackHelper.performClick(true, haptic, context)
+                                HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                                 onCurrencySelected(code)
                             }
                         },

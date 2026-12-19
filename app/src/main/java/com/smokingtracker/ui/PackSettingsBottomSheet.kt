@@ -183,70 +183,93 @@ fun PackSettingsBottomSheet(
                 }
             }
 
-            Card(
+            val showBreakdown = priceVal > 0f && sizeValid
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.largeIncreased,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(Spacing.lg),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = ListItemDefaults.segmentedShapes(
+                        index = 0,
+                        count = if (showBreakdown) 2 else 1
+                    ).shape,
+                    color = MaterialTheme.colorScheme.surfaceContainer
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.pack_cost_summary_title),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        if (priceVal > 0f && sizeValid) {
+                    if (showBreakdown) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Spacing.lg),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.pack_cost_summary_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                             val formattedPricePerCig = String.format(locale, "%.2f", pricePerCig)
                             Text(
-                                text = stringResource(R.string.pack_price_per_piece_format, formattedPricePerCig, currentCurrencySymbol),
+                                text = stringResource(
+                                    R.string.pack_price_per_piece_format,
+                                    formattedPricePerCig,
+                                    currentCurrencySymbol
+                                ),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                    }
-
-                    if (priceVal > 0f && sizeValid) {
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                            thickness = 0.8.dp
-                        )
-                        if (dailyLimit > 0) {
-                            val formattedDayCost = String.format(locale, "%.1f", dailyCost)
-                            val formattedMonthCost = String.format(locale, "%.0f", monthlyCost)
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Spacing.lg),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                        ) {
                             Text(
-                                text = stringResource(
+                                text = stringResource(R.string.pack_cost_summary_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_tap_configure),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                if (showBreakdown) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = ListItemDefaults.segmentedShapes(index = 1, count = 2).shape,
+                        color = MaterialTheme.colorScheme.surfaceContainer
+                    ) {
+                        Text(
+                            text = if (dailyLimit > 0) {
+                                val formattedDayCost = String.format(locale, "%.1f", dailyCost)
+                                val formattedMonthCost = String.format(locale, "%.0f", monthlyCost)
+                                stringResource(
                                     R.string.pack_daily_monthly_cost,
                                     dailyLimit,
                                     formattedDayCost,
                                     currentCurrencySymbol,
                                     formattedMonthCost
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        } else {
-                            Text(
-                                text = stringResource(R.string.pack_per_cigarette_cost, String.format(locale, "%.2f", pricePerCig), currentCurrencySymbol),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = stringResource(R.string.settings_tap_configure),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                stringResource(
+                                    R.string.pack_per_cigarette_cost,
+                                    String.format(locale, "%.2f", pricePerCig),
+                                    currentCurrencySymbol
+                                )
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Spacing.lg)
                         )
                     }
                 }
@@ -378,7 +401,7 @@ fun PackSettingsBottomSheet(
                             checked = isSelected,
                             onCheckedChange = {
                                 if (!isSelected) {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                    HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                                     selectedCurrency = code
                                 }
                             },
@@ -405,7 +428,6 @@ fun PackSettingsBottomSheet(
 
             Button(
                 onClick = {
-                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                     val price = priceInput.toFloatOrNull() ?: 0.0f
                     val size = if (currentSizeVal > 0) currentSizeVal else 20
                     onUpdatePackDetails(price, size, selectedCurrency)
