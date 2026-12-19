@@ -13,16 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.LocalBar
-import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.SentimentDissatisfied
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.SmokingRooms
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -36,12 +28,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -53,29 +45,20 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
+import com.smokingtracker.ui.components.triggers.getTriggerIcon
+import com.smokingtracker.ui.components.triggers.resolveTriggerLabel
 import com.smokingtracker.ui.designsystem.AppTimePickerDialog
 import com.smokingtracker.ui.theme.ResistedDark
 import com.smokingtracker.ui.theme.ResistedLight
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import java.util.Locale
 import java.util.concurrent.TimeUnit
-
-fun getTriggerIcon(triggerKey: String?): ImageVector {
-    if (triggerKey == null) return Icons.Filled.SmokingRooms
-    val trigger = TriggerType.fromKey(triggerKey)
-    return when (trigger) {
-        TriggerType.STRESS -> Icons.Filled.SentimentDissatisfied
-        TriggerType.BOREDOM -> Icons.Filled.HourglassEmpty
-        TriggerType.SOCIAL -> Icons.Filled.People
-        TriggerType.ROUTINE -> Icons.Filled.Repeat
-        TriggerType.FOOD_COFFEE -> Icons.Filled.LocalCafe
-        TriggerType.ALCOHOL -> Icons.Filled.LocalBar
-        null -> Icons.Filled.Psychology
-    }
-}
 
 @Preview(showBackground = true)
 @Composable
@@ -134,6 +117,7 @@ fun EntryItem(
                 newCal.set(Calendar.SECOND, 0)
                 newCal.set(Calendar.MILLISECOND, 0)
                 if (newCal.timeInMillis > System.currentTimeMillis()) {
+                    HapticFeedbackHelper.performError(vibrationEnabled, haptic)
                     android.widget.Toast.makeText(context, futureDateError, android.widget.Toast.LENGTH_SHORT).show()
                 } else {
                     onEdit(newCal.timeInMillis)
@@ -185,9 +169,7 @@ fun EntryItem(
     }
 
     Card(
-        onClick = {
-            isExpanded = !isExpanded
-        },
+        onClick = { isExpanded = !isExpanded },
         modifier = Modifier
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -206,11 +188,7 @@ fun EntryItem(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 Surface(
-                    onClick = {
-                        if (!isResisted) {
-                            showTimePicker = true
-                        }
-                    },
+                    onClick = { showTimePicker = true },
                     shape = CircleShape,
                     color = timePillBg,
                     contentColor = timePillContent
@@ -228,17 +206,8 @@ fun EntryItem(
                     }
                 }
 
-                val triggerType = trigger?.let { TriggerType.fromKey(it) }
-                val triggerLabel = when {
-                    isResisted -> stringResource(R.string.mindful_pause_resisted)
-                    triggerType != null -> stringResource(triggerType.labelResId)
-                    !trigger.isNullOrBlank() -> trigger
-                    else -> stringResource(R.string.trigger_none)
-                }
-                val triggerIcon = when {
-                    isResisted -> Icons.Default.Shield
-                    else -> getTriggerIcon(trigger)
-                }
+                val triggerLabel = trigger?.takeIf { it.isNotBlank() }?.let { resolveTriggerLabel(it) }
+                    ?: if (isResisted) stringResource(R.string.mindful_pause_resisted) else stringResource(R.string.trigger_none)
 
                 val triggerChipBg = when {
                     isResisted -> resisted.container.copy(alpha = 0.6f)
@@ -260,34 +229,63 @@ fun EntryItem(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
-                if (!isOverLimit || trigger != null) {
-                    Surface(
-                        shape = MaterialTheme.shapes.medium,
-                        color = triggerChipBg,
-                        contentColor = triggerChipContent,
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .widthIn(max = if (isOverLimit) 105.dp else 145.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    if (isResisted) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = resisted.container.copy(alpha = 0.6f),
+                            contentColor = resisted.onContainer,
+                            modifier = Modifier.weight(1f, fill = false)
                         ) {
-                            Icon(
-                                imageVector = triggerIcon,
-                                contentDescription = null,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = triggerLabel,
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Shield,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = if (!trigger.isNullOrBlank()) {
+                                        "${stringResource(R.string.mindful_pause_resisted)} · $triggerLabel"
+                                    } else {
+                                        stringResource(R.string.mindful_pause_resisted)
+                                    },
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    } else if (!isOverLimit || trigger != null) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = triggerChipBg,
+                            contentColor = triggerChipContent,
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .widthIn(max = if (isOverLimit) 105.dp else 145.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                            ) {
+                                Icon(
+                                    imageVector = getTriggerIcon(trigger),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = triggerLabel,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
-                }
 
                 if (isOverLimit) {
                     Surface(
@@ -348,9 +346,7 @@ fun EntryItem(
                 }
 
                 IconButton(
-                    onClick = {
-                        isExpanded = !isExpanded
-                    }
+                    onClick = { isExpanded = !isExpanded }
                 ) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowDown,
@@ -376,126 +372,138 @@ fun EntryItem(
                         color = colorScheme.outlineVariant.copy(alpha = 0.25f)
                     )
 
-                    if (!isResisted) {
-                        Surface(
-                            onClick = {
-                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                showTimePicker = true
-                            },
-                            shape = MaterialTheme.shapes.large,
-                            color = colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                            contentColor = colorScheme.onSurfaceVariant,
+                    Surface(
+                        onClick = { showTimePicker = true },
+                        shape = MaterialTheme.shapes.large,
+                        color = colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                        contentColor = colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Row(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
+                                .fillMaxSize()
+                                .padding(horizontal = Spacing.lg),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = Spacing.lg),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.AccessTime,
-                                        contentDescription = null,
-                                        tint = colorScheme.primary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.edit_time_label),
-                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = colorScheme.onSurface
-                                    )
-                                }
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
-                                ) {
-                                    Text(
-                                        text = timeStr,
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                                        color = colorScheme.primary
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Filled.Edit,
-                                        contentDescription = null,
-                                        tint = colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Filled.AccessTime,
+                                    contentDescription = null,
+                                    tint = colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.edit_time_label),
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = colorScheme.onSurface
+                                )
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
+                            ) {
+                                Text(
+                                    text = timeStr,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                    color = colorScheme.primary
+                                )
+                                Icon(
+                                    imageVector = Icons.Filled.Edit,
+                                    contentDescription = null,
+                                    tint = colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
+                    }
 
-                        Text(
-                            text = stringResource(R.string.edit_reason_label),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .padding(start = Spacing.xs, end = Spacing.xs, top = Spacing.xxs)
-                                .semantics { heading() }
-                        )
+                    Text(
+                        text = stringResource(R.string.edit_reason_label),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .padding(start = Spacing.xs, end = Spacing.xs, top = Spacing.xxs)
+                            .semantics { heading() }
+                    )
 
-                        val chunkedTriggers = remember(allTriggers) { allTriggers.chunked(2) }
+                    val displayTriggers = remember(allTriggers, trigger) {
+                        val cleanTrigger = trigger?.trim()?.takeIf { it.isNotEmpty() }
+                        val hasExisting = cleanTrigger != null && allTriggers.any {
+                            it.key.equals(cleanTrigger, ignoreCase = true)
+                        }
+                        if (cleanTrigger != null && !hasExisting) {
+                            allTriggers + TriggerItem(
+                                key = cleanTrigger,
+                                labelResId = null,
+                                customName = cleanTrigger.removePrefix(TriggerItem.CUSTOM_KEY_PREFIX),
+                                isCustom = true,
+                                isEnabled = false
+                            )
+                        } else {
+                            allTriggers
+                        }
+                    }
+                    val chunkedTriggers = remember(displayTriggers) { displayTriggers.chunked(2) }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                            chunkedTriggers.forEach { rowTriggers ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-                                ) {
-                                    rowTriggers.forEach { triggerItem ->
-                                        val isSelected = trigger == triggerItem.key
-                                        Surface(
-                                            onClick = {
-                                                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                                if (isSelected) {
-                                                    onUpdateTrigger(null)
-                                                } else {
-                                                    onUpdateTrigger(triggerItem.key)
-                                                }
-                                            },
-                                            shape = MaterialTheme.shapes.large,
-                                            color = if (isSelected) colorScheme.primaryContainer else colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                                            contentColor = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .height(48.dp)
-                                        ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .padding(horizontal = Spacing.sm),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = getTriggerIcon(triggerItem.key),
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(18.dp),
-                                                    tint = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant
-                                                )
-                                                Spacer(modifier = Modifier.width(Spacing.sm))
-                                                val itemLabel = if (triggerItem.labelResId != null) stringResource(triggerItem.labelResId) else (triggerItem.customName ?: triggerItem.key)
-                                                Text(
-                                                    text = itemLabel,
-                                                    style = MaterialTheme.typography.labelMedium.copy(
-                                                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold
-                                                    ),
-                                                    maxLines = 1,
-                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                                )
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        chunkedTriggers.forEach { rowTriggers ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+                            ) {
+                                rowTriggers.forEach { triggerItem ->
+                                    val isSelected = trigger != null && trigger.equals(triggerItem.key, ignoreCase = true)
+                                    Surface(
+                                        onClick = {
+                                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
+                                            if (isSelected) {
+                                                onUpdateTrigger(null)
+                                            } else {
+                                                onUpdateTrigger(triggerItem.key)
                                             }
+                                        },
+                                        shape = MaterialTheme.shapes.large,
+                                        color = if (isSelected) colorScheme.primaryContainer else colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                        contentColor = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .padding(horizontal = Spacing.sm),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = getTriggerIcon(triggerItem.key),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(18.dp),
+                                                tint = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant
+                                            )
+                                            Spacer(modifier = Modifier.width(Spacing.sm))
+                                            val itemLabel = resolveTriggerLabel(triggerItem.key)
+                                            Text(
+                                                text = itemLabel,
+                                                style = MaterialTheme.typography.labelMedium.copy(
+                                                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold
+                                                ),
+                                                maxLines = 1,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            )
                                         }
                                     }
-                                    if (rowTriggers.size < 2) {
-                                        repeat(2 - rowTriggers.size) {
-                                            Spacer(modifier = Modifier.weight(1f))
-                                        }
+                                }
+                                if (rowTriggers.size < 2) {
+                                    repeat(2 - rowTriggers.size) {
+                                        Spacer(modifier = Modifier.weight(1f))
                                     }
                                 }
                             }
@@ -557,22 +565,22 @@ fun SwipeableEntryItem(
     val screenWidthPx = remember(windowInfo) {
         windowInfo.containerSize.width.toFloat()
     }
-    val context = LocalContext.current
+    val view = LocalView.current
     val haptic = LocalHapticFeedback.current
 
+    val swipeThresholdFraction = 0.40f
     @Suppress("DEPRECATION")
     lateinit var dismissStateRef: SwipeToDismissBoxState
     @Suppress("DEPRECATION")
     val dismissState = rememberSwipeToDismissBoxState(
-        positionalThreshold = { distance -> distance * 0.85f },
+        positionalThreshold = { distance -> distance * swipeThresholdFraction },
         confirmValueChange = { dismissValue ->
             if (dismissValue == SwipeToDismissBoxValue.StartToEnd || dismissValue == SwipeToDismissBoxValue.EndToStart) {
-                val minThreshold = screenWidthPx * 0.67f
+                val minThreshold = screenWidthPx * swipeThresholdFraction
                 val currentAbsOffset = kotlin.math.abs(runCatching { dismissStateRef.requireOffset() }.getOrDefault(0f))
                 if (currentAbsOffset < minThreshold) {
                     false
                 } else {
-                    HapticFeedbackHelper.performHeavyThreshold(vibrationEnabled, haptic, context)
                     onDelete()
                     true
                 }
@@ -581,6 +589,24 @@ fun SwipeableEntryItem(
             }
         }
     ).also { dismissStateRef = it }
+
+    LaunchedEffect(dismissState, screenWidthPx, vibrationEnabled) {
+        if (screenWidthPx <= 0f) return@LaunchedEffect
+        val minThreshold = screenWidthPx * swipeThresholdFraction
+        snapshotFlow {
+            kotlin.math.abs(runCatching { dismissState.requireOffset() }.getOrDefault(0f)) >= minThreshold
+        }
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { crossed ->
+                HapticFeedbackHelper.performGestureThreshold(
+                    isVibrationEnabled = vibrationEnabled,
+                    activated = crossed,
+                    view = view,
+                    haptic = haptic,
+                )
+            }
+    }
 
     SwipeToDismissBox(
         state = dismissState,
@@ -630,7 +656,7 @@ fun SwipeableEntryItem(
             allTriggers = allTriggers,
             vibrationEnabled = vibrationEnabled,
             onDelete = {
-                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic)
                 onDelete()
             },
             onEdit = onEdit,

@@ -51,7 +51,6 @@ fun HomeEmptyState(
     isSmokeFreeMode: Boolean = false,
     vibrationEnabled: Boolean = true
 ) {
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     var totalDragX by remember { mutableFloatStateOf(0f) }
 
@@ -64,10 +63,10 @@ fun HomeEmptyState(
                     onDragStart = { totalDragX = 0f },
                     onDragEnd = {
                         if (totalDragX > 80f) {
-                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                             onPreviousDay()
                         } else if (totalDragX < -80f && canGoNext) {
-                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                             onNextDay()
                         }
                         totalDragX = 0f

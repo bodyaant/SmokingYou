@@ -1,6 +1,8 @@
 package com.smokingtracker.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreTime
@@ -16,49 +18,39 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.delay
 import com.smokingtracker.R
-import com.smokingtracker.ui.designsystem.AppBottomSheet
+import com.smokingtracker.data.TriggerItem
+import com.smokingtracker.ui.components.triggers.getTriggerIcon
+import com.smokingtracker.ui.components.triggers.resolveTriggerLabel
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.LocalVibrationEnabled
+import com.smokingtracker.ui.theme.MindfulBreathPhase
 import com.smokingtracker.ui.theme.Spacing
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun MindfulPauseBottomSheet(
-    selectedTrigger: String?,
-    vibrationEnabled: Boolean = true,
-    onDismiss: () -> Unit,
-    onSuccess: (String?) -> Unit,
-    onFailure: (String?) -> Unit = {}
-) {
-    AppBottomSheet(onDismissRequest = onDismiss) {
-        MindfulPauseContent(
-            selectedTrigger = selectedTrigger,
-            vibrationEnabled = vibrationEnabled,
-            onDismiss = onDismiss,
-            onSuccess = onSuccess,
-            onFailure = onFailure
-        )
-    }
-}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MindfulPauseContent(
     selectedTrigger: String?,
-    vibrationEnabled: Boolean = true,
+    activeTriggers: List<TriggerItem> = emptyList(),
+    vibrationEnabled: Boolean = LocalVibrationEnabled.current,
     onDismiss: () -> Unit,
     onSuccess: (String?) -> Unit,
     onFailure: (String?) -> Unit = {}
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val isInspectionMode = LocalInspectionMode.current
+
+    var chosenTrigger by rememberSaveable(selectedTrigger) { mutableStateOf(selectedTrigger) }
 
     var totalSeconds by rememberSaveable { mutableIntStateOf(15) }
     var secondsRemaining by rememberSaveable { mutableIntStateOf(15) }
@@ -66,6 +58,9 @@ fun MindfulPauseContent(
     var isTimerRunning by rememberSaveable { mutableStateOf(true) }
     var isTimerFinished by rememberSaveable { mutableStateOf(false) }
     var isActionHandled by rememberSaveable { mutableStateOf(false) }
+    var isResumed by remember { mutableStateOf(true) }
+    var resumeBreathToken by remember { mutableIntStateOf(0) }
+    var lastHandledResumeToken by remember { mutableIntStateOf(0) }
 
     val motivationalTips = remember {
         listOf(
@@ -79,10 +74,54 @@ fun MindfulPauseContent(
 
     var tipIndex by rememberSaveable { mutableIntStateOf(0) }
 
-    val breathingPhaseText = when ((totalSeconds - secondsRemaining) % 12) {
-        in 0..3 -> stringResource(R.string.mindful_pause_breathe_in)
-        in 4..7 -> stringResource(R.string.mindful_pause_hold_breath)
-        else -> stringResource(R.string.mindful_pause_breathe_out)
+    val elapsedSeconds = (totalSeconds - secondsRemaining).coerceAtLeast(0)
+    val breathStep = remember(elapsedSeconds) {
+        HapticFeedbackHelper.resolveMindfulBreathStep(elapsedSeconds)
+    }
+    val breathingPhaseText = when (breathStep.phase) {
+        MindfulBreathPhase.INHALE -> stringResource(R.string.mindful_pause_breathe_in)
+        MindfulBreathPhase.HOLD -> stringResource(R.string.mindful_pause_hold_breath)
+        MindfulBreathPhase.EXHALE -> stringResource(R.string.mindful_pause_breathe_out)
+    }
+
+    if (!isInspectionMode) {
+        LifecycleResumeEffect(Unit) {
+            if (!isResumed) {
+                isResumed = true
+                resumeBreathToken++
+            }
+            onPauseOrDispose {
+                isResumed = false
+                HapticFeedbackHelper.cancel(context)
+            }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            HapticFeedbackHelper.cancel(context)
+        }
+    }
+
+    LaunchedEffect(isTimerRunning, isResumed, elapsedSeconds, vibrationEnabled, resumeBreathToken) {
+        if (!isTimerRunning || !isResumed || !vibrationEnabled || secondsRemaining <= 0) {
+            if (!vibrationEnabled) {
+                HapticFeedbackHelper.cancel(context)
+            }
+            return@LaunchedEffect
+        }
+        val isResumeTrigger = resumeBreathToken != lastHandledResumeToken
+        lastHandledResumeToken = resumeBreathToken
+        if (isResumeTrigger && breathStep.stepInPhase > 0) {
+            delay(80L)
+        }
+        HapticFeedbackHelper.performMindfulBreathStep(
+            isVibrationEnabled = vibrationEnabled,
+            phase = breathStep.phase,
+            stepInPhase = breathStep.stepInPhase,
+            context = context,
+            forceResumeMidPhase = isResumeTrigger,
+        )
     }
 
     LaunchedEffect(isTimerRunning, totalSeconds) {
@@ -103,7 +142,8 @@ fun MindfulPauseContent(
             secondsRemaining = 0
             isTimerRunning = false
             isTimerFinished = true
-            HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic, context)
+            HapticFeedbackHelper.cancel(context)
+            HapticFeedbackHelper.performMindfulComplete(vibrationEnabled, haptic, context)
         }
     }
 
@@ -208,9 +248,9 @@ fun MindfulPauseContent(
             ) {
                 OutlinedButton(
                     onClick = {
-                        com.smokingtracker.ui.theme.HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                         totalSeconds += 15
                         secondsRemaining += 15
+                        resumeBreathToken++
                     },
                     modifier = Modifier.weight(1f),
                 ) {
@@ -225,7 +265,8 @@ fun MindfulPauseContent(
 
                 Button(
                     onClick = {
-                        com.smokingtracker.ui.theme.HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic, context)
+                        HapticFeedbackHelper.cancel(context)
+                        HapticFeedbackHelper.performMindfulComplete(vibrationEnabled, haptic, context)
                         isTimerRunning = false
                         isTimerFinished = true
                         elapsedTimeMs = totalSeconds * 1000L
@@ -245,12 +286,47 @@ fun MindfulPauseContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
+                if (activeTriggers.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.edit_reason_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(activeTriggers, key = { it.key }) { item ->
+                                val isSelected = chosenTrigger != null && chosenTrigger.equals(item.key, ignoreCase = true)
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = {
+                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
+                                        chosenTrigger = if (isSelected) null else item.key
+                                    },
+                                    label = { Text(resolveTriggerLabel(item.key)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = getTriggerIcon(item.key),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
                 Button(
                     onClick = {
                         if (!isActionHandled) {
                             isActionHandled = true
-                            HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic, context)
-                            onSuccess(selectedTrigger)
+                            onSuccess(chosenTrigger)
                         }
                     },
                     enabled = !isActionHandled,
@@ -273,8 +349,7 @@ fun MindfulPauseContent(
                     onClick = {
                         if (!isActionHandled) {
                             isActionHandled = true
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            onFailure(selectedTrigger)
+                            onFailure(chosenTrigger)
                         }
                     },
                     enabled = !isActionHandled,

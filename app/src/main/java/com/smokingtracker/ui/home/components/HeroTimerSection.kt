@@ -43,8 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
@@ -60,7 +58,6 @@ import com.smokingtracker.R
 import com.smokingtracker.SmokeFreeTimerFormatter
 import com.smokingtracker.ui.components.badgeIcon
 import com.smokingtracker.ui.theme.AppTheme
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.subContainer
 import kotlinx.coroutines.delay
@@ -77,10 +74,8 @@ fun HeroTimerSection(
     onMilestoneReached: (() -> Unit)? = null,
     currentTimeMillis: () -> Long = { System.currentTimeMillis() }
 ) {
-    val context = LocalContext.current
     val resources = LocalResources.current
     val locale = LocalLocale.current.platformLocale
-    val haptic = LocalHapticFeedback.current
     val isInspectionMode = LocalInspectionMode.current
 
     val currentTimeProvider by rememberUpdatedState(currentTimeMillis)
@@ -116,14 +111,10 @@ fun HeroTimerSection(
             val currentNow = currentTimeProvider()
             nowMillis = currentNow
             val diff = currentNow - lastEntryTimestamp
-            val reachedLockedId = if (currentShowMilestone) {
-                AchievementsManager.findFirstReachedLockedNoSmokeId(
-                    elapsedMillis = diff,
-                    unlockedAchievements = currentUnlocked
-                )
-            } else {
-                null
-            }
+            val reachedLockedId = AchievementsManager.findFirstReachedLockedNoSmokeId(
+                elapsedMillis = diff,
+                unlockedAchievements = currentUnlocked
+            )
             if (reachedLockedId != null && reachedLockedId != lastTriggeredUnlockId) {
                 lastTriggeredUnlockId = reachedLockedId
                 currentOnMilestoneReached?.invoke()
@@ -247,12 +238,7 @@ fun HeroTimerSection(
                 }
 
                 Surface(
-                    onClick = {
-                        if (onMilestoneClick != null) {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            onMilestoneClick()
-                        }
-                    },
+                    onClick = { onMilestoneClick?.invoke() },
                     enabled = onMilestoneClick != null,
                     shape = CircleShape,
                     color = pillContainerColor,

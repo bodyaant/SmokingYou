@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -20,6 +22,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +47,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.data.TriggerItem
+import com.smokingtracker.ui.components.triggers.getTriggerIcon
+import com.smokingtracker.ui.components.triggers.resolveTriggerLabel
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
@@ -50,9 +58,11 @@ import com.smokingtracker.ui.theme.Spacing
 @Composable
 fun RelapseConfirmationBottomSheet(
     visible: Boolean,
+    activeTriggers: List<TriggerItem> = emptyList(),
+    initialTrigger: String? = null,
     vibrationEnabled: Boolean = true,
-    onOneTimeSlip: () -> Unit,
-    onSwitchToTracking: () -> Unit,
+    onOneTimeSlip: (String?) -> Unit,
+    onSwitchToTracking: (String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     if (!visible) return
@@ -60,6 +70,7 @@ fun RelapseConfirmationBottomSheet(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     var actionTaken by remember { mutableStateOf(false) }
+    var chosenTrigger by rememberSaveable(visible, initialTrigger) { mutableStateOf(initialTrigger) }
 
     AppBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -103,6 +114,42 @@ fun RelapseConfirmationBottomSheet(
                 )
             }
 
+            if (activeTriggers.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.edit_reason_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        items(activeTriggers, key = { it.key }) { item ->
+                            val isSelected = chosenTrigger != null && chosenTrigger.equals(item.key, ignoreCase = true)
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
+                                    chosenTrigger = if (isSelected) null else item.key
+                                },
+                                label = { Text(resolveTriggerLabel(item.key)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = getTriggerIcon(item.key),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -114,8 +161,8 @@ fun RelapseConfirmationBottomSheet(
                     onClick = {
                         if (!actionTaken) {
                             actionTaken = true
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            onOneTimeSlip()
+                            HapticFeedbackHelper.performNeutralLog(vibrationEnabled, haptic, context)
+                            onOneTimeSlip(chosenTrigger)
                         }
                     },
                     shapes = ButtonDefaults.shapesFor(primaryButtonHeight),
@@ -142,8 +189,8 @@ fun RelapseConfirmationBottomSheet(
                     onClick = {
                         if (!actionTaken) {
                             actionTaken = true
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            onSwitchToTracking()
+                            HapticFeedbackHelper.performNeutralLog(vibrationEnabled, haptic, context)
+                            onSwitchToTracking(chosenTrigger)
                         }
                     },
                     shapes = ButtonDefaults.shapes(),
@@ -158,7 +205,6 @@ fun RelapseConfirmationBottomSheet(
 
                 TextButton(
                     onClick = {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                         onDismiss()
                     },
                     shapes = ButtonDefaults.shapes(),

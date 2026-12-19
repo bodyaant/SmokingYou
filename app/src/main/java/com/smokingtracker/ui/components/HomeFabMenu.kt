@@ -52,7 +52,6 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -95,7 +94,6 @@ fun HomeFabMenu(
     appMode: AppMode = AppMode.TRACKING,
     vibrationEnabled: Boolean = true,
 ) {
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val motion = MaterialTheme.motionScheme
     val focusRequester = remember { FocusRequester() }
@@ -203,7 +201,7 @@ fun HomeFabMenu(
                             checked = expanded,
                             onCheckedChange = {
                                 if (visible || expanded) {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                                    HapticFeedbackHelper.performToggle(vibrationEnabled, !expanded, haptic)
                                     onExpandedChange(!expanded)
                                 }
                             },
@@ -239,7 +237,6 @@ fun HomeFabMenu(
                     val actionLabel = stringResource(action.labelRes)
                     FloatingActionButtonMenuItem(
                         onClick = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                             onExpandedChange(false)
                             action.onClick()
                         },

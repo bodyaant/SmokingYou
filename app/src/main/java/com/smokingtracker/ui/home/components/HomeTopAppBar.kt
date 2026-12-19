@@ -64,13 +64,9 @@ fun HomeTopAppBar(
             }
         },
         actions = {
-            val availableAchIds = remember(achievementsManager, appMode, unlockedAchievements) {
+            val availableAchIds = remember(achievementsManager) {
                 achievementsManager.achievementsList
                     .asSequence()
-                    .filter {
-                        achievementsManager.isAvailableInMode(it, appMode) ||
-                            unlockedAchievements.contains(it.id)
-                    }
                     .map { it.id }
                     .toSet()
             }

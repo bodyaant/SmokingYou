@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.domain.statistics.TaperingComplianceResult
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.designsystem.AppSheetContent
 import com.smokingtracker.ui.designsystem.SheetHint
@@ -43,6 +44,7 @@ import com.smokingtracker.ui.theme.Spacing
 fun TaperingCheckInBottomSheet(
     currentLimit: Int,
     intervalDays: Int = 7,
+    compliance: TaperingComplianceResult? = null,
     onReduceLimit: () -> Unit,
     onKeepLimit: () -> Unit,
     onSnooze: () -> Unit,
@@ -55,6 +57,7 @@ fun TaperingCheckInBottomSheet(
         TaperingCheckInSheetBody(
             currentLimit = currentLimit,
             intervalDays = intervalDays,
+            compliance = compliance,
             onReduceLimit = onReduceLimit,
             onKeepLimit = onKeepLimit,
             onSnooze = onSnooze,
@@ -68,6 +71,7 @@ fun TaperingCheckInBottomSheet(
 private fun TaperingCheckInSheetBody(
     currentLimit: Int,
     intervalDays: Int,
+    compliance: TaperingComplianceResult? = null,
     onReduceLimit: () -> Unit,
     onKeepLimit: () -> Unit,
     onSnooze: () -> Unit,
@@ -75,8 +79,8 @@ private fun TaperingCheckInSheetBody(
 ) {
     val newLimit = (currentLimit - 1).coerceAtLeast(0)
     val isTransitionToSmokeFree = newLimit == 0
+    val isSuccess = compliance?.isSuccess ?: true
     var actionTaken by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
 
     Column(
@@ -87,14 +91,22 @@ private fun TaperingCheckInSheetBody(
         verticalArrangement = Arrangement.spacedBy(Spacing.lg)
     ) {
         Surface(
-            shape = MaterialShapes.Sunny.toShape(),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            shape = if (isSuccess) MaterialShapes.Sunny.toShape() else CircleShape,
+            color = if (isSuccess) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
+            },
+            contentColor = if (isSuccess) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            },
             modifier = Modifier.size(64.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Filled.EmojiEvents,
+                    imageVector = if (isSuccess) Icons.Filled.EmojiEvents else Icons.Filled.Info,
                     contentDescription = null,
                     modifier = Modifier.size(28.dp)
                 )
@@ -107,10 +119,10 @@ private fun TaperingCheckInSheetBody(
         ) {
             Text(
                 text = stringResource(
-                    if (isTransitionToSmokeFree) {
-                        R.string.tapering_checkin_final_title
-                    } else {
-                        R.string.tapering_checkin_celebration_title
+                    when {
+                        !isSuccess -> R.string.tapering_checkin_retry_title
+                        isTransitionToSmokeFree -> R.string.tapering_checkin_final_title
+                        else -> R.string.tapering_checkin_celebration_title
                     }
                 ),
                 style = MaterialTheme.typography.titleLarge,
@@ -120,6 +132,14 @@ private fun TaperingCheckInSheetBody(
             )
 
             val descriptionText = when {
+                compliance != null && !compliance.isSuccess ->
+                    stringResource(
+                        R.string.tapering_checkin_retry_desc,
+                        compliance.daysEvaluated,
+                        currentLimit,
+                        compliance.daysInLimit,
+                        compliance.adherencePercent,
+                    )
                 isTransitionToSmokeFree && intervalDays == 7 ->
                     stringResource(R.string.tapering_checkin_final_desc)
                 isTransitionToSmokeFree ->
@@ -145,6 +165,34 @@ private fun TaperingCheckInSheetBody(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
+
+            if (compliance != null && compliance.daysEvaluated > 0) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isSuccess) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    },
+                    contentColor = if (isSuccess) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    },
+                    modifier = Modifier.padding(top = Spacing.xs)
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.tapering_checkin_adherence_badge,
+                            compliance.daysInLimit,
+                            compliance.daysEvaluated,
+                            compliance.adherencePercent,
+                        ),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
+                    )
+                }
+            }
         }
 
         TaperingLimitComparison(
@@ -169,61 +217,103 @@ private fun TaperingCheckInSheetBody(
             verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             val primaryButtonHeight = ButtonDefaults.MediumContainerHeight
-            Button(
-                onClick = {
-                    if (!actionTaken) {
-                        actionTaken = true
-                        HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic, context)
-                        onReduceLimit()
-                    }
-                },
-                shapes = ButtonDefaults.shapesFor(primaryButtonHeight),
-                enabled = !actionTaken,
-                contentPadding = ButtonDefaults.contentPaddingFor(primaryButtonHeight, hasStartIcon = true),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = primaryButtonHeight)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.TrendingDown,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(primaryButtonHeight))
-                )
-                Spacer(modifier = Modifier.width(ButtonDefaults.iconSpacingFor(primaryButtonHeight)))
-                Text(
-                    text = if (isTransitionToSmokeFree) {
-                        stringResource(R.string.tapering_checkin_become_smoke_free)
-                    } else {
-                        stringResource(R.string.tapering_checkin_reduce_to, newLimit)
+            if (isSuccess) {
+                Button(
+                    onClick = {
+                        if (!actionTaken) {
+                            actionTaken = true
+                            HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic)
+                            onReduceLimit()
+                        }
                     },
-                    style = ButtonDefaults.textStyleFor(primaryButtonHeight),
-                    textAlign = TextAlign.Center
-                )
-            }
+                    shapes = ButtonDefaults.shapesFor(primaryButtonHeight),
+                    enabled = !actionTaken,
+                    contentPadding = ButtonDefaults.contentPaddingFor(primaryButtonHeight, hasStartIcon = true),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = primaryButtonHeight)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.TrendingDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.iconSizeFor(primaryButtonHeight))
+                    )
+                    Spacer(modifier = Modifier.width(ButtonDefaults.iconSpacingFor(primaryButtonHeight)))
+                    Text(
+                        text = if (isTransitionToSmokeFree) {
+                            stringResource(R.string.tapering_checkin_become_smoke_free)
+                        } else {
+                            stringResource(R.string.tapering_checkin_reduce_to, newLimit)
+                        },
+                        style = ButtonDefaults.textStyleFor(primaryButtonHeight),
+                        textAlign = TextAlign.Center
+                    )
+                }
 
-            FilledTonalButton(
-                onClick = {
-                    if (!actionTaken) {
-                        actionTaken = true
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                        onKeepLimit()
-                    }
-                },
-                shapes = ButtonDefaults.shapes(),
-                enabled = !actionTaken,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(R.string.tapering_checkin_keep_limit, currentLimit),
-                    textAlign = TextAlign.Center
-                )
+                FilledTonalButton(
+                    onClick = {
+                        if (!actionTaken) {
+                            actionTaken = true
+                            onKeepLimit()
+                        }
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    enabled = !actionTaken,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.tapering_checkin_keep_limit, currentLimit),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            } else {
+                Button(
+                    onClick = {
+                        if (!actionTaken) {
+                            actionTaken = true
+                            onKeepLimit()
+                        }
+                    },
+                    shapes = ButtonDefaults.shapesFor(primaryButtonHeight),
+                    enabled = !actionTaken,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = primaryButtonHeight)
+                ) {
+                    Text(
+                        text = stringResource(R.string.tapering_checkin_keep_limit, currentLimit),
+                        style = ButtonDefaults.textStyleFor(primaryButtonHeight),
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                FilledTonalButton(
+                    onClick = {
+                        if (!actionTaken) {
+                            actionTaken = true
+                            HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic)
+                            onReduceLimit()
+                        }
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    enabled = !actionTaken,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = if (isTransitionToSmokeFree) {
+                            stringResource(R.string.tapering_checkin_become_smoke_free)
+                        } else {
+                            stringResource(R.string.tapering_checkin_reduce_anyway, newLimit)
+                        },
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
 
             TextButton(
                 onClick = {
                     if (!actionTaken) {
                         actionTaken = true
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
                         onSnooze()
                     }
                 },

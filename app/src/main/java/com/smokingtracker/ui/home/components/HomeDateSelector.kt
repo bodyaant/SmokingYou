@@ -53,7 +53,6 @@ fun HomeDateSelector(
     modifier: Modifier = Modifier,
     vibrationEnabled: Boolean = true
 ) {
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     var totalDragX by remember { mutableFloatStateOf(0f) }
 
@@ -66,10 +65,10 @@ fun HomeDateSelector(
                     onDragStart = { totalDragX = 0f },
                     onDragEnd = {
                         if (totalDragX > 80f) {
-                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                             onPreviousDay()
                         } else if (totalDragX < -80f && canGoNext) {
-                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                             onNextDay()
                         }
                         totalDragX = 0f
@@ -85,10 +84,7 @@ fun HomeDateSelector(
         verticalAlignment = Alignment.CenterVertically
     ) {
         FilledTonalIconButton(
-            onClick = {
-                HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
-                onPreviousDay()
-            },
+            onClick = onPreviousDay,
             shapes = IconButtonDefaults.shapes(),
             modifier = Modifier.size(48.dp)
         ) {
@@ -99,10 +95,7 @@ fun HomeDateSelector(
         }
 
         Surface(
-            onClick = {
-                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                onOpenDatePicker()
-            },
+            onClick = onOpenDatePicker,
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
             contentColor = MaterialTheme.colorScheme.primary,
@@ -143,7 +136,6 @@ fun HomeDateSelector(
         FilledTonalIconButton(
             onClick = {
                 if (canGoNext) {
-                    HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
                     onNextDay()
                 }
             },

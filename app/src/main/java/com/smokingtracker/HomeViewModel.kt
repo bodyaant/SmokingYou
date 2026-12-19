@@ -10,10 +10,11 @@ import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.QuickAddWidgetAction
 import com.smokingtracker.data.preferences.UserPreferences
-import com.smokingtracker.data.repository.SmokingEntry
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
+import com.smokingtracker.domain.statistics.TaperingCalculator
+import com.smokingtracker.domain.statistics.TaperingComplianceResult
 import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -43,8 +44,8 @@ import java.util.concurrent.atomic.AtomicLong
 
 sealed interface HomeFabUiAction {
     data object OpenSmokedDialog : HomeFabUiAction
+    data object OpenResistedTriggerDialog : HomeFabUiAction
     data object OpenMindfulPauseDialog : HomeFabUiAction
-    data class ResistedCraving(val alreadyRecorded: Boolean = true) : HomeFabUiAction
 }
 
 class HomeViewModel(
@@ -91,13 +92,7 @@ class HomeViewModel(
 
     fun triggerFabResisted() {
         if (!allowFabAction()) return
-        val targetTimestamp = resolveTimestampForSelectedDate()
-        safeLaunch(ioDispatcher) {
-            val inserted = addResistedEntryInternal(trigger = null, timestamp = targetTimestamp)
-            if (inserted) {
-                _fabActionEvents.send(HomeFabUiAction.ResistedCraving(alreadyRecorded = true))
-            }
-        }
+        _fabActionEvents.trySend(HomeFabUiAction.OpenResistedTriggerDialog)
     }
 
     val smokingEntries: StateFlow<List<Long>> = repository.nonResistedTimestamps
@@ -107,15 +102,6 @@ class HomeViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val resistedEntries: StateFlow<List<SmokingEntryEntity>> = repository.resistedEntries
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val domainEntries: StateFlow<List<SmokingEntry>> = repository.entries
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val smokedDomainEntries: StateFlow<List<SmokingEntry>> = repository.smokedEntries
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val resistedDomainEntries: StateFlow<List<SmokingEntry>> = repository.resistedDomainEntries
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val dailyLimit: StateFlow<Int> = userPreferences.dailyLimit
@@ -139,6 +125,9 @@ class HomeViewModel(
 
     private val _showTaperingCheckIn = MutableStateFlow(false)
     val showTaperingCheckIn: StateFlow<Boolean> = _showTaperingCheckIn.asStateFlow()
+
+    private val _taperingCompliance = MutableStateFlow<TaperingComplianceResult?>(null)
+    val taperingCompliance: StateFlow<TaperingComplianceResult?> = _taperingCompliance.asStateFlow()
 
     val taperingIntervalDays: StateFlow<Int> = userPreferences.taperingIntervalDays
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 7)
@@ -224,6 +213,7 @@ class HomeViewModel(
                     ) {
                         taperingMutex.withLock {
                             _showTaperingCheckIn.value = false
+                            _taperingCompliance.value = null
                         }
                     } else {
                         evaluateTaperingPlanEligibility()
@@ -260,7 +250,22 @@ class HomeViewModel(
         }
     }
 
-    private suspend fun addResistedEntryInternal(trigger: String?, timestamp: Long): Boolean {
+    fun recordMindfulPauseResisted(trigger: String?, timestamp: Long = System.currentTimeMillis()) {
+        if (!allowEntryAddAction()) return
+        safeLaunch(ioDispatcher) {
+            addResistedEntryInternal(
+                trigger = trigger,
+                timestamp = timestamp,
+                markMindfulPauseCompleted = true
+            )
+        }
+    }
+
+    private suspend fun addResistedEntryInternal(
+        trigger: String?,
+        timestamp: Long,
+        markMindfulPauseCompleted: Boolean = false
+    ): Boolean {
         val validTimestamp = sanitizeTimestamp(timestamp) ?: return false
         val cleanTrigger = sanitizeTrigger(trigger)
 
@@ -268,6 +273,9 @@ class HomeViewModel(
             val insertedId = repository.addResistedEntry(validTimestamp, cleanTrigger)
             if (insertedId <= 0L) return@withLock false
 
+            if (markMindfulPauseCompleted) {
+                appMetaPreferences.setHasCompletedMindfulPause(true)
+            }
             achievementsCoordinator.checkAndUpdateSuspend()
             widgetUpdateManager.updateAllAsync()
             true
@@ -347,32 +355,56 @@ class HomeViewModel(
         taperingMutex.withLock {
             if (!appMetaPreferences.isRegistered.first() || userPreferences.appMode.first() == AppMode.SMOKE_FREE) {
                 _showTaperingCheckIn.value = false
+                _taperingCompliance.value = null
                 return@withLock
             }
             val enabled = userPreferences.taperingPlanEnabled.first()
             if (!enabled) {
                 _showTaperingCheckIn.value = false
+                _taperingCompliance.value = null
                 return@withLock
             }
 
             val limit = userPreferences.dailyLimit.first()
             if (limit <= MIN_TAPERING_DAILY_LIMIT) {
                 _showTaperingCheckIn.value = false
+                _taperingCompliance.value = null
                 return@withLock
             }
 
-            val intervalDays = userPreferences.taperingIntervalDays.first().coerceAtLeast(1)
-            val lastCheckin = userPreferences.lastTaperingCheckinDate.first()
             val now = System.currentTimeMillis()
+            val snoozeUntil = userPreferences.taperingSnoozeUntil.first()
+            if (snoozeUntil > 0L && now < snoozeUntil) {
+                _showTaperingCheckIn.value = false
+                _taperingCompliance.value = null
+                return@withLock
+            }
+
+            val intervalDays = userPreferences.taperingIntervalDays.first()
+            val lastCheckin = userPreferences.lastTaperingCheckinDate.first()
 
             if (lastCheckin <= 0L || lastCheckin > now) {
                 userPreferences.updateLastTaperingCheckinDate(now)
                 _showTaperingCheckIn.value = false
+                _taperingCompliance.value = null
                 return@withLock
             }
 
-            val daysPassed = daysBetween(toLocalDate(lastCheckin), toLocalDate(now))
-            _showTaperingCheckIn.value = daysPassed >= intervalDays.toLong()
+            val smokedTimestamps = repository.nonResistedTimestamps.first()
+            val result = TaperingCalculator.evaluateCompliance(
+                entries = smokedTimestamps,
+                currentLimit = limit,
+                lastCheckinMillis = lastCheckin,
+                intervalDays = intervalDays,
+                nowMillis = now,
+            )
+            if (result.isEligible) {
+                _taperingCompliance.value = result
+                _showTaperingCheckIn.value = true
+            } else {
+                _taperingCompliance.value = null
+                _showTaperingCheckIn.value = false
+            }
         }
     }
 
@@ -385,6 +417,8 @@ class HomeViewModel(
             taperingMutex.withLock {
                 val now = System.currentTimeMillis()
                 val currentLimit = userPreferences.dailyLimit.first()
+                userPreferences.updateTaperingSnoozeUntil(0L)
+                _taperingCompliance.value = null
                 when {
                     currentLimit > 1 -> {
                         userPreferences.setDailyLimit(currentLimit - 1)
@@ -398,6 +432,7 @@ class HomeViewModel(
                             quitDateMillis = now,
                             defaultWidgetAction = QuickAddWidgetAction.LOG_RESIST
                         )
+                        userPreferences.setTaperingPlanEnabled(false)
                         userPreferences.updateLastTaperingCheckinDate(now)
                         _showTaperingCheckIn.value = false
                         achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = false)
@@ -415,7 +450,9 @@ class HomeViewModel(
     fun keepTaperingLimit() {
         safeLaunch(ioDispatcher) {
             taperingMutex.withLock {
+                userPreferences.updateTaperingSnoozeUntil(0L)
                 userPreferences.updateLastTaperingCheckinDate(System.currentTimeMillis())
+                _taperingCompliance.value = null
                 _showTaperingCheckIn.value = false
             }
         }
@@ -424,12 +461,11 @@ class HomeViewModel(
     fun snoozeTaperingCheckIn() {
         safeLaunch(ioDispatcher) {
             taperingMutex.withLock {
-                val now = System.currentTimeMillis()
-                val safeIntervalDays = userPreferences.taperingIntervalDays.first().coerceAtLeast(1)
-                val intervalMs = TimeUnit.DAYS.toMillis(safeIntervalDays.toLong())
-                val snoozeMs = TimeUnit.DAYS.toMillis(SNOOZE_DAYS)
-                val effectiveLastCheckin = (now - (intervalMs - snoozeMs)).coerceIn(1L, now)
-                userPreferences.updateLastTaperingCheckinDate(effectiveLastCheckin)
+                val safeInterval = TaperingCalculator.validateIntervalDays(userPreferences.taperingIntervalDays.first())
+                val snoozeDays = minOf(SNOOZE_DAYS, safeInterval.toLong())
+                val snoozeUntilMillis = startOfDayMillis(LocalDate.now().plusDays(snoozeDays))
+                userPreferences.updateTaperingSnoozeUntil(snoozeUntilMillis)
+                _taperingCompliance.value = null
                 _showTaperingCheckIn.value = false
             }
         }
@@ -446,6 +482,7 @@ class HomeViewModel(
                     quitDateMillis = validQuitDate,
                     defaultWidgetAction = QuickAddWidgetAction.LOG_RESIST
                 )
+                _taperingCompliance.value = null
                 _showTaperingCheckIn.value = false
                 achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = suppressAchievementAlerts)
                 widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
@@ -481,6 +518,7 @@ class HomeViewModel(
                 if (switchToTracking) {
                     taperingMutex.withLock {
                         userPreferences.switchToTrackingMode(defaultWidgetAction = QuickAddWidgetAction.LOG_SMOKE)
+                        _taperingCompliance.value = null
                         _showTaperingCheckIn.value = false
                     }
                 }

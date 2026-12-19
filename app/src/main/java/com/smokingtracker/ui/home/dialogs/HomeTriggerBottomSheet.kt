@@ -48,8 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -58,10 +56,15 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.ui.MindfulPauseContent
+import com.smokingtracker.ui.components.triggers.getTriggerIcon
+import com.smokingtracker.ui.components.triggers.resolveTriggerLabel
 import com.smokingtracker.ui.designsystem.AppBottomSheet
-import com.smokingtracker.ui.home.components.getTriggerIcon
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
+
+enum class TriggerSheetMode {
+    SMOKED,
+    RESISTED
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -70,6 +73,7 @@ fun HomeTriggerBottomSheet(
     activeTriggers: List<TriggerItem>,
     startInMindfulPause: Boolean,
     mindfulPauseTrigger: String?,
+    mode: TriggerSheetMode = TriggerSheetMode.SMOKED,
     vibrationEnabled: Boolean = true,
     onDismiss: () -> Unit,
     onSelectTrigger: (String?) -> Unit,
@@ -81,9 +85,6 @@ fun HomeTriggerBottomSheet(
 
     var isMindfulPauseActive by rememberSaveable(visible) { mutableStateOf(startInMindfulPause) }
     var currentMindfulTrigger by rememberSaveable(visible) { mutableStateOf(mindfulPauseTrigger) }
-
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
 
     val motion = MaterialTheme.motionScheme
     AppBottomSheet(
@@ -108,6 +109,7 @@ fun HomeTriggerBottomSheet(
             if (inPauseMode) {
                 MindfulPauseContent(
                     selectedTrigger = currentMindfulTrigger,
+                    activeTriggers = activeTriggers,
                     vibrationEnabled = vibrationEnabled,
                     onDismiss = {
                         isMindfulPauseActive = false
@@ -190,7 +192,7 @@ fun HomeTriggerBottomSheet(
                                                 )
                                             }
                                             Spacer(modifier = Modifier.height(Spacing.xs))
-                                            val labelText = if (triggerItem.labelResId != null) stringResource(triggerItem.labelResId) else (triggerItem.customName ?: triggerItem.key)
+                                            val labelText = resolveTriggerLabel(triggerItem.key)
                                             Text(
                                                 text = labelText,
                                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
@@ -203,10 +205,7 @@ fun HomeTriggerBottomSheet(
                                 }
                                 if (rowTriggers.size == 1) {
                                     Card(
-                                        onClick = {
-                                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                            onAddCustomTrigger()
-                                        },
+                                        onClick = onAddCustomTrigger,
                                         modifier = Modifier
                                             .weight(1f)
                                             .fillMaxHeight()
@@ -255,10 +254,7 @@ fun HomeTriggerBottomSheet(
                         }
                         if (activeTriggers.size % 2 == 0) {
                             Surface(
-                                onClick = {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    onAddCustomTrigger()
-                                },
+                                onClick = onAddCustomTrigger,
                                 shape = MaterialTheme.shapes.largeIncreased,
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
                                 contentColor = MaterialTheme.colorScheme.primary,
@@ -284,34 +280,35 @@ fun HomeTriggerBottomSheet(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(Spacing.lg))
+                    if (mode == TriggerSheetMode.SMOKED) {
+                        Spacer(modifier = Modifier.height(Spacing.lg))
 
-                    Surface(
-                        onClick = {
-                            HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                            currentMindfulTrigger = null
-                            isMindfulPauseActive = true
-                        },
-                        shape = MaterialTheme.shapes.largeIncreased,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                        Surface(
+                            onClick = {
+                                currentMindfulTrigger = null
+                                isMindfulPauseActive = true
+                            },
+                            shape = MaterialTheme.shapes.largeIncreased,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Shield,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(Spacing.sm))
-                            Text(
-                                text = stringResource(R.string.mindful_pause_button),
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Shield,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(Spacing.sm))
+                                Text(
+                                    text = stringResource(R.string.mindful_pause_button),
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                                )
+                            }
                         }
                     }
 
@@ -328,7 +325,11 @@ fun HomeTriggerBottomSheet(
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.SmokingRooms,
+                            imageVector = if (mode == TriggerSheetMode.RESISTED) {
+                                Icons.Default.Shield
+                            } else {
+                                Icons.Filled.SmokingRooms
+                            },
                             contentDescription = null,
                             modifier = Modifier.size(ButtonDefaults.IconSize)
                         )
