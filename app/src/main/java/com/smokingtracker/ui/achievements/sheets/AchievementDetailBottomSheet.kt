@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.achievements.sheets
 
+import kotlin.math.roundToInt
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -72,10 +74,8 @@ fun AchievementDetailBottomSheet(
     isUnlocked: Boolean,
     progress: AchievementsManager.AchievementProgress,
     unlockTimestamp: Long? = null,
-    isUnavailableInSmokeFree: Boolean = false,
     onDismissRequest: () -> Unit
 ) {
-    val isMutedSmokingOnly = isUnavailableInSmokeFree && !isUnlocked
     val context = LocalContext.current
     var confettiKey by remember { mutableIntStateOf(0) }
 
@@ -86,13 +86,11 @@ fun AchievementDetailBottomSheet(
     }
 
     val titleText = when {
-        isMutedSmokingOnly -> stringResource(R.string.ach_smoking_only_sheet_title)
         achievement.isSecret && !isUnlocked -> stringResource(R.string.ach_status_secret)
         else -> stringResource(achievement.titleResId)
     }
 
     val descText = when {
-        isMutedSmokingOnly -> stringResource(R.string.ach_smoking_only_sukuna_motivation)
         achievement.isSecret && !isUnlocked -> stringResource(R.string.ach_secret_locked_hint)
         else -> stringResource(achievement.descResId)
     }
@@ -192,34 +190,7 @@ fun AchievementDetailBottomSheet(
                     }
                 }
 
-                if (isMutedSmokingOnly) {
-                    Surface(
-                        shape = MaterialTheme.shapes.largeIncreased,
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterHorizontally),
-                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.EmojiEvents,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.ach_smoking_only_quote_badge),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
-
-                if (!isUnlocked && !achievement.isSecret && !isMutedSmokingOnly) {
+                if (!isUnlocked && !achievement.isSecret) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.largeIncreased,
@@ -240,7 +211,7 @@ fun AchievementDetailBottomSheet(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "${(progress.fraction * 100).toInt()}%",
+                                    text = "${(progress.fraction * 100f).roundToInt()}%",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -265,8 +236,12 @@ fun AchievementDetailBottomSheet(
                                 )
                                 val locale = LocalLocale.current.platformLocale
                                 val resources = LocalResources.current
+                                val remainingDaysLabel = progress.remainingDays?.let { remDays ->
+                                    pluralStringResource(R.plurals.stats_days_plural, remDays, remDays)
+                                }
                                 val remainingText = remember(
                                     progress.remainingDurationMs,
+                                    remainingDaysLabel,
                                     progress.remainingDisplay,
                                     resources,
                                     locale
@@ -277,7 +252,7 @@ fun AchievementDetailBottomSheet(
                                             resources = resources,
                                             locale = locale
                                         )
-                                    } ?: progress.remainingDisplay
+                                    } ?: remainingDaysLabel ?: progress.remainingDisplay
                                 }
                                 if (remainingText != null) {
                                     Text(

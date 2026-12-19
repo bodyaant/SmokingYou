@@ -1,6 +1,5 @@
 package com.smokingtracker.ui.achievements.components
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,8 +40,6 @@ import com.smokingtracker.AchievementData
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -56,12 +53,8 @@ fun AchievementGridTile(
     progressFraction: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isUnavailableInSmokeFree: Boolean = false,
     unlockTimestamp: Long? = null
 ) {
-    val isMutedSmokingOnly = isUnavailableInSmokeFree && !isUnlocked
-    val interactionSource = remember { MutableInteractionSource() }
-    val bouncyState = rememberBouncyPress(interactionSource = interactionSource)
     val secretLockedLabel = stringResource(R.string.ach_status_secret)
     val unlockedLabel = stringResource(R.string.ach_status_unlocked)
     val inProgressLabel = stringResource(R.string.ach_status_in_progress)
@@ -70,11 +63,7 @@ fun AchievementGridTile(
     val tileShape = MaterialTheme.shapes.large
 
     Surface(
-        onClick = {
-            bouncyState.bounce()
-            onClick()
-        },
-        interactionSource = interactionSource,
+        onClick = onClick,
         shape = tileShape,
         color = if (isUnlocked) {
             MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f)
@@ -82,8 +71,6 @@ fun AchievementGridTile(
             MaterialTheme.colorScheme.surfaceContainer
         },
         modifier = modifier
-            .alpha(if (isMutedSmokingOnly) 0.62f else 1f)
-            .bouncyPress(bouncyState)
             .fillMaxWidth()
             .heightIn(min = 148.dp)
             .then(
@@ -174,7 +161,7 @@ fun AchievementGridTile(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                } else if (achievement.isSecret || isMutedSmokingOnly) {
+                } else if (achievement.isSecret) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
                         contentDescription = null,

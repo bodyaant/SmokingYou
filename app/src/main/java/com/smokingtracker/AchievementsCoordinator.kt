@@ -70,7 +70,10 @@ class AndroidAchievementNotifier(
             for ((index, achievement) in achievements.withIndex()) {
                 val title = localizedContext.getString(achievement.titleResId)
                 val desc = localizedContext.getString(achievement.descResId)
-                val icon = if (achievement.category == AchievementCategory.NO_SMOKE) {
+                val icon = if (
+                    achievement.category == AchievementCategory.NO_SMOKE ||
+                    achievement.category == AchievementCategory.WILLPOWER
+                ) {
                     R.drawable.ic_crosscigarette
                 } else {
                     R.drawable.ic_cigarettebase
@@ -199,15 +202,14 @@ class DefaultAchievementsCoordinator(
     private val _newAchievements = Channel<AchievementData>(capacity = Channel.BUFFERED)
     private val mutex = Mutex()
     private val stateLock = Any()
-    private var hasPendingCheck = false
-    private var suppressPendingAlerts = false
-    private val activeSuppressRequests = AtomicInteger(0)
+    private var hasPendingUnsuppressedCheck = false
+    private var hasPendingSuppressedCheck = false
 
     override val newAchievements: Flow<AchievementData> = _newAchievements.receiveAsFlow()
 
     override fun checkAndUpdate() {
         synchronized(stateLock) {
-            hasPendingCheck = true
+            hasPendingUnsuppressedCheck = true
         }
         applicationScope.launch(defaultDispatcher) {
             drainPendingChecks()
@@ -215,23 +217,15 @@ class DefaultAchievementsCoordinator(
     }
 
     override suspend fun checkAndUpdateSuspend(suppressAlerts: Boolean) {
-        if (suppressAlerts) {
-            activeSuppressRequests.incrementAndGet()
-        }
-        try {
-            synchronized(stateLock) {
-                hasPendingCheck = true
-                if (suppressAlerts) {
-                    suppressPendingAlerts = true
-                }
-            }
-            withContext(defaultDispatcher) {
-                drainPendingChecks()
-            }
-        } finally {
+        synchronized(stateLock) {
             if (suppressAlerts) {
-                activeSuppressRequests.decrementAndGet()
+                hasPendingSuppressedCheck = true
+            } else {
+                hasPendingUnsuppressedCheck = true
             }
+        }
+        withContext(defaultDispatcher) {
+            drainPendingChecks()
         }
     }
 
@@ -242,13 +236,17 @@ class DefaultAchievementsCoordinator(
             mutex.withLock {
                 while (true) {
                     val shouldSuppress = synchronized(stateLock) {
-                        if (!hasPendingCheck) {
-                            return@withLock
+                        when {
+                            hasPendingSuppressedCheck -> {
+                                hasPendingSuppressedCheck = false
+                                true
+                            }
+                            hasPendingUnsuppressedCheck -> {
+                                hasPendingUnsuppressedCheck = false
+                                false
+                            }
+                            else -> return@withLock
                         }
-                        hasPendingCheck = false
-                        val suppress = suppressPendingAlerts
-                        suppressPendingAlerts = false
-                        suppress
                     }
                     currentSuppress = shouldSuppress
                     inAttempt = true
@@ -259,9 +257,10 @@ class DefaultAchievementsCoordinator(
         } catch (e: CancellationException) {
             if (inAttempt) {
                 synchronized(stateLock) {
-                    hasPendingCheck = true
                     if (currentSuppress) {
-                        suppressPendingAlerts = true
+                        hasPendingSuppressedCheck = true
+                    } else {
+                        hasPendingUnsuppressedCheck = true
                     }
                 }
             }
@@ -276,11 +275,13 @@ class DefaultAchievementsCoordinator(
         if (!snapshot.isRegistered) return
 
         val entries = repository.nonResistedTimestamps.first()
+        val resistedEntries = repository.resistedEntries.first().map { it.timestamp }
         val dailyLimit = userPreferences.dailyLimit.first()
         val appMode = userPreferences.appMode.first()
         val quitDateMillis = userPreferences.quitDateMillis.first()
 
         val sortedEntries = if (entries.isAscending()) entries else entries.sorted()
+        val sortedResisted = if (resistedEntries.isAscending()) resistedEntries else resistedEntries.sorted()
         val sortedLaunches = if (snapshot.appLaunchDates.isAscending()) {
             snapshot.appLaunchDates
         } else {
@@ -300,10 +301,12 @@ class DefaultAchievementsCoordinator(
             timeWithoutSmoking = timeWithoutSmoking,
             entries = sortedEntries,
             launches = sortedLaunches,
+            resistedEntries = sortedResisted,
             dailyLimit = dailyLimit,
             hasMadeBackup = snapshot.hasMadeBackup,
             hasChangedPackPrice = snapshot.hasChangedPackPrice,
             hasCancelledWithin10s = snapshot.hasCancelledWithin10s,
+            hasCompletedMindfulPause = snapshot.hasCompletedMindfulPause,
             themeLangChangesToday = snapshot.themeLangChangeCount,
             analyticsVisitsToday = snapshot.analyticsVisitCount,
             nowMillis = now,
@@ -312,15 +315,18 @@ class DefaultAchievementsCoordinator(
             useLaunchFallbackWhenEmpty = false
         )
 
-        val previouslyUnlocked = snapshot.unlockedAchievements
-        val existingDates = snapshot.achievementUnlockDates
+        val rawPreviouslyUnlocked = snapshot.unlockedAchievements
+        val previouslyUnlocked = rawPreviouslyUnlocked.filterTo(LinkedHashSet()) {
+            achievementsManager.getAchievementById(it) != null
+        }
+        val existingDates = snapshot.achievementUnlockDates.filterKeys {
+            achievementsManager.getAchievementById(it) != null
+        }
         val calculatedUnlocked = achievementsManager.calculateUnlockedAchievements(ctx)
         val effectiveUnlockedSet = previouslyUnlocked + calculatedUnlocked
 
         val updatedDates = existingDates.toMutableMap()
         val newlyUnlockedIds = ArrayList<String>()
-
-        val effectiveSuppress = suppressAlerts || activeSuppressRequests.get() > 0
 
         for (achievementId in effectiveUnlockedSet) {
             val isNewlyUnlocked = achievementId !in previouslyUnlocked
@@ -334,16 +340,22 @@ class DefaultAchievementsCoordinator(
                     nowMillis = now,
                     appMode = appMode,
                     quitDateMillis = quitDateMillis,
-                    useLaunchFallbackWhenEmpty = false
+                    useLaunchFallbackWhenEmpty = false,
+                    resistedEntries = sortedResisted,
+                    hasCompletedMindfulPause = snapshot.hasCompletedMindfulPause
                 ) ?: now
                 updatedDates[achievementId] = estimated
             }
-            if (!effectiveSuppress && isNewlyUnlocked && !hasExistingDate) {
+            if (!suppressAlerts && isNewlyUnlocked && !hasExistingDate) {
                 newlyUnlockedIds.add(achievementId)
             }
         }
 
-        if (effectiveUnlockedSet != previouslyUnlocked || updatedDates != existingDates || newlyUnlockedIds.isNotEmpty()) {
+        if (
+            effectiveUnlockedSet != rawPreviouslyUnlocked ||
+            updatedDates != snapshot.achievementUnlockDates ||
+            newlyUnlockedIds.isNotEmpty()
+        ) {
             appMetaPreferences.saveAchievementsState(
                 achievements = effectiveUnlockedSet,
                 dates = updatedDates,
@@ -351,7 +363,7 @@ class DefaultAchievementsCoordinator(
             )
         }
 
-        if (!effectiveSuppress && newlyUnlockedIds.isNotEmpty()) {
+        if (!suppressAlerts && newlyUnlockedIds.isNotEmpty()) {
             achievementNotifier.notifyUnlocked(newlyUnlockedIds)
             for (achievementId in newlyUnlockedIds) {
                 achievementsManager.getAchievementById(achievementId)?.let { ach ->

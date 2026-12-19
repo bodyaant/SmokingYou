@@ -62,6 +62,10 @@ import androidx.compose.foundation.layout.navigationBars
 fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBack: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    LaunchedEffect(Unit) {
+        viewModel.refreshAchievements()
+    }
+
     var isGridView by rememberSaveable { mutableStateOf(false) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -102,9 +106,7 @@ fun AchievementsTab(
     uiState: AchievementsUiState,
     isGridView: Boolean = false,
 ) {
-    val availableItems = remember(uiState.items) {
-        uiState.items.filter { it.isAvailableInCurrentMode || it.isUnlocked }
-    }
+    val availableItems = uiState.items
     val availableAchievements = remember(availableItems) {
         availableItems.map { it.achievement }
     }
@@ -125,16 +127,6 @@ fun AchievementsTab(
             availableItems.filter { it.achievement.category == selectedCategory }
         }
     }
-    val mutedSmokingOnlyItems = remember(selectedCategory, uiState.appMode, uiState.items) {
-        if (
-            uiState.appMode == AppMode.SMOKE_FREE &&
-            (selectedCategory == null || selectedCategory == AchievementCategory.SECRET)
-        ) {
-            uiState.items.filter { !it.isAvailableInCurrentMode && !it.isUnlocked }
-        } else {
-            emptyList()
-        }
-    }
 
     val appearedItemKeys = remember { mutableStateMapOf<String, Boolean>() }
     var isInitialCascade by remember { mutableStateOf(true) }
@@ -147,9 +139,6 @@ fun AchievementsTab(
     val listState = rememberLazyListState()
     val availableRows = remember(displayedAvailableItems) {
         displayedAvailableItems.chunked(3)
-    }
-    val mutedRows = remember(mutedSmokingOnlyItems) {
-        mutedSmokingOnlyItems.chunked(3)
     }
 
     // List cards form one segmented group (2dp gap); hero and filters keep a 12dp gap in both modes.
@@ -239,44 +228,6 @@ fun AchievementsTab(
                     }
                 }
             }
-
-            if (mutedSmokingOnlyItems.isNotEmpty()) {
-                item(key = "smoking_only_section_header") {
-                    SettingsSectionHeader(
-                        text = stringResource(R.string.ach_section_smoking_only),
-                        modifier = Modifier.padding(top = Spacing.sm)
-                    )
-                }
-                itemsIndexed(
-                    items = mutedRows,
-                    key = { _, row -> "muted_grid_row_${row.first().achievement.id}" }
-                ) { _, row ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.md)
-                    ) {
-                        for (item in row) {
-                            val achievement = item.achievement
-                            AchievementGridTile(
-                                achievement = achievement,
-                                isUnlocked = false,
-                                progressFraction = 0f,
-                                isUnavailableInSmokeFree = true,
-                                unlockTimestamp = null,
-                                onClick = { detailAchievementId = achievement.id },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight()
-                            )
-                        }
-                        repeat(3 - row.size) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
         } else {
             itemsIndexed(
                 items = displayedAvailableItems,
@@ -303,30 +254,6 @@ fun AchievementsTab(
                         )
                 )
             }
-
-            if (mutedSmokingOnlyItems.isNotEmpty()) {
-                item(key = "smoking_only_section_header") {
-                    SettingsSectionHeader(
-                        text = stringResource(R.string.ach_section_smoking_only),
-                        modifier = Modifier.padding(top = Spacing.sm)
-                    )
-                }
-                itemsIndexed(
-                    items = mutedSmokingOnlyItems,
-                    key = { _, item -> "muted_bento_${item.achievement.id}" }
-                ) { itemIndex, item ->
-                    AchievementBentoCard(
-                        achievement = item.achievement,
-                        isUnlocked = false,
-                        progress = item.progress,
-                        isUnavailableInSmokeFree = true,
-                        unlockTimestamp = null,
-                        onClick = { detailAchievementId = item.achievement.id },
-                        shape = ListItemDefaults.segmentedShapes(itemIndex, mutedSmokingOnlyItems.size).shape,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
         }
     }
 
@@ -336,7 +263,6 @@ fun AchievementsTab(
             isUnlocked = item.isUnlocked,
             progress = item.progress,
             unlockTimestamp = item.unlockDateMillis,
-            isUnavailableInSmokeFree = !item.isAvailableInCurrentMode && !item.isUnlocked,
             onDismissRequest = { detailAchievementId = null }
         )
     }

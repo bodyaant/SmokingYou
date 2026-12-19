@@ -1,6 +1,6 @@
 package com.smokingtracker.ui.achievements.components
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,8 +35,6 @@ import com.smokingtracker.AchievementsManager
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -49,26 +47,14 @@ fun AchievementBentoCard(
     progress: AchievementsManager.AchievementProgress,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isUnavailableInSmokeFree: Boolean = false,
     unlockTimestamp: Long? = null,
     shape: Shape = MaterialTheme.shapes.large
 ) {
-    val isMutedSmokingOnly = isUnavailableInSmokeFree && !isUnlocked
-    val interactionSource = remember { MutableInteractionSource() }
-    val bouncyState = rememberBouncyPress(interactionSource = interactionSource)
-
     Surface(
-        onClick = {
-            bouncyState.bounce()
-            onClick()
-        },
-        interactionSource = interactionSource,
+        onClick = onClick,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier
-            .alpha(if (isMutedSmokingOnly) 0.62f else 1f)
-            .bouncyPress(bouncyState)
-            .fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(Spacing.lg),
@@ -120,19 +106,6 @@ fun AchievementBentoCard(
                                 modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
                             )
                         }
-                    } else if (isMutedSmokingOnly) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = Spacing.sm)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.ach_status_smoking_only),
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxs)
-                            )
-                        }
                     }
                 }
 
@@ -175,7 +148,7 @@ fun AchievementBentoCard(
                     }
                 }
 
-                if (!isUnlocked && !achievement.isSecret && !isMutedSmokingOnly) {
+                if (!isUnlocked && !achievement.isSecret) {
                     Spacer(modifier = Modifier.height(Spacing.md))
 
                     LinearWavyProgressIndicator(
@@ -199,7 +172,7 @@ fun AchievementBentoCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "${(progress.fraction * 100).toInt()}%",
+                            text = "${(progress.fraction * 100f).roundToInt()}%",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary
                         )

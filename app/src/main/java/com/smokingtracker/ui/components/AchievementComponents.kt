@@ -117,18 +117,14 @@ fun badgeIcon(id: String, isSecret: Boolean, isUnlocked: Boolean): ImageVector {
         "nosmoke_6m" -> Icons.Rounded.WorkspacePremium
         "nosmoke_1y" -> Icons.Rounded.EmojiEvents
 
-        "secret_night_owl" -> Icons.Rounded.Bedtime
-        "secret_morning_ritual" -> Icons.Rounded.Alarm
-        "secret_synchronization" -> Icons.Rounded.Schedule
-        "secret_punctuality" -> Icons.Rounded.Timer
-        "secret_hesitant" -> Icons.AutoMirrored.Rounded.Undo
-        "secret_explorer" -> Icons.Rounded.Palette
+        "resist_1" -> Icons.Rounded.Shield
+        "resist_10" -> Icons.Rounded.FitnessCenter
+        "resist_50" -> Icons.Rounded.MilitaryTech
+        "resist_100" -> Icons.Rounded.WorkspacePremium
+        "mindful_1" -> Icons.Rounded.SelfImprovement
+
         "secret_archivist" -> Icons.Rounded.Archive
-        "secret_analytics_collector" -> Icons.Rounded.Insights
-        "secret_double_damage" -> Icons.Rounded.SentimentDissatisfied
         "secret_inflation" -> Icons.AutoMirrored.Rounded.TrendingUp
-        "secret_crisis" -> Icons.Rounded.Psychology
-        "secret_blind_eye" -> Icons.Rounded.VisibilityOff
 
         else -> Icons.Rounded.EmojiEvents
     }
@@ -139,8 +135,9 @@ fun badgeGradient(category: AchievementCategory, isUnlocked: Boolean): Brush {
     val darkBg = MaterialTheme.colorScheme.surfaceContainerHighest
     val lightBg = MaterialTheme.colorScheme.subContainer
     val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
-    return remember(category, isUnlocked, darkBg, lightBg, primary, tertiary) {
+    return remember(category, isUnlocked, darkBg, lightBg, primary, secondary, tertiary) {
         if (!isUnlocked) {
             Brush.linearGradient(listOf(darkBg, lightBg))
         } else {
@@ -155,6 +152,13 @@ fun badgeGradient(category: AchievementCategory, isUnlocked: Boolean): Brush {
                 AchievementCategory.NO_SMOKE -> Brush.linearGradient(
                     listOf(
                         MedalNoSmokeStart,
+                        MedalNoSmokeEnd,
+                        primary
+                    )
+                )
+                AchievementCategory.WILLPOWER -> Brush.linearGradient(
+                    listOf(
+                        secondary,
                         MedalNoSmokeEnd,
                         primary
                     )

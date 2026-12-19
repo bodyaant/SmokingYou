@@ -92,71 +92,85 @@ class AchievementsViewModel(
     )
 
     val uiState: StateFlow<AchievementsUiState> = combine(
-        repository.nonResistedTimestamps,
-        appMetaPreferences.appLaunchDates,
-        appMetaPreferences.unlockedAchievements,
-        appMetaPreferences.achievementUnlockDates,
-        combine(userPreferences.appMode, userPreferences.quitDateMillis) { mode, quitDate -> mode to quitDate }
-    ) { entries, launches, unlocked, unlockDates, (mode, quitDate) ->
+        combine(
+            repository.nonResistedTimestamps,
+            repository.resistedEntries.map { list -> list.map { it.timestamp } },
+            appMetaPreferences.appLaunchDates,
+            appMetaPreferences.unlockedAchievements,
+            appMetaPreferences.achievementUnlockDates
+        ) { entries, resistedEntries, launches, unlocked, unlockDates ->
+            AchievementsRawData(entries, resistedEntries, launches, unlocked, unlockDates)
+        },
+        combine(
+            userPreferences.appMode,
+            userPreferences.quitDateMillis,
+            appMetaPreferences.hasCompletedMindfulPause
+        ) { mode, quitDate, hasCompletedMindfulPause ->
+            AchievementsModePrefs(mode, quitDate, hasCompletedMindfulPause)
+        }
+    ) { raw, modePrefs ->
         val zoneId = ZoneId.systemDefault()
         val nowMillis = System.currentTimeMillis()
-        val sortedEntries = if (entries.isAscending()) entries else entries.sorted()
-        val sortedLaunches = if (launches.isAscending()) launches else launches.sorted()
+        val sortedEntries = if (raw.entries.isAscending()) raw.entries else raw.entries.sorted()
+        val sortedLaunches = if (raw.launches.isAscending()) raw.launches else raw.launches.sorted()
+        val knownUnlocked = raw.unlocked.filterTo(LinkedHashSet()) {
+            achievementsManager.getAchievementById(it) != null
+        }
+        val knownUnlockDates = raw.unlockDates.filterKeys {
+            achievementsManager.getAchievementById(it) != null
+        }
 
         val streakDays = statisticsManager.currentSmokeFreeStreakDays(
             entries = sortedEntries,
             zoneId = zoneId,
-            trackingStartMillis = if (mode == AppMode.SMOKE_FREE) sortedLaunches.firstOrNull() else null,
+            trackingStartMillis = if (modePrefs.appMode == AppMode.SMOKE_FREE) sortedLaunches.firstOrNull() else null,
             nowMillis = nowMillis,
-            appMode = mode,
-            quitDateMillis = quitDate
+            appMode = modePrefs.appMode,
+            quitDateMillis = modePrefs.quitDateMillis
         )
 
         val allAchievements = achievementsManager.achievementsList
         val progressMap = HashMap<String, AchievementsManager.AchievementProgress>(allAchievements.size)
         val uiItems = ArrayList<AchievementUiItem>(allAchievements.size)
         var unlockedCount = 0
-        var availableTotalCount = 0
 
         for (achievement in allAchievements) {
-            val isUnlocked = unlocked.contains(achievement.id)
-            val isAvailable = achievementsManager.isAvailableInMode(achievement, mode)
-            if (isAvailable || isUnlocked) {
-                availableTotalCount++
-                if (isUnlocked) unlockedCount++
-            }
+            val isUnlocked = knownUnlocked.contains(achievement.id)
+            if (isUnlocked) unlockedCount++
             val progress = achievementsManager.getAchievementProgress(
                 achievementId = achievement.id,
                 entries = sortedEntries,
                 launches = sortedLaunches,
                 zoneId = zoneId,
                 nowMillis = nowMillis,
-                appMode = mode,
-                quitDateMillis = quitDate,
-                useLaunchFallbackWhenEmpty = false
+                appMode = modePrefs.appMode,
+                quitDateMillis = modePrefs.quitDateMillis,
+                useLaunchFallbackWhenEmpty = false,
+                resistedEntries = raw.resistedEntries,
+                hasCompletedMindfulPause = modePrefs.hasCompletedMindfulPause
             )
             progressMap[achievement.id] = progress
             uiItems.add(
                 AchievementUiItem(
                     achievement = achievement,
                     isUnlocked = isUnlocked,
-                    isAvailableInCurrentMode = isAvailable,
-                    unlockDateMillis = unlockDates[achievement.id],
+                    isAvailableInCurrentMode = true,
+                    unlockDateMillis = knownUnlockDates[achievement.id],
                     progress = progress
                 )
             )
         }
 
         AchievementsUiState(
-            appMode = mode,
-            quitDateMillis = quitDate,
+            appMode = modePrefs.appMode,
+            quitDateMillis = modePrefs.quitDateMillis,
             items = uiItems,
             progressById = progressMap,
             smokeFreeStreakDays = streakDays,
             unlockedCount = unlockedCount,
-            totalCount = availableTotalCount,
-            unlockedAchievements = unlocked,
-            achievementUnlockDates = unlockDates
+            totalCount = allAchievements.size,
+            unlockedAchievements = knownUnlocked,
+            achievementUnlockDates = knownUnlockDates
         )
     }
         .distinctUntilChanged()
@@ -168,7 +182,6 @@ class AchievementsViewModel(
         )
 
     private val _achievementPopupQueue = MutableStateFlow<List<AchievementData>>(emptyList())
-    val achievementPopupQueue: StateFlow<List<AchievementData>> = _achievementPopupQueue.asStateFlow()
 
     val pendingAchievementPopup: StateFlow<AchievementData?> = _achievementPopupQueue
         .map { it.firstOrNull() }
@@ -207,29 +220,25 @@ class AchievementsViewModel(
     init {
         safeLaunch(ioDispatcher) {
             appMetaPreferences.pendingAchievementPopups.collect { pendingIds ->
-                val pendingSet = pendingIds.toSet()
                 val pendingItems = pendingIds.mapNotNull { achievementsManager.getAchievementById(it) }
-                _achievementPopupQueue.update { currentQueue ->
-                    val kept = currentQueue.filter { it.id in pendingSet }
-                    val existingIds = kept.map { it.id }.toSet()
-                    val missing = pendingItems.filterNot { it.id in existingIds }
-                    kept + missing
-                }
-            }
-        }
-
-        safeLaunch(ioDispatcher) {
-            achievementsCoordinator.newAchievements.collect { achievement ->
-                _achievementPopupQueue.update { currentQueue ->
-                    if (currentQueue.any { it.id == achievement.id }) {
-                        currentQueue
-                    } else {
-                        currentQueue + achievement
-                    }
-                }
+                _achievementPopupQueue.value = pendingItems
             }
         }
     }
+
+    private data class AchievementsRawData(
+        val entries: List<Long>,
+        val resistedEntries: List<Long>,
+        val launches: List<Long>,
+        val unlocked: Set<String>,
+        val unlockDates: Map<String, Long>
+    )
+
+    private data class AchievementsModePrefs(
+        val appMode: AppMode,
+        val quitDateMillis: Long,
+        val hasCompletedMindfulPause: Boolean
+    )
 
     private fun safeLaunch(
         dispatcher: CoroutineDispatcher = ioDispatcher,

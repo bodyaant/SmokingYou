@@ -8,8 +8,9 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 enum class AchievementCategory(val titleResId: Int) {
-    LOGIN(R.string.ach_category_login),
     NO_SMOKE(R.string.ach_category_nosmoke),
+    WILLPOWER(R.string.ach_category_willpower),
+    LOGIN(R.string.ach_category_login),
     SECRET(R.string.ach_category_secret)
 }
 
@@ -17,10 +18,12 @@ data class AchievementContext(
     val timeWithoutSmoking: Long,
     val entries: List<Long>,
     val launches: List<Long>,
+    val resistedEntries: List<Long> = emptyList(),
     val dailyLimit: Int = 0,
     val hasMadeBackup: Boolean = false,
     val hasChangedPackPrice: Boolean = false,
     val hasCancelledWithin10s: Boolean = false,
+    val hasCompletedMindfulPause: Boolean = false,
     val themeLangChangesToday: Int = 0,
     val analyticsVisitsToday: Int = 0,
     val nowMillis: Long = System.currentTimeMillis(),
@@ -35,6 +38,11 @@ data class AchievementContext(
 
     internal val sortedLaunches: List<Long> by lazy(LazyThreadSafetyMode.NONE) {
         if (launches.isAscending()) launches else launches.sorted()
+    }
+
+    internal val sortedResistedEntries: List<Long> by lazy(LazyThreadSafetyMode.NONE) {
+        val valid = resistedEntries.filter { it in 1L..nowMillis }
+        if (valid.isAscending()) valid else valid.sorted()
     }
 
     internal val maxConsecutiveLaunchDays: Int by lazy(LazyThreadSafetyMode.NONE) {
@@ -65,8 +73,7 @@ data class AchievementData(
     val titleResId: Int,
     val descResId: Int,
     val category: AchievementCategory,
-    val isSecret: Boolean = false,
-    val isSmokingOnly: Boolean = false
+    val isSecret: Boolean = false
 )
 
 data class NoSmokeMilestone(
@@ -94,15 +101,6 @@ internal fun List<Long>.isAscending(): Boolean {
 class AchievementsManager {
 
     companion object {
-        private const val NIGHT_OWL_START_MINUTE = 3 * 60
-        private const val NIGHT_OWL_END_MINUTE = 5 * 60
-        private const val MORNING_RITUAL_START_MINUTE = 4 * 60
-        private const val MORNING_RITUAL_END_MINUTE = 7 * 60   // 07:00 (exclusive)
-        private const val DOUBLE_DAMAGE_WINDOW_MS = 10 * 60 * 1000L
-        private const val MIN_PUNCTUAL_INTERVAL_MS = 60 * 1000L
-        private val MAX_PUNCTUAL_INTERVAL_MS = TimeUnit.DAYS.toMillis(1)
-        private const val PUNCTUAL_TOLERANCE_MS = 60 * 1000L
-
         private val NO_SMOKE_TARGET_DAYS: Map<String, Int> = linkedMapOf(
             "nosmoke_1d" to 1,
             "nosmoke_3d" to 3,
@@ -111,6 +109,13 @@ class AchievementsManager {
             "nosmoke_3m" to 90,
             "nosmoke_6m" to 180,
             "nosmoke_1y" to 365
+        )
+
+        private val WILLPOWER_RESIST_TARGETS: Map<String, Int> = linkedMapOf(
+            "resist_1" to 1,
+            "resist_10" to 10,
+            "resist_50" to 50,
+            "resist_100" to 100
         )
 
         private val DEFAULT_ACHIEVEMENTS: List<AchievementData> = listOf(
@@ -128,18 +133,13 @@ class AchievementsManager {
             AchievementData("nosmoke_3m", R.string.ach_nosmoke_3m_title, R.string.ach_nosmoke_3m_desc, AchievementCategory.NO_SMOKE),
             AchievementData("nosmoke_6m", R.string.ach_nosmoke_6m_title, R.string.ach_nosmoke_6m_desc, AchievementCategory.NO_SMOKE),
             AchievementData("nosmoke_1y", R.string.ach_nosmoke_1y_title, R.string.ach_nosmoke_1y_desc, AchievementCategory.NO_SMOKE),
-            AchievementData("secret_night_owl", R.string.ach_night_owl_title, R.string.ach_night_owl_desc, AchievementCategory.SECRET, isSecret = true, isSmokingOnly = true),
-            AchievementData("secret_morning_ritual", R.string.ach_morning_ritual_title, R.string.ach_morning_ritual_desc, AchievementCategory.SECRET, isSecret = true, isSmokingOnly = true),
-            AchievementData("secret_synchronization", R.string.ach_synchronization_title, R.string.ach_synchronization_desc, AchievementCategory.SECRET, isSecret = true, isSmokingOnly = true),
-            AchievementData("secret_punctuality", R.string.ach_punctuality_title, R.string.ach_punctuality_desc, AchievementCategory.SECRET, isSecret = true, isSmokingOnly = true),
-            AchievementData("secret_hesitant", R.string.ach_hesitant_title, R.string.ach_hesitant_desc, AchievementCategory.SECRET, isSecret = true, isSmokingOnly = true),
-            AchievementData("secret_explorer", R.string.ach_explorer_title, R.string.ach_explorer_desc, AchievementCategory.SECRET, isSecret = true),
+            AchievementData("resist_1", R.string.ach_resist_1_title, R.string.ach_resist_1_desc, AchievementCategory.WILLPOWER),
+            AchievementData("resist_10", R.string.ach_resist_10_title, R.string.ach_resist_10_desc, AchievementCategory.WILLPOWER),
+            AchievementData("resist_50", R.string.ach_resist_50_title, R.string.ach_resist_50_desc, AchievementCategory.WILLPOWER),
+            AchievementData("resist_100", R.string.ach_resist_100_title, R.string.ach_resist_100_desc, AchievementCategory.WILLPOWER),
+            AchievementData("mindful_1", R.string.ach_mindful_1_title, R.string.ach_mindful_1_desc, AchievementCategory.WILLPOWER),
             AchievementData("secret_archivist", R.string.ach_archivist_title, R.string.ach_archivist_desc, AchievementCategory.SECRET, isSecret = true),
-            AchievementData("secret_analytics_collector", R.string.ach_analytics_collector_title, R.string.ach_analytics_collector_desc, AchievementCategory.SECRET, isSecret = true),
-            AchievementData("secret_double_damage", R.string.ach_double_damage_title, R.string.ach_double_damage_desc, AchievementCategory.SECRET, isSecret = true, isSmokingOnly = true),
-            AchievementData("secret_inflation", R.string.ach_inflation_title, R.string.ach_inflation_desc, AchievementCategory.SECRET, isSecret = true),
-            AchievementData("secret_crisis", R.string.ach_crisis_title, R.string.ach_crisis_desc, AchievementCategory.SECRET, isSecret = true, isSmokingOnly = true),
-            AchievementData("secret_blind_eye", R.string.ach_blind_eye_title, R.string.ach_blind_eye_desc, AchievementCategory.SECRET, isSecret = true, isSmokingOnly = true)
+            AchievementData("secret_inflation", R.string.ach_inflation_title, R.string.ach_inflation_desc, AchievementCategory.SECRET, isSecret = true)
         )
 
         private val DEFAULT_NO_SMOKE_MILESTONES: List<NoSmokeMilestone> = DEFAULT_ACHIEVEMENTS
@@ -240,15 +240,25 @@ class AchievementsManager {
                     firstAppLaunchMillis = firstLaunch,
                     nowMillis = nowMillis
                 )
-                for (i in 0 until entries.size - 1) {
-                    val gap = (entries[i + 1] - entries[i]).coerceAtLeast(0L)
-                    if (gap > maxDuration) maxDuration = gap
-                }
                 if (validQuitDate != null) {
-                    val firstPostQuit = entries.firstOrNull { it >= validQuitDate }
-                    if (firstPostQuit != null) {
+                    val preQuit = entries.filter { it < validQuitDate }
+                    val postQuit = entries.filter { it >= validQuitDate }
+                    for (i in 0 until preQuit.size - 1) {
+                        val gap = (preQuit[i + 1] - preQuit[i]).coerceAtLeast(0L)
+                        if (gap > maxDuration) maxDuration = gap
+                    }
+                    postQuit.firstOrNull()?.let { firstPostQuit ->
                         val preRelapseGap = (firstPostQuit - validQuitDate).coerceAtLeast(0L)
                         if (preRelapseGap > maxDuration) maxDuration = preRelapseGap
+                    }
+                    for (i in 0 until postQuit.size - 1) {
+                        val gap = (postQuit[i + 1] - postQuit[i]).coerceAtLeast(0L)
+                        if (gap > maxDuration) maxDuration = gap
+                    }
+                } else {
+                    for (i in 0 until entries.size - 1) {
+                        val gap = (entries[i + 1] - entries[i]).coerceAtLeast(0L)
+                        if (gap > maxDuration) maxDuration = gap
                     }
                 }
                 return maxDuration
@@ -263,7 +273,7 @@ class AchievementsManager {
             }
 
             var maxDuration = (nowMillis - entries.last()).coerceAtLeast(0L)
-            if (firstLaunch != null) {
+            if (useLaunchFallbackWhenEmpty && firstLaunch != null) {
                 val initialGap = (entries.first() - firstLaunch).coerceAtLeast(0L)
                 if (initialGap > maxDuration) maxDuration = initialGap
             }
@@ -293,87 +303,21 @@ class AchievementsManager {
             val targetMs = TimeUnit.DAYS.toMillis(days.toLong())
             put(id) { ctx -> hasSmokeFreeDuration(ctx, targetMs) }
         }
-        put("secret_night_owl") { ctx ->
-            ctx.sortedEntries.any { ts -> isNightOwlTime(ts, ctx.zoneId) }
+        WILLPOWER_RESIST_TARGETS.forEach { (id, target) ->
+            put(id) { ctx -> ctx.sortedResistedEntries.size >= target }
         }
-        put("secret_morning_ritual") { ctx ->
-            hasMorningRitualStreak(ctx.sortedEntries, 5, ctx.zoneId)
-        }
-        put("secret_synchronization") { ctx ->
-            ctx.sortedEntries.any { ts -> isSynchronizationTime(ts, ctx.zoneId) }
-        }
-        put("secret_punctuality") { ctx -> hasPunctualIntervals(ctx.sortedEntries) }
-        put("secret_hesitant") { ctx -> ctx.hasCancelledWithin10s }
-        put("secret_explorer") { ctx -> ctx.themeLangChangesToday > 3 }
+        put("mindful_1") { ctx -> ctx.hasCompletedMindfulPause }
         put("secret_archivist") { ctx -> ctx.hasMadeBackup }
-        put("secret_analytics_collector") { ctx -> ctx.analyticsVisitsToday > 10 }
-        put("secret_double_damage") { ctx ->
-            findDoubleDamageDate(ctx.sortedEntries) != null
-        }
         put("secret_inflation") { ctx -> ctx.hasChangedPackPrice }
-        put("secret_crisis") { ctx ->
-            if (ctx.dailyLimit <= 0) {
-                false
-            } else {
-                val today = toLocalDate(ctx.nowMillis, ctx.zoneId)
-                ctx.entriesCountByDay.any { (day, count) ->
-                    day.isBefore(today) && count == ctx.dailyLimit
-                }
-            }
-        }
-        put("secret_blind_eye") { ctx ->
-            if (ctx.dailyLimit <= 0) {
-                false
-            } else {
-                val today = toLocalDate(ctx.nowMillis, ctx.zoneId)
-                ctx.entriesCountByDay.any { (day, count) ->
-                    !day.isAfter(today) && count >= ctx.dailyLimit + 5
-                }
-            }
-        }
-    }
-
-    private fun isNightOwlTime(timestamp: Long, zoneId: ZoneId): Boolean {
-        return minuteOfDay(timestamp, zoneId) in NIGHT_OWL_START_MINUTE..NIGHT_OWL_END_MINUTE
-    }
-
-    private fun isSynchronizationTime(timestamp: Long, zoneId: ZoneId): Boolean {
-        val minOfDay = minuteOfDay(timestamp, zoneId)
-        return minOfDay == 0 || minOfDay == 12 * 60
-    }
-
-    private fun hasConsecutiveDays(
-        dates: List<Long>,
-        requiredConsecutiveDays: Int,
-        zoneId: ZoneId = ZoneId.systemDefault()
-    ): Boolean {
-        return calculateMaxConsecutiveDays(dates, zoneId) >= requiredConsecutiveDays
-    }
-
-    private fun hasMorningRitualStreak(
-        entries: List<Long>,
-        targetDays: Int,
-        zoneId: ZoneId = ZoneId.systemDefault()
-    ): Boolean {
-        return findMorningRitualDate(entries, targetDays, zoneId) != null
-    }
-
-    private fun hasPunctualIntervals(entries: List<Long>): Boolean {
-        return findPunctualDate(entries) != null
     }
 
     private fun hasSmokeFreeDuration(ctx: AchievementContext, duration: Long): Boolean {
         return ctx.maxSmokeFreeDurationMs >= duration
     }
 
-    fun isAvailableInMode(achievement: AchievementData, appMode: AppMode): Boolean {
-        return !(appMode == AppMode.SMOKE_FREE && achievement.isSmokingOnly)
-    }
-
     fun calculateUnlockedAchievements(ctx: AchievementContext): Set<String> {
         val unlocked = mutableSetOf<String>()
         for (achievement in achievementsList) {
-            if (!isAvailableInMode(achievement, ctx.appMode)) continue
             val condition = conditions[achievement.id]
             if (condition?.invoke(ctx) == true) {
                 unlocked.add(achievement.id)
@@ -412,7 +356,8 @@ class AchievementsManager {
         val currentDisplay: String,
         val targetDisplay: String,
         val remainingDisplay: String? = null,
-        val remainingDurationMs: Long? = null
+        val remainingDurationMs: Long? = null,
+        val remainingDays: Int? = null
     )
 
     fun getAchievementProgress(
@@ -423,7 +368,9 @@ class AchievementsManager {
         nowMillis: Long = System.currentTimeMillis(),
         appMode: AppMode = AppMode.TRACKING,
         quitDateMillis: Long = 0L,
-        useLaunchFallbackWhenEmpty: Boolean = true
+        useLaunchFallbackWhenEmpty: Boolean = true,
+        resistedEntries: List<Long> = emptyList(),
+        hasCompletedMindfulPause: Boolean = false
     ): AchievementProgress {
         val noSmokeTargetDays = NO_SMOKE_TARGET_DAYS[achievementId]
         if (noSmokeTargetDays != null) {
@@ -454,7 +401,30 @@ class AchievementsManager {
             return calcSmokeFreeDaysProgress(bestSmokeFreeMs, smokeFreeDays, noSmokeTargetDays)
         }
 
+        val resistTarget = WILLPOWER_RESIST_TARGETS[achievementId]
+        if (resistTarget != null) {
+            val validCount = resistedEntries.count { it in 1L..nowMillis }
+            val capped = validCount.coerceIn(0, resistTarget)
+            val fraction = (capped.toFloat() / resistTarget).coerceIn(0f, 1f)
+            val rem = (resistTarget - capped).coerceAtLeast(0)
+            return AchievementProgress(
+                fraction = fraction,
+                currentDisplay = "$capped",
+                targetDisplay = "$resistTarget",
+                remainingDisplay = if (rem > 0) "$rem" else null
+            )
+        }
+
         return when (achievementId) {
+            "mindful_1" -> {
+                val curr = if (hasCompletedMindfulPause) 1 else 0
+                AchievementProgress(
+                    fraction = curr.toFloat(),
+                    currentDisplay = "$curr",
+                    targetDisplay = "1",
+                    remainingDisplay = if (curr == 0) "1" else null
+                )
+            }
             "login_1" -> {
                 val curr = if (launches.isNotEmpty()) 1 else 0
                 AchievementProgress(curr.toFloat(), "$curr", "1")
@@ -481,7 +451,8 @@ class AchievementsManager {
             fraction = fraction,
             currentDisplay = "$maxStreak",
             targetDisplay = "$target",
-            remainingDisplay = if (rem > 0) "$rem" else null
+            remainingDisplay = if (rem > 0) "$rem" else null,
+            remainingDays = rem.takeIf { it > 0 }
         )
     }
 
@@ -500,7 +471,8 @@ class AchievementsManager {
             currentDisplay = "$cappedDays",
             targetDisplay = "$targetDays",
             remainingDisplay = if (rem > 0) "$rem" else null,
-            remainingDurationMs = remainingMs.takeIf { it > 0L }
+            remainingDurationMs = remainingMs.takeIf { it > 0L },
+            remainingDays = rem.takeIf { it > 0 }
         )
     }
 
@@ -512,7 +484,9 @@ class AchievementsManager {
         nowMillis: Long = System.currentTimeMillis(),
         appMode: AppMode = AppMode.TRACKING,
         quitDateMillis: Long = 0L,
-        useLaunchFallbackWhenEmpty: Boolean = true
+        useLaunchFallbackWhenEmpty: Boolean = true,
+        resistedEntries: List<Long> = emptyList(),
+        hasCompletedMindfulPause: Boolean = false
     ): Float {
         return getAchievementProgress(
             achievementId = achievementId,
@@ -522,7 +496,9 @@ class AchievementsManager {
             nowMillis = nowMillis,
             appMode = appMode,
             quitDateMillis = quitDateMillis,
-            useLaunchFallbackWhenEmpty = useLaunchFallbackWhenEmpty
+            useLaunchFallbackWhenEmpty = useLaunchFallbackWhenEmpty,
+            resistedEntries = resistedEntries,
+            hasCompletedMindfulPause = hasCompletedMindfulPause
         ).fraction
     }
 
@@ -535,10 +511,15 @@ class AchievementsManager {
         nowMillis: Long = System.currentTimeMillis(),
         appMode: AppMode = AppMode.TRACKING,
         quitDateMillis: Long = 0L,
-        useLaunchFallbackWhenEmpty: Boolean = true
+        useLaunchFallbackWhenEmpty: Boolean = true,
+        resistedEntries: List<Long> = emptyList(),
+        hasCompletedMindfulPause: Boolean = false
     ): Long? {
         val sortedEntries = if (entries.isAscending()) entries else entries.sorted()
         val sortedLaunches = if (launches.isAscending()) launches else launches.sorted()
+        val sortedValidResisted = resistedEntries.filter { it in 1L..nowMillis }.let {
+            if (it.isAscending()) it else it.sorted()
+        }
 
         NO_SMOKE_TARGET_DAYS[achievementId]?.let { targetDays ->
             return findSmokeFreeCrossingDate(
@@ -552,6 +533,10 @@ class AchievementsManager {
             )
         }
 
+        WILLPOWER_RESIST_TARGETS[achievementId]?.let { targetCount ->
+            return sortedValidResisted.getOrNull(targetCount - 1)
+        }
+
         return when (achievementId) {
             "login_1" -> sortedLaunches.firstOrNull() ?: sortedEntries.firstOrNull()
             "login_3" -> findStreakDate(sortedLaunches, 3, zoneId)
@@ -560,36 +545,7 @@ class AchievementsManager {
             "login_90" -> findStreakDate(sortedLaunches, 90, zoneId)
             "login_180" -> findStreakDate(sortedLaunches, 180, zoneId)
             "login_365" -> findStreakDate(sortedLaunches, 365, zoneId)
-
-            "secret_night_owl" -> {
-                sortedEntries.firstOrNull { ts -> isNightOwlTime(ts, zoneId) }
-            }
-            "secret_morning_ritual" -> {
-                findMorningRitualDate(sortedEntries, 5, zoneId)
-            }
-            "secret_synchronization" -> {
-                sortedEntries.firstOrNull { ts -> isSynchronizationTime(ts, zoneId) }
-            }
-            "secret_punctuality" -> {
-                findPunctualDate(sortedEntries)
-            }
-            "secret_double_damage" -> {
-                findDoubleDamageDate(sortedEntries)
-            }
-            "secret_crisis" -> {
-                if (dailyLimit > 0) {
-                    findDailyLimitDate(sortedEntries, dailyLimit, isAtLeast = false, zoneId = zoneId, nowMillis = nowMillis)
-                } else {
-                    null
-                }
-            }
-            "secret_blind_eye" -> {
-                if (dailyLimit > 0) {
-                    findDailyLimitDate(sortedEntries, dailyLimit + 5, isAtLeast = true, zoneId = zoneId, nowMillis = nowMillis)
-                } else {
-                    null
-                }
-            }
+            "mindful_1" -> if (hasCompletedMindfulPause) nowMillis else null
             else -> null
         }
     }
@@ -639,23 +595,36 @@ class AchievementsManager {
         if (appMode == AppMode.SMOKE_FREE) {
             val validQuitDate = quitDateMillis.takeIf { it in 1L..nowMillis }
             val candidates = ArrayList<Long>()
-            for (i in 0 until validEntries.size - 1) {
-                val gap = validEntries[i + 1] - validEntries[i]
-                if (gap >= duration) {
-                    candidates.add((validEntries[i] + duration).coerceAtMost(nowMillis))
-                }
-            }
             if (validQuitDate != null) {
-                val firstPostQuit = validEntries.firstOrNull { it >= validQuitDate }
+                val preQuit = validEntries.filter { it < validQuitDate }
+                val postQuit = validEntries.filter { it >= validQuitDate }
+                for (i in 0 until preQuit.size - 1) {
+                    val gap = preQuit[i + 1] - preQuit[i]
+                    if (gap >= duration) {
+                        candidates.add((preQuit[i] + duration).coerceAtMost(nowMillis))
+                    }
+                }
+                val firstPostQuit = postQuit.firstOrNull()
                 if (firstPostQuit != null && firstPostQuit - validQuitDate >= duration) {
                     candidates.add((validQuitDate + duration).coerceAtMost(nowMillis))
                 }
-                val postQuitEntries = validEntries.filter { it >= validQuitDate }
-                val activeStart = postQuitEntries.lastOrNull() ?: validQuitDate
+                for (i in 0 until postQuit.size - 1) {
+                    val gap = postQuit[i + 1] - postQuit[i]
+                    if (gap >= duration) {
+                        candidates.add((postQuit[i] + duration).coerceAtMost(nowMillis))
+                    }
+                }
+                val activeStart = postQuit.lastOrNull() ?: validQuitDate
                 if (nowMillis - activeStart >= duration) {
                     candidates.add((activeStart + duration).coerceAtMost(nowMillis))
                 }
             } else {
+                for (i in 0 until validEntries.size - 1) {
+                    val gap = validEntries[i + 1] - validEntries[i]
+                    if (gap >= duration) {
+                        candidates.add((validEntries[i] + duration).coerceAtMost(nowMillis))
+                    }
+                }
                 val anchor = SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
                     appMode = AppMode.SMOKE_FREE,
                     quitDateMillis = quitDateMillis,
@@ -679,7 +648,7 @@ class AchievementsManager {
             }
         }
 
-        if (firstLaunch != null && validEntries.first() - firstLaunch >= duration) {
+        if (useLaunchFallbackWhenEmpty && firstLaunch != null && validEntries.first() - firstLaunch >= duration) {
             return firstLaunch + duration
         }
         for (i in 0 until validEntries.size - 1) {
@@ -691,108 +660,6 @@ class AchievementsManager {
         val lastEntry = validEntries.last()
         if (nowMillis - lastEntry >= duration) {
             return (lastEntry + duration).coerceAtMost(nowMillis)
-        }
-        return null
-    }
-
-    private fun findMorningRitualDate(
-        entries: List<Long>,
-        targetDays: Int,
-        zoneId: ZoneId = ZoneId.systemDefault()
-    ): Long? {
-        if (targetDays <= 0 || entries.isEmpty()) return null
-        val sorted = if (entries.isAscending()) entries else entries.sorted()
-
-        // Find the earliest cigarette of each day and keep only days where it falls in [04:00, 07:00)
-        val validDayTimestamps = ArrayList<Pair<LocalDate, Long>>()
-        var currentDay: LocalDate? = null
-
-        for (ts in sorted) {
-            val day = toLocalDate(ts, zoneId)
-            if (day != currentDay) {
-                currentDay = day
-                val minOfDay = minuteOfDay(ts, zoneId)
-                if (minOfDay in MORNING_RITUAL_START_MINUTE until MORNING_RITUAL_END_MINUTE) {
-                    validDayTimestamps.add(day to ts)
-                }
-            }
-        }
-
-        if (validDayTimestamps.isEmpty()) return null
-        if (targetDays == 1) return validDayTimestamps.first().second
-
-        var currentStreak = 1
-        for (i in 1 until validDayTimestamps.size) {
-            val diff = daysBetween(validDayTimestamps[i - 1].first, validDayTimestamps[i].first)
-            if (diff == 1L) {
-                currentStreak++
-                if (currentStreak >= targetDays) {
-                    return validDayTimestamps[i].second
-                }
-            } else if (diff > 1L) {
-                currentStreak = 1
-            }
-        }
-        return null
-    }
-
-    internal fun findPunctualDate(entries: List<Long>): Long? {
-        if (entries.size < 3) return null
-        val sorted = if (entries.isAscending()) entries else entries.sorted()
-        for (i in 0 until sorted.size - 2) {
-            val diff1 = sorted[i + 1] - sorted[i]
-            val diff2 = sorted[i + 2] - sorted[i + 1]
-            if (diff1 in MIN_PUNCTUAL_INTERVAL_MS..MAX_PUNCTUAL_INTERVAL_MS &&
-                diff2 in MIN_PUNCTUAL_INTERVAL_MS..MAX_PUNCTUAL_INTERVAL_MS &&
-                (diff1 / MIN_PUNCTUAL_INTERVAL_MS) == (diff2 / MIN_PUNCTUAL_INTERVAL_MS) &&
-                abs(diff1 - diff2) < PUNCTUAL_TOLERANCE_MS
-            ) {
-                return sorted[i + 2]
-            }
-        }
-        return null
-    }
-
-    private fun findDoubleDamageDate(entries: List<Long>): Long? {
-        if (entries.size < 2) return null
-        val sorted = if (entries.isAscending()) entries else entries.sorted()
-        for (i in 0 until sorted.size - 1) {
-            val diff = sorted[i + 1] - sorted[i]
-            if (diff in 0L until DOUBLE_DAMAGE_WINDOW_MS) {
-                return sorted[i + 1]
-            }
-        }
-        return null
-    }
-
-    private fun findDailyLimitDate(
-        entries: List<Long>,
-        targetCount: Int,
-        isAtLeast: Boolean,
-        zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
-    ): Long? {
-        if (targetCount <= 0 || entries.isEmpty()) return null
-        val sorted = if (entries.isAscending()) entries else entries.sorted()
-        val today = toLocalDate(nowMillis, zoneId)
-
-        val byDay = LinkedHashMap<LocalDate, MutableList<Long>>()
-        for (ts in sorted) {
-            val day = toLocalDate(ts, zoneId)
-            byDay.getOrPut(day) { ArrayList() }.add(ts)
-        }
-
-        for ((day, dayEntries) in byDay) {
-            if (isAtLeast) {
-                if (dayEntries.size >= targetCount) {
-                    return dayEntries[targetCount - 1]
-                }
-            } else {
-                // For exact daily limit match (secret_crisis), only evaluate completed days
-                if (day.isBefore(today) && dayEntries.size == targetCount) {
-                    return dayEntries.last()
-                }
-            }
         }
         return null
     }

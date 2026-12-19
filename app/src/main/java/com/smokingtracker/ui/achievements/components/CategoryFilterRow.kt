@@ -11,6 +11,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -18,6 +19,8 @@ import androidx.compose.ui.semantics.semantics
 import com.smokingtracker.AchievementCategory
 import com.smokingtracker.AchievementData
 import com.smokingtracker.R
+import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -29,10 +32,13 @@ fun CategoryFilterRow(
     onSelectCategory: (AchievementCategory?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val vibrationEnabled = LocalVibrationEnabled.current
+    val haptic = LocalHapticFeedback.current
     val categories = remember {
         listOf(
             null,
             AchievementCategory.NO_SMOKE,
+            AchievementCategory.WILLPOWER,
             AchievementCategory.LOGIN,
             AchievementCategory.SECRET
         )
@@ -60,7 +66,12 @@ fun CategoryFilterRow(
 
             ToggleButton(
                 checked = isSelected,
-                onCheckedChange = { onSelectCategory(category) },
+                onCheckedChange = {
+                    if (!isSelected) {
+                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
+                    }
+                    onSelectCategory(category)
+                },
                 modifier = Modifier.semantics { role = Role.RadioButton }
             ) {
                 Text(stringResource(R.string.ach_filter_label, title, countUnlocked, matchingAchievements.size), maxLines = 1)

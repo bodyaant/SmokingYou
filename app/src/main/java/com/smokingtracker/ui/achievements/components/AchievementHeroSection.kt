@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.achievements.components
 
+import kotlin.math.roundToInt
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,7 +39,7 @@ fun AchievementHeroSection(
     modifier: Modifier = Modifier
 ) {
     val progressFraction = if (totalCount > 0) (unlockedCount.toFloat() / totalCount).coerceIn(0f, 1f) else 0f
-    val percentage = (progressFraction * 100).toInt()
+    val percentage = (progressFraction * 100f).roundToInt()
     val animProgress = remember { Animatable(0f) }
     val motion = MaterialTheme.motionScheme
 
