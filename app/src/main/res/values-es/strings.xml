@@ -190,7 +190,6 @@
     <string name="daily_limit_bottom_sheet_desc">Establece el número máximo de cigarrillos por día para controlar tu hábito</string>
     <string name="daily_limit_switch_label">Límite diario activo</string>
     <string name="daily_limit_cigs_per_day">cigarrillos al día</string>
-    <string name="daily_limit_presets">Selección rápida:</string>
     <string name="daily_limit_active_subtitle">%1$d cig/día • Límite activo</string>
     <string name="daily_limit_off_subtitle">Sin límite establecido</string>
     <string name="daily_limit_info_hint">Recibirás una alerta al superar este límite y el progreso se mostrará en la pantalla de inicio y en la notificación fija.</string>
@@ -263,7 +262,6 @@
     <string name="tab_graphs">Gráficos</string>
     <string name="tab_triggers">Motivos</string>
     <string name="triggers_title">Disparadores de antojo</string>
-    <string name="trigger_count_pattern">%1$d veces (%2$d%%)</string>
     <string name="triggers_craving_title">Detonantes de antojos</string>
     <string name="trigger_period_all">Todo el tiempo</string>
     <string name="trigger_period_month">30 días</string>
@@ -281,7 +279,6 @@
     <string name="trigger_manage_title">Gestionar motivos</string>
     <string name="trigger_manage_desc">Añadir personalizados o ajustar los estándar</string>
     <string name="trigger_time_patterns_title">Patrones del día</string>
-    <string name="trigger_time_patterns_desc">Desencadenante principal en cada momento del día</string>
     <string name="trigger_no_activity_period">Sin antojos</string>
     <string name="trigger_trend_increase">+%1$d</string>
     <string name="trigger_trend_decrease">-%1$d</string>
@@ -588,7 +585,6 @@
     <string name="ach_share">Compartir</string>
 
     <string name="stats_sheet_life_title">Tiempo de vida recuperado</string>
-    <string name="stats_sheet_life_fact_title">Estudio clínico del BMJ</string>
     <string name="stats_sheet_life_fact_desc">Cada cigarrillo evitado devuelve unos 11 minutos de vida. El organismo activa de inmediato la regeneración celular y normaliza la oxigenación arterial.</string>
     <string name="stats_sheet_life_milestones_title">Fases de recuperación</string>
     <string name="stats_sheet_life_milestone_1">20 minutos: El pulso y la presión arterial se estabilizan</string>
@@ -601,13 +597,11 @@
     <string name="stats_sheet_money_month">En 1 mes: %1$s</string>
     <string name="stats_sheet_money_half_year">En 6 meses: %1$s</string>
     <string name="stats_sheet_money_year">En 1 año: %1$s</string>
-    <string name="stats_sheet_money_tip_title">¿En qué podrías invertirlo?</string>
     <string name="stats_sheet_money_tip_desc">Dejar incluso un paquete al día supone un ahorro notable a lo largo del año: el equivalente a un smartphone de última generación, un año de gimnasio o unas vacaciones.</string>
 
     <string name="stats_sheet_streak_title">Rachas sin fumar</string>
     <string name="stats_sheet_streak_current_label">Racha actual</string>
     <string name="stats_sheet_streak_longest_label">Récord personal</string>
-    <string name="stats_sheet_streak_science_title">Neurobiología del hábito</string>
     <string name="stats_sheet_streak_science_desc">Las primeras 72 horas marcan el pico de desintoxicación física de nicotina. Tras 2 o 3 semanas, la densidad de receptores de dopamina se normaliza y los antojos disminuyen drásticamente.</string>
     <string name="stats_sheet_streak_next_milestone">Próximo hito: %1$s</string>
 
@@ -624,11 +618,9 @@
 
     <string name="stats_sheet_resisted_title">Control consciente</string>
     <string name="stats_sheet_resisted_count_label">Antojos superados</string>
-    <string name="stats_sheet_resisted_technique_title">Técnica «Urge Surfing»</string>
     <string name="stats_sheet_resisted_technique_desc">El deseo intenso llega como una ola, alcanzando su punto máximo en solo 15–30 segundos antes de disiparse. Una pausa consciente te permite surfear esa ola y reconfigurar los circuitos de tu hábito.</string>
 
     <string name="stats_sheet_pack_years_title">Índice de paquetes-año</string>
-    <string name="stats_sheet_pack_years_calc_title">Estándar clínico</string>
     <string name="stats_sheet_pack_years_calc_desc">Fórmula: (Cigarrillos al día / 20) × Años de fumador. Criterio internacional de referencia en neumología para medir la carga acumulada.</string>
 
     <string name="stats_financial_goal_title">Meta financiera</string>
@@ -649,7 +641,6 @@
     <string name="stats_sheet_interval_min_label">Pausa más corta</string>
     <string name="stats_sheet_interval_max_label">Pausa más larga</string>
     <string name="stats_sheet_interval_total_measured">Intervalos registrados: %1$d</string>
-    <string name="stats_sheet_interval_tip_title">Estrategia de +15 minutos</string>
     <string name="stats_sheet_interval_tip_desc">Aumentar gradualmente el tiempo entre cigarrillos en solo 15 minutos debilita la dependencia psicológica y reduce el consumo sin estrés.</string>
 
     <string name="btn_back">Atrás</string>
@@ -762,7 +753,6 @@
     <string name="stats_smoke_free_setup_warning">Configura el precio del paquete y tu media anterior en Ajustes para calcular el ahorro exacto.</string>
     <string name="stats_avg_craving_interval_label">Entre antojos</string>
     <string name="stats_sheet_craving_interval_title">Intervalos entre antojos</string>
-    <string name="stats_sheet_craving_tip_title">Los antojos se debilitan</string>
     <string name="stats_sheet_craving_tip_desc">Cada impulso suele durar 3–5 minutos y los intervalos entre antojos crecen con el tiempo.</string>
     <string name="stats_sheet_smoke_free_overview_title">Progreso sin fumar</string>
     <string name="stats_sheet_smoke_free_avoided_label">Cigarrillos evitados</string>

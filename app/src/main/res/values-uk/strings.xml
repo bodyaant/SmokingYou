@@ -184,7 +184,6 @@
     <string name="daily_limit_bottom_sheet_desc">Встановіть максимальну кількість сигарет на день для контролю звички</string>
     <string name="daily_limit_switch_label">Увімкнути денний ліміт</string>
     <string name="daily_limit_cigs_per_day">сигарет на день</string>
-    <string name="daily_limit_presets">Швидкий вибір:</string>
     <string name="daily_limit_active_subtitle">%1$d сиг/день • Контроль увімкнено</string>
     <string name="daily_limit_off_subtitle">Без обмежень</string>
     <string name="daily_limit_info_hint">При перевищенні з\'явиться попередження, а на головному екрані та у сповіщенні відобразиться шкала прогресу.</string>
@@ -257,7 +256,6 @@
     <string name="tab_graphs">Графіки</string>
     <string name="tab_triggers">Причини</string>
     <string name="triggers_title">Причини куріння</string>
-    <string name="trigger_count_pattern">%1$d разів (%2$d%%)</string>
     <string name="triggers_craving_title">Тригери потягу</string>
     <string name="trigger_period_all">Весь час</string>
     <string name="trigger_period_month">30 днів</string>
@@ -275,7 +273,6 @@
     <string name="trigger_manage_title">Налаштувати причини</string>
     <string name="trigger_manage_desc">Додати власні або приховати стандартні</string>
     <string name="trigger_time_patterns_title">Патерни за часом доби</string>
-    <string name="trigger_time_patterns_desc">Переважний тригер для кожного періоду доби</string>
     <string name="trigger_no_activity_period">Немає потягу</string>
     <string name="trigger_trend_increase">+%1$d</string>
     <string name="trigger_trend_decrease">-%1$d</string>
@@ -577,7 +574,6 @@
     <string name="ach_share">Поділитися</string>
 
     <string name="stats_sheet_life_title">Збережено часу життя</string>
-    <string name="stats_sheet_life_fact_title">Клінічне дослідження BMJ</string>
     <string name="stats_sheet_life_fact_desc">Кожна невикурена сигарета повертає близько 11 хвилин повноцінного життя. Організм одразу запускає клітинну регенерацію та нормалізує насичення крові киснем.</string>
     <string name="stats_sheet_life_milestones_title">Стадії відновлення</string>
     <string name="stats_sheet_life_milestone_1">20 хвилин: Пульс та артеріальний тиск приходять у норму</string>
@@ -590,13 +586,11 @@
     <string name="stats_sheet_money_month">Через 1 місяць: %1$s</string>
     <string name="stats_sheet_money_half_year">Через 6 місяців: %1$s</string>
     <string name="stats_sheet_money_year">Через 1 рік: %1$s</string>
-    <string name="stats_sheet_money_tip_title">Куди спрямувати кошти?</string>
     <string name="stats_sheet_money_tip_desc">Відмова навіть від однієї пачки на день за рік перетворюється на значну суму — еквівалент нового смартфона, річного абонемента до спортзалу чи відпустки.</string>
 
     <string name="stats_sheet_streak_title">Серії без куріння</string>
     <string name="stats_sheet_streak_current_label">Поточна серія</string>
     <string name="stats_sheet_streak_longest_label">Особистий рекорд</string>
-    <string name="stats_sheet_streak_science_title">Нейробіологія звички</string>
     <string name="stats_sheet_streak_science_desc">Перші 72 години — пік фізичного виведення нікотину. Через 2–3 тижні щільність дофамінових рецепторів нормалізується, а психологічний потяг відчутно спадає.</string>
     <string name="stats_sheet_streak_next_milestone">Наступна мета: %1$s</string>
 
@@ -613,11 +607,9 @@
 
     <string name="stats_sheet_resisted_title">Усвідомлений контроль</string>
     <string name="stats_sheet_resisted_count_label">Успішно стримано</string>
-    <string name="stats_sheet_resisted_technique_title">Техніка «Серфінг потягу»</string>
     <string name="stats_sheet_resisted_technique_desc">Гострий потяг накочує хвилею: його пік триває лише 15–30 секунд. Усвідомлена пауза допомагає перечекати сплеск і поступово переналаштувати звичні реакції мозку.</string>
 
     <string name="stats_sheet_pack_years_title">Індекс пачко-років</string>
-    <string name="stats_sheet_pack_years_calc_title">Клінічна методика</string>
     <string name="stats_sheet_pack_years_calc_desc">Формула: (Кількість сигарет на день / 20) × Стаж куріння в роках. Загальновизнаний міжнародний стандарт доказової пульмонології для оцінки кумулятивного навантаження.</string>
 
     <string name="stats_financial_goal_title">Фінансова ціль</string>
@@ -638,7 +630,6 @@
     <string name="stats_sheet_interval_min_label">Найкоротша перерва</string>
     <string name="stats_sheet_interval_max_label">Найдовша перерва</string>
     <string name="stats_sheet_interval_total_measured">Зафіксовано перерв: %1$d</string>
-    <string name="stats_sheet_interval_tip_title">Стратегія +15 хвилин</string>
     <string name="stats_sheet_interval_tip_desc">Поступове збільшення перерви між перекурами всього на 15 хвилин послаблює психологічну тягу та плавно знижує денну кількість без стресу.</string>
 
     <string name="btn_back">Назад</string>
@@ -753,7 +744,6 @@
     <string name="stats_smoke_free_setup_warning">Вкажіть ціну пачки й минулу норму в налаштуваннях, щоб точно рахувати економію.</string>
     <string name="stats_avg_craving_interval_label">Між потягами</string>
     <string name="stats_sheet_craving_interval_title">Інтервали між потягами</string>
-    <string name="stats_sheet_craving_tip_title">Потяг слабшає з часом</string>
     <string name="stats_sheet_craving_tip_desc">Гострий імпульс зазвичай триває 3–5 хвилин, а проміжки між потягами стають дедалі довшими.</string>
     <string name="stats_sheet_smoke_free_overview_title">Прогрес без сигарет</string>
     <string name="stats_sheet_smoke_free_avoided_label">Не викурено сигарет</string>

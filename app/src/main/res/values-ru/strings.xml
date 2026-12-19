@@ -185,7 +185,6 @@
     <string name="daily_limit_bottom_sheet_desc">Установите максимальное число сигарет в день для контроля привычки</string>
     <string name="daily_limit_switch_label">Включить дневной лимит</string>
     <string name="daily_limit_cigs_per_day">сигарет в день</string>
-    <string name="daily_limit_presets">Быстрый выбор:</string>
     <string name="daily_limit_active_subtitle">%1$d сиг/день • Контроль включен</string>
     <string name="daily_limit_off_subtitle">Без ограничений</string>
     <string name="daily_limit_info_hint">При превышении появится предупреждение, а на главном экране и в уведомлении отобразится шкала прогресса.</string>
@@ -258,7 +257,6 @@
     <string name="tab_graphs">Графики</string>
     <string name="tab_triggers">Причины</string>
     <string name="triggers_title">Причины курения</string>
-    <string name="trigger_count_pattern">%1$d раз (%2$d%%)</string>
     <string name="triggers_craving_title">Триггеры тяги</string>
     <string name="trigger_period_all">Всё время</string>
     <string name="trigger_period_month">30 дней</string>
@@ -276,7 +274,6 @@
     <string name="trigger_manage_title">Настроить причины</string>
     <string name="trigger_manage_desc">Добавить свои или скрыть стандартные</string>
     <string name="trigger_time_patterns_title">Паттерны по времени суток</string>
-    <string name="trigger_time_patterns_desc">Преобладающий триггер для каждого времени дня</string>
     <string name="trigger_no_activity_period">Нет тяги</string>
     <string name="trigger_trend_increase">+%1$d</string>
     <string name="trigger_trend_decrease">-%1$d</string>
@@ -579,7 +576,6 @@
     <string name="ach_share">Поделиться</string>
 
     <string name="stats_sheet_life_title">Сохранено времени жизни</string>
-    <string name="stats_sheet_life_fact_title">Клиническое исследование BMJ</string>
     <string name="stats_sheet_life_fact_desc">Каждая невыкуренная сигарета возвращает около 11 минут полноценной жизни. В этот период организм сразу запускает регенерацию клеток и восстанавливает нормальное насыщение крови кислородом.</string>
     <string name="stats_sheet_life_milestones_title">Стадии очищения организма</string>
     <string name="stats_sheet_life_milestone_1">20 минут: Пульс и артериальное давление приходят в норму</string>
@@ -592,13 +588,11 @@
     <string name="stats_sheet_money_month">Через 1 месяц: %1$s</string>
     <string name="stats_sheet_money_half_year">Через 6 месяцев: %1$s</string>
     <string name="stats_sheet_money_year">Через 1 год: %1$s</string>
-    <string name="stats_sheet_money_tip_title">Что можно приобрести?</string>
     <string name="stats_sheet_money_tip_desc">Отказ даже от одной пачки в день за год дает внушительную сумму — эквивалент нового флагманского смартфона, годового абонемента в спортзал или поездки на море.</string>
 
     <string name="stats_sheet_streak_title">Серии без курения</string>
     <string name="stats_sheet_streak_current_label">Текущая серия</string>
     <string name="stats_sheet_streak_longest_label">Личный рекорд</string>
-    <string name="stats_sheet_streak_science_title">Нейробиология привычки</string>
     <string name="stats_sheet_streak_science_desc">Первые 72 часа — пик физического очищения от никотина. Через 2–3 недели плотность дофаминовых рецепторов нормализуется, а психологическая тяга уменьшается в разы.</string>
     <string name="stats_sheet_streak_next_milestone">Следующая цель: %1$s</string>
 
@@ -615,11 +609,9 @@
 
     <string name="stats_sheet_resisted_title">Осознанный контроль</string>
     <string name="stats_sheet_resisted_count_label">Успешно удержано</string>
-    <string name="stats_sheet_resisted_technique_title">Метод «Сёрфинга тяги»</string>
     <string name="stats_sheet_resisted_technique_desc">Острая тяга накатывает волной: её пик длится всего 15–30 секунд. Осознанная пауза позволяет пережить пик и постепенно перестроить нейронные связи привычки.</string>
 
     <string name="stats_sheet_pack_years_title">Индекс пачко-лет</string>
-    <string name="stats_sheet_pack_years_calc_title">Клиническая методика</string>
     <string name="stats_sheet_pack_years_calc_desc">Формула: (Количество сигарет в день / 20) × Стаж курения в годах. Международный стандарт доказательной медицины для оценки кумулятивной нагрузки на лёгкие и сосуды.</string>
 
     <string name="stats_financial_goal_title">Финансовая цель</string>
@@ -640,7 +632,6 @@
     <string name="stats_sheet_interval_min_label">Минимальный перерыв</string>
     <string name="stats_sheet_interval_max_label">Максимальный перерыв</string>
     <string name="stats_sheet_interval_total_measured">Зафиксировано перерывов: %1$d</string>
-    <string name="stats_sheet_interval_tip_title">Стратегия +15 минут</string>
     <string name="stats_sheet_interval_tip_desc">Постепенное увеличение перерыва между перекурами всего на 15 минут ослабляет психологическую тягу и плавно снижает дневное количество без стресса.</string>
 
     <string name="btn_back">Назад</string>
@@ -755,7 +746,6 @@
     <string name="stats_smoke_free_setup_warning">Укажите цену пачки и прошлую норму в настройках, чтобы точно считать экономию.</string>
     <string name="stats_avg_craving_interval_label">Между тягами</string>
     <string name="stats_sheet_craving_interval_title">Интервалы между тягами</string>
-    <string name="stats_sheet_craving_tip_title">Тяга ослабевает со временем</string>
     <string name="stats_sheet_craving_tip_desc">Острый импульс обычно длится 3–5 минут, а промежутки между тягами со временем становятся всё длиннее.</string>
     <string name="stats_sheet_smoke_free_overview_title">Прогресс без сигарет</string>
     <string name="stats_sheet_smoke_free_avoided_label">Не выкурено сигарет</string>

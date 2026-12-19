@@ -190,7 +190,6 @@
     <string name="daily_limit_bottom_sheet_desc">Définissez le nombre maximal de cigarettes par jour pour maîtriser votre habitude</string>
     <string name="daily_limit_switch_label">Limite quotidienne active</string>
     <string name="daily_limit_cigs_per_day">cigarettes par jour</string>
-    <string name="daily_limit_presets">Sélection rapide :</string>
     <string name="daily_limit_active_subtitle">%1$d cig./jour • Limite active</string>
     <string name="daily_limit_off_subtitle">Aucune limite fixée</string>
     <string name="daily_limit_info_hint">Vous recevrez un avertissement en cas de dépassement, et votre progression sera affichée sur l\'écran d\'accueil et dans la notification persistante.</string>
@@ -263,7 +262,6 @@
     <string name="tab_graphs">Graphiques</string>
     <string name="tab_triggers">Déclencheurs</string>
     <string name="triggers_title">Déclencheurs de tabagisme</string>
-    <string name="trigger_count_pattern">%1$d fois (%2$d%%)</string>
     <string name="triggers_craving_title">Déclencheurs d\'envies</string>
     <string name="trigger_period_all">Tout le temps</string>
     <string name="trigger_period_month">30 jours</string>
@@ -281,7 +279,6 @@
     <string name="trigger_manage_title">Gérer les déclencheurs</string>
     <string name="trigger_manage_desc">Ajouter des motifs personnalisés ou modifier les standards</string>
     <string name="trigger_time_patterns_title">Habitudes selon l\'heure</string>
-    <string name="trigger_time_patterns_desc">Déclencheur dominant pour chaque moment de la journée</string>
     <string name="trigger_no_activity_period">Aucune envie</string>
     <string name="trigger_trend_increase">+%1$d</string>
     <string name="trigger_trend_decrease">-%1$d</string>
@@ -592,7 +589,6 @@
     <string name="ach_share">Partager</string>
 
     <string name="stats_sheet_life_title">Temps de vie préservé</string>
-    <string name="stats_sheet_life_fact_title">Étude clinique du BMJ</string>
     <string name="stats_sheet_life_fact_desc">Chaque cigarette évitée vous fait gagner environ 11 minutes de vie. L\'organisme amorce immédiatement la régénération cellulaire et normalise l\'oxygénation artérielle.</string>
     <string name="stats_sheet_life_milestones_title">Étapes de récupération</string>
     <string name="stats_sheet_life_milestone_1">20 minutes : Le pouls et la tension artérielle se stabilisent</string>
@@ -605,13 +601,11 @@
     <string name="stats_sheet_money_month">Dans 1 mois : %1$s</string>
     <string name="stats_sheet_money_half_year">Dans 6 mois : %1$s</string>
     <string name="stats_sheet_money_year">Dans 1 an : %1$s</string>
-    <string name="stats_sheet_money_tip_title">Que pourriez-vous vous offrir ?</string>
     <string name="stats_sheet_money_tip_desc">Arrêter ne serait-ce qu\'un paquet par jour représente une somme considérable sur une année — l\'équivalent d\'un smartphone dernier cri, d\'un abonnement de sport ou de vacances.</string>
 
     <string name="stats_sheet_streak_title">Séries sans fumer</string>
     <string name="stats_sheet_streak_current_label">Série actuelle</string>
     <string name="stats_sheet_streak_longest_label">Record personnel</string>
-    <string name="stats_sheet_streak_science_title">Neurobiologie de l\'habitude</string>
     <string name="stats_sheet_streak_science_desc">Les 72 premières heures marquent le pic du sevrage physique de la nicotine. Après 2 à 3 semaines, la densité des récepteurs de dopamine se stabilise et les envies diminuent nettement.</string>
     <string name="stats_sheet_streak_next_milestone">Prochain cap : %1$s</string>
 
@@ -628,11 +622,9 @@
 
     <string name="stats_sheet_resisted_title">Contrôle conscient</string>
     <string name="stats_sheet_resisted_count_label">Envies surmontées</string>
-    <string name="stats_sheet_resisted_technique_title">Technique de l\'« Urge Surfing »</string>
     <string name="stats_sheet_resisted_technique_desc">Une envie aiguë survient comme une vague, culminant en 15 à 30 secondes avant de refluer. Une pause consciente vous aide à surfer sur cette vague et à reprogrammer vos automatismes.</string>
 
     <string name="stats_sheet_pack_years_title">Indice paquets-années</string>
-    <string name="stats_sheet_pack_years_calc_title">Norme clinique</string>
     <string name="stats_sheet_pack_years_calc_desc">Formule : (Cigarettes par jour / 20) × Années de tabagisme. La référence internationale en pneumologie pour évaluer l\'exposition cumulée.</string>
 
     <string name="stats_financial_goal_title">Objectif financier</string>
@@ -653,7 +645,6 @@
     <string name="stats_sheet_interval_min_label">Plus courte pause</string>
     <string name="stats_sheet_interval_max_label">Plus longue pause</string>
     <string name="stats_sheet_interval_total_measured">Intervalles mesurés : %1$d</string>
-    <string name="stats_sheet_interval_tip_title">La stratégie des +15 minutes</string>
     <string name="stats_sheet_interval_tip_desc">Espacer progressivement chaque cigarette de seulement 15 minutes affaiblit la dépendance psychologique et réduit la consommation en douceur.</string>
 
     <string name="btn_back">Retour</string>
@@ -766,7 +757,6 @@
     <string name="stats_smoke_free_setup_warning">Indiquez le prix du paquet et votre ancienne moyenne dans les paramètres pour calculer vos économies.</string>
     <string name="stats_avg_craving_interval_label">Entre envies</string>
     <string name="stats_sheet_craving_interval_title">Intervalles entre envies</string>
-    <string name="stats_sheet_craving_tip_title">Les envies diminuent avec le temps</string>
     <string name="stats_sheet_craving_tip_desc">Une envie dure en général 3 à 5 minutes et les intervalles s\'allongent progressivement.</string>
     <string name="stats_sheet_smoke_free_overview_title">Progrès sans tabac</string>
     <string name="stats_sheet_smoke_free_avoided_label">Cigarettes évitées</string>

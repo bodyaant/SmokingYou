@@ -187,7 +187,6 @@
     <string name="daily_limit_bottom_sheet_desc">Lege die maximale Anzahl an Zigaretten pro Tag fest, um deine Gewohnheit zu kontrollieren</string>
     <string name="daily_limit_switch_label">Tägliches Limit aktivieren</string>
     <string name="daily_limit_cigs_per_day">Zigaretten pro Tag</string>
-    <string name="daily_limit_presets">Schnellauswahl:</string>
     <string name="daily_limit_active_subtitle">%1$d Zig./Tag • Limit aktiv</string>
     <string name="daily_limit_off_subtitle">Kein Limit festgelegt</string>
     <string name="daily_limit_info_hint">Bei Überschreitung dieses Limits erhältst du eine Warnung. Der Fortschritt wird auf dem Startbildschirm und in der Benachrichtigung angezeigt.</string>
@@ -260,7 +259,6 @@
     <string name="tab_graphs">Diagramme</string>
     <string name="tab_triggers">Auslöser</string>
     <string name="triggers_title">Rauchauslöser</string>
-    <string name="trigger_count_pattern">%1$d Mal (%2$d%%)</string>
     <string name="triggers_craving_title">Verlangen-Auslöser</string>
     <string name="trigger_period_all">Gesamte Zeit</string>
     <string name="trigger_period_month">30 Tage</string>
@@ -278,7 +276,6 @@
     <string name="trigger_manage_title">Auslöser verwalten</string>
     <string name="trigger_manage_desc">Eigene hinzufügen oder Standardauslöser anpassen</string>
     <string name="trigger_time_patterns_title">Tageszeitmuster</string>
-    <string name="trigger_time_patterns_desc">Vorherrschender Auslöser für jede Tageszeit</string>
     <string name="trigger_no_activity_period">Kein Rauchverlangen</string>
     <string name="trigger_trend_increase">+%1$d</string>
     <string name="trigger_trend_decrease">-%1$d</string>
@@ -583,7 +580,6 @@
     <string name="ach_share">Teilen</string>
 
     <string name="stats_sheet_life_title">Gewonnene Lebenszeit</string>
-    <string name="stats_sheet_life_fact_title">Klinische BMJ-Studie</string>
     <string name="stats_sheet_life_fact_desc">Jede nicht gerauchte Zigarette schenkt etwa 11 Minuten Lebenszeit. Der Körper leitet sofort die Zellregeneration ein und normalisiert den Sauerstoffgehalt im Blut.</string>
     <string name="stats_sheet_life_milestones_title">Erholungsphasen</string>
     <string name="stats_sheet_life_milestone_1">20 Minuten: Puls und Blutdruck normalisieren sich</string>
@@ -596,13 +592,11 @@
     <string name="stats_sheet_money_month">In 1 Monat: %1$s</string>
     <string name="stats_sheet_money_half_year">In 6 Monaten: %1$s</string>
     <string name="stats_sheet_money_year">In 1 Jahr: %1$s</string>
-    <string name="stats_sheet_money_tip_title">Wofür könntest du das Geld nutzen?</string>
     <string name="stats_sheet_money_tip_desc">Selbst der Verzicht auf eine Schachtel pro Tag summiert sich im Jahr beträchtlich — das entspricht einem neuen Smartphone, einem Jahresbeitrag im Fitnessstudio oder einem Urlaub.</string>
 
     <string name="stats_sheet_streak_title">Rauchfreie Serien</string>
     <string name="stats_sheet_streak_current_label">Aktuelle Serie</string>
     <string name="stats_sheet_streak_longest_label">Persönlicher Rekord</string>
-    <string name="stats_sheet_streak_science_title">Neurobiologie der Gewohnheit</string>
     <string name="stats_sheet_streak_science_desc">Die ersten 72 Stunden sind der Höhepunkt des körperlichen Nikotinentzugs. Nach 2–3 Wochen normalisiert sich die Dopaminrezeptordichte und das Verlangen sinkt spürbar.</string>
     <string name="stats_sheet_streak_next_milestone">Nächstes Etappenziel: %1$s</string>
 
@@ -619,11 +613,9 @@
 
     <string name="stats_sheet_resisted_title">Achtsame Kontrolle</string>
     <string name="stats_sheet_resisted_count_label">Erfolgreich widerstanden</string>
-    <string name="stats_sheet_resisted_technique_title">Die «Urge Surfing»-Methode</string>
     <string name="stats_sheet_resisted_technique_desc">Akutes Verlangen baut sich wie eine Welle auf und erreicht nach 15–30 Sekunden seinen Scheitelpunkt. Eine achtsame Pause hilft, diese Welle zu reiten und die automatische Gewohnheitsschleife im Gehirn zu durchbrechen.</string>
 
     <string name="stats_sheet_pack_years_title">Packungsjahre-Index</string>
-    <string name="stats_sheet_pack_years_calc_title">Klinischer Standard</string>
     <string name="stats_sheet_pack_years_calc_desc">Formel: (Zigaretten pro Tag / 20) × Raucherjahre. Der weltweite Standard in der Pneumologie zur Messung der kumulativen Belastung der Atemwege.</string>
 
     <string name="stats_financial_goal_title">Finanzziel</string>
@@ -644,7 +636,6 @@
     <string name="stats_sheet_interval_min_label">Kürzeste Pause</string>
     <string name="stats_sheet_interval_max_label">Längste Pause</string>
     <string name="stats_sheet_interval_total_measured">Gemessene Intervalle: %1$d</string>
-    <string name="stats_sheet_interval_tip_title">Die +15-Minuten-Strategie</string>
     <string name="stats_sheet_interval_tip_desc">Wenn du den Abstand zwischen den Zigaretten schrittweise um nur 15 Minuten verlängerst, verringerst du die psychische Abhängigkeit und senkst den Konsum stressfrei.</string>
 
     <string name="btn_back">Zurück</string>
@@ -755,7 +746,6 @@
     <string name="stats_smoke_free_setup_warning">Lege Packungspreis und früheren Tageswert in den Einstellungen fest, um Ersparnisse exakt zu berechnen.</string>
     <string name="stats_avg_craving_interval_label">Zwischen Verlangen</string>
     <string name="stats_sheet_craving_interval_title">Abstände zwischen Verlangen</string>
-    <string name="stats_sheet_craving_tip_title">Verlangen lässt mit der Zeit nach</string>
     <string name="stats_sheet_craving_tip_desc">Ein akuter Impuls dauert meist nur 3–5 Minuten, und die Abstände werden mit der Zeit immer größer.</string>
     <string name="stats_sheet_smoke_free_overview_title">Rauchfrei-Fortschritt</string>
     <string name="stats_sheet_smoke_free_avoided_label">Nicht gerauchte Zigaretten</string>
