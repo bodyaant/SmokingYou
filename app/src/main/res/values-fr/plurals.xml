@@ -10,4 +10,18 @@
         <item quantity="many">%1$d jours se sont écoulés depuis votre dernière étape ! Vous avez bien géré la limite de %2$d cigarettes.</item>
         <item quantity="other">%1$d jours se sont écoulés depuis votre dernière étape ! Vous avez bien géré la limite de %2$d cigarettes.</item>
     </plurals>
+    <plurals name="stats_days_unit_only">
+        <item quantity="one">jour</item>
+        <item quantity="other">jours</item>
+    </plurals>
+    <plurals name="trigger_times_plural">
+        <item quantity="one">%d fois</item>
+        <item quantity="many">%d fois</item>
+        <item quantity="other">%d fois</item>
+    </plurals>
+    <plurals name="chart_point_resisted_description">
+        <item quantity="one">%1$s : %2$d résistée</item>
+        <item quantity="many">%1$s : %2$d résistées</item>
+        <item quantity="other">%1$s : %2$d résistées</item>
+    </plurals>
 </resources>

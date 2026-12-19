@@ -8,4 +8,16 @@
         <item quantity="one">%1$d day has passed since your last step! You did great with a limit of %2$d cigarettes.</item>
         <item quantity="other">%1$d days have passed since your last step! You did great with a limit of %2$d cigarettes.</item>
     </plurals>
+    <plurals name="stats_days_unit_only">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="trigger_times_plural">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <plurals name="chart_point_resisted_description">
+        <item quantity="one">%1$s: %2$d resisted</item>
+        <item quantity="other">%1$s: %2$d resisted</item>
+    </plurals>
 </resources>

@@ -8,4 +8,16 @@
         <item quantity="one">Seit deinem letzten Schritt ist %1$d Tag vergangen! Du hast das Limit von %2$d Zigaretten super eingehalten.</item>
         <item quantity="other">Seit deinem letzten Schritt sind %1$d Tage vergangen! Du hast das Limit von %2$d Zigaretten super eingehalten.</item>
     </plurals>
+    <plurals name="stats_days_unit_only">
+        <item quantity="one">Tag</item>
+        <item quantity="other">Tage</item>
+    </plurals>
+    <plurals name="trigger_times_plural">
+        <item quantity="one">%d Mal</item>
+        <item quantity="other">%d Mal</item>
+    </plurals>
+    <plurals name="chart_point_resisted_description">
+        <item quantity="one">%1$s: %2$d widerstanden</item>
+        <item quantity="other">%1$s: %2$d widerstanden</item>
+    </plurals>
 </resources>

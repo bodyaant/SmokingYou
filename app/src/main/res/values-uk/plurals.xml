@@ -12,4 +12,22 @@
         <item quantity="many">Минуло %1$d днів з вашого минулого кроку! Ви чудово трималися ліміту %2$d шт./день.</item>
         <item quantity="other">Минуло %1$d днів з вашого минулого кроку! Ви чудово трималися ліміту %2$d шт./день.</item>
     </plurals>
+    <plurals name="stats_days_unit_only">
+        <item quantity="one">день</item>
+        <item quantity="few">дні</item>
+        <item quantity="many">днів</item>
+        <item quantity="other">днів</item>
+    </plurals>
+    <plurals name="trigger_times_plural">
+        <item quantity="one">%d раз</item>
+        <item quantity="few">%d рази</item>
+        <item quantity="many">%d разів</item>
+        <item quantity="other">%d раза</item>
+    </plurals>
+    <plurals name="chart_point_resisted_description">
+        <item quantity="one">%1$s: %2$d потяг подолано</item>
+        <item quantity="few">%1$s: %2$d потяги подолано</item>
+        <item quantity="many">%1$s: %2$d потягів подолано</item>
+        <item quantity="other">%1$s: %2$d потягу подолано</item>
+    </plurals>
 </resources>

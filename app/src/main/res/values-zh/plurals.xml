@@ -6,4 +6,13 @@
     <plurals name="tapering_checkin_desc_days">
         <item quantity="other">距离你上次减量已过去 %1$d 天！你很好地保持了 %2$d 支的限额。</item>
     </plurals>
+    <plurals name="stats_days_unit_only">
+        <item quantity="other">天</item>
+    </plurals>
+    <plurals name="trigger_times_plural">
+        <item quantity="other">%d 次</item>
+    </plurals>
+    <plurals name="chart_point_resisted_description">
+        <item quantity="other">%1$s：%2$d 次克制</item>
+    </plurals>
 </resources>

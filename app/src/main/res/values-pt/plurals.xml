@@ -10,4 +10,18 @@
         <item quantity="many">Passaram %1$d dias desde o seu último passo! Você se saiu muito bem com o limite de %2$d cigarros.</item>
         <item quantity="other">Passaram %1$d dias desde o seu último passo! Você se saiu muito bem com o limite de %2$d cigarros.</item>
     </plurals>
+    <plurals name="stats_days_unit_only">
+        <item quantity="one">dia</item>
+        <item quantity="other">dias</item>
+    </plurals>
+    <plurals name="trigger_times_plural">
+        <item quantity="one">%d vez</item>
+        <item quantity="many">%d vezes</item>
+        <item quantity="other">%d vezes</item>
+    </plurals>
+    <plurals name="chart_point_resisted_description">
+        <item quantity="one">%1$s: %2$d resistida</item>
+        <item quantity="many">%1$s: %2$d resistidas</item>
+        <item quantity="other">%1$s: %2$d resistidas</item>
+    </plurals>
 </resources>
