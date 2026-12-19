@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.LocalVibrationEnabled
 
 /** Confirmation dialog using default M3 shape and container. */
 @Composable
@@ -44,7 +44,7 @@ fun AppAlertDialog(
     destructive: Boolean = false,
     confirmEnabled: Boolean = true,
     dismissText: String? = stringResource(R.string.dialog_cancel),
-    vibrationEnabled: Boolean = true,
+    vibrationEnabled: Boolean = LocalVibrationEnabled.current,
 ) {
     AppAlertDialog(
         onDismissRequest = onDismissRequest,
@@ -77,10 +77,9 @@ fun AppAlertDialog(
     dismissText: String? = stringResource(R.string.dialog_cancel),
     neutralText: String? = null,
     onNeutral: () -> Unit = {},
-    vibrationEnabled: Boolean = true,
+    vibrationEnabled: Boolean = LocalVibrationEnabled.current,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val colors = MaterialTheme.colorScheme
 
@@ -107,7 +106,9 @@ fun AppAlertDialog(
             Button(
                 enabled = confirmEnabled,
                 onClick = {
-                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                    if (destructive) {
+                        HapticFeedbackHelper.performSuccess(vibrationEnabled, haptic)
+                    }
                     onConfirm()
                 },
                 colors = if (destructive) {
@@ -120,7 +121,9 @@ fun AppAlertDialog(
         dismissButton = if (dismissText == null && neutralText == null) null else {
             {
                 Row {
-                    neutralText?.let { TextButton(onClick = onNeutral) { Text(it) } }
+                    neutralText?.let {
+                        TextButton(onClick = onNeutral) { Text(it) }
+                    }
                     dismissText?.let { TextButton(onClick = onDismissRequest) { Text(it) } }
                 }
             }

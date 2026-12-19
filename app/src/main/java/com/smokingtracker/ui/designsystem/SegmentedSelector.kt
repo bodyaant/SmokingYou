@@ -20,7 +20,6 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -30,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.ui.theme.Spacing
 
 /**
@@ -47,11 +47,10 @@ fun <T> SegmentedSelector(
     icon: ((T) -> ImageVector)? = null,
     // Icon only; label becomes the content description.
     iconOnly: Boolean = false,
-    vibrationEnabled: Boolean = true,
+    vibrationEnabled: Boolean = LocalVibrationEnabled.current,
     itemWeight: (T) -> Float = { 1f },
     labelFontFamily: ((T) -> FontFamily?)? = null,
 ) {
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     Row(
         modifier.fillMaxWidth(),
@@ -63,7 +62,7 @@ fun <T> SegmentedSelector(
                 checked = checked,
                 onCheckedChange = {
                     if (!checked) {
-                        HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
+                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                         onSelect(option)
                     }
                 },

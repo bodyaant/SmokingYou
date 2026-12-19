@@ -19,7 +19,9 @@ fun AppTimePickerDialog(
     TimePickerDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(title) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_ok)) } },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.dialog_ok)) }
+        },
         dismissButton = {
             TextButton(onClick = onDismissRequest) { Text(stringResource(R.string.dialog_cancel)) }
         },

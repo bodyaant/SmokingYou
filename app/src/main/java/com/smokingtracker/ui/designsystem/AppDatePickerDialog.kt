@@ -10,15 +10,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.R
 import com.smokingtracker.isUtcPickerDatePastOrToday
 import com.smokingtracker.localMillisToUtcDatePickerMillis
 import com.smokingtracker.ui.theme.AppTheme
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
 
 private object PastOrToday : SelectableDates {
     override fun isSelectableDate(utcTimeMillis: Long) = isUtcPickerDatePastOrToday(utcTimeMillis)
@@ -31,10 +28,7 @@ fun AppDatePickerDialog(
     initialDateMillis: Long,
     onDateSelected: (Long) -> Unit,
     onDismissRequest: () -> Unit,
-    vibrationEnabled: Boolean = true,
 ) {
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
     val state = rememberDatePickerState(
         initialSelectedDateMillis = localMillisToUtcDatePickerMillis(initialDateMillis),
         selectableDates = PastOrToday,
@@ -44,10 +38,7 @@ fun AppDatePickerDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             TextButton(onClick = {
-                state.selectedDateMillis?.let {
-                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                    onDateSelected(it)
-                }
+                state.selectedDateMillis?.let(onDateSelected)
                 onDismissRequest()
             }) { Text(stringResource(R.string.dialog_ok)) }
         },

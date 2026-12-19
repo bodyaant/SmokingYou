@@ -23,12 +23,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.ContainerIcon
+import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.ui.theme.Spacing
 
 /**
@@ -90,10 +93,18 @@ fun SettingsSwitchRow(
     icon: ImageVector? = null,
     supporting: String? = null,
     enabled: Boolean = true,
+    hapticEnabled: Boolean = true,
 ) {
+    val vibrationEnabled = LocalVibrationEnabled.current
+    val haptic = LocalHapticFeedback.current
     SegmentedListItem(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange = { newChecked ->
+            if (hapticEnabled) {
+                HapticFeedbackHelper.performToggle(vibrationEnabled, newChecked, haptic)
+            }
+            onCheckedChange(newChecked)
+        },
         shapes = ListItemDefaults.segmentedShapes(index, count),
         colors = rowColors(),
         enabled = enabled,
@@ -164,8 +175,8 @@ private fun SettingsRowPreview() {
                 icon = Icons.Filled.Notifications,
             )
             SettingsSwitchRow(
-                title = "Vibration",
-                supporting = "Vibrate on touches, button presses, and interactions across the app",
+                title = "Haptic feedback",
+                supporting = "Tactile feedback for key actions, gestures, and breathing",
                 checked = false,
                 onCheckedChange = {},
                 index = 1, count = 3,
