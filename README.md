@@ -98,7 +98,7 @@ SmokingYou is a private, modern, data-oriented smoking tracker designed to help 
 - **Achievements System 2.0:**
   - Milestone and secret achievements with live progress bars, unlock dates, and switchable grid/list views.
 - **Material 3 Expressive Design:**
-  - Fluid spring animations (Bouncy Press) and rich tactile haptic feedback.
+  - Fluid Material 3 Expressive spring animations and rich tactile haptic feedback.
   - AMOLED True Dark Mode, Dynamic Colors (Material You) on Android 12+, 9 color presets, custom fonts, and dynamic app icons.
 - **100% Private & Offline:**
   - No accounts, no cloud sync, no telemetry, no ads.
