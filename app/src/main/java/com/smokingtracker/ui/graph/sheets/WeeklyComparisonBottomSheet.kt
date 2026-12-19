@@ -40,11 +40,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.StatisticsManager
+import com.smokingtracker.firstDayOfWeek
+import com.smokingtracker.startOfDayMillis
+import com.smokingtracker.startOfWeek
+import com.smokingtracker.toLocalDate
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.Spacing
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,22 +62,18 @@ fun WeeklyComparisonBottomSheet(
 ) {
     val chartPalette = rememberChartColorPalette()
     val locale = LocalLocale.current.platformLocale
+    val weekStartDay = remember(locale) { firstDayOfWeek(locale) }
 
-    val (thisWeekDateRange, prevWeekDateRange) = remember(weeklyDate, locale) {
+    val (thisWeekDateRange, prevWeekDateRange) = remember(weeklyDate, locale, weekStartDay) {
         val fmt = SimpleDateFormat("d MMM", locale)
-        val cal = weeklyDate.clone() as Calendar
-        cal.firstDayOfWeek = Calendar.MONDAY
-        while (cal.get(Calendar.DAY_OF_WEEK) != Calendar.MONDAY) {
-            cal.add(Calendar.DAY_OF_YEAR, -1)
-        }
-        val thisStart = cal.time
-        cal.add(Calendar.DAY_OF_YEAR, 6)
-        val thisEnd = cal.time
-
-        cal.add(Calendar.DAY_OF_YEAR, -13)
-        val prevStart = cal.time
-        cal.add(Calendar.DAY_OF_YEAR, 6)
-        val prevEnd = cal.time
+        val zoneId = weeklyDate.timeZone.toZoneId()
+        val refDate = toLocalDate(weeklyDate.timeInMillis, zoneId)
+        val thisStartDate = startOfWeek(refDate, weekStartDay)
+        val prevStartDate = thisStartDate.minusDays(7)
+        val thisStart = Date(startOfDayMillis(thisStartDate, zoneId))
+        val thisEnd = Date(startOfDayMillis(thisStartDate.plusDays(6), zoneId))
+        val prevStart = Date(startOfDayMillis(prevStartDate, zoneId))
+        val prevEnd = Date(startOfDayMillis(prevStartDate.plusDays(6), zoneId))
 
         Pair(
             "${fmt.format(thisStart)} – ${fmt.format(thisEnd)}",
@@ -90,14 +91,20 @@ fun WeeklyComparisonBottomSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
-            val (badgeBg, badgeFg, badgeText, badgeIcon) = when (comparison.trend) {
-                StatisticsManager.ComparisonTrend.DECREASED -> Quadruple(
+            val (badgeBg, badgeFg, badgeText, badgeIcon) = when {
+                !comparison.hasPreviousWeekData -> Quadruple(
+                    chartPalette.surfaceContainerHighest,
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+                    stringResource(R.string.weekly_comparison_no_prev_badge),
+                    Icons.Filled.Remove
+                )
+                comparison.trend == StatisticsManager.ComparisonTrend.DECREASED -> Quadruple(
                     chartPalette.cleanDayContainer,
                     chartPalette.onCleanDayContainer,
                     stringResource(R.string.weekly_comparison_decrease, comparison.percentChange),
                     Icons.AutoMirrored.Filled.TrendingDown
                 )
-                StatisticsManager.ComparisonTrend.INCREASED -> if (isSmokeFreeMode) {
+                comparison.trend == StatisticsManager.ComparisonTrend.INCREASED -> if (isSmokeFreeMode) {
                     Quadruple(
                         chartPalette.primaryContainer,
                         chartPalette.onPrimaryContainer,
@@ -112,7 +119,7 @@ fun WeeklyComparisonBottomSheet(
                         Icons.AutoMirrored.Filled.TrendingUp
                     )
                 }
-                StatisticsManager.ComparisonTrend.NO_CHANGE -> Quadruple(
+                else -> Quadruple(
                     chartPalette.surfaceContainerHighest,
                     MaterialTheme.colorScheme.onSurfaceVariant,
                     stringResource(R.string.weekly_comparison_no_change),
@@ -136,24 +143,32 @@ fun WeeklyComparisonBottomSheet(
                         tint = badgeFg,
                         modifier = Modifier.size(22.dp)
                     )
-                    val desc = when (comparison.trend) {
-                        StatisticsManager.ComparisonTrend.DECREASED -> stringResource(
+                    val desc = when {
+                        !comparison.hasPreviousWeekData -> stringResource(R.string.weekly_comparison_no_prev_desc)
+                        comparison.trend == StatisticsManager.ComparisonTrend.DECREASED -> stringResource(
                             if (isSmokeFreeMode) R.string.weekly_comparison_cravings_desc_decrease else R.string.weekly_comparison_desc_decrease,
                             String.format(locale, "%.1f", Math.abs(comparison.diffDailyAvg))
                         )
-                        StatisticsManager.ComparisonTrend.INCREASED -> stringResource(
+                        comparison.trend == StatisticsManager.ComparisonTrend.INCREASED -> stringResource(
                             if (isSmokeFreeMode) R.string.weekly_comparison_cravings_desc_increase else R.string.weekly_comparison_desc_increase,
                             String.format(locale, "%.1f", Math.abs(comparison.diffDailyAvg))
                         )
-                        StatisticsManager.ComparisonTrend.NO_CHANGE -> stringResource(
+                        else -> stringResource(
                             if (isSmokeFreeMode) R.string.weekly_comparison_cravings_desc_no_change else R.string.weekly_comparison_desc_no_change
                         )
                     }
-                    Text(
-                        text = desc,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = badgeFg
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                        Text(
+                            text = badgeText,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = badgeFg
+                        )
+                        Text(
+                            text = desc,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = badgeFg.copy(alpha = 0.9f)
+                        )
+                    }
                 }
             }
 

@@ -27,15 +27,16 @@ import com.smokingtracker.ui.theme.Spacing
 @Composable
 fun TriggerTrendBadge(
     trend: TriggerTrendData,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSmokeFreeMode: Boolean = false
 ) {
     val chartPalette = rememberChartColorPalette()
     when (trend.type) {
         TriggerTrendType.INCREASED -> {
             Surface(
                 shape = CircleShape,
-                color = chartPalette.errorContainer,
-                contentColor = chartPalette.onErrorContainer,
+                color = if (isSmokeFreeMode) chartPalette.primaryContainer else chartPalette.errorContainer,
+                contentColor = if (isSmokeFreeMode) chartPalette.onPrimaryContainer else chartPalette.onErrorContainer,
                 modifier = modifier
             ) {
                 Row(

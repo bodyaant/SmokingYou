@@ -1,204 +1,241 @@
 package com.smokingtracker.ui.components.triggers.cards
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
-import com.smokingtracker.data.TriggerType
-import com.smokingtracker.data.local.SmokingEntryEntity
-import com.smokingtracker.ui.components.triggers.calculateQuadrantDominantTriggers
 import com.smokingtracker.ui.components.triggers.getTriggerIcon
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
+import com.smokingtracker.ui.components.triggers.models.QuadrantDominantTrigger
+import com.smokingtracker.ui.components.triggers.resolveTriggerLabel
+import com.smokingtracker.ui.designsystem.SettingsSectionHeader
+import com.smokingtracker.ui.theme.AppTheme
+import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.rememberBouncyPress
-import com.smokingtracker.ui.theme.subContainer
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TriggerTimeDistributionCard(
-    entities: List<SmokingEntryEntity>,
+    dominants: List<QuadrantDominantTrigger>,
     onTriggerSelected: (String) -> Unit,
-    vibrationEnabled: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
-    val dominants = remember(entities) { calculateQuadrantDominantTriggers(entities) }
-
     val quadrantMeta = listOf(
         Triple(stringResource(R.string.day_part_night).substringBefore(" ("), "00–06", Icons.Filled.Bedtime),
         Triple(stringResource(R.string.day_part_morning).substringBefore(" ("), "06–12", Icons.Filled.WbTwilight),
         Triple(stringResource(R.string.day_part_afternoon).substringBefore(" ("), "12–18", Icons.Filled.WbSunny),
-        Triple(stringResource(R.string.day_part_evening).substringBefore(" ("), "18–24", Icons.Filled.NightsStay)
+        Triple(stringResource(R.string.day_part_evening).substringBefore(" ("), "18–24", Icons.Filled.NightsStay),
     )
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    ) {
+    val maxQuadrantTotal = remember(dominants) {
+        dominants.maxOfOrNull { it.totalInQuadrant } ?: 0
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        SettingsSectionHeader(
+            text = stringResource(R.string.trigger_time_patterns_title),
+            first = true,
+        )
+
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(
-                    text = stringResource(R.string.trigger_time_patterns_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.trigger_time_patterns_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            dominants.chunked(2).forEach { rowItems ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    rowItems.forEach { dominant ->
+                        val (qName, qHours, qIcon) = quadrantMeta[dominant.quadrantIndex]
+                        val triggerKey = dominant.triggerKey
+                        val hasData = triggerKey != null && dominant.count > 0
+                        val isPeakQuadrant = hasData && maxQuadrantTotal > 0 && dominant.totalInQuadrant == maxQuadrantTotal
+                        val pct = if (dominant.totalInQuadrant > 0) {
+                            ((dominant.count.toFloat() / dominant.totalInQuadrant) * 100f).roundToInt()
+                        } else {
+                            0
+                        }
+                        val triggerName = triggerKey?.let { resolveTriggerLabel(it) } ?: ""
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
-            ) {
-                dominants.forEach { dominant ->
-                    val (qName, qHours, qIcon) = quadrantMeta[dominant.quadrantIndex]
-                    val hasData = dominant.triggerKey != null && dominant.count > 0
-                    val pct = if (dominant.totalInQuadrant > 0) ((dominant.count.toFloat() / dominant.totalInQuadrant) * 100).toInt() else 0
-                    val triggerType = dominant.triggerKey?.let { TriggerType.fromKey(it) }
-                    val triggerName = triggerType?.let { stringResource(it.labelResId) } ?: dominant.triggerKey ?: ""
-
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
-
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .bouncyPress(bouncy)
-                            .clickable(
-                                enabled = hasData,
-                                interactionSource = interactionSource,
-                                indication = null
+                        val tileContent: @Composable () -> Unit = {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                             ) {
-                                if (dominant.triggerKey != null) {
-                                    HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                                    onTriggerSelected(dominant.triggerKey)
-                                }
-                            },
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.subContainer
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(vertical = Spacing.md, horizontal = Spacing.sm),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-                        ) {
-                            Icon(
-                                imageVector = qIcon,
-                                contentDescription = null,
-                                tint = if (hasData) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = qHours,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-
-                            if (hasData) {
-                                val cookieShape = MaterialShapes.Cookie9Sided.toShape()
-                                Box(
-                                    modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(cookieShape)
-                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Icon(
-                                        imageVector = getTriggerIcon(dominant.triggerKey),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                                Text(
-                                    text = triggerName,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "$pct%",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxWidth(),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                    Row(
+                                        modifier = Modifier.weight(1f),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                                    ) {
+                                        Icon(
+                                            imageVector = qIcon,
+                                            contentDescription = null,
+                                            tint = if (isPeakQuadrant) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                        Text(
+                                            text = qName,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                     Text(
-                                        text = stringResource(R.string.trigger_no_activity_period),
+                                        text = qHours,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        softWrap = false,
+                                        modifier = Modifier.padding(start = Spacing.xs),
                                     )
+                                }
+
+                                if (hasData) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                                    ) {
+                                        ContainerIcon(
+                                            icon = getTriggerIcon(triggerKey),
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            backdropColor = MaterialTheme.colorScheme.primaryContainer,
+                                            size = 36.dp,
+                                        )
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
+                                        ) {
+                                            Text(
+                                                text = triggerName,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text = "$pct% · ${dominant.count}",
+                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = if (isPeakQuadrant) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .weight(1f),
+                                        contentAlignment = Alignment.CenterStart,
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.trigger_no_activity_period),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 }
                             }
                         }
+
+                        if (triggerKey != null && dominant.count > 0) {
+                            Surface(
+                                onClick = { onTriggerSelected(triggerKey) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight(),
+                                shape = MaterialTheme.shapes.largeIncreased,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                content = tileContent,
+                            )
+                        } else {
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .semantics(mergeDescendants = true) {},
+                                shape = MaterialTheme.shapes.largeIncreased,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                content = tileContent,
+                            )
+                        }
+                    }
+
+                    if (rowItems.size == 1) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun TriggerTimeDistributionCardPreview() {
+    AppTheme {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            TriggerTimeDistributionCard(
+                dominants = listOf(
+                    QuadrantDominantTrigger(0, null, 0, 0),
+                    QuadrantDominantTrigger(1, "Food/Coffee", 6, 8),
+                    QuadrantDominantTrigger(2, "Stress", 9, 14),
+                    QuadrantDominantTrigger(3, "Social", 4, 7),
+                ),
+                onTriggerSelected = {},
+                modifier = Modifier.padding(Spacing.lg),
+            )
         }
     }
 }

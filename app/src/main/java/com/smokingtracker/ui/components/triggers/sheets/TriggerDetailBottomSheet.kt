@@ -3,6 +3,7 @@ package com.smokingtracker.ui.components.triggers.sheets
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -46,10 +47,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -58,23 +60,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
-import com.smokingtracker.data.TriggerType
 import com.smokingtracker.data.local.SmokingEntryEntity
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.components.triggers.calculateTriggerHourlyDistribution
+import com.smokingtracker.ui.components.triggers.canonicalTriggerKey
 import com.smokingtracker.ui.components.triggers.cards.TriggerTrendBadge
 import com.smokingtracker.ui.components.triggers.getCopingStrategyTip
 import com.smokingtracker.ui.components.triggers.getTriggerIcon
 import com.smokingtracker.ui.components.triggers.models.TriggerQuadPart
 import com.smokingtracker.ui.components.triggers.models.TriggerTrendData
 import com.smokingtracker.ui.components.triggers.models.TriggerTrendType
+import com.smokingtracker.ui.components.triggers.resolveTriggerLabel
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.rememberBouncyPress
 import java.util.Calendar
+import java.util.Locale
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -84,22 +87,25 @@ fun TriggerDetailBottomSheet(
     allFilteredTotalCount: Int,
     trend: TriggerTrendData,
     vibrationEnabled: Boolean,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    isSmokeFreeMode: Boolean = false,
 ) {
     val chartPalette = rememberChartColorPalette()
     val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
     val locale = LocalLocale.current.platformLocale
 
-    val triggerType = TriggerType.fromKey(triggerKey)
-    val triggerName = triggerType?.let { stringResource(it.labelResId) } ?: triggerKey
+    val triggerName = resolveTriggerLabel(triggerKey)
     val tipResId = remember(triggerKey) { getCopingStrategyTip(triggerKey) }
 
-    val triggerEntities = remember(filteredEntities, triggerKey) {
-        filteredEntities.filter { it.trigger == triggerKey }
+    val targetNormKey = remember(triggerKey) { canonicalTriggerKey(triggerKey).lowercase(Locale.ROOT) }
+    val triggerEntities = remember(filteredEntities, targetNormKey) {
+        filteredEntities.filter { entity ->
+            val raw = entity.trigger ?: return@filter false
+            canonicalTriggerKey(raw).lowercase(Locale.ROOT) == targetNormKey
+        }
     }
     val triggerCount = triggerEntities.size
-    val sharePercent = if (allFilteredTotalCount > 0) ((triggerCount.toFloat() / allFilteredTotalCount) * 100).toInt() else 0
+    val sharePercent = if (allFilteredTotalCount > 0) ((triggerCount.toFloat() / allFilteredTotalCount) * 100f).roundToInt() else 0
 
     val hourlyCounts = remember(triggerEntities, triggerKey) {
         calculateTriggerHourlyDistribution(triggerEntities, triggerKey)
@@ -159,7 +165,7 @@ fun TriggerDetailBottomSheet(
                         ) {
                             Text(
                                 text = triggerName,
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                                style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -168,11 +174,21 @@ fun TriggerDetailBottomSheet(
                                     .semantics { heading() }
                             )
                             if (trend.type != TriggerTrendType.NONE && trend.type != TriggerTrendType.SAME) {
-                                TriggerTrendBadge(trend = trend)
+                                TriggerTrendBadge(trend = trend, isSmokeFreeMode = isSmokeFreeMode)
                             }
                         }
+                        val timesText = pluralStringResource(R.plurals.trigger_times_plural, triggerCount, triggerCount)
                         Text(
-                            text = stringResource(R.string.trigger_detail_share_format, triggerCount, sharePercent),
+                            text = stringResource(
+                                if (isSmokeFreeMode) {
+                                    R.string.trigger_detail_share_smoke_free
+                                } else {
+                                    R.string.trigger_detail_share_tracking
+                                },
+                                triggerCount,
+                                sharePercent,
+                                timesText,
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -184,7 +200,7 @@ fun TriggerDetailBottomSheet(
 
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = chartPalette.primaryContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -195,8 +211,8 @@ fun TriggerDetailBottomSheet(
                     Icon(
                         imageVector = if (selectedHour != null) Icons.Filled.AccessTime else Icons.Filled.Bolt,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
+                        tint = chartPalette.onPrimaryContainer,
+                        modifier = Modifier.size(22.dp)
                     )
                     val (qName, qCount) = when (selectedQuadrant) {
                         0 -> stringResource(R.string.day_part_night).substringBefore(" (") to nightCount
@@ -204,24 +220,33 @@ fun TriggerDetailBottomSheet(
                         2 -> stringResource(R.string.day_part_afternoon).substringBefore(" (") to afternoonCount
                         else -> stringResource(R.string.day_part_evening).substringBefore(" (") to eveningCount
                     }
-                    val qPct = if (triggerCount > 0) ((qCount.toFloat() / triggerCount) * 100).toInt() else 0
+                    val qPct = if (triggerCount > 0) ((qCount.toFloat() / triggerCount) * 100f).roundToInt() else 0
+                    val countFormatRes = if (isSmokeFreeMode) {
+                        R.string.peak_craving_count_format
+                    } else {
+                        R.string.history_cigs_count_format
+                    }
 
                     val hourHighlightText = if (selectedHour != null) {
                         val sh = selectedHour!!
                         val eh = (sh + 1) % 24
                         val selCount = hourlyCounts[sh]
-                        String.format(locale, "%02d:00–%02d:00: %d", sh, eh, selCount)
+                        val timeRange = String.format(locale, "%02d:00–%02d:00", sh, eh)
+                        val countStr = stringResource(countFormatRes, selCount.toString())
+                        stringResource(R.string.peak_hours_selected_format, timeRange, countStr)
                     } else if (selectedQuadrant != null) {
-                        stringResource(R.string.peak_hours_quadrant_format, qName, qCount.toString(), qPct)
+                        val countStr = stringResource(countFormatRes, qCount.toString())
+                        stringResource(R.string.peak_hours_quadrant_format, qName, countStr, qPct)
                     } else if (peakHourCount > 0) {
-                        stringResource(R.string.trigger_detail_peak_hour_format, peakHour, (peakHour + 1) % 24, peakHourCount)
+                        val peakTimesStr = pluralStringResource(R.plurals.trigger_times_plural, peakHourCount, peakHourCount)
+                        stringResource(R.string.trigger_detail_peak_hour_plural_format, peakHour, (peakHour + 1) % 24, peakTimesStr)
                     } else {
                         stringResource(R.string.trigger_detail_no_peak)
                     }
                     Text(
                         text = hourHighlightText,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        color = chartPalette.onPrimaryContainer,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -242,24 +267,23 @@ fun TriggerDetailBottomSheet(
             ) {
                 quadrants.forEach { q ->
                     val isSelected = selectedQuadrant == q.index
-                    val pct = if (triggerCount > 0) ((q.count.toFloat() / triggerCount) * 100).toInt() else 0
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
+                    val pct = if (triggerCount > 0) ((q.count.toFloat() / triggerCount) * 100f).roundToInt() else 0
 
                     Surface(
+                        selected = isSelected,
+                        onClick = {
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
+                            selectedQuadrant = if (selectedQuadrant == q.index) null else q.index
+                            if (selectedQuadrant != null && selectedHour != null && selectedHour !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
+                                selectedHour = null
+                            }
+                        },
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight()
-                            .bouncyPress(bouncy)
-                            .clickable(interactionSource = interactionSource, indication = null) {
-                                HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
-                                selectedQuadrant = if (selectedQuadrant == q.index) null else q.index
-                                if (selectedQuadrant != null && selectedHour != null && selectedHour !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
-                                    selectedHour = null
-                                }
-                            },
+                            .fillMaxHeight(),
                         shape = MaterialTheme.shapes.large,
-                        color = if (isSelected) chartPalette.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
+                        color = if (isSelected) chartPalette.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                        border = if (isSelected) BorderStroke(2.dp, chartPalette.primary) else null
                     ) {
                         Column(
                             modifier = Modifier
@@ -278,7 +302,8 @@ fun TriggerDetailBottomSheet(
                                 text = q.title,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                 color = if (isSelected) chartPalette.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "${q.count}",
@@ -288,7 +313,9 @@ fun TriggerDetailBottomSheet(
                             Text(
                                 text = "$pct%",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isSelected) chartPalette.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                color = if (isSelected) chartPalette.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -315,7 +342,10 @@ fun TriggerDetailBottomSheet(
                                     val hourIndex = ((offset.x / size.width) * 24).toInt().coerceIn(0, 23)
                                     if (selectedHour != hourIndex) {
                                         selectedHour = hourIndex
-                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                                        if (selectedQuadrant != null && hourIndex !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
+                                            selectedQuadrant = null
+                                        }
+                                        HapticFeedbackHelper.performLightTick(vibrationEnabled, haptic)
                                     }
                                 },
                                 onHorizontalDrag = { change, _ ->
@@ -323,7 +353,10 @@ fun TriggerDetailBottomSheet(
                                     val hourIndex = ((change.position.x / size.width) * 24).toInt().coerceIn(0, 23)
                                     if (selectedHour != hourIndex) {
                                         selectedHour = hourIndex
-                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                                        if (selectedQuadrant != null && hourIndex !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
+                                            selectedQuadrant = null
+                                        }
+                                        HapticFeedbackHelper.performLightTick(vibrationEnabled, haptic)
                                     }
                                 }
                             )
@@ -342,10 +375,11 @@ fun TriggerDetailBottomSheet(
 
                             val animFraction = remember { Animatable(0.04f) }
                             LaunchedEffect(count, maxHourlyCount) {
+                                kotlinx.coroutines.delay(hour * 6L)
                                 val target = if (count == 0) 0.04f else (count.toFloat() / maxHourlyCount).coerceIn(0.08f, 1.0f)
                                 animFraction.animateTo(
                                     targetValue = target,
-                                    // custom: chart bar growth
+                                    // custom: chart bar growth, staggered
                                     animationSpec = spring(
                                         dampingRatio = Spring.DampingRatioLowBouncy,
                                         stiffness = 650f
@@ -365,7 +399,7 @@ fun TriggerDetailBottomSheet(
                                 !inSelectedQuadrant -> baseColor.copy(alpha = 0.15f)
                                 isPeak -> chartPalette.primary
                                 count > 0 -> if (selectedQuadrant != null) baseColor else baseColor.copy(alpha = 0.75f)
-                                else -> chartPalette.surfaceContainerHighest.copy(alpha = 0.4f)
+                                else -> chartPalette.surfaceContainerHighest.copy(alpha = 0.6f)
                             }
 
                             Box(
@@ -376,12 +410,18 @@ fun TriggerDetailBottomSheet(
                                         contentDescription = String.format(locale, "%02d:00–%02d:00: %d", hour, (hour + 1) % 24, count)
                                         selected = isSelected
                                     }
+                                    // no ripple: the bar recolors on selection, which is the feedback
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
+                                        indication = null,
+                                        role = Role.Button
                                     ) {
-                                        selectedHour = if (selectedHour == hour) null else hour
-                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                                        val nextHour = if (selectedHour == hour) null else hour
+                                        selectedHour = nextHour
+                                        if (nextHour != null && selectedQuadrant != null && nextHour !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
+                                            selectedQuadrant = null
+                                        }
+                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                                     },
                                 contentAlignment = Alignment.BottomCenter
                             ) {
@@ -420,8 +460,8 @@ fun TriggerDetailBottomSheet(
                     listOf("00:00", "06:00", "12:00", "18:00", "23:00").forEach { label ->
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -437,27 +477,19 @@ fun TriggerDetailBottomSheet(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     verticalAlignment = Alignment.Top
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Filled.Lightbulb,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
+                    ContainerIcon(
+                        icon = Icons.Filled.Lightbulb,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        backdropColor = MaterialTheme.colorScheme.primaryContainer,
+                        size = 36.dp
+                    )
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                     ) {
                         Text(
                             text = stringResource(R.string.trigger_strategy_title),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(

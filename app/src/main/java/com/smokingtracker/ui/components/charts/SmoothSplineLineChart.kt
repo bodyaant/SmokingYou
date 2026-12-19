@@ -1,68 +1,41 @@
 package com.smokingtracker.ui.components.charts
 
-import com.smokingtracker.R
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.Spacing
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlin.math.ceil
+import com.smokingtracker.R
+import com.smokingtracker.ui.graph.models.ChartPeriod
+import com.smokingtracker.ui.graph.models.computeVisibleXLabelIndices
+import com.smokingtracker.ui.graph.models.computeYAxisScale
 
 @Composable
 fun SmoothSplineLineChart(
@@ -73,27 +46,32 @@ fun SmoothSplineLineChart(
     showLimit: Boolean,
     xAxisLabels: List<String>,
     modifier: Modifier = Modifier,
+    period: ChartPeriod = ChartPeriod.WEEK,
     todayIndex: Int? = null,
+    limitLabel: String? = null,
     vibrationEnabled: Boolean = true,
-    chartHeight: Dp = 185.dp
+    chartHeight: Dp = 190.dp,
 ) {
     val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
     val density = LocalDensity.current
+    val textMeasurer = rememberTextMeasurer()
 
     val palette = rememberChartColorPalette()
     val primaryColor = palette.primary
+    val cleanDayColor = palette.cleanDay
     val errorColor = palette.error
     val outlineVariant = palette.outlineVariant
     val onSurfaceVariant = palette.onSurfaceVariant
+    val limitBackdropColor = MaterialTheme.colorScheme.surfaceContainer
 
     val isLimitApplicable = showLimit && dailyLimit > 0
-    val rawMax = (dataPoints.maxOrNull() ?: 0).coerceAtLeast(if (isLimitApplicable) dailyLimit else 1)
-    val maxY = (rawMax * 1.25f).coerceAtLeast(4f)
-
-    val gridLevels = 3
-    val stepValue = ceil(maxY / gridLevels).toInt().coerceAtLeast(1)
-    val maxGridValue = stepValue * gridLevels
+    val yScale = remember(dataPoints, dailyLimit, isLimitApplicable) {
+        computeYAxisScale(
+            dataPoints = dataPoints,
+            dailyLimit = dailyLimit,
+            showLimit = isLimitApplicable,
+        )
+    }
 
     // custom: chart line draw-in
     val lineAnimProgress = remember(dataPoints) { Animatable(0f) }
@@ -102,516 +80,273 @@ fun SmoothSplineLineChart(
         lineAnimProgress.animateTo(
             targetValue = 1f,
             // custom: chart line draw-in
-            animationSpec = tween(750, easing = FastOutSlowInEasing)
+            animationSpec = tween(750, easing = FastOutSlowInEasing),
         )
     }
 
-    val isScrollable = dataPoints.size > 12
-    val scrollState = rememberScrollState()
+    val animatedLimitRatio by animateFloatAsState(
+        targetValue = if (isLimitApplicable) {
+            (dailyLimit.toFloat() / yScale.maxGridValue).coerceIn(0f, 1f)
+        } else {
+            0f
+        },
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        label = "limitLineRatio",
+    )
 
-    LaunchedEffect(dataPoints, todayIndex) {
-        if (isScrollable) {
-            snapshotFlow { scrollState.maxValue }
-                .filter { it > 0 }
-                .first()
-            val targetIndex = selectedIndex ?: todayIndex ?: (dataPoints.size - 1)
-            if (targetIndex in dataPoints.indices) {
-                val slotWidthPx = with(density) { 34.dp.toPx() }
-                val spacingPx = with(density) { 8.dp.toPx() }
-                val startPaddingPx = with(density) { 8.dp.toPx() }
-                val itemCenterPx = startPaddingPx + targetIndex * (slotWidthPx + spacingPx) + slotWidthPx / 2f
-                val halfViewport = (scrollState.viewportSize / 2).coerceAtLeast(1)
-                val targetScroll = (itemCenterPx - halfViewport).coerceAtLeast(0f).toInt()
-                scrollState.animateScrollTo(targetScroll.coerceAtMost(scrollState.maxValue))
-            }
-        }
+    val visibleLabelIndices = remember(dataPoints.size, period) {
+        computeVisibleXLabelIndices(dataPoints.size, period)
     }
 
-    val barAreaHeight = chartHeight - 22.dp
-
-    val currentSelectedIndex by rememberUpdatedState(selectedIndex)
-    val currentTodayIndex by rememberUpdatedState(todayIndex)
-    val currentOnSelectIndex by rememberUpdatedState(onSelectIndex)
-    val currentVibrationEnabled by rememberUpdatedState(vibrationEnabled)
+    val axisBaseStyle = MaterialTheme.typography.labelSmall.copy(
+        fontWeight = FontWeight.Medium,
+        letterSpacing = if (xAxisLabels.size > 7) (-0.3).sp else 0.sp,
+    )
+    val axisBoldStyle = axisBaseStyle.copy(fontWeight = FontWeight.ExtraBold)
+    val yAxisStyle = MaterialTheme.typography.labelSmall.copy(
+        color = onSurfaceVariant.copy(alpha = 0.55f),
+    )
+    val limitLabelStyle = MaterialTheme.typography.labelSmall.copy(
+        fontWeight = FontWeight.SemiBold,
+    )
 
     val splinePath = remember { Path() }
     val fillPath = remember { Path() }
+    val geometryHolder = remember { ChartGeometryHolder() }
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(barAreaHeight),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                for (i in gridLevels downTo 0) {
-                    val labelVal = (maxGridValue * i) / gridLevels
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterStart
+    val currentTodayIndex = rememberUpdatedState(todayIndex)
+    val currentSelectedIndex = rememberUpdatedState(selectedIndex)
+    val currentOnSelectIndex = rememberUpdatedState(onSelectIndex)
+    val currentVibrationEnabled = rememberUpdatedState(vibrationEnabled)
+
+    val chartDescription = if (selectedIndex != null && selectedIndex in dataPoints.indices) {
+        val count = dataPoints[selectedIndex]
+        val label = xAxisLabels.getOrElse(selectedIndex) { "${selectedIndex + 1}" }
+        val overSuffix = if (isLimitApplicable && count > dailyLimit) {
+            ", " + stringResource(R.string.graph_over_limit_badge, count - dailyLimit)
+        } else {
+            ""
+        }
+        pluralStringResource(R.plurals.chart_point_description, count, label, count) + overSuffix
+    } else {
+        stringResource(R.string.chart_view_line)
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(chartHeight)
+            .semantics { contentDescription = chartDescription }
+            .chartScrubPointerInput(
+                dataCount = dataPoints.size,
+                geometryHolder = geometryHolder,
+                currentTodayIndex = currentTodayIndex,
+                currentSelectedIndex = currentSelectedIndex,
+                currentOnSelectIndex = currentOnSelectIndex,
+                currentVibrationEnabled = currentVibrationEnabled,
+                haptic = haptic,
+            ),
+    ) {
+        val geometry = computeChartGeometry(
+            canvasWidth = size.width,
+            canvasHeight = size.height,
+            maxGridValue = yScale.maxGridValue,
+            textMeasurer = textMeasurer,
+            axisLabelStyle = yAxisStyle,
+            density = density,
+        )
+        geometryHolder.plotLeft = geometry.plotLeft
+        geometryHolder.plotWidth = geometry.plotWidth
+
+        drawChartGridAndYAxis(
+            geometry = geometry,
+            yScale = yScale,
+            textMeasurer = textMeasurer,
+            labelStyle = yAxisStyle,
+            gridColor = outlineVariant.copy(alpha = 0.2f),
+        )
+
+        val n = dataPoints.size
+        val activeCount = if (todayIndex != null) {
+            (todayIndex + 1).coerceIn(0, n)
+        } else {
+            n
+        }
+
+        if (n > 0 && activeCount > 0) {
+            val slotWidth = geometry.plotWidth / n.toFloat()
+            val progress = lineAnimProgress.value
+
+            val points = (0 until activeCount).map { index ->
+                val value = dataPoints[index]
+                val x = geometry.plotLeft + (index + 0.5f) * slotWidth
+                val ratio = (value.toFloat() / yScale.maxGridValue.toFloat()).coerceIn(0f, 1f)
+                val targetY = geometry.plotBottom - geometry.plotHeight * ratio
+                val animatedY = geometry.plotBottom - (geometry.plotBottom - targetY) * progress
+                Offset(x, animatedY)
+            }
+
+            if (activeCount >= 2) {
+                splinePath.rewind()
+                fillPath.rewind()
+
+                splinePath.moveTo(points[0].x, points[0].y)
+                fillPath.moveTo(points[0].x, geometry.plotBottom)
+                fillPath.lineTo(points[0].x, points[0].y)
+
+                for (i in 0 until activeCount - 1) {
+                    val p0 = if (i > 0) points[i - 1] else points[i]
+                    val p1 = points[i]
+                    val p2 = points[i + 1]
+                    val p3 = if (i + 2 < activeCount) points[i + 2] else p2
+
+                    val minSegY = minOf(p1.y, p2.y).coerceIn(geometry.plotTop, geometry.plotBottom)
+                    val maxSegY = maxOf(p1.y, p2.y).coerceIn(geometry.plotTop, geometry.plotBottom)
+                    val cp1x = p1.x + (p2.x - p0.x) / 6f
+                    val cp1y = (p1.y + (p2.y - p0.y) / 6f).coerceIn(minSegY, maxSegY)
+                    val cp2x = p2.x - (p3.x - p1.x) / 6f
+                    val cp2y = (p2.y - (p3.y - p1.y) / 6f).coerceIn(minSegY, maxSegY)
+
+                    splinePath.cubicTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
+                    fillPath.cubicTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
+                }
+
+                fillPath.lineTo(points.last().x, geometry.plotBottom)
+                fillPath.close()
+
+                val strokeStyle = Stroke(
+                    width = 2.8.dp.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                )
+
+                val primaryFillBrush = Brush.verticalGradient(
+                    colors = listOf(
+                        primaryColor.copy(alpha = 0.34f * progress),
+                        primaryColor.copy(alpha = 0.02f),
+                    ),
+                    startY = geometry.plotTop,
+                    endY = geometry.plotBottom,
+                )
+
+                if (isLimitApplicable) {
+                    val limitY = (geometry.plotBottom - geometry.plotHeight * animatedLimitRatio)
+                        .coerceIn(geometry.plotTop, geometry.plotBottom)
+
+                    // Below or at limit
+                    clipRect(
+                        left = geometry.plotLeft,
+                        top = limitY,
+                        right = geometry.plotRight,
+                        bottom = geometry.plotBottom,
                     ) {
-                        Canvas(modifier = Modifier.fillMaxWidth()) {
-                            drawLine(
-                                color = outlineVariant.copy(alpha = 0.2f),
-                                start = Offset(24.dp.toPx(), size.height / 2f),
-                                end = Offset(size.width, size.height / 2f),
-                                strokeWidth = 0.8.dp.toPx()
-                            )
-                        }
-                        Text(
-                            text = "$labelVal",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = onSurfaceVariant.copy(alpha = 0.45f),
-                            modifier = Modifier.width(22.dp)
-                        )
+                        drawPath(path = fillPath, brush = primaryFillBrush)
+                        drawPath(path = splinePath, color = primaryColor, style = strokeStyle)
                     }
+
+                    // Above limit
+                    if (limitY > geometry.plotTop) {
+                        val errorFillBrush = Brush.verticalGradient(
+                            colors = listOf(
+                                errorColor.copy(alpha = 0.28f * progress),
+                                errorColor.copy(alpha = 0.05f),
+                            ),
+                            startY = geometry.plotTop,
+                            endY = limitY,
+                        )
+                        clipRect(
+                            left = geometry.plotLeft,
+                            top = 0f,
+                            right = geometry.plotRight,
+                            bottom = limitY,
+                        ) {
+                            drawPath(path = fillPath, brush = errorFillBrush)
+                            drawPath(path = splinePath, color = errorColor, style = strokeStyle)
+                        }
+                    }
+                } else {
+                    drawPath(path = fillPath, brush = primaryFillBrush)
+                    drawPath(path = splinePath, color = primaryColor, style = strokeStyle)
                 }
             }
 
             if (isLimitApplicable) {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(barAreaHeight)
-                        .padding(start = Spacing.xl)
-                ) {
-                    val limitY = size.height * (1f - (dailyLimit.toFloat() / maxGridValue).coerceIn(0f, 1f))
+                drawLimitLineWithLabel(
+                    geometry = geometry,
+                    limitRatio = animatedLimitRatio,
+                    limitColor = errorColor,
+                    labelText = limitLabel,
+                    labelStyle = limitLabelStyle,
+                    labelBackdropColor = limitBackdropColor,
+                    textMeasurer = textMeasurer,
+                )
+            }
+
+            points.forEachIndexed { index, pt ->
+                val isSelected = selectedIndex == index
+                val count = dataPoints[index]
+                val dotColor = when {
+                    isLimitApplicable && count > dailyLimit -> errorColor
+                    isSelected && count == 0 && (period == ChartPeriod.WEEK || period == ChartPeriod.MONTH) -> cleanDayColor
+                    else -> primaryColor
+                }
+
+                if (isSelected) {
                     drawLine(
-                        color = errorColor.copy(alpha = 0.65f),
-                        start = Offset(0f, limitY),
-                        end = Offset(size.width, limitY),
-                        strokeWidth = 1.6.dp.toPx(),
-                        pathEffect = LimitDashPathEffect
+                        color = dotColor.copy(alpha = 0.45f),
+                        start = Offset(pt.x, geometry.plotTop),
+                        end = Offset(pt.x, geometry.plotBottom),
+                        strokeWidth = 1.dp.toPx(),
+                        pathEffect = SelectionDashPathEffect,
+                    )
+                    drawCircle(
+                        color = dotColor.copy(alpha = 0.24f),
+                        radius = 8.dp.toPx(),
+                        center = pt,
+                    )
+                    drawCircle(
+                        color = limitBackdropColor,
+                        radius = 5.5.dp.toPx(),
+                        center = pt,
+                    )
+                    drawCircle(
+                        color = dotColor,
+                        radius = 4.dp.toPx(),
+                        center = pt,
+                    )
+                } else if (activeCount <= 14) {
+                    drawCircle(
+                        color = dotColor,
+                        radius = if (activeCount == 1) 4.5.dp.toPx() else 2.5.dp.toPx(),
+                        center = pt,
                     )
                 }
             }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = Spacing.xl)
-                    .clipToBounds()
-            ) {
-                if (isScrollable) {
-                    val n = dataPoints.size
-                    val slotWidth = 34.dp
-                    val spacing = 8.dp
-                    val hPadding = 8.dp
-                    val totalContentWidth = hPadding * 2 + slotWidth * n + spacing * (n - 1).coerceAtLeast(0)
-
-                    Column(
-                        modifier = Modifier.horizontalScroll(scrollState)
-                    ) {
-                        Canvas(
-                            modifier = Modifier
-                                .width(totalContentWidth)
-                                .height(barAreaHeight)
-                                .pointerInput(dataPoints) {
-                                    detectTapGestures(
-                                        onTap = { offset ->
-                                            if (n > 0) {
-                                                val hPaddingPx = 8.dp.toPx()
-                                                val stridePx = (34.dp + 8.dp).toPx()
-                                                val idx = ((offset.x - hPaddingPx) / stridePx).toInt().coerceIn(0, n - 1)
-                                                val tIdx = currentTodayIndex
-                                                if (tIdx == null || idx <= tIdx) {
-                                                    val newSel = if (currentSelectedIndex == idx) null else idx
-                                                    currentOnSelectIndex(newSel)
-                                                    if (newSel != null) {
-                                                        HapticFeedbackHelper.performTick(currentVibrationEnabled, haptic, context)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    )
-                                }
-                        ) {
-                            if (n == 0) return@Canvas
-                            val height = size.height
-                            val progress = lineAnimProgress.value
-                            val hPaddingPx = hPadding.toPx()
-                            val stridePx = (slotWidth + spacing).toPx()
-                            val halfSlotPx = (slotWidth / 2).toPx()
-
-                            val points = dataPoints.mapIndexed { index, value ->
-                                val x = hPaddingPx + index * stridePx + halfSlotPx
-                                val targetY = height * (1f - (value.toFloat() / maxGridValue).coerceIn(0f, 1f))
-                                val animatedY = height - (height - targetY) * progress
-                                Offset(x, animatedY)
-                            }
-
-                            if (n >= 2) {
-                                splinePath.rewind()
-                                fillPath.rewind()
-
-                                splinePath.moveTo(points[0].x, points[0].y)
-                                fillPath.moveTo(points[0].x, height)
-                                fillPath.lineTo(points[0].x, points[0].y)
-
-                                for (i in 0 until n - 1) {
-                                    val p0 = if (i > 0) points[i - 1] else points[i]
-                                    val p1 = points[i]
-                                    val p2 = points[i + 1]
-                                    val p3 = if (i + 2 < n) points[i + 2] else p2
-
-                                    val cp1x = p1.x + (p2.x - p0.x) / 6f
-                                    val cp1y = (p1.y + (p2.y - p0.y) / 6f).coerceIn(0f, height)
-                                    val cp2x = p2.x - (p3.x - p1.x) / 6f
-                                    val cp2y = (p2.y - (p3.y - p1.y) / 6f).coerceIn(0f, height)
-
-                                    splinePath.cubicTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
-                                    fillPath.cubicTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
-                                }
-
-                                fillPath.lineTo(points.last().x, height)
-                                fillPath.close()
-
-                                val gradientBrush = Brush.verticalGradient(
-                                    colors = listOf(
-                                        primaryColor.copy(alpha = 0.35f * progress),
-                                        primaryColor.copy(alpha = 0.02f)
-                                    ),
-                                    startY = 0f,
-                                    endY = height
-                                )
-                                drawPath(path = fillPath, brush = gradientBrush)
-
-                                drawPath(
-                                    path = splinePath,
-                                    color = primaryColor,
-                                    style = Stroke(
-                                        width = 2.8.dp.toPx(),
-                                        cap = StrokeCap.Round,
-                                        join = StrokeJoin.Round
-                                    )
-                                )
-                            }
-
-                            points.forEachIndexed { index, pt ->
-                                val isSelected = selectedIndex == index
-                                if (isSelected) {
-                                    drawLine(
-                                        color = primaryColor.copy(alpha = 0.45f),
-                                        start = Offset(pt.x, 0f),
-                                        end = Offset(pt.x, height),
-                                        strokeWidth = 1.dp.toPx(),
-                                        pathEffect = SelectionDashPathEffect
-                                    )
-                                    drawCircle(
-                                        color = primaryColor.copy(alpha = 0.25f),
-                                        radius = 8.dp.toPx(),
-                                        center = pt
-                                    )
-                                    drawCircle(
-                                        color = primaryColor,
-                                        radius = 4.5.dp.toPx(),
-                                        center = pt
-                                    )
-                                } else if (n == 1) {
-                                    drawCircle(
-                                        color = primaryColor,
-                                        radius = 4.5.dp.toPx(),
-                                        center = pt
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(Spacing.sm))
-
-                        Row(
-                            modifier = Modifier
-                                .width(totalContentWidth)
-                                .padding(horizontal = hPadding),
-                            horizontalArrangement = Arrangement.spacedBy(spacing),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            xAxisLabels.forEachIndexed { index, label ->
-                                val isHighlighted = selectedIndex == index
-                                val isToday = todayIndex == index
-                                val isFuture = todayIndex != null && index > todayIndex
-                                val pointValue = dataPoints.getOrElse(index) { 0 }
-                                val pointDescription = pluralStringResource(R.plurals.chart_point_description, pointValue, label, pointValue)
-                                Column(
-                                    modifier = Modifier
-                                        .width(slotWidth)
-                                        .semantics(mergeDescendants = true) {
-                                            contentDescription = pointDescription
-                                            selected = isHighlighted
-                                        }
-                                        .clickable(
-                                            enabled = !isFuture,
-                                            interactionSource = remember { MutableInteractionSource() },
-                                            indication = null
-                                        ) {
-                                            val newSel = if (selectedIndex == index) null else index
-                                            onSelectIndex(newSel)
-                                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
-                                        },
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = if (isHighlighted || isToday) FontWeight.ExtraBold else FontWeight.Medium
-                                        ),
-                                        color = when {
-                                            isHighlighted -> primaryColor
-                                            isToday -> primaryColor.copy(alpha = 0.85f)
-                                            isFuture -> onSurfaceVariant.copy(alpha = 0.3f)
-                                            else -> onSurfaceVariant.copy(alpha = 0.7f)
-                                        },
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Clip
-                                    )
-                                    Box(
-                                        modifier = Modifier
-                                            .padding(top = Spacing.xxs)
-                                            .size(width = 12.dp, height = 3.dp)
-                                            // custom: chart indicator corner radius
-                                            .clip(RoundedCornerShape(2.dp))
-                                            .background(
-                                                if (isToday) primaryColor else Color.Transparent
-                                            )
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    val n = dataPoints.size
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Canvas(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(barAreaHeight)
-                                .pointerInput(dataPoints) {
-                                    coroutineScope {
-                                        launch {
-                                            detectTapGestures(
-                                                onTap = { offset ->
-                                                    if (n > 0 && size.width > 0) {
-                                                        val idx = ((offset.x / size.width) * n).toInt().coerceIn(0, n - 1)
-                                                        val tIdx = currentTodayIndex
-                                                        if (tIdx == null || idx <= tIdx) {
-                                                            val newSel = if (currentSelectedIndex == idx) null else idx
-                                                            currentOnSelectIndex(newSel)
-                                                            if (newSel != null) {
-                                                                HapticFeedbackHelper.performTick(currentVibrationEnabled, haptic, context)
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            )
-                                        }
-                                        launch {
-                                            detectHorizontalDragGestures(
-                                                onDragStart = { offset ->
-                                                    if (n > 0 && size.width > 0) {
-                                                        val idx = ((offset.x / size.width) * n).toInt().coerceIn(0, n - 1)
-                                                        val tIdx = currentTodayIndex
-                                                        if (tIdx == null || idx <= tIdx) {
-                                                            currentOnSelectIndex(idx)
-                                                            HapticFeedbackHelper.performTick(currentVibrationEnabled, haptic, context)
-                                                        }
-                                                    }
-                                                },
-                                                onHorizontalDrag = { change, _ ->
-                                                    change.consume()
-                                                    if (n > 0 && size.width > 0) {
-                                                        val idx = ((change.position.x / size.width) * n).toInt().coerceIn(0, n - 1)
-                                                        val tIdx = currentTodayIndex
-                                                        if ((tIdx == null || idx <= tIdx) && idx != currentSelectedIndex) {
-                                                            currentOnSelectIndex(idx)
-                                                            HapticFeedbackHelper.performTick(currentVibrationEnabled, haptic, context)
-                                                        }
-                                                    }
-                                                },
-                                                onDragEnd = {},
-                                                onDragCancel = {}
-                                            )
-                                        }
-                                    }
-                                }
-                        ) {
-                            if (n == 0) return@Canvas
-                            val width = size.width
-                            val height = size.height
-                            val progress = lineAnimProgress.value
-                            val slotWidthPx = width / n.toFloat()
-
-                            val points = dataPoints.mapIndexed { index, value ->
-                                val x = (index + 0.5f) * slotWidthPx
-                                val targetY = height * (1f - (value.toFloat() / maxGridValue).coerceIn(0f, 1f))
-                                val animatedY = height - (height - targetY) * progress
-                                Offset(x, animatedY)
-                            }
-
-                            if (n >= 2) {
-                                splinePath.rewind()
-                                fillPath.rewind()
-
-                                splinePath.moveTo(points[0].x, points[0].y)
-                                fillPath.moveTo(points[0].x, height)
-                                fillPath.lineTo(points[0].x, points[0].y)
-
-                                for (i in 0 until n - 1) {
-                                    val p0 = if (i > 0) points[i - 1] else points[i]
-                                    val p1 = points[i]
-                                    val p2 = points[i + 1]
-                                    val p3 = if (i + 2 < n) points[i + 2] else p2
-
-                                    val cp1x = p1.x + (p2.x - p0.x) / 6f
-                                    val cp1y = (p1.y + (p2.y - p0.y) / 6f).coerceIn(0f, height)
-                                    val cp2x = p2.x - (p3.x - p1.x) / 6f
-                                    val cp2y = (p2.y - (p3.y - p1.y) / 6f).coerceIn(0f, height)
-
-                                    splinePath.cubicTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
-                                    fillPath.cubicTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y)
-                                }
-
-                                fillPath.lineTo(points.last().x, height)
-                                fillPath.close()
-
-                                val gradientBrush = Brush.verticalGradient(
-                                    colors = listOf(
-                                        primaryColor.copy(alpha = 0.35f * progress),
-                                        primaryColor.copy(alpha = 0.02f)
-                                    ),
-                                    startY = 0f,
-                                    endY = height
-                                )
-                                drawPath(path = fillPath, brush = gradientBrush)
-
-                                drawPath(
-                                    path = splinePath,
-                                    color = primaryColor,
-                                    style = Stroke(
-                                        width = 2.8.dp.toPx(),
-                                        cap = StrokeCap.Round,
-                                        join = StrokeJoin.Round
-                                    )
-                                )
-                            }
-
-                            points.forEachIndexed { index, pt ->
-                                val isSelected = selectedIndex == index
-                                if (isSelected) {
-                                    drawLine(
-                                        color = primaryColor.copy(alpha = 0.45f),
-                                        start = Offset(pt.x, 0f),
-                                        end = Offset(pt.x, height),
-                                        strokeWidth = 1.dp.toPx(),
-                                        pathEffect = SelectionDashPathEffect
-                                    )
-                                    drawCircle(
-                                        color = primaryColor.copy(alpha = 0.25f),
-                                        radius = 8.dp.toPx(),
-                                        center = pt
-                                    )
-                                    drawCircle(
-                                        color = primaryColor,
-                                        radius = 4.5.dp.toPx(),
-                                        center = pt
-                                    )
-                                } else if (n <= 14) {
-                                    val isFuture = todayIndex != null && index > todayIndex
-                                    drawCircle(
-                                        color = if (isFuture) primaryColor.copy(alpha = 0.25f) else primaryColor,
-                                        radius = if (n == 1) 4.5.dp.toPx() else 2.5.dp.toPx(),
-                                        center = pt
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(Spacing.sm))
-
-                        if (xAxisLabels.size == dataPoints.size) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                xAxisLabels.forEachIndexed { index, label ->
-                                    val isHighlighted = selectedIndex == index
-                                    val isToday = todayIndex == index
-                                    val isFuture = todayIndex != null && index > todayIndex
-                                    val pointValue = dataPoints.getOrElse(index) { 0 }
-                                    val pointDescription = pluralStringResource(R.plurals.chart_point_description, pointValue, label, pointValue)
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .semantics(mergeDescendants = true) {
-                                                contentDescription = pointDescription
-                                                selected = isHighlighted
-                                            }
-                                            .clickable(
-                                                enabled = !isFuture,
-                                                interactionSource = remember { MutableInteractionSource() },
-                                                indication = null
-                                            ) {
-                                                val newSel = if (selectedIndex == index) null else index
-                                                onSelectIndex(newSel)
-                                                HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
-                                            },
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                letterSpacing = if (xAxisLabels.size > 7) (-0.3).sp else 0.sp,
-                                                fontWeight = if (isHighlighted || isToday) FontWeight.ExtraBold else FontWeight.Medium
-                                            ),
-                                            color = when {
-                                                isFuture -> onSurfaceVariant.copy(alpha = 0.3f)
-                                                isHighlighted -> primaryColor
-                                                isToday -> primaryColor.copy(alpha = 0.85f)
-                                                else -> onSurfaceVariant.copy(alpha = 0.7f)
-                                            },
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Clip,
-                                            textAlign = TextAlign.Center
-                                        )
-                                        Box(
-                                            modifier = Modifier
-                                                .padding(top = Spacing.xxs)
-                                                .size(width = 12.dp, height = 3.dp)
-                                                // custom: chart indicator corner radius
-                                                .clip(RoundedCornerShape(2.dp))
-                                                .background(
-                                                    if (isToday) primaryColor else Color.Transparent
-                                                )
-                                        )
-                                    }
-                                }
-                            }
-                        } else {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(end = Spacing.xs),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                xAxisLabels.forEach { label ->
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = onSurfaceVariant.copy(alpha = 0.7f),
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        } else if (isLimitApplicable) {
+            drawLimitLineWithLabel(
+                geometry = geometry,
+                limitRatio = animatedLimitRatio,
+                limitColor = errorColor,
+                labelText = limitLabel,
+                labelStyle = limitLabelStyle,
+                labelBackdropColor = limitBackdropColor,
+                textMeasurer = textMeasurer,
+            )
         }
+
+        drawSparseXAxisLabels(
+            geometry = geometry,
+            labels = xAxisLabels,
+            visibleIndices = visibleLabelIndices,
+            selectedIndex = selectedIndex,
+            todayIndex = todayIndex,
+            textMeasurer = textMeasurer,
+            baseStyle = axisBaseStyle,
+            boldStyle = axisBoldStyle,
+            defaultColor = onSurfaceVariant.copy(alpha = 0.7f),
+            activeColor = primaryColor,
+            todayColor = primaryColor.copy(alpha = 0.88f),
+            futureColor = onSurfaceVariant.copy(alpha = 0.3f),
+        )
     }
 }

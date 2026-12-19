@@ -9,7 +9,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -17,30 +16,19 @@ fun AnimatedTriggerProgressBar(
     targetProgress: Float,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
-    trackColor: Color = MaterialTheme.colorScheme.surfaceVariant
+    trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest
 ) {
     val animProgress = remember { Animatable(0f) }
-    val animWaveScale = remember { Animatable(1f) }
     val motion = MaterialTheme.motionScheme
 
     LaunchedEffect(targetProgress) {
         if (targetProgress > 0f) {
-            animWaveScale.snapTo(1f)
-            launch {
-                animProgress.animateTo(
-                    targetValue = targetProgress,
-                    animationSpec = motion.slowSpatialSpec()
-                )
-            }
-            launch {
-                animWaveScale.animateTo(
-                    targetValue = 0f,
-                    animationSpec = motion.slowSpatialSpec()
-                )
-            }
+            animProgress.animateTo(
+                targetValue = targetProgress,
+                animationSpec = motion.slowSpatialSpec()
+            )
         } else {
             animProgress.snapTo(0f)
-            animWaveScale.snapTo(0f)
         }
     }
 
@@ -48,7 +36,6 @@ fun AnimatedTriggerProgressBar(
         progress = { animProgress.value.coerceIn(0f, 1f) },
         modifier = modifier,
         color = color,
-        trackColor = trackColor,
-        amplitude = { animWaveScale.value.coerceIn(0f, 1f) }
+        trackColor = trackColor
     )
 }

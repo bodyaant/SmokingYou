@@ -1,8 +1,6 @@
 package com.smokingtracker.ui.graph.cards
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,16 +16,14 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -38,11 +34,9 @@ import com.smokingtracker.StatisticsManager
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.graph.sheets.toDisplayString
 import com.smokingtracker.ui.theme.ContainerIcon
-import com.smokingtracker.ui.theme.HapticFeedbackHelper
-import com.smokingtracker.ui.theme.bouncyPress
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.rememberBouncyPress
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PeakSmokingHoursCard(
     distribution: StatisticsManager.HourlyDistributionData,
@@ -51,10 +45,6 @@ fun PeakSmokingHoursCard(
     isSmokeFreeMode: Boolean = false,
 ) {
     val chartPalette = rememberChartColorPalette()
-    val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
-    val interactionSource = remember { MutableInteractionSource() }
-    val bouncy = rememberBouncyPress(interactionSource = interactionSource, targetScale = 0.97f)
 
     val nightCount = distribution.nightCount
     val morningCount = distribution.morningCount
@@ -64,14 +54,9 @@ fun PeakSmokingHoursCard(
     val periodText = distribution.peakPeriod.toDisplayString()
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .bouncyPress(bouncy)
-            .clickable(interactionSource = interactionSource, indication = null) {
-                HapticFeedbackHelper.performClick(vibrationEnabled, haptic, context)
-                onClick()
-            },
-        shape = MaterialTheme.shapes.extraLarge,
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.largeIncreased,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         )

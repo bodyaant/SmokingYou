@@ -63,8 +63,7 @@ import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
-import com.smokingtracker.ui.theme.bouncyPress
-import com.smokingtracker.ui.theme.rememberBouncyPress
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,7 +117,7 @@ fun PeakSmokingHoursBottomSheet(
                     2 -> stringResource(R.string.day_part_afternoon).substringBefore(" (") to afternoonCount
                     else -> stringResource(R.string.day_part_evening).substringBefore(" (") to eveningCount
                 }
-                val qPct = if (rawTotal > 0) ((qCount.toFloat() / total) * 100).toInt() else 0
+                val qPct = if (rawTotal > 0) ((qCount.toFloat() / total) * 100).roundToInt() else 0
                 val countFormatted = stringResource(
                     if (isSmokeFreeMode) R.string.peak_craving_count_format else R.string.history_cigs_count_format,
                     qCount.toString()
@@ -131,6 +130,18 @@ fun PeakSmokingHoursBottomSheet(
                     if (isSmokeFreeMode) R.string.peak_craving_hours_summary else R.string.peak_hours_summary,
                     periodText,
                     distribution.peakPeriodPercent
+                )
+            }
+
+            Surface(
+                shape = androidx.compose.foundation.shape.CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            ) {
+                Text(
+                    text = stringResource(R.string.trigger_period_all),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
                 )
             }
 
@@ -174,22 +185,20 @@ fun PeakSmokingHoursBottomSheet(
             ) {
                 quadrants.forEach { q ->
                     val isSelected = selectedQuadrant == q.index
-                    val percent = ((q.count.toFloat() / total) * 100).toInt()
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val bouncy = rememberBouncyPress(interactionSource = interactionSource)
+                    val percent = if (rawTotal > 0) ((q.count.toFloat() / total) * 100).roundToInt() else 0
 
                     Surface(
+                        selected = isSelected,
+                        onClick = {
+                            HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
+                            selectedQuadrant = if (selectedQuadrant == q.index) null else q.index
+                            if (selectedQuadrant != null && selectedHour != null && selectedHour !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
+                                selectedHour = null
+                            }
+                        },
                         modifier = Modifier
                             .weight(1f)
-                            .fillMaxHeight()
-                            .bouncyPress(bouncy)
-                            .clickable(interactionSource = interactionSource, indication = null) {
-                                HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
-                                selectedQuadrant = if (selectedQuadrant == q.index) null else q.index
-                                if (selectedQuadrant != null && selectedHour != null && selectedHour !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
-                                    selectedHour = null
-                                }
-                            },
+                            .fillMaxHeight(),
                         shape = MaterialTheme.shapes.large,
                         color = if (isSelected) chartPalette.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                         border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, chartPalette.primary) else null
@@ -243,17 +252,23 @@ fun PeakSmokingHoursBottomSheet(
                             detectHorizontalDragGestures(
                                 onDragStart = { offset ->
                                     val hourIndex = ((offset.x / size.width) * 24).toInt().coerceIn(0, 23)
+                                    if (selectedQuadrant != null && hourIndex !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
+                                        selectedQuadrant = null
+                                    }
                                     if (selectedHour != hourIndex) {
                                         selectedHour = hourIndex
-                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                                        HapticFeedbackHelper.performLightTick(vibrationEnabled, haptic)
                                     }
                                 },
                                 onHorizontalDrag = { change, _ ->
                                     change.consume()
                                     val hourIndex = ((change.position.x / size.width) * 24).toInt().coerceIn(0, 23)
+                                    if (selectedQuadrant != null && hourIndex !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
+                                        selectedQuadrant = null
+                                    }
                                     if (selectedHour != hourIndex) {
                                         selectedHour = hourIndex
-                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                                        HapticFeedbackHelper.performLightTick(vibrationEnabled, haptic)
                                     }
                                 }
                             )
@@ -313,8 +328,12 @@ fun PeakSmokingHoursBottomSheet(
                                         indication = null,
                                         role = Role.Button
                                     ) {
-                                        selectedHour = if (selectedHour == hour) null else hour
-                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic, context)
+                                        val nextHour = if (selectedHour == hour) null else hour
+                                        selectedHour = nextHour
+                                        if (nextHour != null && selectedQuadrant != null && nextHour !in (selectedQuadrant!! * 6 until (selectedQuadrant!! + 1) * 6)) {
+                                            selectedQuadrant = null
+                                        }
+                                        HapticFeedbackHelper.performTick(vibrationEnabled, haptic)
                                     },
                                 contentAlignment = Alignment.BottomCenter
                             ) {
