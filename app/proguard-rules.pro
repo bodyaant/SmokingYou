@@ -39,6 +39,18 @@
 -keep class com.smokingtracker.data.preferences.AppIconPreset { *; }
 -keep class com.smokingtracker.data.TriggerType { *; }
 
-# Keep AppWidgetProviders
+# Keep AppWidgetProviders and widget configuration/models
 -keep class com.smokingtracker.widget.QuickAddWidgetProvider { <init>(); }
 -keep class com.smokingtracker.widget.TimerWidgetProvider { <init>(); }
+-keep class com.smokingtracker.widget.DailySummaryWidgetProvider { <init>(); }
+-keep class com.smokingtracker.widget.SavingsWidgetProvider { <init>(); }
+-keep class com.smokingtracker.widget.HealthRecoveryWidgetProvider { <init>(); }
+-keep class com.smokingtracker.widget.WidgetConfigureActivity { <init>(); }
+-keep class com.smokingtracker.data.preferences.WidgetInstanceConfig { *; }
+-keep class com.smokingtracker.data.preferences.WidgetGlobalConfig { *; }
+-keep class com.smokingtracker.data.preferences.QuickAddWidgetAction { *; }
+-keep class com.smokingtracker.data.preferences.WidgetColorSource { *; }
+-keep class com.smokingtracker.data.preferences.WidgetThemeMode { *; }
+-keep class com.smokingtracker.data.preferences.WidgetShapeStyle { *; }
+-keep class com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric { *; }
+-keep class com.smokingtracker.widget.WidgetLaunchAction { *; }

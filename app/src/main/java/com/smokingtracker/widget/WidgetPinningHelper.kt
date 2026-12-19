@@ -3,10 +3,13 @@ package com.smokingtracker.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import android.widget.RemoteViews
 import android.widget.Toast
 import com.smokingtracker.R
+import com.smokingtracker.ui.widget.WidgetCatalogType
 import java.util.concurrent.atomic.AtomicLong
 
 object WidgetPinningHelper {
@@ -27,8 +30,9 @@ object WidgetPinningHelper {
     fun requestPin(
         context: Context,
         providerClass: Class<*>,
+        previewRemoteViews: RemoteViews? = null,
         debounceMs: Long = DEFAULT_DEBOUNCE_MS,
-        onUnsupported: (() -> Unit)? = null
+        onUnsupported: (() -> Unit)? = null,
     ): Boolean {
         val now = SystemClock.elapsedRealtime()
         val last = lastPinRequestMs.get()
@@ -43,7 +47,12 @@ object WidgetPinningHelper {
             val appWidgetManager = AppWidgetManager.getInstance(context)
             if (appWidgetManager.isRequestPinAppWidgetSupported) {
                 val myProvider = ComponentName(context, providerClass)
-                appWidgetManager.requestPinAppWidget(myProvider, null, null)
+                val extras = previewRemoteViews?.let { rv ->
+                    Bundle().apply {
+                        putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, rv)
+                    }
+                }
+                appWidgetManager.requestPinAppWidget(myProvider, extras, null)
             } else {
                 if (onUnsupported != null) {
                     onUnsupported()
@@ -51,7 +60,7 @@ object WidgetPinningHelper {
                     Toast.makeText(
                         context,
                         R.string.widget_pin_unsupported_toast,
-                        Toast.LENGTH_LONG
+                        Toast.LENGTH_LONG,
                     ).show()
                 }
             }
@@ -61,19 +70,31 @@ object WidgetPinningHelper {
         return true
     }
 
+    fun requestPinCatalogWidget(
+        context: Context,
+        type: WidgetCatalogType,
+        previewRemoteViews: RemoteViews? = null,
+        debounceMs: Long = DEFAULT_DEBOUNCE_MS,
+        onUnsupported: (() -> Unit)? = null,
+    ): Boolean = requestPin(
+        context = context,
+        providerClass = type.providerClass,
+        previewRemoteViews = previewRemoteViews,
+        debounceMs = debounceMs,
+        onUnsupported = onUnsupported,
+    )
+
     fun requestPinTimerWidget(
         context: Context,
+        previewRemoteViews: RemoteViews? = null,
         debounceMs: Long = DEFAULT_DEBOUNCE_MS,
-        onUnsupported: (() -> Unit)? = null
-    ): Boolean {
-        return requestPin(context, TimerWidgetProvider::class.java, debounceMs, onUnsupported)
-    }
+        onUnsupported: (() -> Unit)? = null,
+    ): Boolean = requestPin(context, TimerWidgetProvider::class.java, previewRemoteViews, debounceMs, onUnsupported)
 
     fun requestPinQuickAddWidget(
         context: Context,
+        previewRemoteViews: RemoteViews? = null,
         debounceMs: Long = DEFAULT_DEBOUNCE_MS,
-        onUnsupported: (() -> Unit)? = null
-    ): Boolean {
-        return requestPin(context, QuickAddWidgetProvider::class.java, debounceMs, onUnsupported)
-    }
+        onUnsupported: (() -> Unit)? = null,
+    ): Boolean = requestPin(context, QuickAddWidgetProvider::class.java, previewRemoteViews, debounceMs, onUnsupported)
 }

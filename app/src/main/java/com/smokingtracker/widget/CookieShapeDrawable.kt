@@ -1,90 +1,79 @@
 package com.smokingtracker.widget
 
-import android.content.Context
-import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
-import android.util.LruCache
+import android.content.res.ColorStateList
+import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.IdRes
-import androidx.core.graphics.createBitmap
+import androidx.core.graphics.ColorUtils
 import com.smokingtracker.R
-import kotlin.math.cos
-import kotlin.math.sin
+import com.smokingtracker.data.preferences.WidgetShapeStyle
 
 object CookieShapeDrawable {
 
     @DrawableRes
-    val COOKIE_DRAWABLE_RES: Int = R.drawable.bg_widget_preview_cookie
-
-    private val cache = object : LruCache<String, Bitmap>(8) {
-        override fun sizeOf(key: String, value: Bitmap): Int = 1
+    fun drawableResFor(style: WidgetShapeStyle): Int = when (style) {
+        WidgetShapeStyle.COOKIE_9 -> R.drawable.bg_widget_shape_cookie9
+        WidgetShapeStyle.COOKIE_12 -> R.drawable.bg_widget_shape_cookie12
+        WidgetShapeStyle.CIRCLE -> R.drawable.bg_widget_shape_circle
+        WidgetShapeStyle.SQUIRCLE -> R.drawable.bg_widget_shape_squircle
+        WidgetShapeStyle.SUNNY -> R.drawable.bg_widget_shape_sunny
     }
 
-    fun applyToRemoteViews(views: RemoteViews, @IdRes viewId: Int) {
-        views.setImageViewResource(viewId, COOKIE_DRAWABLE_RES)
+    fun applyTintedShape(
+        views: RemoteViews,
+        @IdRes viewId: Int,
+        style: WidgetShapeStyle,
+        @ColorInt tintColor: Int,
+        alpha: Int = 255,
+    ) {
+        views.setImageViewResource(viewId, drawableResFor(style))
+        applyImageTint(views, viewId, tintColor)
+        views.setInt(viewId, "setImageAlpha", alpha.coerceIn(0, 255))
     }
 
-    fun createCookieBitmap(context: Context, sizeDp: Int, color: Int, petals: Int = 12): Bitmap {
-        val density = context.resources.displayMetrics.density
-        val sizePx = (sizeDp * density).toInt().coerceIn(1, 512)
-        val safePetals = petals.coerceIn(3, 64)
-        val nightModeBits = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        val cacheKey = "${sizePx}_${color}_${safePetals}_$nightModeBits"
-
-        synchronized(cache) {
-            cache.get(cacheKey)?.let { if (!it.isRecycled) return it else cache.remove(cacheKey) }
+    fun applyTintedBackground(
+        views: RemoteViews,
+        @IdRes bgViewId: Int,
+        @ColorInt color: Int,
+        opacityPercent: Int,
+        @DrawableRes drawableRes: Int = R.drawable.bg_widget_container_white,
+    ) {
+        val clamped = opacityPercent.coerceIn(0, 100)
+        if (clamped <= 0) {
+            views.setViewVisibility(bgViewId, View.GONE)
+            return
         }
+        views.setViewVisibility(bgViewId, View.VISIBLE)
+        views.setImageViewResource(bgViewId, drawableRes)
+        applyImageTint(views, bgViewId, color)
+        val alpha = ((clamped / 100f) * 255f).toInt().coerceIn(0, 255)
+        views.setInt(bgViewId, "setImageAlpha", alpha)
+    }
 
-        val bitmap = createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color
-            style = Paint.Style.FILL
+    fun applyTintedPill(
+        views: RemoteViews,
+        @IdRes pillBgViewId: Int,
+        @ColorInt color: Int,
+        alpha: Int = 255,
+    ) {
+        views.setImageViewResource(pillBgViewId, R.drawable.bg_widget_pill_white)
+        applyImageTint(views, pillBgViewId, color)
+        views.setInt(pillBgViewId, "setImageAlpha", alpha.coerceIn(0, 255))
+    }
+
+    fun applyImageTint(
+        views: RemoteViews,
+        @IdRes viewId: Int,
+        @ColorInt color: Int,
+    ) {
+        val opaqueColor = ColorUtils.setAlphaComponent(color, 255)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setColorStateList(viewId, "setImageTintList", ColorStateList.valueOf(opaqueColor))
+        } else {
+            views.setInt(viewId, "setColorFilter", opaqueColor)
         }
-
-        val cx = sizePx / 2f
-        val cy = sizePx / 2f
-        val outerR = sizePx / 2f * 0.95f
-        val innerR = outerR * 0.85f
-
-        val path = Path()
-        val totalPoints = safePetals * 2
-        val angleStep = (2.0 * Math.PI / totalPoints)
-
-        val coords = FloatArray(totalPoints * 2)
-        for (i in 0 until totalPoints) {
-            val angle = i * angleStep - Math.PI / 2.0
-            val r = if (i % 2 == 0) outerR else innerR
-            coords[i * 2] = cx + (r * cos(angle)).toFloat()
-            coords[i * 2 + 1] = cy + (r * sin(angle)).toFloat()
-        }
-
-        val lastIdx = (totalPoints - 1) * 2
-        val firstMidX = (coords[lastIdx] + coords[0]) / 2f
-        val firstMidY = (coords[lastIdx + 1] + coords[1]) / 2f
-        path.moveTo(firstMidX, firstMidY)
-
-        for (i in 0 until totalPoints) {
-            val curIdx = i * 2
-            val nextIdx = ((i + 1) % totalPoints) * 2
-            val curX = coords[curIdx]
-            val curY = coords[curIdx + 1]
-            val midX = (curX + coords[nextIdx]) / 2f
-            val midY = (curY + coords[nextIdx + 1]) / 2f
-
-            path.quadTo(curX, curY, midX, midY)
-        }
-
-        path.close()
-        canvas.drawPath(path, paint)
-
-        synchronized(cache) {
-            cache.put(cacheKey, bitmap)
-        }
-        return bitmap
     }
 }

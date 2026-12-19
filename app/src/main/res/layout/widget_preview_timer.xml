@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_preview_container"
+    android:background="@drawable/bg_widget_container"
     android:baselineAligned="false"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -21,50 +21,75 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
             android:text="@string/widget_last_smoke"
-            android:textColor="#64748B"
+            android:textColor="@color/widget_secondary_text_color"
             android:textSize="11sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="#1E293B"
-            android:textSize="19sp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="1:25"
+            android:textColor="@color/widget_primary_text_color"
+            android:textSize="20sp"
             android:textStyle="bold"
-            tools:text="1h 25m" />
+            tools:ignore="HardcodedText" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="#334155"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="4 / 10"
+            android:textColor="@color/widget_accent_color"
             android:textSize="11sp"
             android:textStyle="bold"
-            tools:text="5 / 10" />
+            tools:ignore="HardcodedText" />
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:background="@drawable/bg_widget_preview_cookie"
-        android:gravity="center"
-        android:orientation="vertical">
+    <FrameLayout
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_marginEnd="6dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:src="@drawable/bg_widget_shape_cookie9"
+            android:tint="@color/widget_pill_bg_color" />
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_shield"
+            android:tint="@color/widget_shield_accent_color" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="46dp"
+        android:layout_height="46dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:src="@drawable/bg_widget_shape_cookie9"
+            android:tint="@color/widget_pill_bg_color" />
 
         <ImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
+            android:layout_gravity="center"
             android:contentDescription="@null"
             android:src="@drawable/ic_cigarettebase"
-            android:tint="#334155" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="+1"
-            android:textColor="#334155"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            tools:ignore="SmallSp,HardcodedText" />
-    </LinearLayout>
+            android:tint="@color/widget_accent_color" />
+    </FrameLayout>
 </LinearLayout>

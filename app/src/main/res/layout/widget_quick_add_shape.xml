@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_quick_add_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="2dp"
+    tools:ignore="UseAppTint">
+
+    <ImageView
+        android:id="@+id/img_cookie_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/bg_widget_shape_cookie9" />
+
+    <ImageView
+        android:id="@+id/img_quick_action_icon"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_gravity="center"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_cigarettebase" />
+
+    <FrameLayout
+        android:id="@+id/widget_quick_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="2dp">
+
+        <ImageView
+            android:id="@+id/img_quick_badge_bg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitXY"
+            android:src="@drawable/bg_widget_pill_white" />
+
+        <TextView
+            android:id="@+id/tv_quick_add_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="1dp"
+            android:singleLine="true"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="+1" />
+    </FrameLayout>
+</FrameLayout>

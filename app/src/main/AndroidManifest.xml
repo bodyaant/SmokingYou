@@ -175,6 +175,51 @@
         </receiver>
 
         <receiver
+            android:name=".widget.DailySummaryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_daily_summary_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/daily_summary_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SavingsWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_savings_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/savings_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.HealthRecoveryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_health_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/health_recovery_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".widget.WidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SmokingTracker">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
             android:name=".notification.NotificationActionReceiver"
             android:exported="false" />
 

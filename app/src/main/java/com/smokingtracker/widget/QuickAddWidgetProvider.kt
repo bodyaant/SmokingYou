@@ -1,24 +1,22 @@
 package com.smokingtracker.widget
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.Process
-import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
-import android.widget.Toast
 import androidx.annotation.Keep
-import androidx.core.content.ContextCompat
-import androidx.core.content.IntentCompat
 import com.smokingtracker.AchievementsCoordinator
 import com.smokingtracker.R
+import com.smokingtracker.data.preferences.AppMetaPreferences
+import com.smokingtracker.data.preferences.EffectiveWidgetConfig
 import com.smokingtracker.data.preferences.QuickAddWidgetAction
+import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WidgetPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.di.MainDispatcherQualifier
@@ -29,13 +27,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
-import java.util.concurrent.atomic.AtomicLong
 
 @Keep
 class QuickAddWidgetProvider : AppWidgetProvider(), KoinComponent {
@@ -43,7 +37,7 @@ class QuickAddWidgetProvider : AppWidgetProvider(), KoinComponent {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
+        appWidgetIds: IntArray,
     ) {
         if (appWidgetIds.isEmpty()) return
         val pendingResult = goAsync()
@@ -51,7 +45,8 @@ class QuickAddWidgetProvider : AppWidgetProvider(), KoinComponent {
         get<CoroutineScope>(ApplicationScopeQualifier).launch {
             try {
                 withTimeoutOrNull(BROADCAST_TIMEOUT_MS) {
-                    updateAppWidgets(appContext, appWidgetManager, appWidgetIds)
+                    val snapshot = get<WidgetDataLoader>().loadSnapshot(appContext)
+                    updateAppWidgets(appContext, appWidgetManager, appWidgetIds, snapshot)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -63,61 +58,42 @@ class QuickAddWidgetProvider : AppWidgetProvider(), KoinComponent {
         }
     }
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        if (appWidgetIds.isEmpty()) return
+        get<CoroutineScope>(ApplicationScopeQualifier).launch {
+            runCatching { get<WidgetPreferences>().removeInstanceConfigs(appWidgetIds) }
+        }
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         val action = intent.action ?: return
         if (action != ACTION_QUICK_ADD && action != ACTION_QUICK_RESIST) return
 
         val appContext = context.applicationContext ?: context
-        if (!isAuthorizedWidgetAction(appContext, intent)) return
-
-        val nowElapsed = SystemClock.elapsedRealtime()
-        val prevElapsed = lastActionElapsedRealtime.get()
-        if (nowElapsed - prevElapsed in 0 until DEBOUNCE_WINDOW_MS) {
-            return
-        }
-        if (!lastActionElapsedRealtime.compareAndSet(prevElapsed, nowElapsed)) {
-            return
-        }
+        val uid = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) sentFromUid else -1
+        if (!WidgetActionHelper.isAuthorizedWidgetAction(appContext, intent, uid)) return
+        if (!WidgetActionHelper.tryAcquireDebounce()) return
 
         val pendingResult = goAsync()
         get<CoroutineScope>(ApplicationScopeQualifier).launch {
             try {
                 withTimeoutOrNull(BROADCAST_TIMEOUT_MS) {
-                    actionMutex.withLock {
-                        val repository: SmokingRepository = get()
-                        val isResist = action == ACTION_QUICK_RESIST
-                        val insertedId = if (isResist) {
-                            repository.addResistedEntry(System.currentTimeMillis(), trigger = null)
-                        } else {
-                            repository.addEntry(System.currentTimeMillis(), trigger = null)
-                        }
-                        if (insertedId <= 0L) return@withLock
-
-                        try {
-                            get<AchievementsCoordinator>().checkAndUpdateSuspend()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.e(TAG, "Achievement check failed after 1x1 widget action: $action", e)
-                        }
-
-                        get<WidgetUpdateManager>().updateAll(appContext)
-
-                        val mainDispatcher: CoroutineDispatcher =
-                            runCatching { get<CoroutineDispatcher>(MainDispatcherQualifier) }
-                                .getOrDefault(Dispatchers.Main)
-                        val localizedContext = LocaleHelper.localizedContext(appContext)
-                        withContext(mainDispatcher) {
-                            Toast.makeText(
-                                appContext,
-                                localizedContext.getString(
-                                    if (isResist) R.string.notification_toast_resisted else R.string.widget_logged_toast
-                                ),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
+                    val mainDispatcher: CoroutineDispatcher =
+                        runCatching { get<CoroutineDispatcher>(MainDispatcherQualifier) }
+                            .getOrDefault(Dispatchers.Main)
+                    WidgetActionHelper.handleLogAction(
+                        appContext = appContext,
+                        isResist = action == ACTION_QUICK_RESIST,
+                        repository = get<SmokingRepository>(),
+                        appMetaPreferences = get<AppMetaPreferences>(),
+                        userPreferences = get<UserPreferences>(),
+                        themePreferences = get<ThemePreferences>(),
+                        achievementsCoordinator = get<AchievementsCoordinator>(),
+                        widgetUpdateManager = get<WidgetUpdateManager>(),
+                        mainDispatcher = mainDispatcher,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -129,82 +105,190 @@ class QuickAddWidgetProvider : AppWidgetProvider(), KoinComponent {
         }
     }
 
-    private fun isAuthorizedWidgetAction(context: Context, intent: Intent): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            if (sentFromUid != -1 && sentFromUid != Process.myUid()) return false
-        }
-        val token = IntentCompat.getParcelableExtra(intent, EXTRA_AUTH_TOKEN, PendingIntent::class.java)
-            ?: return false
-        return token.creatorUid == Process.myUid() && token.creatorPackage == context.packageName
-    }
-
     companion object : KoinComponent {
         private const val TAG = "QuickAddWidgetProvider"
         private const val BROADCAST_TIMEOUT_MS = 9_000L
-        private const val DEBOUNCE_WINDOW_MS = 750L
-        private val actionMutex = Mutex()
-        private val lastActionElapsedRealtime = AtomicLong(0L)
 
         const val ACTION_QUICK_ADD = "com.smokingtracker.ACTION_QUICK_ADD_1X1"
         const val ACTION_QUICK_RESIST = "com.smokingtracker.ACTION_QUICK_RESIST_1X1"
-        private const val EXTRA_AUTH_TOKEN = "com.smokingtracker.EXTRA_WIDGET_AUTH_TOKEN"
 
         suspend fun updateAppWidgets(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetIds: IntArray
+            appWidgetIds: IntArray,
+            snapshot: WidgetDataSnapshot,
         ) {
             if (appWidgetIds.isEmpty()) return
             try {
                 val appContext = context.applicationContext ?: context
+                val widgetPreferences: WidgetPreferences = get()
                 val userPreferences: UserPreferences = get()
-                val quickAction = userPreferences.quickAddWidgetAction.first()
-                val isResist = quickAction == QuickAddWidgetAction.LOG_RESIST
-
-                val views = RemoteViews(appContext.packageName, R.layout.widget_quick_add)
-                CookieShapeDrawable.applyToRemoteViews(views, R.id.img_cookie_bg)
-
-                views.setViewVisibility(R.id.img_quick_add_icon, if (isResist) View.GONE else View.VISIBLE)
-                views.setViewVisibility(R.id.img_quick_resist_icon, if (isResist) View.VISIBLE else View.GONE)
+                val globalConfig = widgetPreferences.globalConfig.first()
+                val instanceMap = widgetPreferences.instanceConfigs.first()
+                val defaultShowResist = userPreferences.widgetShowResistButton.first()
+                val defaultQuickAction = userPreferences.quickAddWidgetAction.first()
                 val localizedContext = LocaleHelper.localizedContext(appContext)
-                views.setTextViewText(
-                    R.id.tv_quick_add_label,
-                    if (isResist) localizedContext.getString(R.string.widget_quick_resist_label) else "+1"
-                )
-                views.setTextColor(
-                    R.id.tv_quick_add_label,
-                    ContextCompat.getColor(
-                        appContext,
-                        if (isResist) R.color.widget_shield_accent_color else R.color.widget_accent_color
+
+                for (widgetId in appWidgetIds) {
+                    val config = EffectiveWidgetConfig.resolve(
+                        global = globalConfig,
+                        defaultShowResistButton = defaultShowResist,
+                        defaultQuickAddAction = defaultQuickAction,
+                        override = instanceMap[widgetId],
                     )
-                )
-
-                val authToken = PendingIntent.getBroadcast(
-                    appContext,
-                    0,
-                    Intent().setPackage(appContext.packageName),
-                    PendingIntent.FLAG_IMMUTABLE
-                )
-                val targetAction = if (isResist) ACTION_QUICK_RESIST else ACTION_QUICK_ADD
-                val intent = Intent(appContext, QuickAddWidgetProvider::class.java).apply {
-                    action = targetAction
-                    setPackage(appContext.packageName)
-                    putExtra(EXTRA_AUTH_TOKEN, authToken)
+                    val palette = WidgetThemeResolver.resolve(
+                        context = localizedContext,
+                        colorSource = config.colorSource,
+                        themeMode = config.themeMode,
+                        backgroundOpacityPercent = config.backgroundOpacity,
+                        appThemePreference = snapshot.appThemePreference,
+                        appColorPreset = snapshot.appColorPreset,
+                        appAmoledTheme = snapshot.appAmoledTheme,
+                    )
+                    val views = buildViews(localizedContext, snapshot, config, palette, widgetId)
+                    appWidgetManager.updateAppWidget(widgetId, views)
                 }
-                val pendingIntent = PendingIntent.getBroadcast(
-                    appContext,
-                    if (isResist) 1 else 0,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                views.setOnClickPendingIntent(R.id.widget_quick_add_container, pendingIntent)
-
-                appWidgetManager.updateAppWidget(appWidgetIds, views)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to update 1x1 QuickAdd widgets", e)
             }
+        }
+
+        fun buildPreviewRemoteViews(
+            context: Context,
+            snapshot: WidgetDataSnapshot,
+            config: EffectiveWidgetConfig,
+            palette: WidgetResolvedPalette,
+        ): RemoteViews {
+            val localizedContext = LocaleHelper.localizedContext(context)
+            return buildViews(localizedContext, snapshot, config, palette, widgetId = 0)
+        }
+
+        fun resolveEffectiveAction(
+            rawAction: QuickAddWidgetAction,
+            isSmokeFreeMode: Boolean,
+        ): QuickAddWidgetAction = if (isSmokeFreeMode && rawAction == QuickAddWidgetAction.LOG_SMOKE) {
+            QuickAddWidgetAction.LOG_RESIST
+        } else {
+            rawAction
+        }
+
+        private fun buildViews(
+            context: Context,
+            snapshot: WidgetDataSnapshot,
+            config: EffectiveWidgetConfig,
+            palette: WidgetResolvedPalette,
+            widgetId: Int,
+        ): RemoteViews {
+            val effectiveAction = resolveEffectiveAction(config.quickAddAction, snapshot.isSmokeFreeMode)
+
+            val iconRes: Int
+            val shapeTint: Int
+            val contentTint: Int
+            val defaultLabel: String
+            val countValue: Int
+
+            when (effectiveAction) {
+                QuickAddWidgetAction.LOG_RESIST -> {
+                    iconRes = R.drawable.ic_shield
+                    shapeTint = palette.resistBg
+                    contentTint = palette.resistContent
+                    defaultLabel = context.getString(R.string.widget_quick_resist_label)
+                    countValue = snapshot.todayResistedCount
+                }
+                QuickAddWidgetAction.OPEN_MINDFUL_PAUSE -> {
+                    iconRes = R.drawable.ic_widget_breath
+                    shapeTint = palette.secondaryActionBg
+                    contentTint = palette.secondaryActionContent
+                    defaultLabel = context.getString(R.string.widget_quick_pause_short)
+                    countValue = snapshot.todayResistedCount
+                }
+                QuickAddWidgetAction.LOG_WITH_TRIGGER -> {
+                    iconRes = R.drawable.ic_widget_trigger
+                    shapeTint = palette.accentBg
+                    contentTint = palette.accentContent
+                    defaultLabel = context.getString(R.string.widget_quick_trigger_short)
+                    countValue = if (snapshot.isSmokeFreeMode) snapshot.todayResistedCount else snapshot.todayCount
+                }
+                QuickAddWidgetAction.LOG_SMOKE -> {
+                    iconRes = R.drawable.ic_cigarettebase
+                    shapeTint = palette.accentBg
+                    contentTint = palette.accentContent
+                    defaultLabel = "+1"
+                    countValue = snapshot.todayCount
+                }
+            }
+
+            val badgeText = when {
+                config.quickAddShowCounter && snapshot.isRegistered -> countValue.toString()
+                config.quickAddShowLabel -> defaultLabel
+                else -> ""
+            }
+            val showBadge = badgeText.isNotEmpty()
+
+            val views = if (config.quickAddFullShape) {
+                RemoteViews(context.packageName, R.layout.widget_quick_add_shape).apply {
+                    CookieShapeDrawable.applyTintedShape(
+                        views = this,
+                        viewId = R.id.img_cookie_bg,
+                        style = config.shapeStyle,
+                        tintColor = shapeTint,
+                        alpha = if (palette.opacityPercent <= 0) 255 else palette.backgroundAlpha.coerceAtLeast(180),
+                    )
+                    setImageViewResource(R.id.img_quick_action_icon, iconRes)
+                    CookieShapeDrawable.applyImageTint(this, R.id.img_quick_action_icon, contentTint)
+                    setViewVisibility(R.id.widget_quick_badge, if (showBadge) View.VISIBLE else View.GONE)
+                    if (showBadge) {
+                        CookieShapeDrawable.applyTintedPill(this, R.id.img_quick_badge_bg, palette.containerBg, 235)
+                        setTextViewText(R.id.tv_quick_add_label, badgeText)
+                        setTextColor(R.id.tv_quick_add_label, contentTint)
+                    }
+                }
+            } else {
+                RemoteViews(context.packageName, R.layout.widget_quick_add).apply {
+                    WidgetLayoutBinder.applyBackground(this, R.id.widget_bg_image, palette)
+                    CookieShapeDrawable.applyTintedShape(this, R.id.img_cookie_bg, config.shapeStyle, shapeTint)
+                    setImageViewResource(R.id.img_quick_action_icon, iconRes)
+                    CookieShapeDrawable.applyImageTint(this, R.id.img_quick_action_icon, contentTint)
+                    setViewVisibility(R.id.tv_quick_add_label, if (showBadge) View.VISIBLE else View.GONE)
+                    if (showBadge) {
+                        setTextViewText(R.id.tv_quick_add_label, badgeText)
+                        setTextColor(R.id.tv_quick_add_label, contentTint)
+                    }
+                }
+            }
+
+            val pendingIntent = if (!snapshot.isRegistered) {
+                WidgetActionHelper.buildLaunchAppPendingIntent(context, requestCode = 4000 + widgetId)
+            } else {
+                when (effectiveAction) {
+                    QuickAddWidgetAction.OPEN_MINDFUL_PAUSE -> WidgetActionHelper.buildLaunchAppPendingIntent(
+                        context = context,
+                        launchAction = WidgetLaunchAction.OPEN_MINDFUL_PAUSE,
+                        requestCode = 5000 + widgetId,
+                    )
+                    QuickAddWidgetAction.LOG_WITH_TRIGGER -> WidgetActionHelper.buildLaunchAppPendingIntent(
+                        context = context,
+                        launchAction = WidgetLaunchAction.OPEN_LOG_WITH_TRIGGER,
+                        requestCode = 6000 + widgetId,
+                    )
+                    QuickAddWidgetAction.LOG_RESIST -> WidgetActionHelper.buildAuthorizedBroadcastPendingIntent(
+                        context = context,
+                        providerClass = QuickAddWidgetProvider::class.java,
+                        action = ACTION_QUICK_RESIST,
+                        requestCode = 7000 + widgetId,
+                    )
+                    QuickAddWidgetAction.LOG_SMOKE -> WidgetActionHelper.buildAuthorizedBroadcastPendingIntent(
+                        context = context,
+                        providerClass = QuickAddWidgetProvider::class.java,
+                        action = ACTION_QUICK_ADD,
+                        requestCode = 8000 + widgetId,
+                    )
+                }
+            }
+            views.setOnClickPendingIntent(R.id.widget_quick_add_container, pendingIntent)
+            return views
         }
     }
 }
