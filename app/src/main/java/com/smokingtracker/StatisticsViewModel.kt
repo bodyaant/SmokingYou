@@ -9,7 +9,6 @@ import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
-import com.smokingtracker.data.repository.SmokingEntry
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
 import kotlinx.coroutines.CancellationException
@@ -47,19 +46,23 @@ class StatisticsViewModel(
 ) : ViewModel() {
 
     private val analyticsVisitMutex = Mutex()
-    private val baselineMutex = Mutex()
     private val lastAnalyticsVisitTimestampNs = AtomicLong(0L)
 
     private val _graphScrollTarget = MutableStateFlow<String?>(null)
     val graphScrollTarget: StateFlow<String?> = _graphScrollTarget.asStateFlow()
 
-    fun setGraphScrollTarget(target: String?) {
+    private val _graphTargetDateMillis = MutableStateFlow<Long?>(null)
+    val graphTargetDateMillis: StateFlow<Long?> = _graphTargetDateMillis.asStateFlow()
+
+    fun setGraphScrollTarget(target: String?, dateMillis: Long? = null) {
         val clean = target?.trim()?.takeIf { it.isNotEmpty() }
+        _graphTargetDateMillis.value = dateMillis?.takeIf { it > 0L }
         _graphScrollTarget.value = clean
     }
 
     fun clearGraphScrollTarget() {
         _graphScrollTarget.value = null
+        _graphTargetDateMillis.value = null
     }
 
     val smokingEntries: StateFlow<List<Long>> = repository.nonResistedTimestamps
@@ -77,20 +80,6 @@ class StatisticsViewModel(
         )
 
     val resistedEntries: StateFlow<List<SmokingEntryEntity>> = repository.resistedEntries
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
-
-    val nonResistedDomainEntries: StateFlow<List<SmokingEntry>> = repository.smokedEntries
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
-
-    val resistedDomainEntries: StateFlow<List<SmokingEntry>> = repository.resistedDomainEntries
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -181,24 +170,6 @@ class StatisticsViewModel(
         initialValue = 0
     )
 
-    val historicalPackPrice: StateFlow<Float> = userPreferences.historicalPackPrice.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = 0f
-    )
-
-    val historicalPackSize: StateFlow<Int> = userPreferences.historicalPackSize.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = UserPreferences.DEFAULT_PACK_SIZE
-    )
-
-    val historicalTriggerPriorities: StateFlow<List<String>> = userPreferences.historicalTriggerPriorities.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
-    )
-
     val customTriggers: StateFlow<List<String>> = triggerRepository.customTriggers
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -262,7 +233,8 @@ class StatisticsViewModel(
             trackingStartMillis = if (mode == AppMode.SMOKE_FREE) launch else null,
             appMode = mode,
             historicalDailyAvg = histAvg,
-            quitDateMillis = quitDate
+            quitDateMillis = quitDate,
+            resistedEntries = resistedTs
         )
     }
         .distinctUntilChanged()
@@ -323,7 +295,7 @@ class StatisticsViewModel(
         )
 
     val resistedIntervals: StateFlow<StatisticsManager.SmokingIntervalData> = resistedTimestampsFlow
-        .map { entries -> statisticsManager.calculateSmokingIntervals(entries) }
+        .map { entries -> statisticsManager.calculateSmokingIntervals(entries, applySleepFilter = false) }
         .distinctUntilChanged()
         .flowOn(defaultDispatcher)
         .stateIn(
@@ -392,81 +364,14 @@ class StatisticsViewModel(
         }
     }
 
-    fun saveBaseline(
-        startDate: Long,
-        dailyAvg: Int,
-        packPrice: Float = this.packPrice.value,
-        packSize: Int = this.packSize.value
-    ) {
-        val now = System.currentTimeMillis()
-        if (startDate <= 0L || startDate > now || dailyAvg <= 0) return
-
-        val safeDailyAvg = dailyAvg.coerceIn(1, MAX_DAILY_AVG)
-        val safePackPrice = if (packPrice.isFinite() && packPrice >= 0f) {
-            packPrice.coerceAtMost(MAX_PACK_PRICE)
-        } else {
-            0f
-        }
-        val safePackSize = packSize.takeIf { it in 1..MAX_PACK_SIZE } ?: UserPreferences.DEFAULT_PACK_SIZE
-
-        safeLaunch(ioDispatcher) {
-            baselineMutex.withLock {
-                val existingPriorities = userPreferences.historicalTriggerPriorities.first()
-                userPreferences.saveHistoricalBaseline(
-                    startDate = startDate,
-                    dailyAvg = safeDailyAvg,
-                    packPrice = safePackPrice,
-                    packSize = safePackSize,
-                    triggerPriorities = existingPriorities
-                )
-            }
-        }
-    }
-
-    fun saveHistoricalBaseline(
-        startDate: Long,
-        dailyAvg: Int,
-        packPrice: Float,
-        packSize: Int,
-        triggerPriorities: List<String>
-    ) {
-        val now = System.currentTimeMillis()
-        if (startDate <= 0L || startDate > now || dailyAvg <= 0) return
-
-        val safeDailyAvg = dailyAvg.coerceIn(1, MAX_DAILY_AVG)
-        val safePackPrice = if (packPrice.isFinite() && packPrice >= 0f) {
-            packPrice.coerceAtMost(MAX_PACK_PRICE)
-        } else {
-            0f
-        }
-        val safePackSize = packSize.takeIf { it in 1..MAX_PACK_SIZE } ?: UserPreferences.DEFAULT_PACK_SIZE
-        val sanitizedPriorities = triggerPriorities
-            .mapNotNull { it.trim().takeIf(String::isNotEmpty) }
-            .distinct()
-
-        safeLaunch(ioDispatcher) {
-            baselineMutex.withLock {
-                userPreferences.saveHistoricalBaseline(
-                    startDate = startDate,
-                    dailyAvg = safeDailyAvg,
-                    packPrice = safePackPrice,
-                    packSize = safePackSize,
-                    triggerPriorities = sanitizedPriorities
-                )
-            }
-        }
-    }
-
-    fun clearHistoricalBaseline() {
-        safeLaunch(ioDispatcher) {
-            baselineMutex.withLock {
-                userPreferences.clearHistoricalBaseline()
-            }
-        }
-    }
-
     fun saveSavingsGoal(title: String, amount: Float) {
         val cleanTitle = title.trim()
+        if (cleanTitle.isEmpty() && (!amount.isFinite() || amount <= 0f)) {
+            safeLaunch(ioDispatcher) {
+                userPreferences.saveSavingsGoal("", 0f)
+            }
+            return
+        }
         if (cleanTitle.isEmpty() || !amount.isFinite() || amount <= 0f) return
         val safeAmount = amount.coerceAtMost(MAX_SAVINGS_GOAL_AMOUNT)
 

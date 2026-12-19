@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.statistics.dialogs
 
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,12 +45,18 @@ fun SavingsGoalDialog(
 ) {
     var goalName by rememberSaveable(savingsGoalTitle) { mutableStateOf(savingsGoalTitle) }
     var goalAmountStr by rememberSaveable(savingsGoalAmount) {
-        mutableStateOf(if (savingsGoalAmount > 0f) String.format(Locale.US, "%.0f", savingsGoalAmount) else "")
+        mutableStateOf(
+            when {
+                savingsGoalAmount <= 0f -> ""
+                savingsGoalAmount % 1f == 0f -> String.format(Locale.US, "%.0f", savingsGoalAmount)
+                else -> String.format(Locale.US, "%.2f", savingsGoalAmount)
+            }
+        )
     }
 
     val hasGoal = savingsGoalAmount > 0f && savingsGoalTitle.isNotBlank()
     val goalProgress = if (savingsGoalAmount > 0f) (currentSaved / savingsGoalAmount).coerceIn(0f, 1f) else 0f
-    val goalPercent = (goalProgress * 100).toInt()
+    val goalPercent = (goalProgress * 100f).roundToInt()
 
     val parsedAmount = goalAmountStr.replace(',', '.').toFloatOrNull() ?: 0f
     val isGoalValid = goalName.isNotBlank() && parsedAmount.isFinite() && parsedAmount > 0f
@@ -71,7 +78,6 @@ fun SavingsGoalDialog(
             onSaveGoal("", 0f)
             onDismissRequest()
         },
-        vibrationEnabled = false,
     ) {
             Column(
                 modifier = Modifier
