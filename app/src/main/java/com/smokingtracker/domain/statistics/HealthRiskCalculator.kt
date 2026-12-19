@@ -4,6 +4,7 @@ import com.smokingtracker.daysBetween
 import com.smokingtracker.toLocalDate
 import java.time.Period
 import java.time.ZoneId
+import kotlin.math.round
 
 enum class PackYearsRiskLevel {
     LOW,
@@ -39,7 +40,7 @@ object HealthRiskCalculator {
         val yearsFloat = if (yearsInt > 0 && monthsInt == 0 && period.days == 0) {
             yearsInt.toFloat()
         } else {
-            (totalDays / 365.25f).coerceAtLeast(0.1f)
+            (totalDays / 365.25f).coerceAtLeast(0f)
         }
         return SmokingDuration(totalDays, yearsFloat, yearsInt, monthsInt)
     }
@@ -49,9 +50,10 @@ object HealthRiskCalculator {
     }
 
     fun calculateRiskLevel(packYears: Float): PackYearsRiskLevel {
+        val rounded = round(packYears * 10f) / 10f
         return when {
-            packYears < 10f -> PackYearsRiskLevel.LOW
-            packYears < 20f -> PackYearsRiskLevel.MODERATE
+            rounded < 10f -> PackYearsRiskLevel.LOW
+            rounded < 20f -> PackYearsRiskLevel.MODERATE
             else -> PackYearsRiskLevel.HIGH
         }
     }

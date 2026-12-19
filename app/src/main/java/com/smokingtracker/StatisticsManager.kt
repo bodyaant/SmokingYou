@@ -256,7 +256,8 @@ class StatisticsManager(
         nowMillis: Long = System.currentTimeMillis(),
         appMode: AppMode = AppMode.TRACKING,
         historicalDailyAvg: Int = 0,
-        quitDateMillis: Long = 0L
+        quitDateMillis: Long = 0L,
+        resistedEntries: List<Long> = emptyList()
     ): SavingsData = SavingsCalculator.calculateSavings(
         entries = entries,
         resistedCount = resistedCount,
@@ -268,7 +269,8 @@ class StatisticsManager(
         nowMillis = nowMillis,
         appMode = appMode,
         historicalDailyAvg = historicalDailyAvg,
-        quitDateMillis = quitDateMillis
+        quitDateMillis = quitDateMillis,
+        resistedEntries = resistedEntries
     )
 
     suspend fun calculateSavingsAsync(
@@ -282,7 +284,8 @@ class StatisticsManager(
         nowMillis: Long = System.currentTimeMillis(),
         appMode: AppMode = AppMode.TRACKING,
         historicalDailyAvg: Int = 0,
-        quitDateMillis: Long = 0L
+        quitDateMillis: Long = 0L,
+        resistedEntries: List<Long> = emptyList()
     ): SavingsData = withContext(defaultDispatcher) {
         calculateSavings(
             entries = entries,
@@ -295,7 +298,8 @@ class StatisticsManager(
             nowMillis = nowMillis,
             appMode = appMode,
             historicalDailyAvg = historicalDailyAvg,
-            quitDateMillis = quitDateMillis
+            quitDateMillis = quitDateMillis,
+            resistedEntries = resistedEntries
         )
     }
 
@@ -418,15 +422,17 @@ class StatisticsManager(
     fun calculateSmokingIntervals(
         entries: List<Long>,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
-    ): SmokingIntervalData = TimeDistributionCalculator.calculateSmokingIntervals(entries, zoneId, nowMillis)
+        nowMillis: Long = System.currentTimeMillis(),
+        applySleepFilter: Boolean = true
+    ): SmokingIntervalData = TimeDistributionCalculator.calculateSmokingIntervals(entries, zoneId, nowMillis, applySleepFilter)
 
     suspend fun calculateSmokingIntervalsAsync(
         entries: List<Long>,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        applySleepFilter: Boolean = true
     ): SmokingIntervalData = withContext(defaultDispatcher) {
-        calculateSmokingIntervals(entries, zoneId, nowMillis)
+        calculateSmokingIntervals(entries, zoneId, nowMillis, applySleepFilter)
     }
 
     companion object {

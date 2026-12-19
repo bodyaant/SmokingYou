@@ -14,6 +14,8 @@ import java.time.ZoneId
  */
 object SmokeFreeAnchorResolver {
 
+    const val DAY_MILLIS: Long = 24L * 60L * 60L * 1000L
+
     fun resolveTimerAnchorMillis(
         appMode: AppMode,
         quitDateMillis: Long,
@@ -55,6 +57,7 @@ object SmokeFreeAnchorResolver {
         return (nowMillis - anchor).coerceAtLeast(0L)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun resolveCurrentStreakDays(
         appMode: AppMode,
         quitDateMillis: Long,
@@ -63,16 +66,13 @@ object SmokeFreeAnchorResolver {
         zoneId: ZoneId = ZoneId.systemDefault(),
         nowMillis: Long = System.currentTimeMillis()
     ): Int {
-        val anchor = resolveTimerAnchorMillis(
+        val elapsedMs = resolveElapsedSmokeFreeMillis(
             appMode = appMode,
             quitDateMillis = quitDateMillis,
             lastSmokedTimestamp = lastSmokedTimestamp,
             firstAppLaunchMillis = firstAppLaunchMillis,
             nowMillis = nowMillis
-        ) ?: return 0
-        val anchorDate = toLocalDate(anchor, zoneId)
-        val today = toLocalDate(nowMillis, zoneId)
-        if (anchorDate.isAfter(today)) return 0
-        return daysBetween(anchorDate, today).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        )
+        return (elapsedMs / DAY_MILLIS).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
     }
 }

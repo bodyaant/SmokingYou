@@ -19,7 +19,7 @@ object StreakCalculator {
         quitDateMillis: Long = 0L
     ): StatisticsData {
         val today = toLocalDate(nowMillis, zoneId)
-        val nonFutureEntries = entries.filter { it > 0L && !toLocalDate(it, zoneId).isAfter(today) }
+        val nonFutureEntries = entries.filter { it in 1L..nowMillis }
 
         if (nonFutureEntries.isEmpty()) {
             val validTrackingStart = if (appMode == AppMode.SMOKE_FREE) {
@@ -34,8 +34,17 @@ object StreakCalculator {
                 null
             } ?: return StatisticsData.EMPTY
             val startDay = toLocalDate(validTrackingStart, zoneId).let { if (it.isAfter(today)) today else it }
-            val streakDays = daysBetween(startDay, today).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-            val trackingDays = (streakDays + 1L).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+            val streakDays = SmokeFreeAnchorResolver.resolveCurrentStreakDays(
+                appMode = AppMode.SMOKE_FREE,
+                quitDateMillis = quitDateMillis,
+                lastSmokedTimestamp = null,
+                firstAppLaunchMillis = trackingStartMillis,
+                zoneId = zoneId,
+                nowMillis = nowMillis
+            )
+            val trackingDays = (daysBetween(startDay, today) + 1L)
+                .coerceIn(1L, Int.MAX_VALUE.toLong())
+                .toInt()
             return StatisticsData(
                 maxPerDay = 0,
                 minPerDay = 0,
@@ -72,29 +81,26 @@ object StreakCalculator {
 
         val avgPerDay = totalCount.toFloat() / totalTrackingDays.coerceAtLeast(1)
 
+        val currentStreak = currentSmokeFreeStreakDays(
+            entries = sortedEntries,
+            zoneId = zoneId,
+            trackingStartMillis = trackingStartMillis,
+            nowMillis = nowMillis,
+            appMode = appMode,
+            quitDateMillis = quitDateMillis
+        )
+
         val longestStreak = if (validQuitDate != null) {
             val preQuitEntries = sortedEntries.filter { it < validQuitDate }
             val postQuitEntries = sortedEntries.filter { it >= validQuitDate }
-            val preQuitMax = calculateInternalGapsLongestStreak(
-                sortedEntries = preQuitEntries,
-                zoneId = zoneId,
-                trackingStartMillis = null,
-                today = today
-            )
-            val postQuitMax = calculateLongestStreak(
-                sortedEntries = postQuitEntries,
-                zoneId = zoneId,
-                trackingStartMillis = validQuitDate,
-                today = today
-            )
-            maxOf(preQuitMax, postQuitMax)
+            val preQuitMax = maxInternalGapDays(preQuitEntries)
+            val postQuitInitial = postQuitEntries.firstOrNull()?.let { firstPost ->
+                ((firstPost - validQuitDate).coerceAtLeast(0L) / SmokeFreeAnchorResolver.DAY_MILLIS).toInt()
+            } ?: 0
+            val postQuitInternalMax = maxInternalGapDays(postQuitEntries)
+            maxOf(preQuitMax, postQuitInitial, postQuitInternalMax, currentStreak)
         } else {
-            calculateLongestStreak(
-                sortedEntries = sortedEntries,
-                zoneId = zoneId,
-                trackingStartMillis = null,
-                today = today
-            )
+            maxOf(maxInternalGapDays(sortedEntries), currentStreak)
         }
 
         val effectiveMinPerDay = if (totalTrackingDays > dailyCounts.size) 0 else minPerDay
@@ -110,75 +116,42 @@ object StreakCalculator {
         )
     }
 
-    private fun calculateInternalGapsLongestStreak(
-        sortedEntries: List<Long>,
-        zoneId: ZoneId,
-        trackingStartMillis: Long?,
-        today: LocalDate
-    ): Int {
-        val entryDates = sortedEntries
-            .map { toLocalDate(it, zoneId) }
-            .filter { !it.isAfter(today) }
-            .distinct()
-            .sorted()
-        if (entryDates.isEmpty()) return 0
-
-        var maxStreak = 0
-        if (trackingStartMillis != null && trackingStartMillis > 0L) {
-            val startDay = toLocalDate(trackingStartMillis, zoneId)
-            if (startDay.isBefore(entryDates.first())) {
-                val initialGap = daysBetween(startDay, entryDates.first())
-                    .coerceIn(0L, Int.MAX_VALUE.toLong())
-                    .toInt()
-                if (initialGap > maxStreak) maxStreak = initialGap
-            }
-        }
-        for (i in 0 until entryDates.size - 1) {
-            val gapDays = (daysBetween(entryDates[i], entryDates[i + 1]) - 1L)
+    private fun maxInternalGapDays(sortedEntries: List<Long>): Int {
+        if (sortedEntries.size < 2) return 0
+        var maxDays = 0
+        for (i in 0 until sortedEntries.size - 1) {
+            val gapDays = ((sortedEntries[i + 1] - sortedEntries[i]).coerceAtLeast(0L) / SmokeFreeAnchorResolver.DAY_MILLIS)
                 .coerceIn(0L, Int.MAX_VALUE.toLong())
                 .toInt()
-            if (gapDays > maxStreak) maxStreak = gapDays
+            if (gapDays > maxDays) maxDays = gapDays
         }
-        return maxStreak
+        return maxDays
     }
 
     fun calculateLongestStreak(
         sortedEntries: List<Long>,
         zoneId: ZoneId = ZoneId.systemDefault(),
         trackingStartMillis: Long? = null,
-        today: LocalDate = LocalDate.now(zoneId)
+        today: LocalDate = LocalDate.now(zoneId),
+        nowMillis: Long = System.currentTimeMillis()
     ): Int {
-        val entryDates = sortedEntries
-            .map { toLocalDate(it, zoneId) }
-            .filter { !it.isAfter(today) }
-            .distinct()
-            .sorted()
-
-        if (entryDates.isEmpty()) {
-            val validStart = trackingStartMillis?.takeIf { it > 0L } ?: return 0
-            val startDay = toLocalDate(validStart, zoneId)
-            if (startDay.isAfter(today)) return 0
-            return daysBetween(startDay, today).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        val validEntries = sortedEntries.filter { it in 1L..nowMillis }.sorted()
+        if (validEntries.isEmpty()) {
+            val validStart = trackingStartMillis?.takeIf { it in 1L..nowMillis } ?: return 0
+            return ((nowMillis - validStart).coerceAtLeast(0L) / SmokeFreeAnchorResolver.DAY_MILLIS)
+                .coerceIn(0L, Int.MAX_VALUE.toLong())
+                .toInt()
         }
-
-        var maxStreak = calculateInternalGapsLongestStreak(
-            sortedEntries = sortedEntries,
-            zoneId = zoneId,
-            trackingStartMillis = trackingStartMillis,
-            today = today
-        )
-
-        val lastEntry = entryDates.last()
-        val currentGap = if (lastEntry.isAfter(today)) {
-            0
-        } else {
-            daysBetween(lastEntry, today).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-        }
-        if (currentGap > maxStreak) {
-            maxStreak = currentGap
-        }
-
-        return maxStreak.coerceAtLeast(0)
+        val internalMax = maxInternalGapDays(validEntries)
+        val initialGap = trackingStartMillis?.takeIf { it in 1L until validEntries.first() }?.let { start ->
+            ((validEntries.first() - start) / SmokeFreeAnchorResolver.DAY_MILLIS)
+                .coerceIn(0L, Int.MAX_VALUE.toLong())
+                .toInt()
+        } ?: 0
+        val trailingGap = ((nowMillis - validEntries.last()).coerceAtLeast(0L) / SmokeFreeAnchorResolver.DAY_MILLIS)
+            .coerceIn(0L, Int.MAX_VALUE.toLong())
+            .toInt()
+        return maxOf(internalMax, initialGap, trailingGap)
     }
 
     fun currentSmokeFreeStreakDays(
@@ -190,28 +163,13 @@ object StreakCalculator {
         quitDateMillis: Long = 0L
     ): Int {
         val validEntries = entries.filter { it in 1L..nowMillis }
-        if (appMode == AppMode.SMOKE_FREE) {
-            return SmokeFreeAnchorResolver.resolveCurrentStreakDays(
-                appMode = AppMode.SMOKE_FREE,
-                quitDateMillis = quitDateMillis,
-                lastSmokedTimestamp = validEntries.maxOrNull(),
-                firstAppLaunchMillis = trackingStartMillis,
-                zoneId = zoneId,
-                nowMillis = nowMillis
-            )
-        }
-
-        val today = toLocalDate(nowMillis, zoneId)
-
-        if (validEntries.isEmpty()) {
-            return 0
-        }
-
-        val nonFutureDates = validEntries
-            .map { toLocalDate(it, zoneId) }
-            .filter { !it.isAfter(today) }
-        val lastDay = nonFutureDates.maxOrNull() ?: return 0
-
-        return daysBetween(lastDay, today).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        return SmokeFreeAnchorResolver.resolveCurrentStreakDays(
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
+            lastSmokedTimestamp = validEntries.maxOrNull(),
+            firstAppLaunchMillis = if (appMode == AppMode.SMOKE_FREE) trackingStartMillis else null,
+            zoneId = zoneId,
+            nowMillis = nowMillis
+        )
     }
 }

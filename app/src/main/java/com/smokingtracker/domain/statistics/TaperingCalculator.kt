@@ -1,11 +1,13 @@
 package com.smokingtracker.domain.statistics
 
 import com.smokingtracker.daysBetween
+import com.smokingtracker.groupCountByDay
 import com.smokingtracker.toLocalDate
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 data class TaperingPoint(
     val dayOffset: Int,
@@ -29,10 +31,22 @@ data class TaperingPlan(
     val targetDate: LocalDate,
     val formattedTargetDate: String,
     val points: List<TaperingPoint>,
-    val steps: List<TaperingStep>
+    val steps: List<TaperingStep>,
+    val cigarettesAvoided: Int = 0
+)
+
+data class TaperingComplianceResult(
+    val isEligible: Boolean,
+    val daysPassed: Int,
+    val daysEvaluated: Int,
+    val daysInLimit: Int,
+    val adherencePercent: Int,
+    val isSuccess: Boolean,
 )
 
 object TaperingCalculator {
+
+    const val ADHERENCE_SUCCESS_THRESHOLD_PERCENT = 70
 
     const val MIN_DAILY_LIMIT = 1
     const val MAX_DAILY_LIMIT = 60
@@ -68,12 +82,29 @@ object TaperingCalculator {
         return fromDate.plusDays(safeDays.toLong())
     }
 
+    fun calculateCigarettesAvoided(initialLimit: Int, intervalDays: Int): Int {
+        if (initialLimit <= 1) return 0
+        val safeLimit = validateDailyLimit(initialLimit)
+        val safeInterval = validateIntervalDays(intervalDays)
+        return (safeInterval * safeLimit * (safeLimit - 1)) / 2
+    }
+
+    fun calculateEstimatedMoneySaved(
+        cigarettesAvoided: Int,
+        packPrice: Float,
+        packSize: Int,
+    ): Double {
+        if (cigarettesAvoided <= 0 || !packPrice.isFinite() || packPrice <= 0f || packSize <= 0) return 0.0
+        return (cigarettesAvoided.toDouble() / packSize.toDouble()) * packPrice.toDouble()
+    }
+
     fun formatTargetDate(
         targetDate: LocalDate,
-        locale: Locale = Locale.getDefault()
+        locale: Locale = Locale.getDefault(),
+        fromDate: LocalDate = LocalDate.now(),
     ): String {
-        val formatter = DateTimeFormatter.ofPattern("d MMMM", locale)
-        return formatter.format(targetDate)
+        val pattern = if (targetDate.year != fromDate.year) "d MMM yyyy" else "d MMMM"
+        return DateTimeFormatter.ofPattern(pattern, locale).format(targetDate)
     }
 
     fun generateReductionPoints(
@@ -147,9 +178,10 @@ object TaperingCalculator {
         val safeInterval = validateIntervalDays(intervalDays)
         val totalDays = calculateTotalDaysToZero(safeLimit, safeInterval)
         val targetDate = calculateTargetDate(totalDays, fromDate)
-        val formattedDate = formatTargetDate(targetDate, locale)
+        val formattedDate = formatTargetDate(targetDate, locale, fromDate)
         val points = generateReductionPoints(safeLimit, safeInterval, fromDate)
         val steps = generateScheduleSteps(safeLimit, safeInterval, fromDate)
+        val cigarettesAvoided = calculateCigarettesAvoided(safeLimit, safeInterval)
 
         return TaperingPlan(
             initialLimit = safeLimit,
@@ -158,7 +190,8 @@ object TaperingCalculator {
             targetDate = targetDate,
             formattedTargetDate = formattedDate,
             points = points,
-            steps = steps
+            steps = steps,
+            cigarettesAvoided = cigarettesAvoided
         )
     }
 
@@ -172,5 +205,64 @@ object TaperingCalculator {
         val safeInterval = validateIntervalDays(intervalDays)
         val daysPassed = daysBetween(toLocalDate(lastCheckinMillis, zoneId), toLocalDate(nowMillis, zoneId))
         return daysPassed >= safeInterval.toLong()
+    }
+
+    fun evaluateCompliance(
+        entries: List<Long>,
+        currentLimit: Int,
+        lastCheckinMillis: Long,
+        intervalDays: Int,
+        nowMillis: Long = System.currentTimeMillis(),
+        zoneId: ZoneId = ZoneId.systemDefault()
+    ): TaperingComplianceResult {
+        if (currentLimit <= 0 || lastCheckinMillis !in 1L..nowMillis) {
+            return TaperingComplianceResult(
+                isEligible = false,
+                daysPassed = 0,
+                daysEvaluated = 0,
+                daysInLimit = 0,
+                adherencePercent = 0,
+                isSuccess = false,
+            )
+        }
+        val safeInterval = validateIntervalDays(intervalDays)
+        val startDay = toLocalDate(lastCheckinMillis, zoneId)
+        val today = toLocalDate(nowMillis, zoneId)
+        val daysPassed = daysBetween(startDay, today).toInt().coerceAtLeast(0)
+        if (daysPassed < safeInterval) {
+            return TaperingComplianceResult(
+                isEligible = false,
+                daysPassed = daysPassed,
+                daysEvaluated = 0,
+                daysInLimit = 0,
+                adherencePercent = 0,
+                isSuccess = false,
+            )
+        }
+
+        val validEntries = entries.filter { it in 1L..nowMillis }
+        val countsByDay = groupCountByDay(validEntries, zoneId)
+        var daysInLimit = 0
+        var d = startDay
+        while (d.isBefore(today)) {
+            val count = countsByDay[d] ?: 0
+            if (count <= currentLimit) {
+                daysInLimit++
+            }
+            d = d.plusDays(1)
+        }
+        val adherencePercent = if (daysPassed > 0) {
+            ((daysInLimit.toFloat() / daysPassed.toFloat()) * 100f).roundToInt().coerceIn(0, 100)
+        } else {
+            100
+        }
+        return TaperingComplianceResult(
+            isEligible = true,
+            daysPassed = daysPassed,
+            daysEvaluated = daysPassed,
+            daysInLimit = daysInLimit,
+            adherencePercent = adherencePercent,
+            isSuccess = adherencePercent >= ADHERENCE_SUCCESS_THRESHOLD_PERCENT,
+        )
     }
 }

@@ -27,7 +27,8 @@ data class WeeklyComparisonData(
     val lastWeekDailyAvg: Float,
     val diffDailyAvg: Float,
     val isCurrentWeek: Boolean,
-    val daysElapsedThisWeek: Int
+    val daysElapsedThisWeek: Int,
+    val hasPreviousWeekData: Boolean = true
 ) {
     companion object {
         val EMPTY = WeeklyComparisonData(
@@ -40,7 +41,8 @@ data class WeeklyComparisonData(
             lastWeekDailyAvg = 0f,
             diffDailyAvg = 0f,
             isCurrentWeek = true,
-            daysElapsedThisWeek = 1
+            daysElapsedThisWeek = 1,
+            hasPreviousWeekData = false
         )
     }
 }
@@ -144,16 +146,21 @@ object TimeDistributionCalculator {
         val lastWeekDailyAvg = lastWeekCount.toFloat() / 7f
         val diffDailyAvg = if (isFutureWeek) 0f else thisWeekDailyAvg - lastWeekDailyAvg
 
+        val hasPreviousWeekData = lastWeekCount > 0
         val percentChange = when {
             isFutureWeek -> 0
-            lastWeekDailyAvg == 0f -> if (thisWeekDailyAvg > 0f) 100 else 0
-            else -> ((abs(diffDailyAvg.toDouble()) * 100.0) / lastWeekDailyAvg).roundToInt()
+            !hasPreviousWeekData -> 0
+            else -> ((abs(diffDailyAvg.toDouble()) * 100.0) / lastWeekDailyAvg)
+                .roundToInt()
+                .coerceAtMost(999)
         }
 
         val trend = when {
             isFutureWeek -> ComparisonTrend.NO_CHANGE
-            diffDailyAvg < -0.01f -> ComparisonTrend.DECREASED
-            diffDailyAvg > 0.01f -> ComparisonTrend.INCREASED
+            !hasPreviousWeekData -> ComparisonTrend.NO_CHANGE
+            percentChange == 0 -> ComparisonTrend.NO_CHANGE
+            diffDailyAvg < 0f -> ComparisonTrend.DECREASED
+            diffDailyAvg > 0f -> ComparisonTrend.INCREASED
             else -> ComparisonTrend.NO_CHANGE
         }
 
@@ -167,7 +174,8 @@ object TimeDistributionCalculator {
             lastWeekDailyAvg = lastWeekDailyAvg,
             diffDailyAvg = diffDailyAvg,
             isCurrentWeek = isCurrentWeek,
-            daysElapsedThisWeek = daysElapsedThisWeek
+            daysElapsedThisWeek = daysElapsedThisWeek,
+            hasPreviousWeekData = hasPreviousWeekData
         )
     }
 
@@ -271,10 +279,11 @@ object TimeDistributionCalculator {
     fun calculateSmokingIntervals(
         entries: List<Long>,
         zoneId: ZoneId = ZoneId.systemDefault(),
-        nowMillis: Long = System.currentTimeMillis()
+        nowMillis: Long = System.currentTimeMillis(),
+        applySleepFilter: Boolean = true
     ): SmokingIntervalData {
         val validEntries = entries.filter { it in 1L..nowMillis }
-        if (validEntries.isEmpty()) {
+        if (validEntries.size < 2) {
             return SmokingIntervalData.EMPTY
         }
 
@@ -282,29 +291,6 @@ object TimeDistributionCalculator {
         val today = toLocalDate(nowMillis, zoneId)
         val todayStartMs = startOfDayMillis(today, zoneId)
         val todayEndMs = startOfDayMillis(today.plusDays(1), zoneId)
-
-        var lastTodayEntry: Long? = null
-        for (ts in sorted) {
-            if (ts in todayStartMs until todayEndMs) {
-                lastTodayEntry = ts
-            }
-        }
-
-        if (sorted.size < 2) {
-            val singleTodayAvg = lastTodayEntry?.let { todayTs ->
-                val elapsedMs = (nowMillis - todayTs).coerceAtLeast(0L)
-                if (elapsedMs in 1L until SLEEP_THRESHOLD_MS) {
-                    (elapsedMs / 60_000L).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
-                } else null
-            }
-            return SmokingIntervalData(
-                avgIntervalMinutes = singleTodayAvg ?: 0,
-                minIntervalMinutes = singleTodayAvg ?: 0,
-                maxIntervalMinutes = singleTodayAvg ?: 0,
-                todayAvgMinutes = singleTodayAvg,
-                totalIntervalsCount = if (singleTodayAvg != null) 1 else 0
-            )
-        }
 
         var allSumMinutes = 0L
         var allCount = 0
@@ -320,9 +306,9 @@ object TimeDistributionCalculator {
             val diffMs = t2 - t1
             if (diffMs <= 0L) continue
 
-            val isSleepGap = diffMs >= SLEEP_THRESHOLD_MS
+            val isSleepGap = applySleepFilter && diffMs >= SLEEP_THRESHOLD_MS
             if (!isSleepGap) {
-                val minutesLong = (diffMs / 60_000L).coerceAtMost(Int.MAX_VALUE.toLong())
+                val minutesLong = (diffMs / 60_000L).coerceIn(1L, Int.MAX_VALUE.toLong())
                 val minutes = minutesLong.toInt()
                 allSumMinutes += minutesLong
                 allCount++
@@ -336,37 +322,19 @@ object TimeDistributionCalculator {
             }
         }
 
-        val todayAvg = when {
-            todayCount > 0 -> (todaySumMinutes.toDouble() / todayCount).roundToInt()
-            lastTodayEntry != null -> {
-                val elapsedMs = (nowMillis - lastTodayEntry).coerceAtLeast(0L)
-                if (elapsedMs in 1L until SLEEP_THRESHOLD_MS) {
-                    (elapsedMs / 60_000L).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
-                } else null
-            }
-            else -> null
+        if (allCount == 0) {
+            return SmokingIntervalData.EMPTY
         }
 
-        if (allCount == 0) {
-            val totalDiffMs = (sorted.last() - sorted.first()).coerceAtLeast(0L)
-            val count = sorted.size - 1
-            val fallbackMins = if (count > 0) {
-                (totalDiffMs / (count.toLong() * 60_000L))
-                    .coerceIn(0L, Int.MAX_VALUE.toLong())
-                    .toInt()
-            } else 0
-            return SmokingIntervalData(
-                avgIntervalMinutes = fallbackMins,
-                minIntervalMinutes = fallbackMins,
-                maxIntervalMinutes = fallbackMins,
-                todayAvgMinutes = todayAvg,
-                totalIntervalsCount = 0
-            )
+        val todayAvg = if (todayCount > 0) {
+            (todaySumMinutes.toDouble() / todayCount).roundToInt()
+        } else {
+            null
         }
 
         val avgMinutes = (allSumMinutes.toDouble() / allCount)
             .roundToLong()
-            .coerceIn(0L, Int.MAX_VALUE.toLong())
+            .coerceIn(1L, Int.MAX_VALUE.toLong())
             .toInt()
 
         return SmokingIntervalData(
