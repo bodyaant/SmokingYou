@@ -45,6 +45,16 @@ data class TriggerItem(
             return name.trim().replace(WHITESPACE_REGEX, " ")
         }
 
+        fun canonicalKey(raw: String): String {
+            val trimmed = normalizeCustomName(raw)
+            if (trimmed.isEmpty()) return ""
+            if (trimmed.startsWith(CUSTOM_KEY_PREFIX)) {
+                val customPart = normalizeCustomName(trimmed.removePrefix(CUSTOM_KEY_PREFIX))
+                return if (customPart.isEmpty()) "" else "$CUSTOM_KEY_PREFIX$customPart"
+            }
+            return TriggerType.fromKey(trimmed)?.key ?: trimmed
+        }
+
         fun fromBuiltIn(type: TriggerType, isEnabled: Boolean = true): TriggerItem {
             return TriggerItem(
                 key = type.key,

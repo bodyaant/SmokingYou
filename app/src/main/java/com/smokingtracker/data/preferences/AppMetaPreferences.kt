@@ -24,6 +24,7 @@ data class AchievementMetaSnapshot(
     val hasMadeBackup: Boolean,
     val hasChangedPackPrice: Boolean,
     val hasCancelledWithin10s: Boolean,
+    val hasCompletedMindfulPause: Boolean = false,
     val themeLangChangeCount: Int,
     val analyticsVisitCount: Int,
     val unlockedAchievements: Set<String>,
@@ -59,6 +60,7 @@ class AppMetaPreferences(
         val HAS_MADE_BACKUP = booleanPreferencesKey("has_made_backup")
         val HAS_CHANGED_PACK_PRICE = booleanPreferencesKey("has_changed_pack_price")
         val HAS_CANCELLED_WITHIN_10S = booleanPreferencesKey("has_cancelled_within_10s")
+        val HAS_COMPLETED_MINDFUL_PAUSE = booleanPreferencesKey("has_completed_mindful_pause")
         val THEME_LANG_CHANGE_COUNT = intPreferencesKey("theme_lang_change_count")
         val THEME_LANG_CHANGE_DATE = longPreferencesKey("theme_lang_change_date")
         val ANALYTICS_VISIT_COUNT = intPreferencesKey("analytics_visit_count")
@@ -97,6 +99,9 @@ class AppMetaPreferences(
         .distinctUntilChanged()
 
     val hasCancelledWithin10s: Flow<Boolean> = dataFlow.map { it[HAS_CANCELLED_WITHIN_10S] ?: false }
+        .distinctUntilChanged()
+
+    val hasCompletedMindfulPause: Flow<Boolean> = dataFlow.map { it[HAS_COMPLETED_MINDFUL_PAUSE] ?: false }
         .distinctUntilChanged()
 
     val themeLangChangeCount: Flow<Int> = dataFlow.map { prefs ->
@@ -269,6 +274,7 @@ class AppMetaPreferences(
             hasMadeBackup = prefs[HAS_MADE_BACKUP] ?: false,
             hasChangedPackPrice = prefs[HAS_CHANGED_PACK_PRICE] ?: false,
             hasCancelledWithin10s = prefs[HAS_CANCELLED_WITHIN_10S] ?: false,
+            hasCompletedMindfulPause = prefs[HAS_COMPLETED_MINDFUL_PAUSE] ?: false,
             themeLangChangeCount = themeCount,
             analyticsVisitCount = analyticsCount,
             unlockedAchievements = unlocked,
@@ -369,6 +375,10 @@ class AppMetaPreferences(
 
     suspend fun setHasCancelledWithin10s(value: Boolean = true) {
         context.dataStore.edit { it[HAS_CANCELLED_WITHIN_10S] = value }
+    }
+
+    suspend fun setHasCompletedMindfulPause(value: Boolean = true) {
+        context.dataStore.edit { it[HAS_COMPLETED_MINDFUL_PAUSE] = value }
     }
 
     suspend fun recordThemeOrLangChange(): Int {
@@ -501,6 +511,7 @@ class AppMetaPreferences(
             preferences.remove(HAS_MADE_BACKUP)
             preferences.remove(HAS_CHANGED_PACK_PRICE)
             preferences.remove(HAS_CANCELLED_WITHIN_10S)
+            preferences.remove(HAS_COMPLETED_MINDFUL_PAUSE)
             preferences.remove(THEME_LANG_CHANGE_COUNT)
             preferences.remove(THEME_LANG_CHANGE_DATE)
             preferences.remove(ANALYTICS_VISIT_COUNT)
@@ -517,6 +528,7 @@ class AppMetaPreferences(
         hasBackupVal: Boolean = false,
         hasPriceChangedVal: Boolean = false,
         hasCancelled10sVal: Boolean = false,
+        hasCompletedMindfulPauseVal: Boolean = false,
         launchesVal: List<Long> = emptyList(),
         checkUpdatesOnStartVal: Boolean = false,
         themeLangChangeCountVal: Int = 0,
@@ -546,6 +558,7 @@ class AppMetaPreferences(
             preferences[HAS_MADE_BACKUP] = hasBackupVal
             preferences[HAS_CHANGED_PACK_PRICE] = hasPriceChangedVal
             preferences[HAS_CANCELLED_WITHIN_10S] = hasCancelled10sVal
+            preferences[HAS_COMPLETED_MINDFUL_PAUSE] = hasCompletedMindfulPauseVal
             preferences[APP_LAUNCH_DATES] = gson.toJson(normalizedLaunches)
             preferences[CHECK_UPDATES_ON_START] = checkUpdatesOnStartVal
             if (themeLangChangeCountVal > 0 && themeLangChangeDateVal > 0L) {

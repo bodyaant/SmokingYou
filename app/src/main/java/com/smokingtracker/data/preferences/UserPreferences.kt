@@ -10,8 +10,8 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import com.smokingtracker.MIN_VALID_HISTORICAL_MILLIS
+import com.smokingtracker.isValidHistoricalStartDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -33,7 +33,9 @@ enum class AppMode {
 @Keep
 enum class QuickAddWidgetAction {
     LOG_SMOKE,
-    LOG_RESIST;
+    LOG_RESIST,
+    OPEN_MINDFUL_PAUSE,
+    LOG_WITH_TRIGGER;
 
     companion object {
         fun fromName(name: String?): QuickAddWidgetAction {
@@ -45,11 +47,9 @@ enum class QuickAddWidgetAction {
 }
 
 class UserPreferences(
-    private val context: Context,
-    private val gson: Gson = Gson()
+    private val context: Context
 ) {
     private val dataFlow: Flow<Preferences> = context.dataStore.safeData
-    private val stringListType = object : TypeToken<List<String?>>() {}.type
 
     companion object {
         const val DEFAULT_PACK_SIZE = 20
@@ -65,12 +65,13 @@ class UserPreferences(
         val HAS_HISTORICAL_BASELINE = booleanPreferencesKey("has_historical_baseline")
         val HISTORICAL_START_DATE = longPreferencesKey("historical_start_date")
         val HISTORICAL_DAILY_AVG = intPreferencesKey("historical_daily_avg")
-        val HISTORICAL_PACK_PRICE = floatPreferencesKey("historical_pack_price")
-        val HISTORICAL_PACK_SIZE = intPreferencesKey("historical_pack_size")
-        val HISTORICAL_TRIGGER_PRIORITIES = stringPreferencesKey("historical_trigger_priorities")
+        private val LEGACY_HISTORICAL_PACK_PRICE = floatPreferencesKey("historical_pack_price")
+        private val LEGACY_HISTORICAL_PACK_SIZE = intPreferencesKey("historical_pack_size")
+        private val LEGACY_HISTORICAL_TRIGGER_PRIORITIES = stringPreferencesKey("historical_trigger_priorities")
         val TAPERING_PLAN_ENABLED = booleanPreferencesKey("tapering_plan_enabled")
         val TAPERING_INTERVAL_DAYS = intPreferencesKey("tapering_interval_days")
         val LAST_TAPERING_CHECKIN_DATE = longPreferencesKey("last_tapering_checkin_date")
+        val TAPERING_SNOOZE_UNTIL = longPreferencesKey("tapering_snooze_until")
         val WIDGET_SHOW_RESIST_BUTTON = booleanPreferencesKey("widget_show_resist_button")
         val SHOW_LIMIT_ON_GRAPH = booleanPreferencesKey("show_limit_on_graph")
         val SHOW_TIMER_MILESTONE = booleanPreferencesKey("show_timer_milestone")
@@ -110,27 +111,12 @@ class UserPreferences(
     }.distinctUntilChanged()
 
     val historicalStartDate: Flow<Long> = dataFlow.map { preferences ->
-        (preferences[HISTORICAL_START_DATE] ?: 0L).coerceAtLeast(0L)
+        val raw = preferences[HISTORICAL_START_DATE] ?: 0L
+        if (raw != 0L && raw >= MIN_VALID_HISTORICAL_MILLIS) raw else 0L
     }.distinctUntilChanged()
 
     val historicalDailyAvg: Flow<Int> = dataFlow.map { preferences ->
         (preferences[HISTORICAL_DAILY_AVG] ?: 0).coerceAtLeast(0)
-    }.distinctUntilChanged()
-
-    val historicalPackPrice: Flow<Float> = dataFlow.map { preferences ->
-        val price = preferences[HISTORICAL_PACK_PRICE] ?: 0f
-        if (price.isFinite() && price >= 0f) price else 0f
-    }.distinctUntilChanged()
-
-    val historicalPackSize: Flow<Int> = dataFlow.map { preferences ->
-        (preferences[HISTORICAL_PACK_SIZE] ?: DEFAULT_PACK_SIZE).takeIf { it > 0 } ?: DEFAULT_PACK_SIZE
-    }.distinctUntilChanged()
-
-    val historicalTriggerPriorities: Flow<List<String>> = dataFlow.map { preferences ->
-        val json = preferences[HISTORICAL_TRIGGER_PRIORITIES] ?: "[]"
-        gson.fromJsonOrNull<List<String?>>(json, stringListType)
-            ?.mapNotNull { it?.trim()?.takeIf(String::isNotEmpty) }
-            ?: emptyList()
     }.distinctUntilChanged()
 
     val taperingPlanEnabled: Flow<Boolean> = dataFlow.map { preferences ->
@@ -144,6 +130,10 @@ class UserPreferences(
 
     val lastTaperingCheckinDate: Flow<Long> = dataFlow.map { preferences ->
         (preferences[LAST_TAPERING_CHECKIN_DATE] ?: 0L).coerceAtLeast(0L)
+    }.distinctUntilChanged()
+
+    val taperingSnoozeUntil: Flow<Long> = dataFlow.map { preferences ->
+        (preferences[TAPERING_SNOOZE_UNTIL] ?: 0L).coerceAtLeast(0L)
     }.distinctUntilChanged()
 
     val widgetShowResistButton: Flow<Boolean> = dataFlow.map { preferences ->
@@ -184,13 +174,6 @@ class UserPreferences(
             preferences[PACK_PRICE] = safePrice
             preferences[PACK_SIZE] = safeSize
             preferences[CURRENCY] = safeCurr
-            if (preferences[HAS_HISTORICAL_BASELINE] == true &&
-                (preferences[HISTORICAL_PACK_PRICE] ?: 0f) <= 0f &&
-                safePrice > 0f
-            ) {
-                preferences[HISTORICAL_PACK_PRICE] = safePrice
-                preferences[HISTORICAL_PACK_SIZE] = safeSize
-            }
         }
     }
 
@@ -217,25 +200,20 @@ class UserPreferences(
         }
 
         if (baselineStartDate != null &&
-            baselineStartDate in 1L..nowMillis &&
+            isValidHistoricalStartDate(baselineStartDate, nowMillis) &&
             baselineDailyAvg != null &&
             baselineDailyAvg > 0
         ) {
             preferences[HAS_HISTORICAL_BASELINE] = true
             preferences[HISTORICAL_START_DATE] = baselineStartDate
             preferences[HISTORICAL_DAILY_AVG] = baselineDailyAvg
-            preferences[HISTORICAL_PACK_PRICE] = safePrice
-            preferences[HISTORICAL_PACK_SIZE] = safeSize
-            preferences[HISTORICAL_TRIGGER_PRIORITIES] = "[]"
         } else {
             preferences[HAS_HISTORICAL_BASELINE] = false
             preferences.remove(HISTORICAL_START_DATE)
             preferences.remove(HISTORICAL_DAILY_AVG)
-            preferences.remove(HISTORICAL_PACK_PRICE)
-            preferences.remove(HISTORICAL_PACK_SIZE)
-            preferences.remove(HISTORICAL_TRIGGER_PRIORITIES)
         }
 
+        preferences.remove(TAPERING_SNOOZE_UNTIL)
         when (appMode) {
             AppMode.SMOKE_FREE -> {
                 val validQuit = quitDateMillis.takeIf { it in 1L..nowMillis } ?: nowMillis
@@ -278,19 +256,12 @@ class UserPreferences(
 
     suspend fun saveHistoricalBaseline(
         startDate: Long,
-        dailyAvg: Int,
-        packPrice: Float,
-        packSize: Int,
-        triggerPriorities: List<String>
+        dailyAvg: Int
     ) {
-        val sanitizedTriggers = triggerPriorities.mapNotNull { it.trim().takeIf(String::isNotEmpty) }
         context.dataStore.edit { preferences ->
             preferences[HAS_HISTORICAL_BASELINE] = true
-            preferences[HISTORICAL_START_DATE] = startDate.coerceAtLeast(0L)
+            preferences[HISTORICAL_START_DATE] = startDate.coerceAtLeast(MIN_VALID_HISTORICAL_MILLIS)
             preferences[HISTORICAL_DAILY_AVG] = dailyAvg.coerceAtLeast(0)
-            preferences[HISTORICAL_PACK_PRICE] = if (packPrice.isFinite() && packPrice >= 0f) packPrice else 0f
-            preferences[HISTORICAL_PACK_SIZE] = packSize.takeIf { it > 0 } ?: DEFAULT_PACK_SIZE
-            preferences[HISTORICAL_TRIGGER_PRIORITIES] = gson.toJson(sanitizedTriggers)
         }
     }
 
@@ -299,15 +270,18 @@ class UserPreferences(
             preferences[HAS_HISTORICAL_BASELINE] = false
             preferences.remove(HISTORICAL_START_DATE)
             preferences.remove(HISTORICAL_DAILY_AVG)
-            preferences.remove(HISTORICAL_PACK_PRICE)
-            preferences.remove(HISTORICAL_PACK_SIZE)
-            preferences.remove(HISTORICAL_TRIGGER_PRIORITIES)
+            preferences.remove(LEGACY_HISTORICAL_PACK_PRICE)
+            preferences.remove(LEGACY_HISTORICAL_PACK_SIZE)
+            preferences.remove(LEGACY_HISTORICAL_TRIGGER_PRIORITIES)
         }
     }
 
     suspend fun setTaperingPlanEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[TAPERING_PLAN_ENABLED] = enabled
+            if (!enabled) {
+                preferences.remove(TAPERING_SNOOZE_UNTIL)
+            }
         }
     }
 
@@ -320,6 +294,16 @@ class UserPreferences(
     suspend fun updateLastTaperingCheckinDate(timestamp: Long) {
         context.dataStore.edit { preferences ->
             preferences[LAST_TAPERING_CHECKIN_DATE] = timestamp.coerceAtLeast(0L)
+        }
+    }
+
+    suspend fun updateTaperingSnoozeUntil(timestamp: Long) {
+        context.dataStore.edit { preferences ->
+            if (timestamp <= 0L) {
+                preferences.remove(TAPERING_SNOOZE_UNTIL)
+            } else {
+                preferences[TAPERING_SNOOZE_UNTIL] = timestamp
+            }
         }
     }
 
@@ -366,8 +350,8 @@ class UserPreferences(
         context.dataStore.edit { preferences ->
             preferences[APP_MODE] = AppMode.SMOKE_FREE.name
             preferences[QUIT_DATE_MILLIS] = quitDateMillis.coerceAtLeast(1L)
-            preferences[TAPERING_PLAN_ENABLED] = false
-            preferences[DAILY_LIMIT] = 0
+            preferences.remove(LAST_TAPERING_CHECKIN_DATE)
+            preferences.remove(TAPERING_SNOOZE_UNTIL)
             if (defaultWidgetAction != null) {
                 preferences[QUICK_ADD_WIDGET_ACTION] = defaultWidgetAction.name
             }
@@ -391,12 +375,13 @@ class UserPreferences(
             preferences.remove(TAPERING_PLAN_ENABLED)
             preferences.remove(TAPERING_INTERVAL_DAYS)
             preferences.remove(LAST_TAPERING_CHECKIN_DATE)
+            preferences.remove(TAPERING_SNOOZE_UNTIL)
             preferences.remove(HAS_HISTORICAL_BASELINE)
             preferences.remove(HISTORICAL_START_DATE)
             preferences.remove(HISTORICAL_DAILY_AVG)
-            preferences.remove(HISTORICAL_PACK_PRICE)
-            preferences.remove(HISTORICAL_PACK_SIZE)
-            preferences.remove(HISTORICAL_TRIGGER_PRIORITIES)
+            preferences.remove(LEGACY_HISTORICAL_PACK_PRICE)
+            preferences.remove(LEGACY_HISTORICAL_PACK_SIZE)
+            preferences.remove(LEGACY_HISTORICAL_TRIGGER_PRIORITIES)
             preferences.remove(SAVINGS_GOAL_TITLE)
             preferences.remove(SAVINGS_GOAL_AMOUNT)
             preferences.remove(PACK_PRICE)
@@ -422,9 +407,6 @@ class UserPreferences(
         hasHistoricalBaselineVal: Boolean = false,
         historicalStartDateVal: Long = 0L,
         historicalDailyAvgVal: Int = 0,
-        historicalPackPriceVal: Float = 0f,
-        historicalPackSizeVal: Int = DEFAULT_PACK_SIZE,
-        historicalTriggerPrioritiesVal: List<String> = emptyList(),
         savingsGoalTitleVal: String = "",
         savingsGoalAmountVal: Float = 0f,
         widgetShowResistButtonVal: Boolean = true,
@@ -434,7 +416,6 @@ class UserPreferences(
         quitDateMillisVal: Long = 0L,
         quickAddWidgetActionVal: String = QuickAddWidgetAction.LOG_SMOKE.name
     ) {
-        val sanitizedTriggers = historicalTriggerPrioritiesVal.mapNotNull { it.trim().takeIf(String::isNotEmpty) }
         context.dataStore.edit { preferences ->
             preferences[DAILY_LIMIT] = limit.coerceAtLeast(0)
             preferences[PACK_PRICE] = if (price.isFinite() && price >= 0f) price else 0.0f
@@ -444,11 +425,14 @@ class UserPreferences(
             preferences[TAPERING_INTERVAL_DAYS] = taperingIntervalDaysVal.takeIf { it > 0 } ?: DEFAULT_TAPERING_INTERVAL_DAYS
             preferences[LAST_TAPERING_CHECKIN_DATE] = lastTaperingCheckinDateVal.coerceAtLeast(0L)
             preferences[HAS_HISTORICAL_BASELINE] = hasHistoricalBaselineVal
-            preferences[HISTORICAL_START_DATE] = historicalStartDateVal.coerceAtLeast(0L)
+            preferences[HISTORICAL_START_DATE] = if (
+                historicalStartDateVal != 0L && historicalStartDateVal >= MIN_VALID_HISTORICAL_MILLIS
+            ) {
+                historicalStartDateVal
+            } else {
+                0L
+            }
             preferences[HISTORICAL_DAILY_AVG] = historicalDailyAvgVal.coerceAtLeast(0)
-            preferences[HISTORICAL_PACK_PRICE] = if (historicalPackPriceVal.isFinite() && historicalPackPriceVal >= 0f) historicalPackPriceVal else 0f
-            preferences[HISTORICAL_PACK_SIZE] = historicalPackSizeVal.takeIf { it > 0 } ?: DEFAULT_PACK_SIZE
-            preferences[HISTORICAL_TRIGGER_PRIORITIES] = gson.toJson(sanitizedTriggers)
             preferences[SAVINGS_GOAL_TITLE] = savingsGoalTitleVal.trim()
             preferences[SAVINGS_GOAL_AMOUNT] = if (savingsGoalAmountVal.isFinite() && savingsGoalAmountVal >= 0f) savingsGoalAmountVal else 0f
             preferences[WIDGET_SHOW_RESIST_BUTTON] = widgetShowResistButtonVal

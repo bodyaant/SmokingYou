@@ -13,38 +13,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.IOException
-
-data class SmokingEntry(
-    val id: Long = 0L,
-    val timestamp: Long,
-    val trigger: String? = null,
-    val isResisted: Boolean = false
-)
-
-fun SmokingEntryEntity.toDomain(): SmokingEntry = SmokingEntry(
-    id = id,
-    timestamp = timestamp,
-    trigger = trigger,
-    isResisted = isResisted
-)
-
-fun SmokingEntryEntity.toSmokingEntry(): SmokingEntry = toDomain()
-
-fun SmokingEntry.toEntity(): SmokingEntryEntity = SmokingEntryEntity(
-    id = id,
-    timestamp = timestamp,
-    trigger = trigger,
-    isResisted = isResisted
-)
-
-fun SmokingEntry.toSmokingEntryEntity(): SmokingEntryEntity = toEntity()
-
-fun List<SmokingEntryEntity>.toDomainList(): List<SmokingEntry> = map(SmokingEntryEntity::toDomain)
-
-fun List<SmokingEntry>.toEntityList(): List<SmokingEntryEntity> = map(SmokingEntry::toEntity)
 
 interface SmokingRepository {
     val smokingEntries: Flow<List<SmokingEntryEntity>>
@@ -52,40 +22,17 @@ interface SmokingRepository {
     val nonResistedTimestamps: Flow<List<Long>>
     val resistedEntries: Flow<List<SmokingEntryEntity>>
 
-    val entries: Flow<List<SmokingEntry>>
-    val smokedEntries: Flow<List<SmokingEntry>>
-    val resistedDomainEntries: Flow<List<SmokingEntry>>
-
     suspend fun getAllEntries(): List<SmokingEntryEntity>
-    suspend fun getAllDomainEntries(): List<SmokingEntry>
-
-    suspend fun getLastEntry(): SmokingEntryEntity?
-    suspend fun getLastDomainEntry(): SmokingEntry?
-    fun getLastEntryFlow(): Flow<SmokingEntryEntity?>
-    fun getLastDomainEntryFlow(): Flow<SmokingEntry?>
-
     suspend fun getLastSmokedEntry(): SmokingEntryEntity?
-    suspend fun getLastSmokedDomainEntry(): SmokingEntry?
-    fun getLastSmokedEntryFlow(): Flow<SmokingEntryEntity?>
-    fun getLastSmokedDomainEntryFlow(): Flow<SmokingEntry?>
-
-    fun getEntriesInRangeFlow(startMillis: Long, endMillis: Long): Flow<List<SmokingEntryEntity>>
-    fun getDomainEntriesInRangeFlow(startMillis: Long, endMillis: Long): Flow<List<SmokingEntry>>
-    suspend fun getEntriesInRange(startMillis: Long, endMillis: Long): List<SmokingEntryEntity>
-    suspend fun getDomainEntriesInRange(startMillis: Long, endMillis: Long): List<SmokingEntry>
     suspend fun getEntryCountInRange(startMillis: Long, endMillis: Long, isResisted: Boolean = false): Int
 
     suspend fun addEntry(timestamp: Long, trigger: String?): Long
     suspend fun addResistedEntry(timestamp: Long, trigger: String?): Long
-    suspend fun updateEntry(entry: SmokingEntryEntity): Int
-    suspend fun updateDomainEntry(entry: SmokingEntry): Int
     suspend fun removeEntryById(id: Long): Boolean
     suspend fun updateEntryTimestampById(id: Long, newTimestamp: Long): Boolean
     suspend fun updateEntryTriggerById(id: Long, trigger: String?): Boolean
-    suspend fun updateEntryResistedById(id: Long, isResisted: Boolean): Boolean
     suspend fun clearAndInsertEntries(entities: List<SmokingEntryEntity>): Boolean
     suspend fun insertLegacyEntries(entities: List<SmokingEntryEntity>): Boolean
-    suspend fun replaceAllDomainEntries(entries: List<SmokingEntry>): Boolean
     suspend fun clearAllEntries(): Boolean
 
     companion object {
@@ -127,94 +74,13 @@ class RoomSmokingRepository(
         .distinctUntilChanged()
         .flowOn(defaultDispatcher)
 
-    override val entries: Flow<List<SmokingEntry>> = smokingEntries
-        .map { it.toDomainList() }
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-
-    override val smokedEntries: Flow<List<SmokingEntry>> = nonResistedEntries
-        .map { it.toDomainList() }
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-
-    override val resistedDomainEntries: Flow<List<SmokingEntry>> = resistedEntries
-        .map { it.toDomainList() }
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-
     override suspend fun getAllEntries(): List<SmokingEntryEntity> = safeDbCall(emptyList()) {
         smokingDao.getAllEntriesList()
     }
 
-    override suspend fun getAllDomainEntries(): List<SmokingEntry> = safeDbCall(emptyList()) {
-        smokingDao.getAllEntriesList().toDomainList()
-    }
-
-    override suspend fun getLastEntry(): SmokingEntryEntity? = safeDbCall(null) {
-        smokingDao.getLastEntry()
-    }
-
-    override suspend fun getLastDomainEntry(): SmokingEntry? = safeDbCall(null) {
-        smokingDao.getLastEntry()?.toDomain()
-    }
-
-    override fun getLastEntryFlow(): Flow<SmokingEntryEntity?> = smokingDao.getLastEntryFlow()
-        .catchDatabaseError(null)
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-
-    override fun getLastDomainEntryFlow(): Flow<SmokingEntry?> = getLastEntryFlow()
-        .map { it?.toDomain() }
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-
     override suspend fun getLastSmokedEntry(): SmokingEntryEntity? = safeDbCall(null) {
         smokingDao.getLastSmokedEntry()
     }
-
-    override suspend fun getLastSmokedDomainEntry(): SmokingEntry? = safeDbCall(null) {
-        smokingDao.getLastSmokedEntry()?.toDomain()
-    }
-
-    override fun getLastSmokedEntryFlow(): Flow<SmokingEntryEntity?> = smokingDao.getLastSmokedEntryFlow()
-        .catchDatabaseError(null)
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-
-    override fun getLastSmokedDomainEntryFlow(): Flow<SmokingEntry?> = getLastSmokedEntryFlow()
-        .map { it?.toDomain() }
-        .distinctUntilChanged()
-        .flowOn(defaultDispatcher)
-
-    override fun getEntriesInRangeFlow(startMillis: Long, endMillis: Long): Flow<List<SmokingEntryEntity>> {
-        val start = minOf(startMillis, endMillis)
-        val end = maxOf(startMillis, endMillis)
-        return smokingDao.getEntriesInRangeFlow(start, end)
-            .catchDatabaseError(emptyList())
-            .distinctUntilChanged()
-            .flowOn(defaultDispatcher)
-    }
-
-    override fun getDomainEntriesInRangeFlow(startMillis: Long, endMillis: Long): Flow<List<SmokingEntry>> {
-        return getEntriesInRangeFlow(startMillis, endMillis)
-            .map { it.toDomainList() }
-            .distinctUntilChanged()
-            .flowOn(defaultDispatcher)
-    }
-
-    override suspend fun getEntriesInRange(startMillis: Long, endMillis: Long): List<SmokingEntryEntity> =
-        safeDbCall(emptyList()) {
-            val start = minOf(startMillis, endMillis)
-            val end = maxOf(startMillis, endMillis)
-            smokingDao.getEntriesInRangeList(start, end)
-        }
-
-    override suspend fun getDomainEntriesInRange(startMillis: Long, endMillis: Long): List<SmokingEntry> =
-        safeDbCall(emptyList()) {
-            val start = minOf(startMillis, endMillis)
-            val end = maxOf(startMillis, endMillis)
-            smokingDao.getEntriesInRangeList(start, end).toDomainList()
-        }
 
     override suspend fun getEntryCountInRange(
         startMillis: Long,
@@ -252,17 +118,6 @@ class RoomSmokingRepository(
         }
     }
 
-    override suspend fun updateEntry(entry: SmokingEntryEntity): Int {
-        if (entry.id <= 0L || entry.timestamp <= 0L) return 0
-        return safeDbCall(0) {
-            smokingDao.updateEntry(entry.copy(trigger = sanitizeTrigger(entry.trigger)))
-        }
-    }
-
-    override suspend fun updateDomainEntry(entry: SmokingEntry): Int {
-        return updateEntry(entry.toEntity())
-    }
-
     override suspend fun removeEntryById(id: Long): Boolean {
         if (id <= 0L) return false
         return safeDbCall(false) {
@@ -281,13 +136,6 @@ class RoomSmokingRepository(
         if (id <= 0L) return false
         return safeDbCall(false) {
             smokingDao.updateEntryTriggerById(id, sanitizeTrigger(trigger)) > 0
-        }
-    }
-
-    override suspend fun updateEntryResistedById(id: Long, isResisted: Boolean): Boolean {
-        if (id <= 0L) return false
-        return safeDbCall(false) {
-            smokingDao.updateEntryResistedById(id, isResisted) > 0
         }
     }
 
@@ -325,10 +173,6 @@ class RoomSmokingRepository(
             }
             true
         }
-
-    override suspend fun replaceAllDomainEntries(entries: List<SmokingEntry>): Boolean {
-        return clearAndInsertEntries(entries.toEntityList())
-    }
 
     override suspend fun clearAllEntries(): Boolean = safeDbCall(false) {
         smokingDao.clearAllEntries()

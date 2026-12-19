@@ -121,7 +121,13 @@ class DataStoreTriggerRepository(
 
     override suspend fun addCustomTrigger(name: String): String? {
         val formatted = formatTriggerName(name)
-        if (formatted.isBlank() || TriggerType.isBuiltIn(formatted)) return null
+        if (
+            formatted.isBlank() ||
+            formatted.length > 30 ||
+            formatted.startsWith(TriggerItem.CUSTOM_KEY_PREFIX, ignoreCase = true) ||
+            TriggerItem.canonicalKey(formatted).isEmpty() ||
+            TriggerType.isBuiltIn(formatted)
+        ) return null
         return withContext(ioDispatcher) {
             var added: String? = null
             try {

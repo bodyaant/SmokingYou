@@ -9,8 +9,14 @@ import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
-import java.util.Calendar
 import java.util.Locale
+
+const val MIN_VALID_HISTORICAL_MILLIS: Long = -2_208_988_800_000L
+
+fun isValidHistoricalStartDate(
+    epochMillis: Long,
+    nowMillis: Long = System.currentTimeMillis()
+): Boolean = epochMillis != 0L && epochMillis in MIN_VALID_HISTORICAL_MILLIS until nowMillis
 
 fun toLocalDate(epochMillis: Long, zoneId: ZoneId = ZoneId.systemDefault()): LocalDate {
     return try {
@@ -55,19 +61,6 @@ fun startOfWeekMillis(
     firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY
 ): Long {
     return startOfDayMillis(startOfWeek(date, firstDayOfWeek), zoneId)
-}
-
-fun calendarDayOfWeekToJavaTime(calendarDayOfWeek: Int): DayOfWeek {
-    return when (calendarDayOfWeek) {
-        Calendar.MONDAY -> DayOfWeek.MONDAY
-        Calendar.TUESDAY -> DayOfWeek.TUESDAY
-        Calendar.WEDNESDAY -> DayOfWeek.WEDNESDAY
-        Calendar.THURSDAY -> DayOfWeek.THURSDAY
-        Calendar.FRIDAY -> DayOfWeek.FRIDAY
-        Calendar.SATURDAY -> DayOfWeek.SATURDAY
-        Calendar.SUNDAY -> DayOfWeek.SUNDAY
-        else -> DayOfWeek.MONDAY
-    }
 }
 
 fun daysBetween(startDate: LocalDate, endDate: LocalDate): Long {
@@ -151,7 +144,11 @@ fun localMillisToUtcDatePickerMillis(
 ): Long {
     return try {
         val today = toLocalDate(nowMillis, zoneId)
-        val localDate = if (epochMillis > 0L) toLocalDate(epochMillis, zoneId) else today
+        val localDate = if (epochMillis != 0L && epochMillis >= MIN_VALID_HISTORICAL_MILLIS) {
+            toLocalDate(epochMillis, zoneId)
+        } else {
+            today
+        }
         val clamped = if (localDate.isAfter(today)) today else localDate
         clamped.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     } catch (e: DateTimeException) {
@@ -181,8 +178,8 @@ fun subtractYearsMillis(
     val safeYears = years.coerceAtLeast(0).toLong()
     return try {
         val anchorDate = toLocalDate(anchorMillis, zoneId)
-        startOfDayMillis(anchorDate.minusYears(safeYears), zoneId).coerceAtLeast(1L)
+        startOfDayMillis(anchorDate.minusYears(safeYears), zoneId).coerceAtLeast(MIN_VALID_HISTORICAL_MILLIS)
     } catch (_: DateTimeException) {
-        1L
+        MIN_VALID_HISTORICAL_MILLIS
     }
 }
