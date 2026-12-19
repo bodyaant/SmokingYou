@@ -26,12 +26,14 @@ import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WidgetPreferences
 import com.smokingtracker.data.preferences.dataStore
 import com.smokingtracker.data.repository.DataStoreTriggerRepository
 import com.smokingtracker.data.repository.RoomSmokingRepository
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
 import com.smokingtracker.notification.OngoingNotificationManager
+import com.smokingtracker.widget.WidgetDataLoader
 import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -78,6 +80,12 @@ val appModule = module {
     singleOf(::UserPreferences)
     singleOf(::NotificationPreferences)
     singleOf(::AppMetaPreferences)
+    single {
+        WidgetPreferences(
+            context = androidContext(),
+            gson = get()
+        )
+    }
     single {
         GitHubUpdateManager(
             gson = get(),
@@ -127,11 +135,20 @@ val appModule = module {
         )
     }
     single {
+        WidgetDataLoader(
+            repository = get(),
+            userPreferences = get(),
+            appMetaPreferences = get(),
+            themePreferences = get()
+        )
+    }
+    single {
         WidgetUpdateManager(
             context = androidContext(),
             ongoingNotificationManager = get(),
             applicationScope = get(ApplicationScopeQualifier),
-            ioDispatcher = get(IoDispatcherQualifier)
+            ioDispatcher = get(IoDispatcherQualifier),
+            widgetDataLoader = get()
         )
     }
     single<AchievementNotifier> {
@@ -165,7 +182,9 @@ val appModule = module {
             widgetUpdateManager = get(),
             gson = get(),
             ongoingNotificationManager = get(),
-            ioDispatcher = get(IoDispatcherQualifier)
+            ioDispatcher = get(IoDispatcherQualifier),
+            mainDispatcher = get(MainDispatcherQualifier),
+            widgetPreferences = get()
         )
     }
 
@@ -202,12 +221,14 @@ val appModule = module {
     viewModel {
         AppearanceViewModel(
             themePreferences = get(),
+            userPreferences = get(),
             appMetaPreferences = get(),
             achievementsCoordinator = get(),
             appIconManager = get(),
             ioDispatcher = get(IoDispatcherQualifier),
             defaultDispatcher = get(DefaultDispatcherQualifier),
-            applicationScope = get(ApplicationScopeQualifier)
+            applicationScope = get(ApplicationScopeQualifier),
+            widgetUpdateManager = get()
         )
     }
     viewModel {
@@ -253,6 +274,17 @@ val appModule = module {
             ioDispatcher = get(IoDispatcherQualifier),
             defaultDispatcher = get(DefaultDispatcherQualifier),
             mainDispatcher = get(MainDispatcherQualifier)
+        )
+    }
+    viewModel {
+        com.smokingtracker.WidgetsViewModel(
+            application = androidApplication(),
+            widgetPreferences = get(),
+            userPreferences = get(),
+            themePreferences = get(),
+            widgetDataLoader = get(),
+            widgetUpdateManager = get(),
+            ioDispatcher = get(IoDispatcherQualifier)
         )
     }
 }

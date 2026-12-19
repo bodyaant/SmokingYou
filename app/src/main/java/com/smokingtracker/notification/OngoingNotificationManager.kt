@@ -31,6 +31,7 @@ import org.koin.core.context.GlobalContext
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToInt
 
 class OngoingNotificationManager(
     context: Context,
@@ -78,7 +79,7 @@ class OngoingNotificationManager(
         val settings = notificationPreferences.getSnapshot()
         val notificationManager = NotificationManagerCompat.from(context)
 
-        if (!settings.enabled) {
+        if (!settings.enabled || (appMetaPreferences != null && !appMetaPreferences.isRegistered.first())) {
             notificationManager.cancel(NOTIFICATION_ID)
             return
         }
@@ -168,7 +169,7 @@ class OngoingNotificationManager(
         } else {
             val contentText = when {
                 settings.showProgress && dailyLimit > 0 -> {
-                    val percent = (todaySmokedCount.toFloat() / dailyLimit.toFloat() * 100).toInt()
+                    val percent = (todaySmokedCount.toFloat() / dailyLimit.toFloat() * 100).roundToInt()
                     localizedContext.getString(R.string.notification_content_with_limit, todaySmokedCount, dailyLimit, percent)
                 }
                 else -> {

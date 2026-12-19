@@ -7,17 +7,24 @@ import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.Keep
+import androidx.core.app.NotificationManagerCompat
 import com.smokingtracker.AchievementsCoordinator
 import com.smokingtracker.R
+import com.smokingtracker.data.preferences.AppMetaPreferences
+import com.smokingtracker.data.preferences.AppMode
+import com.smokingtracker.data.preferences.ThemePreferences
+import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.di.MainDispatcherQualifier
+import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.util.LocaleHelper
 import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -50,6 +57,12 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
             try {
                 withTimeoutOrNull(BROADCAST_TIMEOUT_MS) {
                     actionMutex.withLock {
+                        val isRegistered = runCatching { get<AppMetaPreferences>().isRegistered.first() }.getOrDefault(false)
+                        if (!isRegistered) {
+                            NotificationManagerCompat.from(appContext).cancel(OngoingNotificationManager.NOTIFICATION_ID)
+                            return@withLock
+                        }
+
                         val repository: SmokingRepository = get()
                         val achievementsCoordinator: AchievementsCoordinator = get()
                         val widgetUpdateManager: WidgetUpdateManager = get()
@@ -59,8 +72,16 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
 
                         when (action) {
                             ACTION_ADD -> {
+                                val appMode = runCatching { get<UserPreferences>().appMode.first() }.getOrDefault(AppMode.TRACKING)
+                                if (appMode == AppMode.SMOKE_FREE) {
+                                    widgetUpdateManager.updateAll(appContext)
+                                    return@withLock
+                                }
                                 val insertedId = repository.addEntry(System.currentTimeMillis(), trigger = null)
                                 if (insertedId <= 0L) return@withLock
+
+                                val vibrationEnabled = runCatching { get<ThemePreferences>().vibrationEnabled.first() }.getOrDefault(true)
+                                HapticFeedbackHelper.performNeutralLog(vibrationEnabled, context = appContext)
 
                                 try {
                                     achievementsCoordinator.checkAndUpdateSuspend()
@@ -84,6 +105,9 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
                             ACTION_RESIST -> {
                                 val insertedId = repository.addResistedEntry(System.currentTimeMillis(), trigger = null)
                                 if (insertedId <= 0L) return@withLock
+
+                                val vibrationEnabled = runCatching { get<ThemePreferences>().vibrationEnabled.first() }.getOrDefault(true)
+                                HapticFeedbackHelper.performSuccess(vibrationEnabled, context = appContext)
 
                                 try {
                                     achievementsCoordinator.checkAndUpdateSuspend()

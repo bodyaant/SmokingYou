@@ -1,6 +1,7 @@
 package com.smokingtracker
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -49,6 +50,8 @@ class MainActivity : ComponentActivity() {
             viewModel.uiState.value.isRegistered == null
         }
 
+        handleIntentExtras(intent)
+
         enableEdgeToEdge()
 
         setContent {
@@ -80,6 +83,26 @@ class MainActivity : ComponentActivity() {
                         MainApp(viewModel = viewModel, uiState = uiState)
                     }
                 }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntentExtras(intent)
+    }
+
+    private fun handleIntentExtras(intent: Intent?) {
+        if (intent?.getBooleanExtra(AndroidAchievementNotifier.EXTRA_OPEN_ACHIEVEMENTS, false) == true) {
+            intent.removeExtra(AndroidAchievementNotifier.EXTRA_OPEN_ACHIEVEMENTS)
+            viewModel.requestOpenAchievements()
+        }
+        val widgetActionRaw = intent?.getStringExtra(com.smokingtracker.widget.WidgetActionHelper.EXTRA_WIDGET_LAUNCH_ACTION)
+        if (!widgetActionRaw.isNullOrBlank()) {
+            intent.removeExtra(com.smokingtracker.widget.WidgetActionHelper.EXTRA_WIDGET_LAUNCH_ACTION)
+            com.smokingtracker.widget.WidgetLaunchAction.fromName(widgetActionRaw)?.let { action ->
+                viewModel.requestWidgetLaunchAction(action)
             }
         }
     }

@@ -14,6 +14,7 @@ import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
+import com.smokingtracker.widget.WidgetLaunchAction
 import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -67,6 +68,28 @@ class MainViewModel(
 
     private val _onboardingRestoreState = MutableStateFlow<BackupRestoreUiState>(BackupRestoreUiState.Idle)
     val onboardingRestoreState: StateFlow<BackupRestoreUiState> = _onboardingRestoreState.asStateFlow()
+
+    private val _openAchievementsEvent = MutableStateFlow(false)
+    val openAchievementsEvent: StateFlow<Boolean> = _openAchievementsEvent.asStateFlow()
+
+    fun requestOpenAchievements() {
+        _openAchievementsEvent.value = true
+    }
+
+    fun consumeOpenAchievementsEvent() {
+        _openAchievementsEvent.value = false
+    }
+
+    private val _pendingWidgetLaunchAction = MutableStateFlow<WidgetLaunchAction?>(null)
+    val pendingWidgetLaunchAction: StateFlow<WidgetLaunchAction?> = _pendingWidgetLaunchAction.asStateFlow()
+
+    fun requestWidgetLaunchAction(action: WidgetLaunchAction) {
+        _pendingWidgetLaunchAction.value = action
+    }
+
+    fun consumeWidgetLaunchAction() {
+        _pendingWidgetLaunchAction.value = null
+    }
 
     val checkUpdatesOnStart: StateFlow<Boolean> = appMetaPreferences.checkUpdatesOnStart.stateIn(
         scope = viewModelScope,
@@ -161,66 +184,60 @@ class MainViewModel(
         packSize: Int? = null,
         currency: String? = null,
         baselineStartDate: Long? = null,
-        baselineDailyAvg: Int? = null
+        baselineDailyAvg: Int? = null,
+        onFinished: (Boolean) -> Unit = {}
     ) {
         val nowNs = System.nanoTime()
         val prevNs = lastRegisterTimestampNs.get()
         if (prevNs != 0L && (nowNs - prevNs) in 0L until REGISTER_DEBOUNCE_NS) {
+            onFinished(false)
             return
         }
         if (!lastRegisterTimestampNs.compareAndSet(prevNs, nowNs)) {
+            onFinished(false)
             return
         }
 
         safeLaunch(ioDispatcher) {
-            registerMutex.withLock {
-                if (appMetaPreferences.isRegistered.first()) {
-                    return@withLock
-                }
-                val now = System.currentTimeMillis()
-                val validQuit = if (appMode == AppMode.SMOKE_FREE) {
-                    quitDateMillis.takeIf { it in 1L..now } ?: now
-                } else {
-                    0L
-                }
-                val safeLimit = if (appMode == AppMode.TRACKING) dailyLimit.coerceAtLeast(0) else 0
+            var committedResult = false
+            try {
+                registerMutex.withLock {
+                    if (appMetaPreferences.isRegistered.first()) {
+                        committedResult = true
+                        return@withLock
+                    }
+                    val now = System.currentTimeMillis()
+                    val validQuit = if (appMode == AppMode.SMOKE_FREE) {
+                        quitDateMillis.takeIf { it in 1L..now } ?: now
+                    } else {
+                        0L
+                    }
+                    val safeLimit = if (appMode == AppMode.TRACKING) dailyLimit.coerceAtLeast(0) else 0
 
-                val committed = appMetaPreferences.completeOnboardingAtomically(
-                    nowMillis = now,
-                    userPreferences = userPreferences,
-                    appMode = appMode,
-                    quitDateMillis = validQuit,
-                    dailyLimit = safeLimit,
-                    taperingPlanEnabled = taperingPlanEnabled,
-                    taperingIntervalDays = taperingIntervalDays,
-                    packPrice = packPrice,
-                    packSize = packSize,
-                    currency = currency,
-                    baselineStartDate = baselineStartDate,
-                    baselineDailyAvg = baselineDailyAvg,
-                    resolveInitialAchievements = { launches ->
-                        val sortedLaunches = launches.sorted()
-                        val elapsed = SmokeFreeAnchorResolver.resolveElapsedSmokeFreeMillis(
-                            appMode = appMode,
-                            quitDateMillis = validQuit,
-                            lastSmokedTimestamp = null,
-                            firstAppLaunchMillis = sortedLaunches.firstOrNull(),
-                            nowMillis = now
-                        )
-                        val ctx = AchievementContext(
-                            timeWithoutSmoking = elapsed,
-                            entries = emptyList(),
-                            launches = sortedLaunches,
-                            dailyLimit = safeLimit,
-                            nowMillis = now,
-                            appMode = appMode,
-                            quitDateMillis = validQuit,
-                            useLaunchFallbackWhenEmpty = false
-                        )
-                        val unlocked = achievementsManager.calculateUnlockedAchievements(ctx)
-                        val dates = unlocked.associateWith { achievementId ->
-                            achievementsManager.estimateHistoricalUnlockTimestamp(
-                                achievementId = achievementId,
+                    val committed = appMetaPreferences.completeOnboardingAtomically(
+                        nowMillis = now,
+                        userPreferences = userPreferences,
+                        appMode = appMode,
+                        quitDateMillis = validQuit,
+                        dailyLimit = safeLimit,
+                        taperingPlanEnabled = taperingPlanEnabled,
+                        taperingIntervalDays = taperingIntervalDays,
+                        packPrice = packPrice,
+                        packSize = packSize,
+                        currency = currency,
+                        baselineStartDate = baselineStartDate,
+                        baselineDailyAvg = baselineDailyAvg,
+                        resolveInitialAchievements = { launches ->
+                            val sortedLaunches = launches.sorted()
+                            val elapsed = SmokeFreeAnchorResolver.resolveElapsedSmokeFreeMillis(
+                                appMode = appMode,
+                                quitDateMillis = validQuit,
+                                lastSmokedTimestamp = null,
+                                firstAppLaunchMillis = sortedLaunches.firstOrNull(),
+                                nowMillis = now
+                            )
+                            val ctx = AchievementContext(
+                                timeWithoutSmoking = elapsed,
                                 entries = emptyList(),
                                 launches = sortedLaunches,
                                 dailyLimit = safeLimit,
@@ -228,14 +245,32 @@ class MainViewModel(
                                 appMode = appMode,
                                 quitDateMillis = validQuit,
                                 useLaunchFallbackWhenEmpty = false
-                            ) ?: now
+                            )
+                            val unlocked = achievementsManager.calculateUnlockedAchievements(ctx)
+                            val dates = unlocked.associateWith { achievementId ->
+                                achievementsManager.estimateHistoricalUnlockTimestamp(
+                                    achievementId = achievementId,
+                                    entries = emptyList(),
+                                    launches = sortedLaunches,
+                                    dailyLimit = safeLimit,
+                                    nowMillis = now,
+                                    appMode = appMode,
+                                    quitDateMillis = validQuit,
+                                    useLaunchFallbackWhenEmpty = false
+                                ) ?: now
+                            }
+                            unlocked to dates
                         }
-                        unlocked to dates
+                    )
+                    committedResult = committed
+                    if (committed) {
+                        achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = true)
+                        widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
                     }
-                )
-                if (committed) {
-                    achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = true)
-                    widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
+                }
+            } finally {
+                withContext(mainDispatcher) {
+                    onFinished(committedResult)
                 }
             }
         }
