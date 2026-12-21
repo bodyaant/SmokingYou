@@ -62,12 +62,15 @@ import com.smokingtracker.StatisticsManager
 import com.smokingtracker.StatisticsViewModel
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.local.SmokingEntryEntity
+import com.smokingtracker.data.preferences.SupportPromptPreferencesState
 import com.smokingtracker.daysBetween
+import com.smokingtracker.domain.support.SupportPromptPolicy
 import com.smokingtracker.firstDayOfWeek
 import com.smokingtracker.resolveQuitTimestampFromPickerMillis
 import com.smokingtracker.startOfDayMillis
 import com.smokingtracker.startOfWeek
 import com.smokingtracker.toLocalDate
+import com.smokingtracker.ui.components.SupportBottomSheet
 import com.smokingtracker.ui.components.charts.ChartViewStyle
 import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.ui.designsystem.AppTopAppBar
@@ -134,6 +137,8 @@ fun GraphScreen(
     val targetDateMillis by viewModel.graphTargetDateMillis.collectAsStateWithLifecycle()
     val savingsGoalTitle by viewModel.savingsGoalTitle.collectAsStateWithLifecycle()
     val savingsGoalAmount by viewModel.savingsGoalAmount.collectAsStateWithLifecycle()
+    val supportPromptState by viewModel.supportPromptState.collectAsStateWithLifecycle()
+    val activeLaunchDaysCount by viewModel.activeLaunchDaysCount.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.onAnalyticsTabVisited()
@@ -171,6 +176,10 @@ fun GraphScreen(
         onNavigateToBaseline = onNavigateToBaseline,
         onNavigateToTriggers = onNavigateToTriggers,
         onNavigateToStatDetail = onNavigateToStatDetail,
+        supportPromptState = supportPromptState,
+        activeLaunchDaysCount = activeLaunchDaysCount,
+        onDismissSupportBanner = viewModel::snoozeSupportPrompt,
+        onSupportEngaged = viewModel::optOutSupportPrompt,
         statisticsManager = viewModel.statisticsManager
     )
 }
@@ -209,6 +218,10 @@ fun GraphScreenContent(
     onNavigateToBaseline: () -> Unit = {},
     onNavigateToTriggers: () -> Unit = {},
     onNavigateToStatDetail: (StatDetailKind) -> Unit = {},
+    supportPromptState: SupportPromptPreferencesState = SupportPromptPreferencesState(),
+    activeLaunchDaysCount: Int = 0,
+    onDismissSupportBanner: () -> Unit = {},
+    onSupportEngaged: () -> Unit = {},
     statisticsManager: StatisticsManager = koinInject()
 ) {
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
@@ -217,6 +230,7 @@ fun GraphScreenContent(
     val isInspectionMode = LocalInspectionMode.current
     val locale = LocalLocale.current.platformLocale
     val weekStartDay = remember(locale) { firstDayOfWeek(locale) }
+    var showSupportSheet by rememberSaveable { mutableStateOf(false) }
 
     var clockTick by remember { mutableIntStateOf(0) }
     var wasPaused by remember { mutableStateOf(false) }
@@ -968,6 +982,22 @@ fun GraphScreenContent(
                             }
                         }
                     } else {
+                        val totalSaved = savingsData?.totalMoneySaved ?: 0f
+                        val showStatsSupportBanner = remember(
+                            supportPromptState,
+                            activeLaunchDaysCount,
+                            totalSaved,
+                            packPrice,
+                            nowMillis,
+                        ) {
+                            SupportPromptPolicy.shouldShowStatisticsBanner(
+                                prefs = supportPromptState,
+                                activeDays = activeLaunchDaysCount,
+                                totalMoneySaved = totalSaved,
+                                packPrice = packPrice,
+                                nowMillis = nowMillis,
+                            )
+                        }
                         StatisticsList(
                             stats = stats,
                             entries = nonFutureEntries,
@@ -990,6 +1020,9 @@ fun GraphScreenContent(
                             onOpenBaselineSettings = onNavigateToBaseline,
                             onOpenStatDetail = onNavigateToStatDetail,
                             onNavigateToSettings = onNavigateToSettings,
+                            showSupportBanner = showStatsSupportBanner,
+                            onOpenSupport = { showSupportSheet = true },
+                            onDismissSupportBanner = onDismissSupportBanner,
                             statisticsManager = statisticsManager
                         )
                     }
@@ -1007,6 +1040,14 @@ fun GraphScreenContent(
                 }
             }
         }
+    }
+
+    if (showSupportSheet) {
+        SupportBottomSheet(
+            onDismissRequest = { showSupportSheet = false },
+            vibrationEnabled = vibrationEnabled,
+            onSupportEngaged = onSupportEngaged,
+        )
     }
 }
 

@@ -336,6 +336,18 @@ class AppearanceViewModel(
         fontRoundnessWriteRequests.tryEmit(epoch to safeRoundness)
     }
 
+    fun markSupportEngaged() {
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                appMetaPreferences.optOutSupportPrompt()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to persist support opt-out", e)
+            }
+        }
+    }
+
     override fun onCleared() {
         val weight = pendingFontWeight.value
         val width = pendingFontWidth.value

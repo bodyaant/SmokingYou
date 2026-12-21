@@ -7,6 +7,7 @@ import com.smokingtracker.data.local.SmokingEntryEntity
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.NotificationPreferences
+import com.smokingtracker.data.preferences.SupportPromptPreferencesState
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
@@ -108,6 +109,22 @@ class StatisticsViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = null
+        )
+
+    val supportPromptState: StateFlow<SupportPromptPreferencesState> = appMetaPreferences.supportPromptState
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = SupportPromptPreferencesState()
+        )
+
+    val activeLaunchDaysCount: StateFlow<Int> = appMetaPreferences.appLaunchDates
+        .map { it.size }
+        .distinctUntilChanged()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
         )
 
     val dailyLimit: StateFlow<Int> = userPreferences.dailyLimit.stateIn(
@@ -377,6 +394,22 @@ class StatisticsViewModel(
 
         safeLaunch(ioDispatcher) {
             userPreferences.saveSavingsGoal(cleanTitle, safeAmount)
+        }
+    }
+
+    fun snoozeSupportPrompt() {
+        safeLaunch(ioDispatcher) {
+            val activeDays = appMetaPreferences.appLaunchDates.first().size
+            appMetaPreferences.snoozeSupportPrompt(
+                nowMillis = System.currentTimeMillis(),
+                activeDays = activeDays,
+            )
+        }
+    }
+
+    fun optOutSupportPrompt() {
+        safeLaunch(ioDispatcher) {
+            appMetaPreferences.optOutSupportPrompt()
         }
     }
 

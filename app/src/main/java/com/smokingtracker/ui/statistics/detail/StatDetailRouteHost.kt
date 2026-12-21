@@ -232,6 +232,7 @@ fun StatDetailRouteHost(
                 isSmokeFreeMode = isSmokeFreeMode,
                 vibrationEnabled = vibrationEnabled,
                 onSaveSavingsGoal = viewModel::saveSavingsGoal,
+                onSupportEngaged = viewModel::optOutSupportPrompt,
                 onBack = onBack,
             )
         }

@@ -664,7 +664,8 @@
     <string name="support_saved_money_title">Ви вже заощадили %1$s!</string>
     <string name="support_saved_money_subtitle">Ці кошти не пішли на дим. Хочете пригостити автора за корисний трекер?</string>
     <string name="support_treat_button">Пригостити автора</string>
-    <string name="support_payment_boosty_desc">Картки РФ, закордонні картки, PayPal</string>
+    <string name="support_payment_boosty_desc">Картки РФ, закордонні картки</string>
+    <string name="support_payment_tribute_desc">Закордонні картки, крипта</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
@@ -948,4 +949,19 @@
     <string name="widget_7d_avg_format">Сер. за 7 дн.: %1$s</string>
     <string name="widget_health_all_done_short">Усі етапи ВООЗ досягнуто</string>
     <string name="widget_health_next_short_format">ВООЗ: лишилось %1$s</string>
+    <string name="support_appearance_hint">Усі теми, іконки та шрифти в SmokingYou відкриті безкоштовно й без реклами. Якщо оформлення тішить — можна підтримати розробку.</string>
+    <string name="support_project_action">Підтримати проєкт</string>
+    <string name="support_prompt_body">SmokingYou безкоштовний, без реклами та розвивається наодинці. Якщо трекер допомагає тримати курс — ви можете підтримати розвиток проєкту.</string>
+    <string name="support_prompt_cta">Підтримати розробку</string>
+    <string name="support_prompt_later">Не зараз</string>
+    <string name="support_prompt_never_show">Більше не показувати</string>
+    <string name="support_chip_no_ads">Без реклами</string>
+    <string name="support_chip_open_source">Open-source</string>
+    <string name="support_chip_solo_dev">1 розробник</string>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">Уже %1$d день зі SmokingYou</item>
+        <item quantity="few">Уже %1$d дні зі SmokingYou</item>
+        <item quantity="many">Уже %1$d днів зі SmokingYou</item>
+        <item quantity="other">Уже %1$d днів зі SmokingYou</item>
+    </plurals>
 </resources>

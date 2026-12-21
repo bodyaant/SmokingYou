@@ -13,7 +13,11 @@ import com.smokingtracker.data.manager.GitHubUpdateManager
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
+import com.smokingtracker.domain.support.SupportPromptContext
+import com.smokingtracker.domain.support.SupportPromptHeadlineKind
+import com.smokingtracker.domain.support.SupportPromptPolicy
 import com.smokingtracker.widget.WidgetLaunchAction
 import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
@@ -33,6 +37,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicLong
+
+data class ProactiveSupportPromptState(
+    val headlineKind: SupportPromptHeadlineKind,
+    val totalMoneySaved: Float,
+    val currency: String,
+    val activeDays: Int,
+)
 
 data class MainUiState(
     val isRegistered: Boolean? = null,
@@ -58,6 +69,8 @@ class MainViewModel(
     private val widgetUpdateManager: WidgetUpdateManager? = null,
     private val achievementsManager: AchievementsManager = AchievementsManager(),
     private val backupManager: BackupManager? = null,
+    private val repository: SmokingRepository? = null,
+    private val statisticsManager: StatisticsManager = StatisticsManager(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main
@@ -69,9 +82,12 @@ class MainViewModel(
     private val _onboardingRestoreState = MutableStateFlow<BackupRestoreUiState>(BackupRestoreUiState.Idle)
     val onboardingRestoreState: StateFlow<BackupRestoreUiState> = _onboardingRestoreState.asStateFlow()
 
-
     private val _pendingWidgetLaunchAction = MutableStateFlow<WidgetLaunchAction?>(null)
     val pendingWidgetLaunchAction: StateFlow<WidgetLaunchAction?> = _pendingWidgetLaunchAction.asStateFlow()
+
+    private val _proactiveSupportPrompt = MutableStateFlow<ProactiveSupportPromptState?>(null)
+    val proactiveSupportPrompt: StateFlow<ProactiveSupportPromptState?> = _proactiveSupportPrompt.asStateFlow()
+    private var proactiveSupportEvaluatedThisSession = false
 
     fun requestWidgetLaunchAction(action: WidgetLaunchAction) {
         _pendingWidgetLaunchAction.value = action
@@ -320,6 +336,88 @@ class MainViewModel(
 
     fun resetUpdateCheckState() {
         updateManager.resetUpdateCheckState()
+    }
+
+    fun evaluateProactiveSupportPromptIfNeeded() {
+        if (proactiveSupportEvaluatedThisSession) return
+        proactiveSupportEvaluatedThisSession = true
+
+        safeLaunch(ioDispatcher) {
+            val snapshot = appMetaPreferences.getAchievementMetaSnapshot()
+            if (!snapshot.isRegistered) return@safeLaunch
+
+            val prefs = appMetaPreferences.getSupportPromptState()
+            val entries = repository?.nonResistedTimestamps?.first().orEmpty()
+            val resistedTs = repository?.resistedEntries?.first()?.map { it.timestamp }.orEmpty()
+
+            val appMode = userPreferences.appMode.first()
+            val dailyLimit = userPreferences.dailyLimit.first()
+            val packPrice = userPreferences.packPrice.first()
+            val packSize = userPreferences.packSize.first()
+            val currency = userPreferences.currency.first()
+            val historicalDailyAvg = userPreferences.historicalDailyAvg.first()
+            val quitDateMillis = userPreferences.quitDateMillis.first()
+
+            val now = System.currentTimeMillis()
+            val todayStart = startOfTodayMillis()
+            val smokedTodayCount = entries.count { it in todayStart..now }
+
+            val savings = statisticsManager.calculateSavings(
+                entries = entries,
+                resistedCount = resistedTs.size,
+                dailyLimit = dailyLimit,
+                packPrice = packPrice,
+                packSize = packSize,
+                trackingStartMillis = if (appMode == AppMode.SMOKE_FREE) snapshot.appLaunchDates.minOrNull() else null,
+                appMode = appMode,
+                historicalDailyAvg = historicalDailyAvg,
+                quitDateMillis = quitDateMillis,
+                resistedEntries = resistedTs,
+            )
+
+            val ctx = SupportPromptContext(
+                prefs = prefs,
+                activeDays = snapshot.appLaunchDates.size,
+                totalMoneySaved = savings.totalMoneySaved,
+                packPrice = packPrice,
+                currentStreakDays = savings.currentStreakDays,
+                unlockedAchievementsCount = snapshot.unlockedAchievements.size,
+                smokedTodayCount = smokedTodayCount,
+                dailyLimit = dailyLimit,
+                appMode = appMode,
+                nowMillis = now,
+            )
+
+            if (SupportPromptPolicy.shouldShowProactiveSheet(ctx)) {
+                _proactiveSupportPrompt.value = ProactiveSupportPromptState(
+                    headlineKind = SupportPromptPolicy.resolveProactiveHeadlineKind(
+                        totalMoneySaved = savings.totalMoneySaved,
+                        packPrice = packPrice,
+                    ),
+                    totalMoneySaved = savings.totalMoneySaved,
+                    currency = currency,
+                    activeDays = snapshot.appLaunchDates.size,
+                )
+            }
+        }
+    }
+
+    fun snoozeSupportPrompt() {
+        _proactiveSupportPrompt.value = null
+        safeLaunch(ioDispatcher) {
+            val activeDays = appMetaPreferences.appLaunchDates.first().size
+            appMetaPreferences.snoozeSupportPrompt(
+                nowMillis = System.currentTimeMillis(),
+                activeDays = activeDays,
+            )
+        }
+    }
+
+    fun optOutSupportPrompt() {
+        _proactiveSupportPrompt.value = null
+        safeLaunch(ioDispatcher) {
+            appMetaPreferences.optOutSupportPrompt()
+        }
     }
 
     private fun safeLaunch(

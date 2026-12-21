@@ -677,7 +677,8 @@
     <string name="support_saved_money_title">Hai risparmiato %1$s!</string>
     <string name="support_saved_money_subtitle">Questi soldi non sono andati in fumo. Ti va di offrire qualcosa all\'autore?</string>
     <string name="support_treat_button">Offri allo sviluppatore</string>
-    <string name="support_payment_boosty_desc">Carte (RU/Internazionali), PayPal</string>
+    <string name="support_payment_boosty_desc">Carte (RU/Internazionali)</string>
+    <string name="support_payment_tribute_desc">Carte internazionali, crypto</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
@@ -959,4 +960,17 @@
     <string name="widget_7d_avg_format">Media 7g: %1$s</string>
     <string name="widget_health_all_done_short">Tappe OMS completate</string>
     <string name="widget_health_next_short_format">OMS: mancano %1$s</string>
+    <string name="support_appearance_hint">Tutti i temi, le icone e i font in SmokingYou sono gratuiti e senza pubblicità. Se la personalizzazione ti piace, puoi supportare lo sviluppo.</string>
+    <string name="support_project_action">Supporta il progetto</string>
+    <string name="support_prompt_body">SmokingYou è gratuito, senza pubblicità e sviluppato da una sola persona nel tempo libero. Se il tracker ti aiuta a mantenere la rotta, valuta di supportarne lo sviluppo.</string>
+    <string name="support_prompt_cta">Supporta lo sviluppo</string>
+    <string name="support_prompt_later">Non ora</string>
+    <string name="support_prompt_never_show">Non mostrare più</string>
+    <string name="support_chip_no_ads">Senza pubblicità</string>
+    <string name="support_chip_open_source">Open-source</string>
+    <string name="support_chip_solo_dev">1 sviluppatore</string>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">%1$d giorno con SmokingYou</item>
+        <item quantity="other">%1$d giorni con SmokingYou</item>
+    </plurals>
 </resources>

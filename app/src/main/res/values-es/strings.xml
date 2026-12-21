@@ -675,7 +675,8 @@
     <string name="support_saved_money_title">¡Has ahorrado %1$s!</string>
     <string name="support_saved_money_subtitle">Ese dinero no se esfumó en humo. ¿Te animas a invitar algo al autor?</string>
     <string name="support_treat_button">Invitar al desarrollador</string>
-    <string name="support_payment_boosty_desc">Tarjetas (RU/Internacionales), PayPal</string>
+    <string name="support_payment_boosty_desc">Tarjetas (RU/Internacionales)</string>
+    <string name="support_payment_tribute_desc">Tarjetas internacionales, cripto</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
@@ -957,4 +958,17 @@
     <string name="widget_7d_avg_format">Prom. 7d: %1$s</string>
     <string name="widget_health_all_done_short">Hitos OMS completados</string>
     <string name="widget_health_next_short_format">OMS: faltan %1$s</string>
+    <string name="support_appearance_hint">Todos los temas, iconos y fuentes en SmokingYou son gratuitos y sin anuncios. Si la personalización te gusta, puedes apoyar el desarrollo.</string>
+    <string name="support_project_action">Apoyar el proyecto</string>
+    <string name="support_prompt_body">SmokingYou es gratuito, sin anuncios y lo desarrolla una sola persona en su tiempo libre. Si el seguimiento te ayuda a mantener el rumbo, considera apoyar su desarrollo.</string>
+    <string name="support_prompt_cta">Apoyar el desarrollo</string>
+    <string name="support_prompt_later">Ahora no</string>
+    <string name="support_prompt_never_show">No volver a mostrar</string>
+    <string name="support_chip_no_ads">Sin anuncios</string>
+    <string name="support_chip_open_source">Código abierto</string>
+    <string name="support_chip_solo_dev">1 desarrollador</string>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">%1$d día con SmokingYou</item>
+        <item quantity="other">%1$d días con SmokingYou</item>
+    </plurals>
 </resources>

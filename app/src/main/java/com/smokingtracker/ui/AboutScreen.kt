@@ -99,6 +99,7 @@ fun AboutScreen(
     checkUpdatesOnStart: Boolean = false,
     onCheckUpdatesOnStartChange: (Boolean) -> Unit = {},
     vibrationEnabled: Boolean = true,
+    onSupportEngaged: () -> Unit = {},
 ) {
     var showSupportSheet by rememberSaveable { mutableStateOf(false) }
     var showLicensesSheet by rememberSaveable { mutableStateOf(false) }
@@ -240,6 +241,7 @@ fun AboutScreen(
         SupportBottomSheet(
             onDismissRequest = { showSupportSheet = false },
             vibrationEnabled = vibrationEnabled,
+            onSupportEngaged = onSupportEngaged,
         )
     }
 

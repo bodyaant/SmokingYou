@@ -135,6 +135,7 @@ private fun AuthenticatedAppShell(
     val achievementsViewModel: AchievementsViewModel = koinViewModel()
     val settingsViewModel: SettingsViewModel = koinViewModel()
     val homeAppMode by homeViewModel.appMode.collectAsStateWithLifecycle()
+    val showTaperingCheckIn by homeViewModel.showTaperingCheckIn.collectAsStateWithLifecycle()
     val pendingWidgetLaunchAction by mainViewModel.pendingWidgetLaunchAction.collectAsStateWithLifecycle()
 
     val navigationState = rememberNavigationState(startRoute = AppRoute.Home)
@@ -234,6 +235,7 @@ private fun AuthenticatedAppShell(
                     checkUpdatesOnStart = checkUpdatesOnStart,
                     onCheckUpdatesOnStartChange = settingsViewModel::updateCheckUpdatesOnStart,
                     vibrationEnabled = vibrationEnabled,
+                    onSupportEngaged = mainViewModel::optOutSupportPrompt,
                 )
             }
             entry<AppRoute.Achievements> { route ->
@@ -378,6 +380,7 @@ private fun AuthenticatedAppShell(
             mainViewModel = mainViewModel,
             achievementsViewModel = achievementsViewModel,
             canShowAchievementOverlay = currentRoute !is AppRoute.Achievements,
+            canShowProactiveSupport = currentRoute == AppRoute.Home && !showTaperingCheckIn && !isFabMenuExpanded,
             vibrationEnabled = vibrationEnabled,
             onOpenAchievement = { achievementId ->
                 navigator.navigate(AppRoute.Achievements(initialAchievementId = achievementId))

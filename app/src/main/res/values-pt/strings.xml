@@ -673,7 +673,8 @@
     <string name="support_saved_money_title">Você já economizou %1$s!</string>
     <string name="support_saved_money_subtitle">Esse dinheiro não virou fumaça. Que tal pagar um agrado ao autor?</string>
     <string name="support_treat_button">Presentear o desenvolvedor</string>
-    <string name="support_payment_boosty_desc">Cartões (RU/Internacionais), PayPal</string>
+    <string name="support_payment_boosty_desc">Cartões (RU/Internacionais)</string>
+    <string name="support_payment_tribute_desc">Cartões internacionais, cripto</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
@@ -955,4 +956,17 @@
     <string name="widget_7d_avg_format">Média 7d: %1$s</string>
     <string name="widget_health_all_done_short">Etapas OMS concluídas</string>
     <string name="widget_health_next_short_format">OMS: faltam %1$s</string>
+    <string name="support_appearance_hint">Todos os temas, ícones e fontes do SmokingYou são gratuitos e sem anúncios. Se a personalização te agrada, você pode apoiar o desenvolvimento.</string>
+    <string name="support_project_action">Apoiar o projeto</string>
+    <string name="support_prompt_body">O SmokingYou é gratuito, sem anúncios e desenvolvido por uma só pessoa no tempo livre. Se o app ajuda você a manter o foco, considere apoiar o desenvolvimento.</string>
+    <string name="support_prompt_cta">Apoiar o desenvolvimento</string>
+    <string name="support_prompt_later">Agora não</string>
+    <string name="support_prompt_never_show">Não mostrar novamente</string>
+    <string name="support_chip_no_ads">Sem anúncios</string>
+    <string name="support_chip_open_source">Código aberto</string>
+    <string name="support_chip_solo_dev">Dev solo</string>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">%1$d dia com o SmokingYou</item>
+        <item quantity="other">%1$d dias com o SmokingYou</item>
+    </plurals>
 </resources>

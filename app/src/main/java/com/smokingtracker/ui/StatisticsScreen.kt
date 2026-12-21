@@ -31,6 +31,7 @@ import com.smokingtracker.domain.statistics.SavingsData
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
 import com.smokingtracker.domain.statistics.SmokingBaselineAnalytics
 import com.smokingtracker.domain.statistics.SmokingIntervalData
+import com.smokingtracker.ui.components.StatisticsSupportBanner
 import com.smokingtracker.ui.components.statistics.cards.BaselineSummaryCard
 import com.smokingtracker.ui.components.statistics.cards.StatisticsOverviewCard
 import com.smokingtracker.ui.navigation.LocalBottomBarClearance
@@ -73,6 +74,9 @@ fun StatisticsList(
     onOpenBaselineSettings: () -> Unit = {},
     onOpenStatDetail: (StatDetailKind) -> Unit = {},
     onNavigateToSettings: (() -> Unit)? = null,
+    showSupportBanner: Boolean = false,
+    onOpenSupport: () -> Unit = {},
+    onDismissSupportBanner: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(
         top = Spacing.md,
         bottom = LocalBottomBarClearance.current + Spacing.lg,
@@ -246,6 +250,20 @@ fun StatisticsList(
                 onResistedClick = { onOpenStatDetail(StatDetailKind.RESISTED_CRAVINGS) },
                 isSmokeFreeMode = isSmokeFreeMode,
             )
+        }
+
+        if (showSupportBanner && computedSavings.totalMoneySaved > 0f) {
+            item(key = "stats_support_banner") {
+                val formattedSaved = remember(computedSavings.totalMoneySaved, currencySymbol, locale) {
+                    "${String.format(locale, "%.0f", computedSavings.totalMoneySaved)} $currencySymbol"
+                }
+                StatisticsSupportBanner(
+                    moneySavedFormatted = formattedSaved,
+                    onSupportClick = onOpenSupport,
+                    onDismissClick = onDismissSupportBanner,
+                    modifier = Modifier.animateItem(),
+                )
+            }
         }
     }
 }

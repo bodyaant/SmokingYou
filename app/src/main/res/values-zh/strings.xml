@@ -661,7 +661,8 @@
     <string name="support_saved_money_title">你已节省 %1$s！</string>
     <string name="support_saved_money_subtitle">这些钱没有化作烟雾消散。要不要请作者喝一杯？</string>
     <string name="support_treat_button">请开发者喝一杯</string>
-    <string name="support_payment_boosty_desc">银行卡（俄罗斯/国际）、PayPal</string>
+    <string name="support_payment_boosty_desc">银行卡（俄罗斯/国际）</string>
+    <string name="support_payment_tribute_desc">国际银行卡、加密货币</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
@@ -939,4 +940,16 @@
     <string name="widget_7d_avg_format">7日均：%1$s</string>
     <string name="widget_health_all_done_short">已完成所有世卫阶段</string>
     <string name="widget_health_next_short_format">世卫：剩余 %1$s</string>
+    <string name="support_appearance_hint">SmokingYou 中的所有主题、应用图标和自定义字体均免费且无广告。如果这些个性化功能让你满意，欢迎支持开发。</string>
+    <string name="support_project_action">支持项目</string>
+    <string name="support_prompt_body">SmokingYou 免费、无广告，由独立开发者利用业余时间维护。如果它能帮助你坚持下去，欢迎考虑支持开发。</string>
+    <string name="support_prompt_cta">支持开发</string>
+    <string name="support_prompt_later">暂不</string>
+    <string name="support_prompt_never_show">不再显示</string>
+    <string name="support_chip_no_ads">无广告</string>
+    <string name="support_chip_open_source">开源</string>
+    <string name="support_chip_solo_dev">独立开发</string>
+    <plurals name="support_prompt_days_title">
+        <item quantity="other">使用 SmokingYou 已 %1$d 天</item>
+    </plurals>
 </resources>

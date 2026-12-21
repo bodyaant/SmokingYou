@@ -18,6 +18,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
+data class SupportPromptPreferencesState(
+    val neverShow: Boolean = false,
+    val lastPromptedAtMillis: Long = 0L,
+    val lastPromptedActiveDays: Int = 0,
+    val promptCount: Int = 0,
+)
+
 data class AchievementMetaSnapshot(
     val isRegistered: Boolean,
     val appLaunchDates: List<Long>,
@@ -65,6 +72,10 @@ class AppMetaPreferences(
         val THEME_LANG_CHANGE_DATE = longPreferencesKey("theme_lang_change_date")
         val ANALYTICS_VISIT_COUNT = intPreferencesKey("analytics_visit_count")
         val ANALYTICS_VISIT_DATE = longPreferencesKey("analytics_visit_date")
+        val SUPPORT_PROMPT_NEVER_SHOW = booleanPreferencesKey("support_prompt_never_show")
+        val SUPPORT_PROMPT_LAST_AT = longPreferencesKey("support_prompt_last_at")
+        val SUPPORT_PROMPT_LAST_ACTIVE_DAYS = intPreferencesKey("support_prompt_last_active_days")
+        val SUPPORT_PROMPT_COUNT = intPreferencesKey("support_prompt_count")
     }
 
     val isRegistered: Flow<Boolean> = dataFlow.map { preferences ->
@@ -120,6 +131,15 @@ class AppMetaPreferences(
 
     val analyticsVisitDate: Flow<Long> = dataFlow.map { prefs ->
         (prefs[ANALYTICS_VISIT_DATE] ?: 0L).coerceAtLeast(0L)
+    }.distinctUntilChanged()
+
+    val supportPromptState: Flow<SupportPromptPreferencesState> = dataFlow.map { prefs ->
+        SupportPromptPreferencesState(
+            neverShow = prefs[SUPPORT_PROMPT_NEVER_SHOW] ?: false,
+            lastPromptedAtMillis = (prefs[SUPPORT_PROMPT_LAST_AT] ?: 0L).coerceAtLeast(0L),
+            lastPromptedActiveDays = (prefs[SUPPORT_PROMPT_LAST_ACTIVE_DAYS] ?: 0).coerceAtLeast(0),
+            promptCount = (prefs[SUPPORT_PROMPT_COUNT] ?: 0).coerceAtLeast(0),
+        )
     }.distinctUntilChanged()
 
     val hasOldData: Flow<Boolean> = dataFlow.map { preferences ->
@@ -416,6 +436,23 @@ class AppMetaPreferences(
     suspend fun saveCheckUpdatesOnStart(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[CHECK_UPDATES_ON_START] = enabled
+        }
+    }
+
+    suspend fun getSupportPromptState(): SupportPromptPreferencesState = supportPromptState.first()
+
+    suspend fun snoozeSupportPrompt(nowMillis: Long, activeDays: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[SUPPORT_PROMPT_LAST_AT] = nowMillis.coerceAtLeast(0L)
+            preferences[SUPPORT_PROMPT_LAST_ACTIVE_DAYS] = activeDays.coerceAtLeast(0)
+            val currentCount = (preferences[SUPPORT_PROMPT_COUNT] ?: 0).coerceAtLeast(0)
+            preferences[SUPPORT_PROMPT_COUNT] = currentCount + 1
+        }
+    }
+
+    suspend fun optOutSupportPrompt() {
+        context.dataStore.edit { preferences ->
+            preferences[SUPPORT_PROMPT_NEVER_SHOW] = true
         }
     }
 

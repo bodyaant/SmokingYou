@@ -35,35 +35,47 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.AchievementsViewModel
 import com.smokingtracker.MainViewModel
 import com.smokingtracker.UpdateCheckState
 import com.smokingtracker.ui.components.AchievementUnlockBanner
+import com.smokingtracker.ui.components.ProactiveSupportBottomSheet
+import com.smokingtracker.ui.components.SupportBottomSheet
 import com.smokingtracker.ui.components.UpdateDialog
+import com.smokingtracker.ui.components.statistics.currencySymbol
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 private const val ACHIEVEMENT_BANNER_AUTO_DISMISS_MS = 4_000L
+private const val PROACTIVE_SUPPORT_DELAY_MS = 1_500L
 
 @Composable
 fun BoxScope.GlobalOverlayHost(
     mainViewModel: MainViewModel,
     achievementsViewModel: AchievementsViewModel,
     canShowAchievementOverlay: Boolean,
+    canShowProactiveSupport: Boolean = false,
     vibrationEnabled: Boolean,
     onOpenAchievement: (String) -> Unit,
 ) {
-    UpdateOverlay(viewModel = mainViewModel)
+    val isUpdateVisible = UpdateOverlay(viewModel = mainViewModel)
 
-    AchievementOverlay(
+    val hasPendingAchievements = AchievementOverlay(
         achievementsViewModel = achievementsViewModel,
         canShow = canShowAchievementOverlay,
         vibrationEnabled = vibrationEnabled,
         onOpenAchievement = onOpenAchievement,
         modifier = Modifier.align(Alignment.TopCenter),
+    )
+
+    ProactiveSupportOverlay(
+        mainViewModel = mainViewModel,
+        canShow = canShowProactiveSupport && !isUpdateVisible && !hasPendingAchievements,
+        vibrationEnabled = vibrationEnabled,
     )
 }
 
@@ -72,6 +84,7 @@ fun GlobalOverlayHost(
     mainViewModel: MainViewModel,
     achievementsViewModel: AchievementsViewModel,
     canShowAchievementOverlay: Boolean,
+    canShowProactiveSupport: Boolean = false,
     vibrationEnabled: Boolean,
     onOpenAchievement: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -81,6 +94,7 @@ fun GlobalOverlayHost(
             mainViewModel = mainViewModel,
             achievementsViewModel = achievementsViewModel,
             canShowAchievementOverlay = canShowAchievementOverlay,
+            canShowProactiveSupport = canShowProactiveSupport,
             vibrationEnabled = vibrationEnabled,
             onOpenAchievement = onOpenAchievement,
         )
@@ -90,7 +104,7 @@ fun GlobalOverlayHost(
 @Composable
 private fun UpdateOverlay(
     viewModel: MainViewModel,
-) {
+): Boolean {
     val checkUpdatesOnStart by viewModel.checkUpdatesOnStart.collectAsStateWithLifecycle()
     val updateCheckState by viewModel.updateCheckState.collectAsStateWithLifecycle()
     var updateDialogDismissed by rememberSaveable { mutableStateOf(false) }
@@ -108,7 +122,8 @@ private fun UpdateOverlay(
     }
 
     val activeRelease = (updateCheckState as? UpdateCheckState.NewUpdate)?.release
-    if (!updateDialogDismissed && activeRelease != null) {
+    val isVisible = !updateDialogDismissed && activeRelease != null
+    if (isVisible) {
         UpdateDialog(
             release = activeRelease,
             onDismissRequest = {
@@ -117,6 +132,7 @@ private fun UpdateOverlay(
             },
         )
     }
+    return isVisible
 }
 
 @Composable
@@ -126,7 +142,7 @@ private fun AchievementOverlay(
     vibrationEnabled: Boolean,
     onOpenAchievement: (String) -> Unit,
     modifier: Modifier = Modifier,
-) {
+): Boolean {
     val queue by achievementsViewModel.pendingAchievementQueue.collectAsStateWithLifecycle()
     val visibleAchievement = if (canShow) queue.firstOrNull() else null
     val remainingCount = (queue.size - 1).coerceAtLeast(0)
@@ -224,5 +240,51 @@ private fun AchievementOverlay(
                     ),
             )
         }
+    }
+    return queue.isNotEmpty()
+}
+
+@Composable
+private fun ProactiveSupportOverlay(
+    mainViewModel: MainViewModel,
+    canShow: Boolean,
+    vibrationEnabled: Boolean,
+) {
+    val promptState by mainViewModel.proactiveSupportPrompt.collectAsStateWithLifecycle()
+    var showSupportBottomSheet by rememberSaveable { mutableStateOf(false) }
+    val locale = LocalLocale.current.platformLocale
+
+    LaunchedEffect(canShow) {
+        if (canShow) {
+            delay(PROACTIVE_SUPPORT_DELAY_MS)
+            mainViewModel.evaluateProactiveSupportPromptIfNeeded()
+        }
+    }
+
+    val activePrompt = promptState
+    if (activePrompt != null && canShow && !showSupportBottomSheet) {
+        val symbol = remember(activePrompt.currency) { currencySymbol(activePrompt.currency) }
+        val formattedSaved = remember(activePrompt.totalMoneySaved, symbol, locale) {
+            "${String.format(locale, "%.0f", activePrompt.totalMoneySaved)} $symbol"
+        }
+        ProactiveSupportBottomSheet(
+            headlineKind = activePrompt.headlineKind,
+            moneySavedFormatted = formattedSaved,
+            activeDays = activePrompt.activeDays,
+            onSupportClick = {
+                mainViewModel.snoozeSupportPrompt()
+                showSupportBottomSheet = true
+            },
+            onSnooze = mainViewModel::snoozeSupportPrompt,
+            onNeverShow = mainViewModel::optOutSupportPrompt,
+        )
+    }
+
+    if (showSupportBottomSheet) {
+        SupportBottomSheet(
+            onDismissRequest = { showSupportBottomSheet = false },
+            vibrationEnabled = vibrationEnabled,
+            onSupportEngaged = mainViewModel::optOutSupportPrompt,
+        )
     }
 }

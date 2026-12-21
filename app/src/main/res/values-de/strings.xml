@@ -670,7 +670,8 @@
     <string name="support_saved_money_title">Du hast bereits %1$s gespart!</string>
     <string name="support_saved_money_subtitle">Dieses Geld hat sich nicht in Rauch aufgelöst. Möchtest du den Entwickler auf etwas einladen?</string>
     <string name="support_treat_button">Entwickler einladen</string>
-    <string name="support_payment_boosty_desc">Karten (RU/Weltweit), PayPal</string>
+    <string name="support_payment_boosty_desc">Karten (RU/Weltweit)</string>
+    <string name="support_payment_tribute_desc">Internationale Karten, Krypto</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
@@ -950,4 +951,17 @@
     <string name="widget_7d_avg_format">7T-Ø: %1$s</string>
     <string name="widget_health_all_done_short">Alle WHO-Stufen erreicht</string>
     <string name="widget_health_next_short_format">WHO: noch %1$s</string>
+    <string name="support_appearance_hint">Alle Themes, App-Icons und Schriftarten in SmokingYou sind kostenlos und werbefrei. Wenn dir die Anpassung gefällt, kannst du die Entwicklung unterstützen.</string>
+    <string name="support_project_action">Projekt unterstützen</string>
+    <string name="support_prompt_body">SmokingYou ist kostenlos, werbefrei und entsteht als Soloprojekt in der Freizeit. Wenn dir der Tracker hilft, auf Kurs zu bleiben, unterstütze gern die Entwicklung.</string>
+    <string name="support_prompt_cta">Entwicklung unterstützen</string>
+    <string name="support_prompt_later">Nicht jetzt</string>
+    <string name="support_prompt_never_show">Nicht mehr anzeigen</string>
+    <string name="support_chip_no_ads">Werbefrei</string>
+    <string name="support_chip_open_source">Open Source</string>
+    <string name="support_chip_solo_dev">Solo-Entwickler</string>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">%1$d Tag mit SmokingYou</item>
+        <item quantity="other">%1$d Tage mit SmokingYou</item>
+    </plurals>
 </resources>

@@ -24,6 +24,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -40,6 +43,8 @@ import com.smokingtracker.ui.appearance.AppIconSelector
 import com.smokingtracker.ui.appearance.ColorPresetSelector
 import com.smokingtracker.ui.appearance.FontSelectionSection
 import com.smokingtracker.ui.appearance.ThemeSegmentedButton
+import com.smokingtracker.ui.components.AppearanceSupportFooter
+import com.smokingtracker.ui.components.SupportBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 import androidx.compose.foundation.layout.asPaddingValues
@@ -67,6 +72,7 @@ fun AppearanceSettingsScreen(
     val customFontWidth by viewModel.customFontWidth.collectAsStateWithLifecycle()
     val customFontRoundness by viewModel.customFontRoundness.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
+    var showSupportSheet by rememberSaveable { mutableStateOf(false) }
 
     val useDarkTheme = when (themePreference) {
         ThemePreference.LIGHT -> false
@@ -230,7 +236,22 @@ fun AppearanceSettingsScreen(
                     icon = Icons.Filled.Vibration,
                 )
             }
+
+            item(key = "appearance_support_footer") {
+                AppearanceSupportFooter(
+                    onSupportClick = { showSupportSheet = true },
+                    modifier = Modifier.padding(top = Spacing.lg),
+                )
+            }
         }
+    }
+
+    if (showSupportSheet) {
+        SupportBottomSheet(
+            onDismissRequest = { showSupportSheet = false },
+            vibrationEnabled = vibrationEnabled,
+            onSupportEngaged = viewModel::markSupportEngaged,
+        )
     }
 }
 

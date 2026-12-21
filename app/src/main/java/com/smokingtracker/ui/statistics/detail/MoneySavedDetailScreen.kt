@@ -68,6 +68,7 @@ fun MoneySavedDetailScreen(
     isSmokeFreeMode: Boolean,
     vibrationEnabled: Boolean,
     onSaveSavingsGoal: (String, Float) -> Unit,
+    onSupportEngaged: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val locale = LocalLocale.current.platformLocale
@@ -333,6 +334,7 @@ fun MoneySavedDetailScreen(
         SupportBottomSheet(
             onDismissRequest = { showSupportSheet = false },
             vibrationEnabled = vibrationEnabled,
+            onSupportEngaged = onSupportEngaged,
         )
     }
 }

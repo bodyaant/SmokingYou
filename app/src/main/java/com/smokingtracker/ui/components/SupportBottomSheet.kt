@@ -82,6 +82,7 @@ private data class SupportTier(
     val titleRes: Int,
     val descRes: Int,
     val drawableRes: Int,
+    val tributeUrl: String,
 )
 
 private data class CryptoWallet(
@@ -90,21 +91,26 @@ private data class CryptoWallet(
     val iconRes: Int,
 )
 
+private const val BOOSTY_URL = "https://boosty.to/bodyaant"
+
 private val supportTiers = listOf(
     SupportTier(
         titleRes = R.string.support_tier_energy,
         descRes = R.string.support_tier_energy_desc,
         drawableRes = R.drawable.banner_energy_drink,
+        tributeUrl = "https://web.tribute.tg/d/X8l",
     ),
     SupportTier(
         titleRes = R.string.support_tier_lunch,
         descRes = R.string.support_tier_lunch_desc,
         drawableRes = R.drawable.banner_delicious_lunch,
+        tributeUrl = "https://web.tribute.tg/d/X8m",
     ),
     SupportTier(
         titleRes = R.string.support_tier_fullhouse,
         descRes = R.string.support_tier_fullhouse_desc,
         drawableRes = R.drawable.banner_full_house,
+        tributeUrl = "https://web.tribute.tg/d/X8n",
     ),
 )
 
@@ -114,13 +120,12 @@ private val cryptoWallets = listOf(
     CryptoWallet("USDT (ERC20)", "0xc3b756aaf4c51acc51421ac08bb82779ba20f33a", R.drawable.ic_ethereum),
 )
 
-private const val BOOSTY_URL = "https://boosty.to/bodyaant"
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SupportBottomSheet(
     onDismissRequest: () -> Unit,
     vibrationEnabled: Boolean = true,
+    onSupportEngaged: () -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
@@ -132,8 +137,12 @@ fun SupportBottomSheet(
     ) {
         SupportSheetBody(
             vibrationEnabled = vibrationEnabled,
-            onOpenBoosty = { openSafeUri(uriHandler, context, BOOSTY_URL) },
+            onOpenUrl = { url ->
+                onSupportEngaged()
+                openSafeUri(uriHandler, context, url)
+            },
             onCopyWallet = { wallet ->
+                onSupportEngaged()
                 copyToClipboard(context, wallet.network, wallet.address, copiedMessage)
             },
         )
@@ -144,7 +153,7 @@ fun SupportBottomSheet(
 @Composable
 private fun SupportSheetBody(
     vibrationEnabled: Boolean,
-    onOpenBoosty: () -> Unit,
+    onOpenUrl: (String) -> Unit,
     onCopyWallet: (CryptoWallet) -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
@@ -272,50 +281,41 @@ private fun SupportSheetBody(
             }
         }
 
-        Card(
-            onClick = onOpenBoosty,
-            shape = MaterialTheme.shapes.largeIncreased,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(Spacing.lg),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-            ) {
-                ContainerIcon(
-                    icon = Icons.Filled.Favorite,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    backdropColor = MaterialTheme.colorScheme.primary,
-                    size = 44.dp,
-                )
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
-                ) {
-                    Text(
-                        text = "Boosty",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        val selectedTier = supportTiers[carouselState.currentItem.coerceIn(0, supportTiers.lastIndex)]
+        val selectedTierTitle = stringResource(selectedTier.titleRes)
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+            SettingsRow(
+                title = "Tribute",
+                supporting = "${stringResource(R.string.support_payment_tribute_desc)} · $selectedTierTitle",
+                icon = ImageVector.vectorResource(R.drawable.ic_telegram),
+                index = 0,
+                count = 2,
+                onClick = { onOpenUrl(selectedTier.tributeUrl) },
+                trailing = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
-                        text = stringResource(R.string.support_payment_boosty_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                },
+            )
+            SettingsRow(
+                title = "Boosty",
+                supporting = stringResource(R.string.support_payment_boosty_desc),
+                icon = Icons.Filled.Favorite,
+                index = 1,
+                count = 2,
+                onClick = { onOpenUrl(BOOSTY_URL) },
+                trailing = {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
+                },
+            )
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -461,7 +461,7 @@ private fun SupportBottomSheetPreview() {
                 AppSheetContent(title = stringResource(R.string.support_dev_title)) {
                     SupportSheetBody(
                         vibrationEnabled = false,
-                        onOpenBoosty = {},
+                        onOpenUrl = {},
                         onCopyWallet = {},
                     )
                 }

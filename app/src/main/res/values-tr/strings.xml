@@ -669,7 +669,8 @@
     <string name="support_saved_money_title">%1$s tasarruf ettiniz!</string>
     <string name="support_saved_money_subtitle">Bu para dumana dönüşmedi. Geliştiriciye bir ikramda bulunmak ister misiniz?</string>
     <string name="support_treat_button">Geliştiriciye ısmarla</string>
-    <string name="support_payment_boosty_desc">Kartlar (RU/Uluslararası), PayPal</string>
+    <string name="support_payment_boosty_desc">Kartlar (RU/Uluslararası)</string>
+    <string name="support_payment_tribute_desc">Uluslararası kartlar, kripto</string>
     <string name="ach_secret_title_masked">\???</string>
     <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
     <plurals name="chart_point_description">
@@ -949,4 +950,17 @@
     <string name="widget_7d_avg_format">7g ort.: %1$s</string>
     <string name="widget_health_all_done_short">Tüm DSÖ aşamaları tamam</string>
     <string name="widget_health_next_short_format">DSÖ: %1$s kaldı</string>
+    <string name="support_appearance_hint">SmokingYou içindeki tüm temalar, uygulama simgeleri ve yazı tipleri ücretsiz ve reklamsızdır. Özelleştirme hoşunuza gidiyorsa geliştirmeyi destekleyebilirsiniz.</string>
+    <string name="support_project_action">Projeyi destekle</string>
+    <string name="support_prompt_body">SmokingYou ücretsizdir, reklamsızdır ve tek bir geliştirici tarafından boş zamanlarda geliştirilir. Takipçi yolunuzda kalmanıza yardımcı oluyorsa geliştirmeyi desteklemeyi düşünebilirsiniz.</string>
+    <string name="support_prompt_cta">Geliştirmeyi destekle</string>
+    <string name="support_prompt_later">Şimdi değil</string>
+    <string name="support_prompt_never_show">Bir daha gösterme</string>
+    <string name="support_chip_no_ads">Reklamsız</string>
+    <string name="support_chip_open_source">Açık kaynak</string>
+    <string name="support_chip_solo_dev">Tek geliştirici</string>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">SmokingYou ile %1$d gün</item>
+        <item quantity="other">SmokingYou ile %1$d gün</item>
+    </plurals>
 </resources>
