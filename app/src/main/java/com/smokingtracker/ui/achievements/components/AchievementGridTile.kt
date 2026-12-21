@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -65,11 +64,7 @@ fun AchievementGridTile(
     Surface(
         onClick = onClick,
         shape = tileShape,
-        color = if (isUnlocked) {
-            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 148.dp)
