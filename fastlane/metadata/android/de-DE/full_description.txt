@@ -1,11 +1,16 @@
-SmokingYou ist ein minimalistischer, datenorientierter Raucher-Tracker für Android, basierend auf Material 3 Expressive.
+SmokingYou ist ein minimalistischer, datenorientierter Rauchtracker für Android auf Basis von Material 3 Expressive. Egal ob du deinen Konsum schrittweise reduzierst oder rauchfrei bleibst: Die App hilft dir, Muster und Auslöser ohne Schuldgefühle, Werbung oder Cloud-Konto zu verstehen.
 
 Funktionen:
-- Gewohnheits-Tracking: Erfassung mit einem Tippen. Echtzeit-Rauchfrei-Timer.
-- Startbildschirm-Widgets: Schnellhinzufügen-Widget (1x1) und Live-Timer & Zähler-Widget (3x1).
-- Achtsame Pause: Atemübungen zur Überwindung von Verlangen.
-- Reduktionsplan: Setzen Sie schrittweise Ziele und verfolgen Sie tägliche Limits.
-- Detaillierte Analysen: Interaktive Diagramme, Auslöser-Verteilung, Ersparnisse und WHO-Meilensteine.
-- Erfolge-System: Schalten Sie Meilensteine und Abzeichen frei.
-- Datensicherung: Lokales Sichern und Wiederherstellen (JSON).
-- Datenschutz an erster Stelle: 100% offline Datenspeicherung, keine Werbung, keine Tracker, Open Source (Netzwerkfunktion: standardmäßig deaktivierte automatische Update-Prüfung über GitHub-API).
+- Tracking- & Rauchfrei-Modus: Erfasse Zigaretten oder widerstandenes Verlangen mit einem Tipp samt Live-Timer, Navigation zu früheren Tagen, Inline-Bearbeitung von Zeit und Auslöser, Wischgeste zum Löschen mit Rückgängig-Funktion sowie Abständen zwischen Zigaretten. Im Rauchfrei-Modus gibt es ein Aufhördatum, einen Meilenstein-Timer und eine Rückfallerfassung.
+- Geführtes Onboarding: Mehrstufige Einrichtung passend zu deinem Ziel (Nur erfassen, Reduzieren & aufhören oder Bereits rauchfrei) mit Packungs-/Währungswahl und direkter JSON-Wiederherstellung.
+- Achtsame Pause: Geführte 15-Sekunden-Atemübung (Einatmen, Halten, Ausatmen) mit synchronisierter Haptik, +15s-Verlängerung, Motivationstipps und Auslöser-Zuordnung.
+- Tageslimit & Reduktionsplan: Individuelles Tageslimit (1–60 Zigaretten) mit Warnungen bei Überschreitung sowie ein Stufenplan (Intervalle von 3–14 Tagen), interaktiver Prognosechart mit geschätzter Ersparnis, Check-ins und automatischem Wechsel in den Rauchfrei-Modus bei Null.
+- Interaktive Diagramme & Heatmap: Tag-, Woche-, Monat- und Jahr-Ansichten mit Balken, glatten Splines und Monats-Heatmap; inklusive Limitlinie, Wochenvergleich und 24-Stunden-Spitzenzeiten.
+- Tiefe Statistiken & Prognosen: 8 Detailansichten zu Konsumverteilung, Durchschnittsintervallen (mit Schlaf-Filter), 1–12-Monats-Prognosen für Geld und gewonnene Lebenszeit, 28-Tage-Serie und Wirkung widerstandener Verlangen.
+- Auslöser & Bewältigungstipps: 6 umschaltbare Standard-Auslöser und beliebig viele eigene Auslöser mit Zeitraumfiltern, Trends, 24-Stunden-Mustern und konkreten Tipps.
+- Ausgangswert, WHO-Erholung & Ersparnis: Historischer Ausgangswert und Packungsjahre-Risikoindex, 12 WHO-Gesundheitsmeilensteine, gewonnene Lebenszeit, Sparziele mit voraussichtlichem Erreichen, 8 Währungen sowie Standard- oder eigene Packungsgrößen.
+- Erfolge: 21 Erfolge in den Kategorien Rauchfrei, Willenskraft, Login-Serie und Geheim mit Fortschrittsanzeige, Kategoriefiltern sowie Raster- und Listenansicht.
+- 5 konfigurierbare Widgets: Schnelleingabe (1x1, 4 Aktionen, 5 Formen), Timer & Steuerung (3x1), Tagesübersicht, Ersparnis & Ziel sowie WHO-Erholung — global und pro Widget anpassbar, mit Transparenzregler, Live-Vorschau und Startbildschirm-Pinning.
+- Laufende Statusleisten-Benachrichtigung: Live-Chronometer, Tageslimit-Fortschritt, Zähler für widerstandenes Verlangen, anpassbare Schnellaktionen, Prioritätswahl und automatische Umstellung um Mitternacht.
+- Material 3 Expressive Anpassung: AMOLED True Dark Mode, Material You dynamische Farben + 7 Farbpresets, variabler Font GS Flex (4 Presets + Regler für Gewicht, Breite und Rundung), 8 adaptive App-Icons, schwebende Symbolleiste und 10 Sprachen.
+- Datenschutz & Portabilität: 100 % offline und lokal gespeichert (Room & DataStore), vollständiges JSON-Backup und atomare Wiederherstellung mit Rollback, keine Werbung, keine Tracker, Open Source (GPLv3). Die optionale GitHub-Updateprüfung ist standardmäßig deaktiviert.

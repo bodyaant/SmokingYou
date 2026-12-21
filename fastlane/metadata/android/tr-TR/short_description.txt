@@ -1,1 +1,1 @@
-İstatistikler, widget'lar ve temalar içeren minimalist sigara takip uygulaması.
+Analiz, 5 widget ve M3 temalı minimalist, çevrimdışı sigara takipçisi.

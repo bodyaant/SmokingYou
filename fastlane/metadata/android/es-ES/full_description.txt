@@ -1,11 +1,16 @@
-SmokingYou es un rastreador de consumo de tabaco minimalista para Android basado en Material 3 Expressive.
+SmokingYou es un registro de tabaquismo minimalista y orientado a datos para Android, creado con Material 3 Expressive. Tanto si estás reduciendo el consumo poco a poco como si ya no fumas, te ayuda a comprender tus hábitos y disparadores sin culpa, anuncios ni cuentas en la nube.
 
-Características:
-- Registro de hábitos: Registro con un solo toque. Temporizador sin fumar en tiempo real.
-- Widgets de pantalla de inicio: Widget de adición rápida (1x1) y widget de temporizador (3x1).
-- Pausa consciente: Ejercicios de respiración para resistir el deseo de fumar.
-- Plan de reducción gradual: Establece límites diarios y reduce tu consumo a tu ritmo.
-- Analítica detallada: Gráficos interactivos, disparadores del deseo, ahorro económico y logros de salud de la OMS.
-- Sistema de logros: Desbloquea insignias por tus rachas sin fumar.
-- Portabilidad de datos: Copia de seguridad y restauración local en JSON.
-- Privacidad garantizada: Almacenamiento 100% sin conexión, sin anuncios, sin rastreadores, código abierto (función de red: comprobación automática de actualizaciones vía API de GitHub, desactivada por defecto).
+Funciones principales:
+- Modos Registro y Sin Humo: Registra cigarrillos o ganas resistidas con un toque, temporizador en vivo, navegación por fechas pasadas, edición rápida de hora y disparador, borrado deslizando con deshacer e intervalos entre cigarrillos. En modo Sin Humo incluye fecha de abandono, temporizador de hitos y registro de recaídas.
+- Configuración inicial guiada: Asistente paso a paso según tu objetivo (Solo registrar, Reducir y dejarlo o Ya sin humo) con ajuste de cajetilla, moneda y restauración instantánea de copia JSON.
+- Pausa consciente: Ejercicio guiado de respiración de 15 segundos (inhalar, mantener, exhalar) con ritmo háptico sincronizado, extensión de +15 s, consejos motivadores y etiqueta de disparador.
+- Límite diario y plan de reducción: Límite diario personalizado (1–60 cigarrillos) con avisos al superarlo, plan gradual con intervalos de 3–14 días, gráfico interactivo de previsión y ahorro estimado, revisiones periódicas y paso automático al modo Sin Humo al llegar a cero.
+- Gráficos interactivos y mapa de calor: Vistas de día, semana, mes y año con barras, curvas suaves y calendario mensual tipo mapa de calor; incluye marcador de límite, comparativa semanal y horas pico de 24 h.
+- Estadísticas detalladas y previsiones: 8 pantallas de detalle con desglose de consumo, intervalos medios (con filtro de sueño), proyecciones de dinero y vida recuperada a 1–12 meses, cuadrícula de racha de 28 días e impacto de las ganas resistidas.
+- Disparadores y consejos: 6 disparadores integrados activables y disparadores personalizados ilimitados con filtro por periodo, tendencias, patrones de 24 h y consejos prácticos.
+- Línea base, OMS y ahorro: Línea base histórica e índice paquetes-año, 12 hitos de recuperación de la OMS, tiempo de vida recuperado, objetivos de ahorro con estimación de fecha, 8 monedas y tamaños de cajetilla estándar o personalizados.
+- Logros: 21 logros de abstinencia, fuerza de voluntad, racha de acceso y secretos con progreso en vivo, filtros por categoría y vista de cuadrícula o lista.
+- 5 widgets configurables: Añadir rápido (1x1, 4 acciones, 5 formas), Temporizador y control (3x1), Resumen diario, Ahorro y meta, y Recuperación OMS — personalizables de forma global o por instancia, con opacidad, vista previa en vivo y anclaje directo.
+- Notificación persistente: Cronómetro sin humo en vivo, progreso del límite diario, contador de resistencias, acciones rápidas configurables, prioridad ajustable y reinicio automático a medianoche.
+- Diseño Material 3 Expressive: Modo AMOLED True Dark, colores dinámicos Material You + 7 preajustes, fuente variable GS Flex (4 preajustes + controles de grosor, ancho y redondez), 8 iconos adaptativos, barra flotante y 10 idiomas.
+- Privacidad y portabilidad: Almacenamiento 100 % local y sin conexión (Room y DataStore), copia de seguridad JSON completa y restauración atómica con reversión, sin anuncios ni rastreadores y código abierto (GPLv3). La comprobación opcional de actualizaciones en GitHub viene desactivada por defecto.

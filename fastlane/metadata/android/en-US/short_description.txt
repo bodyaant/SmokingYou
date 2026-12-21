@@ -1,1 +1,1 @@
-Minimalist, data-oriented smoking tracker with analytics, widgets, and themes.
+Minimalist, offline smoking tracker with analytics, 5 widgets, and M3 themes.

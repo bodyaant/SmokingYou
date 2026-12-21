@@ -1,11 +1,16 @@
-SmokingYou is a minimalist, data-oriented smoking tracker for Android based on Material 3 Expressive.
+SmokingYou is a minimalist, data-oriented smoking tracker for Android built with Material 3 Expressive. Whether you are cutting down gradually or staying smoke-free, it helps you understand your habits and triggers without guilt, ads, or cloud accounts.
 
 Key Features:
-- Habit Tracking: Log entries with a single tap, real-time smoke-free timer.
-- Home Screen Widgets: Quick Add widget (1x1) and live Timer & Counter widget (3x1).
-- Mindful Craving Pause: Guided breathing pause to resist cravings and track attempts.
-- Tapering Reduction Plan: Set gradual reduction goals and track daily limits.
-- Detailed Analytics: Interactive daily/weekly charts, craving triggers, financial savings, and WHO health milestones.
-- Achievements System: Unlock milestone badges for smoke-free streaks.
-- Data Portability: Local JSON backup and restore.
-- Privacy First: 100% offline data storage, no ads, no trackers, open source (optional network feature: auto-update checks via GitHub API, disabled by default).
+- Tracking & Smoke-Free Modes: Log cigarettes or resisted cravings in one tap with a live smoke-free timer, past-date navigation, inline time and trigger editing, swipe-to-delete with undo, and inter-cigarette intervals. Switch to Smoke-Free Mode with a quit date, milestone timer, and slip/relapse tracking.
+- Guided Onboarding: Multi-step setup tailored to your goal (Track only, Reduce & quit, or Already smoke-free) with pack/currency setup and instant JSON backup restore.
+- Mindful Craving Pause: Guided 15-second breathing exercise (inhale, hold, exhale) with synchronized haptic rhythm, +15s extension, motivational tips, and trigger tagging.
+- Daily Limit & Tapering Reduction Plan: Custom daily limit (1–60 cigarettes) with over-limit warnings, plus a gradual step-down plan (3–14 day intervals), interactive forecast chart with estimated savings, adherence check-ins, and automatic transition to Smoke-Free Mode at zero.
+- Interactive Charts & Heatmap: Day, Week, Month, and Year views with rounded bars, smooth splines, and a monthly calendar heatmap; includes daily limit markers, week-over-week comparison, and 24-hour peak smoking hours.
+- Deep Statistics & Forecasts: 8 detail screens covering consumption breakdown, average intervals (with sleep filtering), 1–12 month money and reclaimed-life projections, a 28-day clean streak grid, and resisted-craving impact.
+- Triggers & Coping Insights: 6 toggleable built-in triggers and unlimited custom triggers with period filtering, trends, 24-hour patterns, and actionable coping tips.
+- Baseline, WHO Recovery & Savings: Historical baseline and Pack-Years risk index, 12 WHO health recovery milestones, reclaimed life counter, savings goals with pace-based ETA, 8 currencies, and standard or custom pack sizes.
+- Achievements: 21 milestone, willpower, login streak, and secret achievements with progress tracking, category filters, and grid/list views.
+- 5 Configurable Home Screen Widgets: Quick Add (1x1, 4 actions, 5 shapes), Timer & Control (3x1), Daily Summary, Savings & Goal, and WHO Recovery — with global and per-instance customization, opacity control, live previews, and home screen pinning.
+- Ongoing Status Bar Notification: Live smoke-free chronometer, daily limit progress, resisted cravings count, customizable quick actions, priority toggle, and automatic midnight rollover.
+- Material 3 Expressive Customization: AMOLED True Dark Mode, Material You dynamic colors + 7 color presets, GS Flex variable font (4 presets + custom weight/width/roundness sliders), 8 adaptive launcher icons, floating toolbar styles, and 10 languages.
+- Privacy First & Portability: 100% offline local storage (Room & DataStore), full JSON backup and atomic restore with rollback, no ads, no trackers, open source (GPLv3). Optional GitHub Releases update checker is disabled by default.

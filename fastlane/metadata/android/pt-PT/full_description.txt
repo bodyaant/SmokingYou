@@ -1,11 +1,16 @@
-SmokingYou é um rastreador de tabagismo minimalista para Android baseado em Material 3 Expressive.
+SmokingYou é uma aplicação Android minimalista e orientada a dados para acompanhar hábitos tabágicos, criada com Material 3 Expressive. Quer esteja a reduzir gradualmente ou a manter-se sem fumar, ajuda-o a compreender os seus hábitos e gatilhos sem culpa, anúncios ou contas na cloud.
 
-Recursos:
-- Registo de hábitos: Registe com apenas um toque. Temporizador sem fumar em tempo real.
-- Widgets do ecrã principal: Widget de adição rápida (1x1) e widget temporizador (3x1).
-- Pausa consciente: Exercícios de respiração para resistir aos desejos.
-- Plano de redução gradual: Defina limites diários e reduza ao seu próprio ritmo.
-- Análise detalhada: Gráficos interativos, gatilhos de desejo, poupança financeira e metas de saúde da OMS.
-- Sistema de conquistas: Desbloqueie medalhas pelos seus dias sem fumar.
-- Portabilidade de dados: Cópia de segurança e restauração local em JSON.
-- Privacidade total: Armazenamento de dados 100% offline, sem anúncios, sem rastreadores, código aberto (funcionalidade de rede: verificação automática de atualizações via API do GitHub, desativada por predefinição).
+Funcionalidades principais:
+- Modos Registo e Sem fumo: Registe cigarros ou vontades resistidas com um toque, temporizador em tempo real, navegação por datas anteriores, edição rápida de hora e gatilho, eliminação por deslize com anular e intervalos entre cigarros. No modo Sem fumo inclui data de cessação, temporizador de metas e registo de recaídas.
+- Configuração inicial guiada: Assistente passo a passo para o seu objetivo (Apenas registar, Reduzir e deixar ou Já sem fumo) com configuração do maço, moeda e restauro imediato de cópia JSON.
+- Pausa consciente: Exercício guiado de respiração de 15 segundos (inspirar, suster, expirar) com ritmo háptico sincronizado, extensão de +15 s, dicas motivacionais e associação de gatilho.
+- Limite diário e plano de redução: Limite personalizado (1–60 cigarros) com alertas ao ultrapassar, plano gradual com intervalos de 3–14 dias, gráfico de previsão interativo com poupança estimada, check-ins regulares e transição automática para o modo Sem fumo ao chegar a zero.
+- Gráficos interativos e mapa de calor: Vistas Dia, Semana, Mês e Ano com barras arredondadas, linhas suaves e calendário mensal térmico; inclui marcador de limite, comparação semanal e horas de pico de 24 h.
+- Estatísticas detalhadas e previsões: 8 ecrãs de detalhe sobre consumo, intervalos médios (com filtro de sono), projeções financeiras e de vida recuperada a 1–12 meses, grelha de 28 dias e impacto das vontades resistidas.
+- Gatilhos e dicas: 6 gatilhos integrados ativáveis e gatilhos personalizados ilimitados com filtros de período, tendências, padrões de 24 h e conselhos práticos.
+- Linha de base, OMS e poupança: Linha de base histórica e índice maços-ano, 12 marcos de recuperação da OMS, tempo de vida ganho, metas de poupança com estimativa de prazo, 8 moedas e tamanhos de maço padrão ou personalizados.
+- Conquistas: 21 conquistas em Sem fumo, Força de vontade, Sequência de entradas e Secretas com progresso ao vivo, filtros por categoria e vista em grelha ou lista.
+- 5 widgets configuráveis: Adição rápida (1x1, 4 ações, 5 formas), Temporizador e controlo (3x1), Resumo diário, Poupança e meta, e Recuperação OMS — personalização global ou por instância, opacidade ajustável, pré-visualização em direto e afixação no ecrã inicial.
+- Notificação persistente: Cronómetro em tempo real, progresso do limite diário, contador de resistências, ações rápidas configuráveis, prioridade ajustável e atualização automática à meia-noite.
+- Personalização Material 3 Expressive: Modo AMOLED True Dark, cores dinâmicas Material You + 7 predefinições, tipo de letra variável GS Flex (4 predefinições + controlos de peso, largura e arredondamento), 8 ícones adaptativos, barra flutuante e 10 idiomas.
+- Privacidade e portabilidade: Armazenamento 100% local e offline (Room e DataStore), cópia JSON completa e restauro atómico com reversão, sem anúncios nem rastreadores, código aberto (GPLv3). A verificação opcional de atualizações no GitHub está desativada por defeito.

@@ -1,11 +1,16 @@
-SmokingYou è un tracker per il fumo minimalista per Android basato su Material 3 Expressive.
+SmokingYou è un tracker per il fumo minimalista e orientato ai dati per Android, progettato con Material 3 Expressive. Che tu stia riducendo gradualmente o rimanendo senza fumo, ti aiuta a capire abitudini e fattori scatenanti senza sensi di colpa, pubblicità o account cloud.
 
-Caratteristiche:
-- Monitoraggio delle abitudini: Registrazione con un tocco. Timer senza fumo in tempo reale.
-- Widget della schermata iniziale: Widget di aggiunta rapida (1x1) e widget timer (3x1).
-- Pausa consapevole: Guidati nella respirazione per resistere alle voglie.
-- Piano di riduzione graduale: Imposta limiti giornalieri e riduci al tuo ritmo.
-- Statistiche dettagliate: Grafici interattivi, fattori scatenanti, risparmio economico e traguardi OMS.
-- Sistema di obiettivi: Sblocca badge per i tuoi traguardi senza fumo.
-- Portabilità dei dati: Backup e ripristino locale JSON.
-- Privacy prima di tutto: Archiviazione 100% offline, senza pubblicità, senza tracciamento, open source (funzione di rete: controllo automatico aggiornamenti tramite API GitHub, disattivato di default).
+Funzionalità principali:
+- Modalità Tracciamento e Senza fumo: Registra sigarette o voglie resistite con un tocco, timer in tempo reale, navigazione tra date passate, modifica inline di ora e trigger, eliminazione con scorrimento e annulla, e intervalli tra sigarette. La modalità Senza fumo include data di stop, timer dei traguardi e gestione delle ricadute.
+- Configurazione iniziale guidata: Procedura passo passo in base al tuo obiettivo (Solo tracciamento, Riduci e smetti o Già senza fumo) con pacchetto, valuta e ripristino immediato da backup JSON.
+- Pausa consapevole: Esercizio guidato di respirazione di 15 secondi (inspira, trattieni, espira) con ritmo aptico sincronizzato, estensione di +15 s, consigli motivazionali e tag del trigger.
+- Limite giornaliero e piano di riduzione: Limite personalizzato (1–60 sigarette) con avvisi di superamento, piano graduale con intervalli di 3–14 giorni, grafico previsionale interattivo con risparmi stimati, check-in periodici e passaggio automatico alla modalità Senza fumo a zero.
+- Grafici interattivi e mappa di calore: Viste Giorno, Settimana, Mese e Anno con barre arrotondate, curve morbide e calendario mensile a mappa di calore; include linea del limite, confronto settimanale e ore di picco su 24 h.
+- Statistiche approfondite e previsioni: 8 schermate di dettaglio su consumo, intervalli medi (con filtro sonno), proiezioni economiche e di vita recuperata a 1–12 mesi, griglia di 28 giorni e impatto delle voglie resistite.
+- Trigger e strategie: 6 trigger integrati attivabili e trigger personalizzati illimitati con filtri di periodo, tendenze, distribuzione su 24 h e consigli pratici.
+- Baseline, recupero OMS e risparmi: Baseline storica e indice pacchetti-anno, 12 tappe di recupero OMS, tempo di vita recuperato, obiettivi di risparmio con data stimata, 8 valute e formati pacchetto standard o personalizzati.
+- Obiettivi: 21 obiettivi tra Senza fumo, Forza di volontà, Serie di accessi e Segreti con barre di avanzamento, filtri per categoria e vista griglia o elenco.
+- 5 widget configurabili: Aggiunta rapida (1x1, 4 azioni, 5 forme), Timer e controllo (3x1), Riepilogo giornaliero, Risparmi e obiettivo, e Recupero OMS — personalizzazione globale o per istanza, opacità regolabile, anteprime live e fissaggio su schermata Home.
+- Notifica persistente: Cronometro live, progresso del limite giornaliero, conteggio delle resistenze, azioni rapide configurabili, priorità regolabile e aggiornamento automatico a mezzanotte.
+- Personalizzazione Material 3 Expressive: Modalità AMOLED True Dark, colori dinamici Material You + 7 preset, font variabile GS Flex (4 preset + slider per spessore, larghezza e rotondità), 8 icone adattive, barra mobile e 10 lingue.
+- Privacy e portabilità: Archiviazione 100% locale e offline (Room e DataStore), backup JSON completo e ripristino atomico con rollback, senza pubblicità né tracker, open source (GPLv3). Il controllo opzionale degli aggiornamenti su GitHub è disattivato per impostazione predefinita.

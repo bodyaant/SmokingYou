@@ -1,1 +1,1 @@
-Tracker per il fumo minimalista con statistiche, widget e temi.
+Tracker fumo minimalista e offline con analisi, 5 widget e temi M3.

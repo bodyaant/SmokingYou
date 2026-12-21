@@ -1,11 +1,16 @@
-SmokingYou, Material 3 Expressive tabanlı Android için minimalist ve veri odaklı bir sigara takip uygulamasıdır.
+SmokingYou, Material 3 Expressive ile geliştirilmiş, minimalist ve veri odaklı bir Android sigara takip uygulamasıdır. İster kademeli olarak azaltıyor ister sigarasız kalıyor olun; suçluluk, reklam veya bulut hesabı olmadan alışkanlıklarınızı ve tetikleyicilerinizi anlamanıza yardımcı olur.
 
-Özellikler:
-- Alışkanlık Takibi: Tek dokunuşla kayıt. Gerçek zamanlı sigarasızlık zamanlayıcısı.
-- Ana Ekran Widget'ları: Hızlı Ekleme widget'ı (1x1) ve Canlı Zamanlayıcı widget'ı (3x1).
-- Bilinçli Mola: Sigara krizlerine karşı koymak için nefes egzersizi molası.
-- Azaltma Planı: Günlük limitler belirleyin ve sigarayı kendi hızınızda azaltın.
-- Detaylı Analiz: İnteraktif grafikler, kriz tetikleyicileri, para tasarrufu ve DSÖ sağlık kilometre taşları.
-- Başarı Sistemi: Sigarasız geçen süreler için rozetler kazanın.
-- Veri Yedekleme: JSON formatında yerel yedekleme ve geri yükleme.
-- Gizlilik Odaklı: %100 çevrimdışı veri depolama, reklamsız, takipçisiz, açık kaynak (ağ özelliği: varsayılan olarak kapalı GitHub API üzerinden otomatik güncelleme kontrolü).
+Öne çıkan özellikler:
+- Takip ve Sigarasız Modlar: Tek dokunuşla sigara veya direnilen istekleri kaydedin; canlı sigarasız sayaç, geçmiş günlere gezinme, satır içi saat ve tetikleyici düzenleme, geri al (Undo) özellikli kaydırarak silme ve sigaralar arası aralıkları görün. Sigarasız Modda bırakma tarihi, hedef sayacı ve nüks takibi bulunur.
+- Adım Adım Başlangıç: Hedefinize göre uyarlanmış kurulum (Sadece takip et, Azalt ve bırak veya Zaten sigarasız), paket/para birimi ayarları ve anında JSON yedek geri yükleme.
+- Bilinçli Nefes Molası: Senkronize dokunsal ritimli 15 saniyelik rehberli nefes egzersizi (nefes al, tut, ver), +15 sn uzatma, motivasyon ipuçları ve tetikleyici etiketleme.
+- Günlük Limit ve Azaltma Planı: Aşım uyarılarıyla özel günlük limit (1–60 sigara), 3–14 günlük aralıklarla kademeli azaltma planı, tahmini tasarruflu etkileşimli grafik, düzenli kontroller ve sıfırda otomatik Sigarasız Moda geçiş.
+- Etkileşimli Grafikler ve Isı Haritası: Gün, Hafta, Ay ve Yıl görünümleri; yuvarlatılmış çubuklar, yumuşak eğriler, aylık takvim ısı haritası, limit çizgisi, haftalık karşılaştırma ve 24 saatlik yoğun saatler analizi.
+- Derin İstatistikler ve Tahminler: Tüketim dağılımı, uyku filtreli ortalama aralıklar, 1–12 aylık para ve kazanılan ömür tahminleri, 28 günlük temiz seri tablosu ve direnilen isteklerin etkisini gösteren 8 detay ekranı.
+- Tetikleyiciler ve Başa Çıkma İpuçları: Kapatılabilir 6 yerleşik ve sınırsız özel tetikleyici; dönem filtreleri, eğilimler, 24 saatlik dağılım ve uygulanabilir başa çıkma önerileri.
+- Başlangıç Düzeyi, DSÖ İyileşme ve Tasarruf: Geçmiş kullanım ve Paket-Yıl risk indeksi, 12 DSÖ sağlık iyileşme aşaması, kazanılan yaşam süresi, tahmini tarihli tasarruf hedefleri, 8 para birimi ve standart/özel paket boyutları.
+- Başarımlar: İlerleme takibi, kategori filtreleri ve ızgara/liste görünümleriyle Sigarasız, İrade, Giriş Serisi ve Gizli kategorilerinde 21 başarım.
+- 5 Özelleştirilebilir Ana Ekran Widget’ı: Hızlı Ekleme (1x1, 4 eylem, 5 şekil), Sayaç ve Kontrol (3x1), Günlük Özet, Tasarruf ve Hedef ile DSÖ İyileşme — genel veya widget bazlı ayarlar, saydamlık kontrolü, canlı önizleme ve ana ekrana sabitleme.
+- Sürekli Bildirim: Canlı sigarasız kronometre, günlük limit ilerlemesi, direnilen istek sayısı, özelleştirilebilir hızlı eylemler, öncelik seçimi ve gece yarısı otomatik yenileme.
+- Material 3 Expressive Tasarım: AMOLED Tam Karanlık Mod, Material You dinamik renkler + 7 renk ön ayarı, GS Flex değişken yazı tipi (4 ön ayar + kalınlık/genişlik/yuvarlaklık kaydırıcıları), 8 uyarlanabilir uygulama simgesi, yüzen araç çubuğu ve 10 dil.
+- Gizlilik ve Taşınabilirlik: %100 çevrimdışı yerel depolama (Room ve DataStore), geri alma korumalı tam JSON yedekleme/geri yükleme, reklamsız, izleyicisiz ve açık kaynak (GPLv3). İsteğe bağlı GitHub güncelleme denetleyicisi varsayılan olarak kapalıdır.

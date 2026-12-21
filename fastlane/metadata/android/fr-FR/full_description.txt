@@ -1,11 +1,16 @@
-SmokingYou est un suivi du tabagisme minimaliste axé sur les données pour Android basé sur Material 3 Expressive.
+SmokingYou est une application Android minimaliste et axée sur les données pour suivre sa consommation de tabac, conçue avec Material 3 Expressive. Que vous réduisiez progressivement ou restiez sans tabac, elle vous aide à comprendre vos habitudes et déclencheurs sans culpabilité, sans publicité et sans compte cloud.
 
-Fonctionnalités :
-- Suivi des habitudes : Enregistrement en un seul geste. Chronomètre sans fumée en temps réel.
-- Widgets d'écran d'accueil : Widget d'ajout rapide (1x1) et widget chronomètre & compteur (3x1).
-- Pause consciente : Exercices de respiration pour résister aux envies.
-- Plan de réduction progressive : Définissez des limites quotidiennes et réduisez à votre rythme.
-- Analyses détaillées : Graphiques interactifs, déclencheurs d'envies, économies et étapes de santé de l'OMS.
-- Système de succès : Débloquez des badges pour vos périodes sans fumer.
-- Portabilité des données : Sauvegarde et restauration locales au format JSON.
-- Confidentialité totale : Stockage des données 100% hors ligne, sans publicité, sans traceurs, open source (fonction réseau : vérification automatique des mises à jour via l'API GitHub, désactivée par défaut).
+Fonctionnalités principales :
+- Modes Suivi et Sans tabac : Enregistrez une cigarette ou une envie résistée en un geste avec minuteur en direct, navigation dans les dates passées, édition intégrée de l’heure et du déclencheur, suppression par glissement avec annulation et intervalles entre cigarettes. Le mode Sans tabac propose une date d’arrêt, un minuteur d’étapes et le suivi des rechutes.
+- Démarrage guidé : Configuration en plusieurs étapes adaptée à votre objectif (Suivre uniquement, Réduire et arrêter ou Déjà sans tabac) avec paramètres du paquet, devise et restauration JSON instantanée.
+- Pause consciente : Exercice de respiration guidé de 15 secondes (inspirer, retenir, expirer) avec rythme haptique synchronisé, prolongation de +15 s, conseils motivants et ajout de déclencheur.
+- Limite quotidienne et plan de réduction : Limite personnalisée (1–60 cigarettes) avec alertes de dépassement, plan progressif par paliers de 3 à 14 jours, graphique prévisionnel interactif avec économies estimées, bilans de suivi et passage automatique en mode Sans tabac à zéro.
+- Graphiques interactifs et carte thermique : Vues Jour, Semaine, Mois et Année en barres, courbes lissées et calendrier mensuel thermique ; inclut le repère de limite, la comparaison hebdomadaire et les heures de pic sur 24 h.
+- Statistiques avancées et prévisions : 8 écrans détaillés couvrant la consommation, les intervalles moyens (avec filtrage du sommeil), les projections financières et de vie gagnée sur 1 à 12 mois, la grille de séries sur 28 jours et l’impact des envies résistées.
+- Déclencheurs et conseils : 6 déclencheurs intégrés activables et déclencheurs personnalisés illimités avec filtres de période, tendances, répartition sur 24 h et conseils pratiques.
+- Référence, OMS et économies : Historique de référence et indice paquets-années, 12 étapes de récupération de l’OMS, temps de vie gagné, objectifs d’épargne avec délai estimé, 8 devises et tailles de paquet standard ou personnalisées.
+- Succès : 21 succès répartis entre Sans tabac, Volonté, Séries de connexion et Secrets avec barres de progression, filtres par catégorie et affichage en grille ou en liste.
+- 5 widgets configurables : Ajout rapide (1x1, 4 actions, 5 formes), Minuteur et contrôle (3x1), Résumé quotidien, Économies et objectif, et Récupération OMS — personnalisation globale ou par instance, opacité réglable, aperçu en direct et épinglage sur l’écran d’accueil.
+- Notification persistante : Chronomètre sans tabac en continu, progression de la limite quotidienne, compteur d’envies résistées, actions rapides personnalisables, choix de priorité et mise à jour automatique à minuit.
+- Personnalisation Material 3 Expressive : Mode sombre AMOLED intégral, couleurs dynamiques Material You + 7 préréglages, police variable GS Flex (4 préréglages + curseurs d’épaisseur, largeur et rondeur), 8 icônes adaptatives, barre flottante et 10 langues.
+- Confidentialité et portabilité : Stockage 100 % local hors ligne (Room et DataStore), sauvegarde JSON complète et restauration atomique avec annulation en cas d’erreur, sans publicité ni traceur, open source (GPLv3). La vérification optionnelle des mises à jour GitHub est désactivée par défaut.
