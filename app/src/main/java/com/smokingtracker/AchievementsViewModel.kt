@@ -183,14 +183,7 @@ class AchievementsViewModel(
 
     private val _achievementPopupQueue = MutableStateFlow<List<AchievementData>>(emptyList())
 
-    val pendingAchievementPopup: StateFlow<AchievementData?> = _achievementPopupQueue
-        .map { it.firstOrNull() }
-        .distinctUntilChanged()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.Eagerly,
-            initialValue = null
-        )
+    val pendingAchievementQueue: StateFlow<List<AchievementData>> = _achievementPopupQueue.asStateFlow()
 
     fun dismissAchievementPopup() {
         var dismissed: AchievementData? = null

@@ -94,10 +94,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntentExtras(intent: Intent?) {
-        if (intent?.getBooleanExtra(AndroidAchievementNotifier.EXTRA_OPEN_ACHIEVEMENTS, false) == true) {
-            intent.removeExtra(AndroidAchievementNotifier.EXTRA_OPEN_ACHIEVEMENTS)
-            viewModel.requestOpenAchievements()
-        }
         val widgetActionRaw = intent?.getStringExtra(com.smokingtracker.widget.WidgetActionHelper.EXTRA_WIDGET_LAUNCH_ACTION)
         if (!widgetActionRaw.isNullOrBlank()) {
             intent.removeExtra(com.smokingtracker.widget.WidgetActionHelper.EXTRA_WIDGET_LAUNCH_ACTION)

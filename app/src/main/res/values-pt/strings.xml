@@ -161,7 +161,6 @@
     <string name="ach_blind_eye_desc">Exceda seu limite diário em 5+ cigarros em um dia. Limite? Que
         limite?</string>
 
-    <string name="notification_title">Conquista desbloqueada: %1$s</string>
     <string name="backup_error">Erro ao salvar backup</string>
     <string name="restore_error">Erro ao restaurar dados</string>
     <string name="backup_dialog_title">Backup de dados</string>
@@ -346,8 +345,6 @@
     <string name="undo_delete">Registro excluído</string>
     <string name="undo">Desfazer</string>
     <string name="edit_future_time_error">Não é possível definir um horário no futuro</string>
-    <string name="notification_channel_name">Conquistas</string>
-    <string name="notification_channel_desc">Notificações de conquistas desbloqueadas</string>
     <string name="error_invalid_price">Insira um preço válido</string>
     <string name="settings_saved">Salvo</string>
     <string name="graph_no_data">Sem dados para este período</string>
@@ -520,8 +517,6 @@
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Conquista desbloqueada!</string>
-    <string name="achievement_view_all">Ver todas as conquistas</string>
-    <string name="dialog_awesome">Incrível!</string>
 
     <string name="settings_section_notifications">Notificações e widgets</string>
     <string name="settings_ongoing_notification_title">Notificação na barra de status</string>

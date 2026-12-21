@@ -90,7 +90,7 @@ class SmokingTrackerApp : Application() {
 
     companion object {
         private const val TAG = "SmokingTrackerApp"
-        const val CHANNEL_ID = "achievements_channel"
+        private const val LEGACY_ACHIEVEMENTS_CHANNEL_ID = "achievements_channel"
         const val CHANNEL_ONGOING_LOW = "ongoing_status_channel_low"
         const val CHANNEL_ONGOING_DEFAULT = "ongoing_status_channel_default"
 
@@ -105,13 +105,7 @@ class SmokingTrackerApp : Application() {
                 val localizedContext = LocaleHelper.localizedContext(appContext)
                 val notificationManager = appContext.getSystemService(NotificationManager::class.java) ?: return
 
-                val achievementChannel = NotificationChannel(
-                    CHANNEL_ID,
-                    localizedContext.getString(R.string.notification_channel_name),
-                    NotificationManager.IMPORTANCE_HIGH
-                ).apply {
-                    description = localizedContext.getString(R.string.notification_channel_desc)
-                }
+                notificationManager.deleteNotificationChannel(LEGACY_ACHIEVEMENTS_CHANNEL_ID)
 
                 val ongoingLowChannel = NotificationChannel(
                     CHANNEL_ONGOING_LOW,
@@ -134,7 +128,7 @@ class SmokingTrackerApp : Application() {
                 }
 
                 notificationManager.createNotificationChannels(
-                    listOf(achievementChannel, ongoingLowChannel, ongoingDefaultChannel)
+                    listOf(ongoingLowChannel, ongoingDefaultChannel)
                 )
                 channelsCreated = true
             }

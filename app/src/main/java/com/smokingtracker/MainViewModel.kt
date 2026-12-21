@@ -69,16 +69,6 @@ class MainViewModel(
     private val _onboardingRestoreState = MutableStateFlow<BackupRestoreUiState>(BackupRestoreUiState.Idle)
     val onboardingRestoreState: StateFlow<BackupRestoreUiState> = _onboardingRestoreState.asStateFlow()
 
-    private val _openAchievementsEvent = MutableStateFlow(false)
-    val openAchievementsEvent: StateFlow<Boolean> = _openAchievementsEvent.asStateFlow()
-
-    fun requestOpenAchievements() {
-        _openAchievementsEvent.value = true
-    }
-
-    fun consumeOpenAchievementsEvent() {
-        _openAchievementsEvent.value = false
-    }
 
     private val _pendingWidgetLaunchAction = MutableStateFlow<WidgetLaunchAction?>(null)
     val pendingWidgetLaunchAction: StateFlow<WidgetLaunchAction?> = _pendingWidgetLaunchAction.asStateFlow()

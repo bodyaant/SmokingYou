@@ -162,7 +162,6 @@
     <string name="ach_blind_eye_desc">Überschreite dein Tageslimit um 5+ Zigaretten an einem Tag.
         Limit? Welches Limit?</string>
 
-    <string name="notification_title">Erfolg freigeschaltet: %1$s</string>
     <string name="backup_error">Fehler beim Speichern der Sicherung</string>
     <string name="restore_error">Fehler beim Wiederherstellen der Daten</string>
     <string name="backup_dialog_title">Datensicherung</string>
@@ -347,8 +346,6 @@
     <string name="undo_delete">Eintrag gelöscht</string>
     <string name="undo">Rückgängig</string>
     <string name="edit_future_time_error">Die Zeit darf nicht in der Zukunft liegen</string>
-    <string name="notification_channel_name">Erfolge</string>
-    <string name="notification_channel_desc">Benachrichtigungen über freigeschaltete Erfolge</string>
     <string name="error_invalid_price">Gib einen gültigen Preis ein</string>
     <string name="settings_saved">Gespeichert</string>
     <string name="graph_no_data">Keine Daten für diesen Zeitraum</string>
@@ -517,8 +514,6 @@
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Erfolg freigeschaltet!</string>
-    <string name="achievement_view_all">Alle Erfolge</string>
-    <string name="dialog_awesome">Großartig!</string>
 
     <string name="settings_section_notifications">Benachrichtigungen &amp; Widgets</string>
     <string name="settings_ongoing_notification_title">Statusleisten-Benachrichtigung</string>

@@ -135,19 +135,11 @@ private fun AuthenticatedAppShell(
     val achievementsViewModel: AchievementsViewModel = koinViewModel()
     val settingsViewModel: SettingsViewModel = koinViewModel()
     val homeAppMode by homeViewModel.appMode.collectAsStateWithLifecycle()
-    val openAchievementsEvent by mainViewModel.openAchievementsEvent.collectAsStateWithLifecycle()
     val pendingWidgetLaunchAction by mainViewModel.pendingWidgetLaunchAction.collectAsStateWithLifecycle()
 
     val navigationState = rememberNavigationState(startRoute = AppRoute.Home)
     val navigator = remember(navigationState) { Navigator(navigationState) }
     val currentRoute = navigationState.currentRoute
-
-    LaunchedEffect(openAchievementsEvent) {
-        if (openAchievementsEvent) {
-            navigator.navigate(AppRoute.Achievements)
-            mainViewModel.consumeOpenAchievementsEvent()
-        }
-    }
 
     LaunchedEffect(pendingWidgetLaunchAction, homeAppMode) {
         val action = pendingWidgetLaunchAction ?: return@LaunchedEffect
@@ -202,7 +194,7 @@ private fun AuthenticatedAppShell(
                 HomeScreen(
                     viewModel = homeViewModel,
                     vibrationEnabled = vibrationEnabled,
-                    onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements) },
+                    onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements()) },
                     onNavigateToGraphs = { target, dateMillis ->
                         statisticsViewModel.setGraphScrollTarget(target, dateMillis)
                         navigator.navigate(AppRoute.Graph)
@@ -222,7 +214,7 @@ private fun AuthenticatedAppShell(
                 PersonalScreen(
                     viewModel = settingsViewModel,
                     onNavigateToAbout = { navigator.navigate(AppRoute.About) },
-                    onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements) },
+                    onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements()) },
                     onNavigateToAppearance = { navigator.navigate(AppRoute.AppearanceSettings) },
                     onNavigateToDailyLimit = { navigator.navigate(AppRoute.DailyLimitSettings) },
                     onNavigateToBaseline = { navigator.navigate(AppRoute.BaselineSettings) },
@@ -244,9 +236,10 @@ private fun AuthenticatedAppShell(
                     vibrationEnabled = vibrationEnabled,
                 )
             }
-            entry<AppRoute.Achievements> {
+            entry<AppRoute.Achievements> { route ->
                 AchievementsScreen(
                     viewModel = achievementsViewModel,
+                    initialAchievementId = route.initialAchievementId,
                     onBack = navigator::goBack,
                 )
             }
@@ -384,9 +377,11 @@ private fun AuthenticatedAppShell(
         GlobalOverlayHost(
             mainViewModel = mainViewModel,
             achievementsViewModel = achievementsViewModel,
-            canShowAchievementOverlay = currentRoute != AppRoute.Achievements,
+            canShowAchievementOverlay = currentRoute !is AppRoute.Achievements,
             vibrationEnabled = vibrationEnabled,
-            onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements) },
+            onOpenAchievement = { achievementId ->
+                navigator.navigate(AppRoute.Achievements(initialAchievementId = achievementId))
+            },
         )
     }
 }

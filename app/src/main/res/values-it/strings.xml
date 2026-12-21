@@ -164,7 +164,6 @@
     <string name="ach_blind_eye_desc">Supera il tuo limite giornaliero di 5+ sigarette in un giorno.
         Limite? Quale limite?</string>
 
-    <string name="notification_title">Obiettivo sbloccato: %1$s</string>
     <string name="backup_error">Errore durante il salvataggio del backup</string>
     <string name="restore_error">Errore durante il ripristino dei dati</string>
     <string name="backup_dialog_title">Backup dei dati</string>
@@ -349,8 +348,6 @@
     <string name="undo_delete">Voce eliminata</string>
     <string name="undo">Annulla</string>
     <string name="edit_future_time_error">Impossibile impostare un orario futuro</string>
-    <string name="notification_channel_name">Obiettivi</string>
-    <string name="notification_channel_desc">Notifiche di sblocco obiettivi</string>
     <string name="error_invalid_price">Inserisci un prezzo valido</string>
     <string name="settings_saved">Salvato</string>
     <string name="graph_no_data">Nessun dato per questo periodo</string>
@@ -524,8 +521,6 @@
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Obiettivo sbloccato!</string>
-    <string name="achievement_view_all">Tutti gli obiettivi</string>
-    <string name="dialog_awesome">Fantastico!</string>
 
     <string name="settings_section_notifications">Notifiche e widget</string>
     <string name="settings_ongoing_notification_title">Notifica nella barra di stato</string>

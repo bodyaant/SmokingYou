@@ -464,7 +464,7 @@ object HapticFeedbackHelper {
         }
     }
 
-    // --- Layer 2: Custom Vibrator effects (distinct semantic thud, achievements, Mindful Pause) ---
+    // --- Layer 2: Custom Vibrator effects (distinct semantic thud, Mindful Pause) ---
 
     fun performNeutralLog(isVibrationEnabled: Boolean, haptic: HapticFeedback? = null, context: Context? = null) {
         withCapableVibrator(isVibrationEnabled, haptic, context, HapticFeedbackType.ContextClick) { vibrator, caps ->
@@ -484,54 +484,6 @@ object HapticFeedbackHelper {
                 else -> {
                     val amplitude = if (caps.hasAmplitudeControl) 150 else VibrationEffect.DEFAULT_AMPLITUDE
                     vibrator.vibrateTouch(VibrationEffect.createOneShot(18L, amplitude))
-                }
-            }
-        }
-    }
-
-    fun performAchievementUnlock(isVibrationEnabled: Boolean, context: Context) {
-        withCapableVibrator(isVibrationEnabled, null, context, null) { vibrator, caps ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
-                canFitEnvelope(caps, points = 6, minSegMs = 55L, maxSegMs = 180L, totalMs = 640L)
-            ) {
-                val envelope = buildAchievementEnvelopeBaklava()
-                if (envelope != null) {
-                    vibrator.vibrateTouch(envelope)
-                    return
-                }
-            }
-
-            when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    caps.supportsPrimitiveQuickRise &&
-                    caps.supportsPrimitiveClick &&
-                    caps.supportsPrimitiveThud -> {
-                    val effect = VibrationEffect.startComposition()
-                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, 0.65f)
-                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.85f, 45)
-                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, 0.95f, 55)
-                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 0.80f, 25)
-                        .compose()
-                    vibrator.vibrateTouch(effect)
-                }
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                    caps.supportsPrimitiveQuickRise &&
-                    caps.supportsPrimitiveClick -> {
-                    val effect = VibrationEffect.startComposition()
-                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, 0.70f)
-                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.90f, 50)
-                        .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f, 50)
-                        .compose()
-                    vibrator.vibrateTouch(effect)
-                }
-                else -> {
-                    val timings = longArrayOf(0L, 25L, 45L, 35L, 45L, 55L)
-                    if (caps.hasAmplitudeControl) {
-                        val amplitudes = intArrayOf(0, 140, 0, 200, 0, 255)
-                        vibrator.vibrateTouch(VibrationEffect.createWaveform(timings, amplitudes, -1))
-                    } else {
-                        vibrator.vibrateTouch(VibrationEffect.createWaveform(timings, -1))
-                    }
                 }
             }
         }
@@ -618,21 +570,6 @@ object HapticFeedbackHelper {
 
             performSuccess(isVibrationEnabled = true, haptic = haptic, context = context)
         }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    private fun buildAchievementEnvelopeBaklava(): VibrationEffect? {
-        return runCatching {
-            VibrationEffect.BasicEnvelopeBuilder()
-                .setInitialSharpness(0.25f)
-                .addControlPoint(0.55f, 0.50f, 110L)
-                .addControlPoint(0.15f, 0.30f, 55L)
-                .addControlPoint(0.80f, 0.72f, 110L)
-                .addControlPoint(0.20f, 0.40f, 55L)
-                .addControlPoint(1.0f, 0.90f, 130L)
-                .addControlPoint(0.0f, 0.35f, 180L)
-                .build()
-        }.getOrNull()
     }
 
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)

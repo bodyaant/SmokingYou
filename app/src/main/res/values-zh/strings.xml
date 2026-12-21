@@ -159,7 +159,6 @@
     <string name="ach_blind_eye_title">视而不见</string>
     <string name="ach_blind_eye_desc">一天内超额吸烟达到或超过 5 支。限制？什么限制？</string>
 
-    <string name="notification_title">解锁成就：%1$s</string>
     <string name="backup_error">保存备份时出错</string>
     <string name="restore_error">恢复数据时出错</string>
     <string name="backup_dialog_title">备份数据</string>
@@ -342,8 +341,6 @@
     <string name="undo_delete">记录已删除</string>
     <string name="undo">撤销</string>
     <string name="edit_future_time_error">不能设置为未来的时间</string>
-    <string name="notification_channel_name">成就提醒</string>
-    <string name="notification_channel_desc">成就解锁通知</string>
     <string name="error_invalid_price">请输入有效价格</string>
     <string name="settings_saved">已保存</string>
     <string name="graph_no_data">当前时段暂无数据</string>
@@ -508,8 +505,6 @@
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">解锁成就！</string>
-    <string name="achievement_view_all">查看全部</string>
-    <string name="dialog_awesome">太棒了！</string>
 
     <string name="settings_section_notifications">通知与小组件</string>
     <string name="settings_ongoing_notification_title">常驻通知栏状态</string>

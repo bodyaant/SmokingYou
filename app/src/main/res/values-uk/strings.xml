@@ -159,7 +159,6 @@
     <string name="ach_blind_eye_desc">Перевищити встановлений ліміт на 5+ сигарет за день. Ліміт?
         Який ліміт?</string>
 
-    <string name="notification_title">Розблоковано досягнення: %1$s</string>
     <string name="backup_error">Помилка збереження резервної копії</string>
     <string name="restore_error">Помилка відновлення даних</string>
     <string name="backup_dialog_title">Резервне копіювання</string>
@@ -344,8 +343,6 @@
     <string name="undo_delete">Запис видалено</string>
     <string name="undo">Скасувати</string>
     <string name="edit_future_time_error">Не можна встановити час у майбутньому</string>
-    <string name="notification_channel_name">Досягнення</string>
-    <string name="notification_channel_desc">Сповіщення про розблоковані досягнення</string>
     <string name="error_invalid_price">Введіть коректну ціну</string>
     <string name="settings_saved">Збережено</string>
     <string name="graph_no_data">Немає даних за цей період</string>
@@ -512,8 +509,6 @@
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Досягнення розблоковано!</string>
-    <string name="achievement_view_all">Усі досягнення</string>
-    <string name="dialog_awesome">Чудово!</string>
 
     <string name="settings_section_notifications">Сповіщення та віджети</string>
     <string name="settings_ongoing_notification_title">Сповіщення в статус-барі</string>

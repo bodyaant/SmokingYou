@@ -159,7 +159,6 @@
     <string name="ach_blind_eye_title">Gözlerimi Kaparım</string>
     <string name="ach_blind_eye_desc">Günlük limitinizi bir günde 5+ sigara aşın. Limit mi? Ne limiti?</string>
 
-    <string name="notification_title">Başarım Açıldı: %1$s</string>
     <string name="backup_error">Yedek kaydedilirken hata oluştu</string>
     <string name="restore_error">Veriler geri yüklenirken hata oluştu</string>
     <string name="backup_dialog_title">Veri Yedekleme</string>
@@ -344,8 +343,6 @@
     <string name="undo_delete">Giriş silindi</string>
     <string name="undo">Geri Al</string>
     <string name="edit_future_time_error">Gelecekte bir zaman ayarlanamaz</string>
-    <string name="notification_channel_name">Başarımlar</string>
-    <string name="notification_channel_desc">Başarım açma bildirimleri</string>
     <string name="error_invalid_price">Geçerli bir fiyat girin</string>
     <string name="settings_saved">Kaydedildi</string>
     <string name="graph_no_data">Bu dönem için veri yok</string>
@@ -516,8 +513,6 @@
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Başarım Açıldı!</string>
-    <string name="achievement_view_all">Tüm Başarımlar</string>
-    <string name="dialog_awesome">Harika!</string>
 
     <string name="settings_section_notifications">Bildirimler ve Widget\'lar</string>
     <string name="settings_ongoing_notification_title">Durum Çubuğu Bildirimi</string>

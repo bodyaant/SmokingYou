@@ -59,10 +59,15 @@ import androidx.compose.foundation.layout.navigationBars
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBack: () -> Unit) {
+fun AchievementsScreen(
+    viewModel: AchievementsViewModel = koinViewModel(),
+    initialAchievementId: String? = null,
+    onBack: () -> Unit,
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
+        viewModel.clearAchievementPopupQueue()
         viewModel.refreshAchievements()
     }
 
@@ -96,6 +101,7 @@ fun AchievementsScreen(viewModel: AchievementsViewModel = koinViewModel(), onBac
                 .consumeWindowInsets(paddingValues),
             uiState = uiState,
             isGridView = isGridView,
+            initialAchievementId = initialAchievementId,
         )
     }
 }
@@ -105,6 +111,7 @@ fun AchievementsTab(
     modifier: Modifier = Modifier,
     uiState: AchievementsUiState,
     isGridView: Boolean = false,
+    initialAchievementId: String? = null,
 ) {
     val availableItems = uiState.items
     val availableAchievements = remember(availableItems) {
@@ -115,7 +122,9 @@ fun AchievementsTab(
     val selectedCategory = remember(selectedCategoryName) {
         selectedCategoryName?.let { name -> AchievementCategory.entries.find { it.name == name } }
     }
-    var detailAchievementId by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailAchievementId by rememberSaveable(initialAchievementId) {
+        mutableStateOf(initialAchievementId)
+    }
     val detailItem = remember(detailAchievementId, uiState.items) {
         detailAchievementId?.let { id -> uiState.items.find { it.achievement.id == id } }
     }

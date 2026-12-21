@@ -5,11 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import com.google.gson.Gson
-import com.smokingtracker.AchievementNotifier
 import com.smokingtracker.AchievementsCoordinator
 import com.smokingtracker.AchievementsManager
 import com.smokingtracker.AchievementsViewModel
-import com.smokingtracker.AndroidAchievementNotifier
 import com.smokingtracker.AppIconManager
 import com.smokingtracker.AppearanceViewModel
 import com.smokingtracker.BackupManager
@@ -151,19 +149,12 @@ val appModule = module {
             widgetDataLoader = get()
         )
     }
-    single<AchievementNotifier> {
-        AndroidAchievementNotifier(
-            context = androidContext(),
-            achievementsManager = get()
-        )
-    }
     single<AchievementsCoordinator> {
         AchievementsCoordinator(
             repository = get(),
             appMetaPreferences = get(),
             userPreferences = get(),
             achievementsManager = get(),
-            achievementNotifier = get(),
             applicationScope = get(ApplicationScopeQualifier),
             defaultDispatcher = get(DefaultDispatcherQualifier)
         )

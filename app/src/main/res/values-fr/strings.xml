@@ -165,7 +165,6 @@
     <string name="ach_blind_eye_desc">Dépassez votre limite quotidienne de 5+ cigarettes en une
         journée. Limite ? Quelle limite ?</string>
 
-    <string name="notification_title">Succès déverrouillé : %1$s</string>
     <string name="backup_error">Erreur lors de l\'enregistrement de la sauvegarde</string>
     <string name="restore_error">Erreur lors de la restauration des données</string>
     <string name="backup_dialog_title">Sauvegarde des données</string>
@@ -350,8 +349,6 @@
     <string name="undo_delete">Entrée supprimée</string>
     <string name="undo">Annuler</string>
     <string name="edit_future_time_error">Impossible de définir une heure dans le futur</string>
-    <string name="notification_channel_name">Succès</string>
-    <string name="notification_channel_desc">Notifications de déverrouillage de succès</string>
     <string name="error_invalid_price">Saisissez un prix valide</string>
     <string name="settings_saved">Enregistré</string>
     <string name="graph_no_data">Pas de données pour cette période</string>
@@ -526,8 +523,6 @@
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Succès débloqué !</string>
-    <string name="achievement_view_all">Voir tous les succès</string>
-    <string name="dialog_awesome">Super !</string>
 
     <string name="settings_section_notifications">Notifications et widgets</string>
     <string name="settings_ongoing_notification_title">Notification dans la barre d\'état</string>

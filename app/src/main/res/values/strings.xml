@@ -161,7 +161,6 @@
     <string name="ach_blind_eye_desc">Exceed set daily limit by 5+ cigarettes in a day. Limit? What
         limit?</string>
 
-    <string name="notification_title">Achievement Unlocked: %1$s</string>
     <string name="backup_error">Error saving backup</string>
     <string name="restore_error">Error restoring data</string>
     <string name="backup_dialog_title">Backup Data</string>
@@ -346,8 +345,6 @@
     <string name="undo_delete">Entry deleted</string>
     <string name="undo">Undo</string>
     <string name="edit_future_time_error">Cannot set a time in the future</string>
-    <string name="notification_channel_name">Achievements</string>
-    <string name="notification_channel_desc">Achievement unlock notifications</string>
     <string name="error_invalid_price">Enter a valid price</string>
     <string name="settings_saved">Saved</string>
     <string name="graph_no_data">No data for this period</string>
@@ -519,8 +516,6 @@
     <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Achievement Unlocked!</string>
-    <string name="achievement_view_all">View All</string>
-    <string name="dialog_awesome">Awesome!</string>
 
     <string name="settings_section_notifications">Notifications &amp; Widgets</string>
     <string name="settings_ongoing_notification_title">Status Bar Notification</string>

@@ -41,7 +41,7 @@ sealed interface AppRoute : NavKey {
     data object About : AppRoute
 
     @Serializable
-    data object Achievements : AppRoute
+    data class Achievements(val initialAchievementId: String? = null) : AppRoute
 
     @Serializable
     data object AppearanceSettings : AppRoute
