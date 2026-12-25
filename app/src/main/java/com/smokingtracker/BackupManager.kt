@@ -2,6 +2,7 @@ package com.smokingtracker
 
 import android.app.Application
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.annotation.Keep
 import com.google.gson.Gson
@@ -44,6 +45,8 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
 
+data class RestoreResult(val requiresActivityRecreate: Boolean = false)
+
 class BackupManager(
     private val application: Application,
     private val themePreferences: ThemePreferences,
@@ -85,7 +88,7 @@ class BackupManager(
         achievementsCoordinator.checkAndUpdateSuspend()
     }
 
-    suspend fun restore(uri: Uri): Unit = withContext(ioDispatcher) {
+    suspend fun restore(uri: Uri): RestoreResult = withContext(ioDispatcher) {
         val rawJson = application.contentResolver.openInputStream(uri)?.use { stream ->
             BufferedReader(InputStreamReader(stream, StandardCharsets.UTF_8)).use { reader ->
                 reader.readText()
@@ -218,7 +221,9 @@ class BackupManager(
             )
 
             appIconManager.applyIcon(appIconPreset)
+            val previousLangTag = LocaleHelper.getSelectedLanguageTag(application)?.trim().orEmpty()
             val restoredLangTag = data.appLanguageTag?.trim().orEmpty()
+            val languageChanged = !previousLangTag.equals(restoredLangTag, ignoreCase = true)
             runCatching {
                 withContext(mainDispatcher) {
                     LocaleHelper.changeLanguage(application, restoredLangTag)
@@ -229,11 +234,14 @@ class BackupManager(
 
             achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = true)
             if (ongoingNotificationManager != null) {
-                ongoingNotificationManager.updateSuspend(application)
+                ongoingNotificationManager.updateSuspend(application, refreshChannels = true)
             } else {
-                OngoingNotificationManager.updateSuspend(application)
+                OngoingNotificationManager.updateSuspend(application, refreshChannels = true)
             }
             widgetUpdateManager.updateAll(application, forceStaticWidgets = true)
+            return@withContext RestoreResult(
+                requiresActivityRecreate = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && languageChanged
+            )
         } catch (e: CancellationException) {
             withContext(NonCancellable) {
                 try {

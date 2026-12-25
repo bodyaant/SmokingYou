@@ -22,6 +22,21 @@ object LocaleHelper {
         return prefs.getString(MainActivity.KEY_LANGUAGE_TAG, null)?.trim()?.takeIf { it.isNotEmpty() }
     }
 
+    fun currentLocale(context: Context): Locale {
+        val locales = context.resources.configuration.locales
+        return if (!locales.isEmpty) locales[0] else Locale.getDefault()
+    }
+
+    fun wrapAttachBaseContext(base: Context): Context {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
+        val prefs = base.getSharedPreferences(MainActivity.LOCALE_PREFS_NAME, Context.MODE_PRIVATE)
+        val savedLanguageTag = prefs.getString(MainActivity.KEY_LANGUAGE_TAG, null)
+        if (!savedLanguageTag.isNullOrBlank()) {
+            Locale.setDefault(Locale.forLanguageTag(savedLanguageTag))
+        }
+        return localizedContext(base)
+    }
+
     fun localizedContext(context: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return context
         val prefs = context.getSharedPreferences(MainActivity.LOCALE_PREFS_NAME, Context.MODE_PRIVATE)

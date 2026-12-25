@@ -97,10 +97,10 @@ class SmokingTrackerApp : Application() {
         @Volatile
         private var channelsCreated = false
 
-        fun ensureNotificationChannels(context: Context) {
-            if (channelsCreated) return
+        fun ensureNotificationChannels(context: Context, forceRefresh: Boolean = false) {
+            if (channelsCreated && !forceRefresh) return
             synchronized(this) {
-                if (channelsCreated) return
+                if (channelsCreated && !forceRefresh) return
                 val appContext = context.applicationContext ?: context
                 val localizedContext = LocaleHelper.localizedContext(appContext)
                 val notificationManager = appContext.getSystemService(NotificationManager::class.java) ?: return

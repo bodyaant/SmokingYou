@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -49,6 +50,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import com.smokingtracker.AchievementsViewModel
+import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.HomeViewModel
 import com.smokingtracker.MainUiState
 import com.smokingtracker.MainViewModel
@@ -58,6 +60,7 @@ import com.smokingtracker.ui.components.HomeFabMenu
 import com.smokingtracker.ui.navigation.AppRoute
 import com.smokingtracker.ui.navigation.BottomNavigationBar
 import com.smokingtracker.ui.navigation.GlobalOverlayHost
+import com.smokingtracker.ui.theme.findActivity
 import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import com.smokingtracker.ui.navigation.NavBarDefaults
 import com.smokingtracker.ui.navigation.Navigator
@@ -81,7 +84,15 @@ fun MainApp(viewModel: MainViewModel, uiState: MainUiState) {
     val vibrationEnabled = uiState.vibrationEnabled
     val expressiveNavBar = uiState.expressiveNavBar
     val onboardingRestoreState by viewModel.onboardingRestoreState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val motion = MaterialTheme.motionScheme
+
+    LaunchedEffect(isRegistered, onboardingRestoreState) {
+        if (isRegistered == true && (onboardingRestoreState as? BackupRestoreUiState.Done)?.requiresActivityRecreate == true) {
+            viewModel.resetOnboardingRestoreState()
+            context.findActivity()?.recreate()
+        }
+    }
 
     AnimatedContent(
         targetState = isRegistered,

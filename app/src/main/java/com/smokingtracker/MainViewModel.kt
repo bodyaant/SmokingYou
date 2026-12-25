@@ -307,8 +307,10 @@ class MainViewModel(
             }
             _onboardingRestoreState.value = BackupRestoreUiState.Loading
             try {
-                manager.restore(uri)
-                _onboardingRestoreState.value = BackupRestoreUiState.Done
+                val result = manager.restore(uri)
+                _onboardingRestoreState.value = BackupRestoreUiState.Done(
+                    requiresActivityRecreate = result.requiresActivityRecreate
+                )
                 withContext(mainDispatcher) {
                     onSuccess()
                 }

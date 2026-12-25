@@ -46,6 +46,7 @@ import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.ui.theme.findActivity
 
 enum class BackupRestoreState {
     CHOOSE_FILE,
@@ -174,11 +175,16 @@ fun RestoreBottomSheet(
         }
     }
 
+    val requiresActivityRecreate = (operationState as? BackupRestoreUiState.Done)?.requiresActivityRecreate == true
+
     BackupRestoreBottomSheetTemplate(
         state = restoreState,
         onDismissRequest = {
             onResetOperationState()
             onDismissRequest()
+            if (requiresActivityRecreate) {
+                context.findActivity()?.recreate()
+            }
         },
         openPicker = {
             restoreLauncher.launch(

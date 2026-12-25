@@ -2,6 +2,7 @@ package com.smokingtracker.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -56,6 +57,7 @@ import com.smokingtracker.ui.widget.WidgetAppearanceControls
 import com.smokingtracker.ui.widget.WidgetCatalogType
 import com.smokingtracker.ui.widget.WidgetPreviewSwitcher
 import com.smokingtracker.ui.widget.WidgetSpecificControls
+import com.smokingtracker.util.LocaleHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -68,6 +70,10 @@ class WidgetConfigureActivity : ComponentActivity() {
     private val userPreferences: UserPreferences by inject()
     private val themePreferences: ThemePreferences by inject()
     private val widgetDataLoader: WidgetDataLoader by inject()
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.wrapAttachBaseContext(base))
+    }
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -294,7 +294,7 @@ class DailySummaryWidgetProvider : AppWidgetProvider(), KoinComponent {
             }
 
             if (expanded) {
-                val avgStr = String.format(Locale.getDefault(), "%.1f", snapshot.avg7Days)
+                val avgStr = String.format(LocaleHelper.currentLocale(context), "%.1f", snapshot.avg7Days)
                 views.setViewVisibility(R.id.tv_summary_chart_title, View.VISIBLE)
                 views.setTextViewText(R.id.tv_summary_chart_title, context.getString(R.string.widget_7d_avg_format, avgStr))
                 views.setTextColor(R.id.tv_summary_chart_title, palette.secondaryText)

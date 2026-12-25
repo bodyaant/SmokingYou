@@ -30,7 +30,7 @@ fun LazyListScope.interfaceSettingsSection(
     }
     item(key = "language") {
         val currentPlatformLocale = LocalLocale.current.platformLocale
-        val langDisplay = currentPlatformLocale.getDisplayLanguage(currentPlatformLocale).replaceFirstChar { it.uppercase() }
+        val langDisplay = currentPlatformLocale.getDisplayLanguage(currentPlatformLocale).replaceFirstChar { it.titlecase(currentPlatformLocale) }
         SettingsRow(
             icon = Icons.Filled.Language,
             title = stringResource(R.string.settings_language),

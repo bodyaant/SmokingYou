@@ -36,7 +36,7 @@ import kotlinx.coroutines.withContext
 sealed interface BackupRestoreUiState {
     data object Idle : BackupRestoreUiState
     data object Loading : BackupRestoreUiState
-    data object Done : BackupRestoreUiState
+    data class Done(val requiresActivityRecreate: Boolean = false) : BackupRestoreUiState
     data class Error(val message: String? = null) : BackupRestoreUiState
 }
 
@@ -483,7 +483,7 @@ class SettingsViewModel(
             _backupOperationState.value = BackupRestoreUiState.Loading
             try {
                 backupManager.backup(uri)
-                _backupOperationState.value = BackupRestoreUiState.Done
+                _backupOperationState.value = BackupRestoreUiState.Done()
                 withContext(mainDispatcher) {
                     onSuccess()
                 }
@@ -518,8 +518,10 @@ class SettingsViewModel(
             }
             _restoreOperationState.value = BackupRestoreUiState.Loading
             try {
-                backupManager.restore(uri)
-                _restoreOperationState.value = BackupRestoreUiState.Done
+                val result = backupManager.restore(uri)
+                _restoreOperationState.value = BackupRestoreUiState.Done(
+                    requiresActivityRecreate = result.requiresActivityRecreate
+                )
                 withContext(mainDispatcher) {
                     onSuccess()
                 }
@@ -554,6 +556,7 @@ class SettingsViewModel(
                 themePreferences.saveAppLanguageTag(cleanTag)
                 appMetaPreferences.recordThemeOrLangChange()
                 achievementsCoordinator.checkAndUpdateSuspend()
+                ongoingNotificationManager.update(refreshChannels = true)
                 widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
             }
         }

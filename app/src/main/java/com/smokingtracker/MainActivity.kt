@@ -2,7 +2,6 @@ package com.smokingtracker
 
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,24 +21,13 @@ import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.util.LocaleHelper
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModel()
 
     override fun attachBaseContext(base: Context) {
-        val localizedContext = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            val prefs = base.getSharedPreferences(LOCALE_PREFS_NAME, Context.MODE_PRIVATE)
-            val savedLanguageTag = prefs.getString(KEY_LANGUAGE_TAG, null)
-            if (!savedLanguageTag.isNullOrBlank()) {
-                Locale.setDefault(Locale.forLanguageTag(savedLanguageTag))
-            }
-            LocaleHelper.localizedContext(base)
-        } else {
-            base
-        }
-        super.attachBaseContext(localizedContext)
+        super.attachBaseContext(LocaleHelper.wrapAttachBaseContext(base))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -45,17 +45,20 @@ class OngoingNotificationManager(
     private val appContext: Context = context.applicationContext ?: context
     private val mutex = Mutex()
     private val hasPendingUpdate = AtomicBoolean(false)
+    private val hasPendingChannelRefresh = AtomicBoolean(false)
 
-    fun update(context: Context = appContext) {
+    fun update(context: Context = appContext, refreshChannels: Boolean = false) {
         val targetContext = context.applicationContext ?: context
+        if (refreshChannels) hasPendingChannelRefresh.set(true)
         hasPendingUpdate.set(true)
         applicationScope.launch(ioDispatcher) {
             drainPendingUpdates(targetContext)
         }
     }
 
-    suspend fun updateSuspend(context: Context = appContext): Unit = withContext(ioDispatcher) {
+    suspend fun updateSuspend(context: Context = appContext, refreshChannels: Boolean = false): Unit = withContext(ioDispatcher) {
         val targetContext = context.applicationContext ?: context
+        if (refreshChannels) hasPendingChannelRefresh.set(true)
         hasPendingUpdate.set(true)
         drainPendingUpdates(targetContext)
     }
@@ -76,6 +79,10 @@ class OngoingNotificationManager(
     }
 
     private suspend fun updateInternal(context: Context) {
+        if (hasPendingChannelRefresh.getAndSet(false)) {
+            SmokingTrackerApp.ensureNotificationChannels(context, forceRefresh = true)
+        }
+
         val settings = notificationPreferences.getSnapshot()
         val notificationManager = NotificationManagerCompat.from(context)
 
@@ -266,12 +273,12 @@ class OngoingNotificationManager(
             )
         }
 
-        fun update(context: Context) {
-            GlobalContext.getOrNull()?.get<OngoingNotificationManager>()?.update(context)
+        fun update(context: Context, refreshChannels: Boolean = false) {
+            GlobalContext.getOrNull()?.get<OngoingNotificationManager>()?.update(context, refreshChannels)
         }
 
-        suspend fun updateSuspend(context: Context) {
-            GlobalContext.getOrNull()?.get<OngoingNotificationManager>()?.updateSuspend(context)
+        suspend fun updateSuspend(context: Context, refreshChannels: Boolean = false) {
+            GlobalContext.getOrNull()?.get<OngoingNotificationManager>()?.updateSuspend(context, refreshChannels)
         }
     }
 }

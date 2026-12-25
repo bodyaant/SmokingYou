@@ -26,10 +26,6 @@
         android:enableOnBackInvokedCallback="true"
         android:localeConfig="@xml/locales_config">
 
-        <meta-data
-            android:name="autoStoreLocales"
-            android:value="true" />
-
         <activity
             android:name=".MainActivity"
             android:exported="false"
