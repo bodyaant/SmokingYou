@@ -515,6 +515,21 @@
     <string name="ach_unlocked_date">Получено %1$s</string>
     <string name="ach_close">Закрыть</string>
     <string name="ach_share">Поделиться</string>
+    <string name="ach_share_screen_title">Поделиться достижением</string>
+    <string name="ach_share_format_section">Формат</string>
+    <string name="ach_share_format_post">Пост 4:5</string>
+    <string name="ach_share_format_story">Сторис 9:16</string>
+    <string name="ach_share_style_section">Стиль</string>
+    <string name="ach_share_style_tonal">Тон</string>
+    <string name="ach_share_style_dark">Тёмный</string>
+    <string name="ach_share_style_light">Светлый</string>
+    <string name="ach_share_style_category">Медаль</string>
+    <string name="ach_share_show_streak">Показать серию без курения</string>
+    <string name="ach_share_show_streak_desc">Добавить текущую серию на карточку</string>
+    <string name="ach_share_save_gallery">Сохранить в галерею</string>
+    <string name="ach_share_saved_to_gallery">Сохранено в галерею</string>
+    <string name="ach_share_export_error">Не удалось экспортировать карточку</string>
+    <string name="ach_share_not_found">Это достижение недоступно для отправки</string>
 
     <string name="stats_sheet_life_title">Сохранено времени жизни</string>
     <string name="stats_sheet_life_fact_desc">Каждая невыкуренная сигарета возвращает около 11 минут полноценной жизни. В этот период организм сразу запускает регенерацию клеток и восстанавливает нормальное насыщение крови кислородом.</string>

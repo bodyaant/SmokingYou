@@ -518,6 +518,21 @@
     <string name="ach_unlocked_date">Freigeschaltet am %1$s</string>
     <string name="ach_close">Schließen</string>
     <string name="ach_share">Teilen</string>
+    <string name="ach_share_screen_title">Erfolg teilen</string>
+    <string name="ach_share_format_section">Format</string>
+    <string name="ach_share_format_post">Beitrag 4:5</string>
+    <string name="ach_share_format_story">Story 9:16</string>
+    <string name="ach_share_style_section">Stil</string>
+    <string name="ach_share_style_tonal">Ton</string>
+    <string name="ach_share_style_dark">Dunkel</string>
+    <string name="ach_share_style_light">Hell</string>
+    <string name="ach_share_style_category">Medaille</string>
+    <string name="ach_share_show_streak">Rauchfreie Serie zeigen</string>
+    <string name="ach_share_show_streak_desc">Aktuelle Serie auf der Karte anzeigen</string>
+    <string name="ach_share_save_gallery">In Galerie speichern</string>
+    <string name="ach_share_saved_to_gallery">In Galerie gespeichert</string>
+    <string name="ach_share_export_error">Karte konnte nicht exportiert werden</string>
+    <string name="ach_share_not_found">Dieser Erfolg kann nicht geteilt werden</string>
 
     <string name="stats_sheet_life_title">Gewonnene Lebenszeit</string>
     <string name="stats_sheet_life_fact_desc">Jede nicht gerauchte Zigarette schenkt etwa 11 Minuten Lebenszeit. Der Körper leitet sofort die Zellregeneration ein und normalisiert den Sauerstoffgehalt im Blut.</string>

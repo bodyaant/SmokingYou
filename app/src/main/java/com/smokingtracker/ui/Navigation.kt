@@ -56,6 +56,7 @@ import com.smokingtracker.MainUiState
 import com.smokingtracker.MainViewModel
 import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.StatisticsViewModel
+import com.smokingtracker.ui.achievements.share.AchievementShareScreen
 import com.smokingtracker.ui.components.HomeFabMenu
 import com.smokingtracker.ui.navigation.AppRoute
 import com.smokingtracker.ui.navigation.BottomNavigationBar
@@ -254,6 +255,18 @@ private fun AuthenticatedAppShell(
                     viewModel = achievementsViewModel,
                     initialAchievementId = route.initialAchievementId,
                     onBack = navigator::goBack,
+                    onShareAchievement = { achievementId ->
+                        navigator.navigate(AppRoute.AchievementShare(achievementId))
+                    },
+                )
+            }
+            entry<AppRoute.AchievementShare> { route ->
+                val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+                AchievementShareScreen(
+                    achievementId = route.achievementId,
+                    viewModel = achievementsViewModel,
+                    colorPreset = mainUiState.colorPreset,
+                    onBack = navigator::goBack,
                 )
             }
             entry<AppRoute.AppearanceSettings> {
@@ -390,7 +403,8 @@ private fun AuthenticatedAppShell(
         GlobalOverlayHost(
             mainViewModel = mainViewModel,
             achievementsViewModel = achievementsViewModel,
-            canShowAchievementOverlay = currentRoute !is AppRoute.Achievements,
+            canShowAchievementOverlay = currentRoute !is AppRoute.Achievements &&
+                currentRoute !is AppRoute.AchievementShare,
             canShowProactiveSupport = currentRoute == AppRoute.Home && !showTaperingCheckIn && !isFabMenuExpanded,
             vibrationEnabled = vibrationEnabled,
             onOpenAchievement = { achievementId ->

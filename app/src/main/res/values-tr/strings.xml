@@ -519,6 +519,21 @@
     <string name="ach_unlocked_date">%1$s tarihinde açıldı</string>
     <string name="ach_close">Kapat</string>
     <string name="ach_share">Paylaş</string>
+    <string name="ach_share_screen_title">Başarıyı paylaş</string>
+    <string name="ach_share_format_section">Biçim</string>
+    <string name="ach_share_format_post">Gönderi 4:5</string>
+    <string name="ach_share_format_story">Hikâye 9:16</string>
+    <string name="ach_share_style_section">Stil</string>
+    <string name="ach_share_style_tonal">Ton</string>
+    <string name="ach_share_style_dark">Koyu</string>
+    <string name="ach_share_style_light">Açık</string>
+    <string name="ach_share_style_category">Madalya</string>
+    <string name="ach_share_show_streak">Sigarasız seriyi göster</string>
+    <string name="ach_share_show_streak_desc">Kartta mevcut serini göster</string>
+    <string name="ach_share_save_gallery">Galeriye kaydet</string>
+    <string name="ach_share_saved_to_gallery">Galeriye kaydedildi</string>
+    <string name="ach_share_export_error">Kart dışa aktarılamadı</string>
+    <string name="ach_share_not_found">Bu başarı paylaşılamıyor</string>
 
     <string name="stats_sheet_life_title">Geri Kazanılan Yaşam Süresi</string>
     <string name="stats_sheet_life_fact_desc">İçilmeyen her sigara yaklaşık 11 dakikalık ömür kazandırır. Vücut anında hücresel yenilenmeyi başlatır ve kandaki oksijen oranını dengeler.</string>

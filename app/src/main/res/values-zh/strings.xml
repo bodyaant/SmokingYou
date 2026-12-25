@@ -513,6 +513,21 @@
     <string name="ach_unlocked_date">解锁于 %1$s</string>
     <string name="ach_close">关闭</string>
     <string name="ach_share">分享</string>
+    <string name="ach_share_screen_title">分享成就</string>
+    <string name="ach_share_format_section">尺寸</string>
+    <string name="ach_share_format_post">动态 4:5</string>
+    <string name="ach_share_format_story">快拍 9:16</string>
+    <string name="ach_share_style_section">风格</string>
+    <string name="ach_share_style_tonal">色调</string>
+    <string name="ach_share_style_dark">深色</string>
+    <string name="ach_share_style_light">浅色</string>
+    <string name="ach_share_style_category">奖章</string>
+    <string name="ach_share_show_streak">显示无烟坚持</string>
+    <string name="ach_share_show_streak_desc">在卡片上显示当前连续无烟天数</string>
+    <string name="ach_share_save_gallery">保存到相册</string>
+    <string name="ach_share_saved_to_gallery">已保存到相册</string>
+    <string name="ach_share_export_error">无法导出卡片</string>
+    <string name="ach_share_not_found">此成就暂不可分享</string>
 
     <string name="stats_sheet_life_title">挽回的生命时间</string>
     <string name="stats_sheet_life_fact_desc">每少吸一支烟，预计可挽回约 11 分钟寿命。身体会立即启动细胞修复，并恢复血液中的正常含氧量。</string>

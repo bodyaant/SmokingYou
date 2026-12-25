@@ -523,6 +523,21 @@
     <string name="ach_unlocked_date">Débloqué le %1$s</string>
     <string name="ach_close">Fermer</string>
     <string name="ach_share">Partager</string>
+    <string name="ach_share_screen_title">Partager le succès</string>
+    <string name="ach_share_format_section">Format</string>
+    <string name="ach_share_format_post">Publication 4:5</string>
+    <string name="ach_share_format_story">Story 9:16</string>
+    <string name="ach_share_style_section">Style</string>
+    <string name="ach_share_style_tonal">Ton</string>
+    <string name="ach_share_style_dark">Sombre</string>
+    <string name="ach_share_style_light">Clair</string>
+    <string name="ach_share_style_category">Médaille</string>
+    <string name="ach_share_show_streak">Afficher la série sans tabac</string>
+    <string name="ach_share_show_streak_desc">Inclure votre série actuelle sur la carte</string>
+    <string name="ach_share_save_gallery">Enregistrer dans la galerie</string>
+    <string name="ach_share_saved_to_gallery">Enregistré dans la galerie</string>
+    <string name="ach_share_export_error">Impossible d\'exporter la carte</string>
+    <string name="ach_share_not_found">Ce succès ne peut pas être partagé</string>
 
     <string name="stats_sheet_life_title">Temps de vie préservé</string>
     <string name="stats_sheet_life_fact_desc">Chaque cigarette évitée vous fait gagner environ 11 minutes de vie. L\'organisme amorce immédiatement la régénération cellulaire et normalise l\'oxygénation artérielle.</string>

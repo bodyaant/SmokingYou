@@ -63,6 +63,7 @@ fun AchievementsScreen(
     viewModel: AchievementsViewModel = koinViewModel(),
     initialAchievementId: String? = null,
     onBack: () -> Unit,
+    onShareAchievement: (String) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -102,6 +103,7 @@ fun AchievementsScreen(
             uiState = uiState,
             isGridView = isGridView,
             initialAchievementId = initialAchievementId,
+            onShareAchievement = onShareAchievement,
         )
     }
 }
@@ -112,6 +114,7 @@ fun AchievementsTab(
     uiState: AchievementsUiState,
     isGridView: Boolean = false,
     initialAchievementId: String? = null,
+    onShareAchievement: (String) -> Unit = {},
 ) {
     val availableItems = uiState.items
     val availableAchievements = remember(availableItems) {
@@ -272,7 +275,12 @@ fun AchievementsTab(
             isUnlocked = item.isUnlocked,
             progress = item.progress,
             unlockTimestamp = item.unlockDateMillis,
-            onDismissRequest = { detailAchievementId = null }
+            onDismissRequest = { detailAchievementId = null },
+            onShareClick = {
+                val shareId = item.achievement.id
+                detailAchievementId = null
+                onShareAchievement(shareId)
+            },
         )
     }
 }

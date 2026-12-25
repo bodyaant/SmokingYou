@@ -519,6 +519,21 @@
     <string name="ach_unlocked_date">Desbloqueado el %1$s</string>
     <string name="ach_close">Cerrar</string>
     <string name="ach_share">Compartir</string>
+    <string name="ach_share_screen_title">Compartir logro</string>
+    <string name="ach_share_format_section">Formato</string>
+    <string name="ach_share_format_post">Publicación 4:5</string>
+    <string name="ach_share_format_story">Historia 9:16</string>
+    <string name="ach_share_style_section">Estilo</string>
+    <string name="ach_share_style_tonal">Tono</string>
+    <string name="ach_share_style_dark">Oscuro</string>
+    <string name="ach_share_style_light">Claro</string>
+    <string name="ach_share_style_category">Medalla</string>
+    <string name="ach_share_show_streak">Mostrar racha sin fumar</string>
+    <string name="ach_share_show_streak_desc">Incluir tu racha actual en la tarjeta</string>
+    <string name="ach_share_save_gallery">Guardar en galería</string>
+    <string name="ach_share_saved_to_gallery">Guardado en la galería</string>
+    <string name="ach_share_export_error">No se pudo exportar la tarjeta</string>
+    <string name="ach_share_not_found">Este logro no está disponible para compartir</string>
 
     <string name="stats_sheet_life_title">Tiempo de vida recuperado</string>
     <string name="stats_sheet_life_fact_desc">Cada cigarrillo evitado devuelve unos 11 minutos de vida. El organismo activa de inmediato la regeneración celular y normaliza la oxigenación arterial.</string>

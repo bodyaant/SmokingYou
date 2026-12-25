@@ -96,7 +96,7 @@
     <string name="my_achievements">My Achievements</string>
 
     <string name="ach_category_login">App Usage Streak</string>
-    <string name="ach_share_text" translatable="false">🏆 %1$s\n%2$s\n#SmokingYou</string>
+    <string name="ach_share_text" translatable="false">🏆 %1$s\n%2$s\n\nhttps://github.com/bodyaant/SmokingYou\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Days without cigarettes</string>
     <string name="ach_category_secret">Secret Achievements</string>
     <string name="ach_secret_hidden_desc">Conditions for this achievement are secret...</string>
@@ -529,6 +529,21 @@
     <string name="ach_unlocked_date">Unlocked on %1$s</string>
     <string name="ach_close">Close</string>
     <string name="ach_share">Share</string>
+    <string name="ach_share_screen_title">Share Achievement</string>
+    <string name="ach_share_format_section">Format</string>
+    <string name="ach_share_format_post">Post 4:5</string>
+    <string name="ach_share_format_story">Story 9:16</string>
+    <string name="ach_share_style_section">Style</string>
+    <string name="ach_share_style_tonal">Tonal</string>
+    <string name="ach_share_style_dark">Dark</string>
+    <string name="ach_share_style_light">Light</string>
+    <string name="ach_share_style_category">Medal</string>
+    <string name="ach_share_show_streak">Show smoke-free streak</string>
+    <string name="ach_share_show_streak_desc">Include your current streak on the card</string>
+    <string name="ach_share_save_gallery">Save to gallery</string>
+    <string name="ach_share_saved_to_gallery">Saved to gallery</string>
+    <string name="ach_share_export_error">Could not export the card</string>
+    <string name="ach_share_not_found">This achievement is unavailable for sharing</string>
 
     <string name="stats_sheet_life_title">Life Reclaimed</string>
     <string name="stats_sheet_life_fact_desc">Every avoided cigarette prevents approximately 11 minutes of life loss. Your body immediately triggers cellular repair and restores normal arterial oxygenation.</string>

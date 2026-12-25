@@ -514,6 +514,21 @@
     <string name="ach_unlocked_date">Отримано %1$s</string>
     <string name="ach_close">Закрити</string>
     <string name="ach_share">Поділитися</string>
+    <string name="ach_share_screen_title">Поділитися досягненням</string>
+    <string name="ach_share_format_section">Формат</string>
+    <string name="ach_share_format_post">Пост 4:5</string>
+    <string name="ach_share_format_story">Історія 9:16</string>
+    <string name="ach_share_style_section">Стиль</string>
+    <string name="ach_share_style_tonal">Тон</string>
+    <string name="ach_share_style_dark">Темний</string>
+    <string name="ach_share_style_light">Світлий</string>
+    <string name="ach_share_style_category">Медаль</string>
+    <string name="ach_share_show_streak">Показати серію без куріння</string>
+    <string name="ach_share_show_streak_desc">Додати поточну серію на картку</string>
+    <string name="ach_share_save_gallery">Зберегти в галерею</string>
+    <string name="ach_share_saved_to_gallery">Збережено в галерею</string>
+    <string name="ach_share_export_error">Не вдалося експортувати картку</string>
+    <string name="ach_share_not_found">Це досягнення недоступне для надсилання</string>
 
     <string name="stats_sheet_life_title">Збережено часу життя</string>
     <string name="stats_sheet_life_fact_desc">Кожна невикурена сигарета повертає близько 11 хвилин повноцінного життя. Організм одразу запускає клітинну регенерацію та нормалізує насичення крові киснем.</string>

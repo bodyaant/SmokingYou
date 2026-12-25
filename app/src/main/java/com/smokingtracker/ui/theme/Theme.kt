@@ -65,6 +65,53 @@ fun ContainerIcon(
     }
 }
 
+fun resolveAppColorScheme(
+    context: Context,
+    colorPreset: ColorPreset,
+    useDarkTheme: Boolean,
+    amoledThemeEnabled: Boolean = false,
+): ColorScheme {
+    val baseColors = colorPreset.staticColorSchemeOrNull(useDarkTheme) ?: run {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val dynamic = if (useDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            dynamic.ensureDynamicContrast()
+        } else {
+            if (useDarkTheme) DarkColors else LightColors
+        }
+    }
+
+    return if (useDarkTheme) {
+        if (amoledThemeEnabled) {
+            baseColors.copy(
+                background = Color.Black,
+                surface = Color.Black,
+                surfaceDim = Color.Black,
+                surfaceContainerLowest = Color.Black,
+                surfaceContainerLow = lerp(Color(0xFF0E0E0E), baseColors.surfaceContainerLow, 0.35f),
+                surfaceContainer = lerp(Color(0xFF141414), baseColors.surfaceContainer, 0.38f),
+                surfaceContainerHigh = lerp(Color(0xFF1E1E1E), baseColors.surfaceContainerHigh, 0.40f),
+                surfaceContainerHighest = lerp(Color(0xFF282828), baseColors.surfaceContainerHighest, 0.42f),
+                surfaceVariant = lerp(Color(0xFF242424), baseColors.surfaceVariant, 0.40f),
+                outlineVariant = lerp(Color(0xFF343434), baseColors.outlineVariant, 0.40f)
+            )
+        } else {
+            baseColors
+        }
+    } else {
+        val lowContainer = lerp(baseColors.surface, Color.White, 0.45f)
+        val midContainer = Color.White
+        val highContainer = lerp(Color.White, baseColors.surfaceContainerHighest, 0.35f)
+        baseColors.copy(
+            background = baseColors.surfaceContainerLow,
+            surface = baseColors.surfaceContainerLow,
+            surfaceContainerLowest = baseColors.surfaceContainerLow,
+            surfaceContainerLow = lowContainer,
+            surfaceContainer = midContainer,
+            surfaceContainerHigh = highContainer
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Preview
 @Composable
@@ -81,45 +128,12 @@ fun AppTheme(
 ) {
     val context = LocalContext.current
     val finalColors = remember(colorPreset, useDarkTheme, amoledThemeEnabled, context) {
-        val baseColors = colorPreset.staticColorSchemeOrNull(useDarkTheme) ?: run {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val dynamic = if (useDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                dynamic.ensureDynamicContrast()
-            } else {
-                if (useDarkTheme) DarkColors else LightColors
-            }
-        }
-
-        if (useDarkTheme) {
-            if (amoledThemeEnabled) {
-                baseColors.copy(
-                    background = Color.Black,
-                    surface = Color.Black,
-                    surfaceDim = Color.Black,
-                    surfaceContainerLowest = Color.Black,
-                    surfaceContainerLow = lerp(Color(0xFF0E0E0E), baseColors.surfaceContainerLow, 0.35f),
-                    surfaceContainer = lerp(Color(0xFF141414), baseColors.surfaceContainer, 0.38f),
-                    surfaceContainerHigh = lerp(Color(0xFF1E1E1E), baseColors.surfaceContainerHigh, 0.40f),
-                    surfaceContainerHighest = lerp(Color(0xFF282828), baseColors.surfaceContainerHighest, 0.42f),
-                    surfaceVariant = lerp(Color(0xFF242424), baseColors.surfaceVariant, 0.40f),
-                    outlineVariant = lerp(Color(0xFF343434), baseColors.outlineVariant, 0.40f)
-                )
-            } else {
-                baseColors
-            }
-        } else {
-            val lowContainer = lerp(baseColors.surface, Color.White, 0.45f)
-            val midContainer = Color.White
-            val highContainer = lerp(Color.White, baseColors.surfaceContainerHighest, 0.35f)
-            baseColors.copy(
-                background = baseColors.surfaceContainerLow,
-                surface = baseColors.surfaceContainerLow,
-                surfaceContainerLowest = baseColors.surfaceContainerLow,
-                surfaceContainerLow = lowContainer,
-                surfaceContainer = midContainer,
-                surfaceContainerHigh = highContainer
-            )
-        }
+        resolveAppColorScheme(
+            context = context,
+            colorPreset = colorPreset,
+            useDarkTheme = useDarkTheme,
+            amoledThemeEnabled = amoledThemeEnabled,
+        )
     }
 
     val view = LocalView.current

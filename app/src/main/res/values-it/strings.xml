@@ -522,6 +522,21 @@
     <string name="ach_unlocked_date">Sbloccato il %1$s</string>
     <string name="ach_close">Chiudi</string>
     <string name="ach_share">Condividi</string>
+    <string name="ach_share_screen_title">Condividi traguardo</string>
+    <string name="ach_share_format_section">Formato</string>
+    <string name="ach_share_format_post">Post 4:5</string>
+    <string name="ach_share_format_story">Storia 9:16</string>
+    <string name="ach_share_style_section">Stile</string>
+    <string name="ach_share_style_tonal">Tono</string>
+    <string name="ach_share_style_dark">Scuro</string>
+    <string name="ach_share_style_light">Chiaro</string>
+    <string name="ach_share_style_category">Medaglia</string>
+    <string name="ach_share_show_streak">Mostra serie senza fumo</string>
+    <string name="ach_share_show_streak_desc">Includi la tua serie attuale nella scheda</string>
+    <string name="ach_share_save_gallery">Salva nella galleria</string>
+    <string name="ach_share_saved_to_gallery">Salvato nella galleria</string>
+    <string name="ach_share_export_error">Impossibile esportare la scheda</string>
+    <string name="ach_share_not_found">Questo traguardo non è disponibile per la condivisione</string>
 
     <string name="stats_sheet_life_title">Tempo di vita recuperato</string>
     <string name="stats_sheet_life_fact_desc">Ogni sigaretta evitata restituisce circa 11 minuti di vita. L\'organismo attiva subito la rigenerazione cellulare e normalizza l\'ossigenazione del sangue.</string>

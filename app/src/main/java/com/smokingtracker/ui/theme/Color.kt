@@ -105,3 +105,16 @@ val MedalSecretStart = Color(0xFF7B1FA2)
 val MedalSecretEnd = Color(0xFF512DA8)
 val MedalOnLogin = Color(0xFF3E1F00)
 val MedalOnAccent = Color.White
+
+/** Fixed collectible card base stops and QR contrast colors for ShareCardStyle.CATEGORY. */
+val MedalCardNoSmokeDeep = Color(0xFF002A25)
+val MedalCardNoSmokeAbyss = Color(0xFF001714)
+val MedalCardLoginDeep = Color(0xFF2E1700)
+val MedalCardLoginAbyss = Color(0xFF1A0D00)
+val MedalCardWillpowerDeep = Color(0xFF102030)
+val MedalCardWillpowerAbyss = Color(0xFF0B1C1E)
+val MedalCardSecretDeep = Color(0xFF1E0B30)
+val MedalCardSecretAbyss = Color(0xFF110722)
+val MedalCardOnDark = Color(0xFFFDFBFF)
+val MedalCardQrQuietZone = Color.White
+val MedalCardQrModule = Color(0xFF1A1C1E)
