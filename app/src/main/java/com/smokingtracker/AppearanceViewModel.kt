@@ -92,6 +92,12 @@ class AppearanceViewModel(
         initialValue = false
     )
 
+    val seasonalDecorEnabled: StateFlow<Boolean> = themePreferences.seasonalDecorEnabled.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true
+    )
+
     val vibrationEnabled: StateFlow<Boolean> = themePreferences.vibrationEnabled.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -232,6 +238,12 @@ class AppearanceViewModel(
     fun updateExpressiveNavBar(enabled: Boolean) {
         safeLaunch(ioDispatcher) {
             themePreferences.saveExpressiveNavBar(enabled)
+        }
+    }
+
+    fun updateSeasonalDecorEnabled(enabled: Boolean) {
+        safeLaunch(ioDispatcher) {
+            themePreferences.saveSeasonalDecorEnabled(enabled)
         }
     }
 

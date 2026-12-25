@@ -184,6 +184,8 @@
     <string name="settings_amoled_theme_desc">Повністю чорний фон у темній темі</string>
     <string name="settings_expressive_navbar">Виразна палітра</string>
     <string name="settings_expressive_navbar_desc">Яскрава акцентна палітра для панелі навігації</string>
+    <string name="settings_seasonal_decor">Сезонне оформлення</string>
+    <string name="settings_seasonal_decor_desc">Легкі зимові деталі на головному екрані у грудні та січні</string>
     <string name="settings_color_preset">Кольорова схема</string>
     <string name="color_preset_system">Системна</string>
     <string name="color_preset_sage">Шавлія</string>

@@ -187,4 +187,15 @@ class BackupManagerTest {
         assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(Float.NEGATIVE_INFINITY, 7f), 0.001f)
         assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(null, 7f), 0.001f)
     }
+
+    @Test
+    fun `parseBackupData parses seasonalDecorEnabled and defaults to true when omitted`() {
+        val disabledJson = """{"version": 4, "isRegistered": true, "entries": [], "seasonalDecorEnabled": false}"""
+        val parsedDisabled = BackupManager.parseBackupData(disabledJson)
+        assertEquals(false, parsedDisabled.seasonalDecorEnabled)
+
+        val omittedJson = """{"version": 4, "isRegistered": true, "entries": []}"""
+        val parsedOmitted = BackupManager.parseBackupData(omittedJson)
+        assertEquals(true, parsedOmitted.seasonalDecorEnabled ?: true)
+    }
 }

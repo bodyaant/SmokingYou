@@ -190,6 +190,8 @@
     <string name="settings_amoled_theme_desc">Fully black background in dark mode</string>
     <string name="settings_expressive_navbar">Expressive Coloring</string>
     <string name="settings_expressive_navbar_desc">Brighter accent palette for the navigation bar</string>
+    <string name="settings_seasonal_decor">Seasonal decor</string>
+    <string name="settings_seasonal_decor_desc">Subtle winter details on the home screen in December and January</string>
     <string name="settings_color_preset">Color Scheme</string>
     <string name="color_preset_system">System</string>
     <string name="color_preset_sage">Sage</string>

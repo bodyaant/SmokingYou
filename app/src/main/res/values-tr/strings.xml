@@ -184,6 +184,8 @@
     <string name="settings_amoled_theme_desc">Karanlık modda tamamen siyah arka plan</string>
     <string name="settings_expressive_navbar">Canlı renklendirme</string>
     <string name="settings_expressive_navbar_desc">Gezinme çubuğu için daha canlı vurgu renkleri</string>
+    <string name="settings_seasonal_decor">Mevsimsel görünüm</string>
+    <string name="settings_seasonal_decor_desc">Aralık ve Ocak aylarında ana ekranda hafif kış detayları</string>
     <string name="settings_color_preset">Renk Düzeni</string>
     <string name="color_preset_system">Sistem</string>
     <string name="color_preset_sage">Adaçayı</string>

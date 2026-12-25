@@ -204,9 +204,11 @@ private fun AuthenticatedAppShell(
     ) {
         entryProvider<NavKey> {
             entry<AppRoute.Home>(metadata = TopLevelEntryMetadata) {
+                val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
                 HomeScreen(
                     viewModel = homeViewModel,
-                    vibrationEnabled = vibrationEnabled,
+                    vibrationEnabled = mainUiState.vibrationEnabled,
+                    seasonalDecorEnabled = mainUiState.seasonalDecorEnabled,
                     onNavigateToAchievements = { navigator.navigate(AppRoute.Achievements()) },
                     onNavigateToGraphs = { target, dateMillis ->
                         statisticsViewModel.setGraphScrollTarget(target, dateMillis)

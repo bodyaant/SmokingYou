@@ -73,6 +73,7 @@ class ThemePreferences(private val context: Context) {
         val FONT_PRESET = stringPreferencesKey("font_preset")
         val AMOLED_THEME = booleanPreferencesKey("amoled_theme")
         val EXPRESSIVE_NAV_BAR = booleanPreferencesKey("expressive_nav_bar")
+        val SEASONAL_DECOR_ENABLED = booleanPreferencesKey("seasonal_decor_enabled")
         val COLOR_PRESET = stringPreferencesKey("color_preset")
         val APP_ICON = stringPreferencesKey("app_icon")
         val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
@@ -97,6 +98,10 @@ class ThemePreferences(private val context: Context) {
 
     val expressiveNavBar: Flow<Boolean> = dataFlow.map { preferences ->
         preferences[EXPRESSIVE_NAV_BAR] ?: false
+    }.distinctUntilChanged()
+
+    val seasonalDecorEnabled: Flow<Boolean> = dataFlow.map { preferences ->
+        preferences[SEASONAL_DECOR_ENABLED] ?: true
     }.distinctUntilChanged()
 
     val colorPreset: Flow<ColorPreset> = dataFlow.map { preferences ->
@@ -161,6 +166,12 @@ class ThemePreferences(private val context: Context) {
     suspend fun saveExpressiveNavBar(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[EXPRESSIVE_NAV_BAR] = enabled
+        }
+    }
+
+    suspend fun saveSeasonalDecorEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[SEASONAL_DECOR_ENABLED] = enabled
         }
     }
 
@@ -253,6 +264,7 @@ class ThemePreferences(private val context: Context) {
             preferences.remove(FONT_PRESET)
             preferences.remove(AMOLED_THEME)
             preferences.remove(EXPRESSIVE_NAV_BAR)
+            preferences.remove(SEASONAL_DECOR_ENABLED)
             preferences.remove(COLOR_PRESET)
             preferences.remove(APP_ICON)
             preferences.remove(VIBRATION_ENABLED)
@@ -270,6 +282,7 @@ class ThemePreferences(private val context: Context) {
         fontPresetVal: String,
         amoledThemeVal: Boolean,
         expressiveNavBarVal: Boolean = false,
+        seasonalDecorEnabledVal: Boolean = true,
         vibrationEnabledVal: Boolean = true,
         useCustomVariableFontVal: Boolean = false,
         customFontWeightVal: Int = 500,
@@ -284,6 +297,7 @@ class ThemePreferences(private val context: Context) {
             preferences[FONT_PRESET] = FontPreset.fromName(fontPresetVal).name
             preferences[AMOLED_THEME] = amoledThemeVal
             preferences[EXPRESSIVE_NAV_BAR] = expressiveNavBarVal
+            preferences[SEASONAL_DECOR_ENABLED] = seasonalDecorEnabledVal
             preferences[VIBRATION_ENABLED] = vibrationEnabledVal
             preferences[USE_CUSTOM_VARIABLE_FONT] = useCustomVariableFontVal
             preferences[CUSTOM_FONT_WEIGHT] = customFontWeightVal.coerceIn(100, 1000)

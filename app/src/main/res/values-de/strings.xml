@@ -184,6 +184,8 @@
     <string name="settings_amoled_theme_desc">Vollständig schwarzer Hintergrund im dunklen Modus</string>
     <string name="settings_expressive_navbar">Expressive Farbgebung</string>
     <string name="settings_expressive_navbar_desc">Kräftigere Akzentfarben für die Navigationsleiste</string>
+    <string name="settings_seasonal_decor">Saisonale Dekoration</string>
+    <string name="settings_seasonal_decor_desc">Dezente Winterdetails auf dem Startbildschirm im Dezember und Januar</string>
     <string name="settings_color_preset">Farbschema</string>
     <string name="color_preset_system">System</string>
     <string name="color_preset_sage">Salbei</string>

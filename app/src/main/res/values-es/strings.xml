@@ -184,6 +184,8 @@
     <string name="settings_amoled_theme_desc">Fondo completamente negro en modo oscuro</string>
     <string name="settings_expressive_navbar">Paleta expresiva</string>
     <string name="settings_expressive_navbar_desc">Paleta de acento más brillante para la barra de navegación</string>
+    <string name="settings_seasonal_decor">Decoración estacional</string>
+    <string name="settings_seasonal_decor_desc">Sutiles detalles invernales en la pantalla principal en diciembre y enero</string>
     <string name="settings_color_preset">Esquema de colores</string>
     <string name="color_preset_system">Sistema</string>
     <string name="color_preset_sage">Salvia</string>

@@ -184,6 +184,8 @@
     <string name="settings_amoled_theme_desc">Fond complètement noir en mode sombre</string>
     <string name="settings_expressive_navbar">Palette expressive</string>
     <string name="settings_expressive_navbar_desc">Palette d\'accentuation plus vive pour la barre de navigation</string>
+    <string name="settings_seasonal_decor">Décoration saisonnière</string>
+    <string name="settings_seasonal_decor_desc">Détails hivernaux discrets sur l\'écran d\'accueil en décembre et janvier</string>
     <string name="settings_color_preset">Thème de couleurs</string>
     <string name="color_preset_system">Système</string>
     <string name="color_preset_sage">Sauge</string>

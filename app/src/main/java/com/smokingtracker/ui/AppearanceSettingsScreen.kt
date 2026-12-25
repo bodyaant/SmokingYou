@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
@@ -25,13 +26,16 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.ui.designsystem.AppTopAppBar
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
@@ -39,6 +43,7 @@ import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.AppearanceViewModel
 import com.smokingtracker.R
 import com.smokingtracker.data.ThemePreference
+import com.smokingtracker.domain.seasonal.SeasonalThemePolicy
 import com.smokingtracker.ui.appearance.AppIconSelector
 import com.smokingtracker.ui.appearance.ColorPresetSelector
 import com.smokingtracker.ui.appearance.FontSelectionSection
@@ -63,6 +68,7 @@ fun AppearanceSettingsScreen(
     val fontPreset by viewModel.fontPreset.collectAsStateWithLifecycle()
     val amoledTheme by viewModel.amoledTheme.collectAsStateWithLifecycle()
     val expressiveNavBar by viewModel.expressiveNavBar.collectAsStateWithLifecycle()
+    val seasonalDecorEnabled by viewModel.seasonalDecorEnabled.collectAsStateWithLifecycle()
     val colorPreset by viewModel.colorPreset.collectAsStateWithLifecycle()
     val appIcon by viewModel.appIcon.collectAsStateWithLifecycle()
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
@@ -72,6 +78,14 @@ fun AppearanceSettingsScreen(
     val customFontWidth by viewModel.customFontWidth.collectAsStateWithLifecycle()
     val customFontRoundness by viewModel.customFontRoundness.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
+    val isInspectionMode = LocalInspectionMode.current
+    var isWinterSeason by remember { mutableStateOf(SeasonalThemePolicy.isWinterSeason()) }
+    if (!isInspectionMode) {
+        LifecycleResumeEffect(Unit) {
+            isWinterSeason = SeasonalThemePolicy.isWinterSeason()
+            onPauseOrDispose {}
+        }
+    }
     var showSupportSheet by rememberSaveable { mutableStateOf(false) }
 
     val useDarkTheme = when (themePreference) {
@@ -157,6 +171,8 @@ fun AppearanceSettingsScreen(
                 SettingsSectionHeader(stringResource(R.string.settings_appearance_section_interface))
             }
 
+            val interfaceRowCount = if (isWinterSeason) 3 else 2
+
             item(key = "card_expressive_navbar") {
                 SettingsSwitchRow(
                     title = stringResource(R.string.settings_expressive_navbar),
@@ -164,7 +180,7 @@ fun AppearanceSettingsScreen(
                     checked = expressiveNavBar,
                     onCheckedChange = viewModel::updateExpressiveNavBar,
                     index = 0,
-                    count = 2,
+                    count = interfaceRowCount,
                     icon = Icons.Filled.Palette,
                 )
             }
@@ -176,9 +192,23 @@ fun AppearanceSettingsScreen(
                     checked = showTimerMilestone,
                     onCheckedChange = viewModel::setShowTimerMilestone,
                     index = 1,
-                    count = 2,
+                    count = interfaceRowCount,
                     icon = Icons.Filled.EmojiEvents,
                 )
+            }
+
+            if (isWinterSeason) {
+                item(key = "card_seasonal_decor") {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_seasonal_decor),
+                        supporting = stringResource(R.string.settings_seasonal_decor_desc),
+                        checked = seasonalDecorEnabled,
+                        onCheckedChange = viewModel::updateSeasonalDecorEnabled,
+                        index = 2,
+                        count = interfaceRowCount,
+                        icon = Icons.Rounded.AcUnit,
+                    )
+                }
             }
 
             item(key = "header_app_icon") {

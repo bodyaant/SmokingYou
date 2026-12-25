@@ -184,6 +184,8 @@
     <string name="settings_amoled_theme_desc">Полностью чёрный фон в тёмной теме</string>
     <string name="settings_expressive_navbar">Выразительная палитра</string>
     <string name="settings_expressive_navbar_desc">Яркая акцентная палитра для панели навигации</string>
+    <string name="settings_seasonal_decor">Сезонное оформление</string>
+    <string name="settings_seasonal_decor_desc">Лёгкие зимние детали на главном экране в декабре и январе</string>
     <string name="settings_color_preset">Цветовая схема</string>
     <string name="color_preset_system">Системная</string>
     <string name="color_preset_sage">Шалфей</string>

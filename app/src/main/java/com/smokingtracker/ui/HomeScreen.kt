@@ -58,6 +58,7 @@ import com.smokingtracker.R
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
+import com.smokingtracker.domain.seasonal.SeasonalThemePolicy
 import com.smokingtracker.firstDayOfWeek
 import com.smokingtracker.resolveQuitTimestampFromPickerMillis
 import com.smokingtracker.startOfDayMillis
@@ -70,6 +71,7 @@ import com.smokingtracker.ui.home.components.HomeSnackbarHost
 import com.smokingtracker.ui.home.components.HomeStatsRow
 import com.smokingtracker.ui.home.components.SwipeableEntryItem
 import com.smokingtracker.ui.home.components.HomeTopAppBar
+import com.smokingtracker.ui.home.components.WinterCardSnowRim
 import com.smokingtracker.ui.home.dialogs.DailyLimitWarningDialog
 import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.ui.home.dialogs.HomeTriggerBottomSheet
@@ -97,6 +99,7 @@ private fun HomeScreenPreview() {
 fun HomeScreen(
     viewModel: HomeViewModel,
     vibrationEnabled: Boolean = true,
+    seasonalDecorEnabled: Boolean = true,
     onNavigateToAchievements: () -> Unit = {},
     onNavigateToGraphs: (String, Long) -> Unit = { _, _ -> }
 ) {
@@ -119,6 +122,7 @@ fun HomeScreen(
         statisticsManager = viewModel.statisticsManager,
         achievementsManager = viewModel.achievementsManager,
         vibrationEnabled = vibrationEnabled,
+        seasonalDecorEnabled = seasonalDecorEnabled,
         onNavigateToAchievements = onNavigateToAchievements,
         onNavigateToGraphs = onNavigateToGraphs
     )
@@ -138,6 +142,7 @@ internal fun HomeScreenContent(
     statisticsManager: StatisticsManager = remember(viewModel) { viewModel?.statisticsManager ?: StatisticsManager() },
     achievementsManager: AchievementsManager = remember(viewModel) { viewModel?.achievementsManager ?: AchievementsManager() },
     vibrationEnabled: Boolean = true,
+    seasonalDecorEnabled: Boolean = true,
     onNavigateToAchievements: () -> Unit = {},
     onNavigateToGraphs: (String, Long) -> Unit = { _, _ -> }
 ) {
@@ -478,6 +483,9 @@ internal fun HomeScreenContent(
 
     val navBarClearance = LocalBottomBarClearance.current + Spacing.lg
     val fabListClearance = LocalBottomBarClearance.current + NavBarDefaults.FabGap + NavBarDefaults.MediumFabSize + Spacing.lg
+    val winterDecorActive = remember(seasonalDecorEnabled, todayStartMs) {
+        SeasonalThemePolicy.isWinterDecorActive(seasonalDecorEnabled, todayStartMs)
+    }
 
     val undoDeleteStr = stringResource(R.string.undo_delete)
     val undoStr = stringResource(R.string.undo)
@@ -493,6 +501,7 @@ internal fun HomeScreenContent(
                 unlockedAchievements = unlockedAchievements,
                 achievementsManager = achievementsManager,
                 appMode = appMode,
+                winterDecorActive = winterDecorActive,
                 onNavigateToAchievements = onNavigateToAchievements
             )
         }
@@ -519,26 +528,36 @@ internal fun HomeScreenContent(
                     ),
                     shape = MaterialTheme.shapes.extraLarge
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(Spacing.lg),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        HeroTimerSection(
-                            lastEntryTimestamp = heroTimestamp,
-                            isSmokeFreeMode = isSmokeFreeMode,
-                            unlockedAchievements = unlockedAchievements,
-                            showMilestone = showTimerMilestone,
-                            vibrationEnabled = vibrationEnabled,
-                            onMilestoneClick = onNavigateToAchievements,
-                            onMilestoneReached = { viewModel?.refreshState() }
-                        )
-                        if (!isSmokeFreeMode) {
-                            HomeDailyLimitSection(
-                                currentCount = selectedDateEntries.size,
-                                dailyLimit = dailyLimit
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Spacing.lg),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            HeroTimerSection(
+                                lastEntryTimestamp = heroTimestamp,
+                                isSmokeFreeMode = isSmokeFreeMode,
+                                unlockedAchievements = unlockedAchievements,
+                                showMilestone = showTimerMilestone,
+                                vibrationEnabled = vibrationEnabled,
+                                onMilestoneClick = onNavigateToAchievements,
+                                onMilestoneReached = { viewModel?.refreshState() }
+                            )
+                            if (!isSmokeFreeMode) {
+                                HomeDailyLimitSection(
+                                    currentCount = selectedDateEntries.size,
+                                    dailyLimit = dailyLimit
+                                )
+                            }
+                        }
+                        if (winterDecorActive) {
+                            WinterCardSnowRim(
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth()
+                                    .height(12.dp)
                             )
                         }
                     }

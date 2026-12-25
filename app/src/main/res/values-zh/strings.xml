@@ -184,6 +184,8 @@
     <string name="settings_amoled_theme_desc">深色模式下采用完全纯黑背景</string>
     <string name="settings_expressive_navbar">表现力配色</string>
     <string name="settings_expressive_navbar_desc">为导航栏启用更鲜明的强调色配色</string>
+    <string name="settings_seasonal_decor">季节性装饰</string>
+    <string name="settings_seasonal_decor_desc">12月和1月在主屏幕显示柔和的冬日细节</string>
     <string name="settings_color_preset">配色方案</string>
     <string name="color_preset_system">系统</string>
     <string name="color_preset_sage">鼠尾草绿</string>

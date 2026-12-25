@@ -51,6 +51,7 @@ data class MainUiState(
     val fontPreset: FontPreset = FontPreset.SYSTEM,
     val amoledTheme: Boolean = false,
     val expressiveNavBar: Boolean = false,
+    val seasonalDecorEnabled: Boolean = true,
     val vibrationEnabled: Boolean = true,
     val colorPreset: ColorPreset = ColorPreset.SYSTEM,
     val useCustomVariableFont: Boolean = false,
@@ -137,14 +138,16 @@ class MainViewModel(
             )
         },
         themePreferences.expressiveNavBar,
+        themePreferences.seasonalDecorEnabled,
         appMetaPreferences.checkUpdatesOnStart
-    ) { base, custom, expressiveNavBar, checkUpdates ->
+    ) { base, custom, expressiveNavBar, seasonalDecorEnabled, checkUpdates ->
         MainUiState(
             isRegistered = base.isRegistered,
             themePreference = base.themePreference,
             fontPreset = base.fontPreset,
             amoledTheme = base.amoledTheme,
             expressiveNavBar = expressiveNavBar,
+            seasonalDecorEnabled = seasonalDecorEnabled,
             vibrationEnabled = base.vibrationEnabled,
             colorPreset = custom.colorPreset,
             useCustomVariableFont = custom.useCustomVariableFont,
