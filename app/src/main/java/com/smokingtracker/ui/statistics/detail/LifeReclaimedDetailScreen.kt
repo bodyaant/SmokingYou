@@ -11,6 +11,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.R
@@ -50,7 +51,11 @@ fun LifeReclaimedDetailScreen(
         item(key = "life_hero") {
             StatHeroCard(
                 value = formattedTotal,
-                label = stringResource(R.string.stats_sheet_life_cigs_not_smoked, savingsData.totalAvoidedCigarettes),
+                label = pluralStringResource(
+                    R.plurals.stats_sheet_life_cigs_not_smoked,
+                    savingsData.totalAvoidedCigarettes,
+                    savingsData.totalAvoidedCigarettes,
+                ),
                 icon = Icons.Filled.Favorite,
                 badgeText = dailyPaceBadge,
                 accentColor = MaterialTheme.colorScheme.tertiary,

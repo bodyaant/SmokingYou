@@ -1,6 +1,4 @@
 <resources>
-    <string name="app_name">SmokingYou</string>
-    <string name="home_title">SmokingYou</string>
     <string name="add_entry">Добавить</string>
     <string name="invalid_future_entry">Неверное время</string>
     <string name="start_tracking">Начать отслеживание</string>
@@ -96,7 +94,6 @@
     <string name="my_achievements">Мои достижения</string>
 
     <string name="ach_category_login">Использование приложения</string>
-    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Дни без сигарет</string>
     <string name="ach_category_secret">Секретные достижения</string>
     <string name="ach_secret_hidden_desc">Условия этого достижения засекречены...</string>
@@ -131,34 +128,11 @@
     <string name="ach_nosmoke_1y_title">Чистота</string>
     <string name="ach_nosmoke_1y_desc">Год без сигарет</string>
 
-    <string name="ach_night_owl_title">Сова</string>
-    <string name="ach_night_owl_desc">Выкурить сигарету между 03:00 и 05:00 утра</string>
-    <string name="ach_morning_ritual_title">Утренний ритуал</string>
-    <string name="ach_morning_ritual_desc">Отметить первую сигарету до 07:00 утра 5 дней подряд</string>
-    <string name="ach_synchronization_title">Синхронизация</string>
-    <string name="ach_synchronization_desc">Отметить сигарету ровно в 00:00 или 12:00</string>
-    <string name="ach_punctuality_title">Пунктуальность</string>
-    <string name="ach_punctuality_desc">Выкурить 3 сигареты подряд с абсолютно одинаковым интервалом</string>
-
-    <string name="ach_hesitant_title">Сомневающийся</string>
-    <string name="ach_hesitant_desc">Записать сигарету и тут же нажать «Отмена» или «Удалить» в течение 10 секунд</string>
-    <string name="ach_explorer_title">Исследователь</string>
-    <string name="ach_explorer_desc">Переключить язык или поменять тему оформления больше 3 раз за
-        день</string>
     <string name="ach_archivist_title">Архивариус</string>
     <string name="ach_archivist_desc">Сделать первый бэкап данных в Настройках</string>
-    <string name="ach_analytics_collector_title">Сборщик аналитики</string>
-    <string name="ach_analytics_collector_desc">Зайти на вкладку «Аналитика» более 10 раз за день</string>
 
-    <string name="ach_double_damage_title">Двойной урон</string>
-    <string name="ach_double_damage_desc">Отметить 2 сигареты с разницей менее 10 минут. Тяжёлый день?</string>
     <string name="ach_inflation_title">Инфляция</string>
     <string name="ach_inflation_desc">Изменить цену пачки в настройках</string>
-    <string name="ach_crisis_title">Кризис</string>
-    <string name="ach_crisis_desc">Выкурить за день ровно столько же сигарет, сколько указано в вашем дневном лимите</string>
-    <string name="ach_blind_eye_title">Ничего не вижу</string>
-    <string name="ach_blind_eye_desc">Превысить установленный лимит на 5+ сигарет за день. Лимит?
-        Какой лимит?</string>
 
     <string name="backup_error">Ошибка сохранения резервной копии</string>
     <string name="restore_error">Ошибка восстановления данных</string>
@@ -191,10 +165,7 @@
     <string name="settings_info">О приложении</string>
     <string name="about_app">О приложении</string>
     <string name="about_app_desc">Версия, разработчик и ссылки</string>
-    <string name="link_github">GitHub</string>
-    <string name="link_telegram">Telegram</string>
     <string name="settings_font">Шрифт интерфейса</string>
-    <string name="font_family_gs_flex">GS Flex</string>
     <string name="font_preset_zenith">Zenith</string>
     <string name="font_preset_neo">Neo</string>
     <string name="font_preset_impact">Impact</string>
@@ -211,7 +182,7 @@
     <string name="font_reset_button">Сбросить</string>
     <string name="settings_amoled_theme">AMOLED-тема</string>
     <string name="settings_amoled_theme_desc">Полностью чёрный фон в тёмной теме</string>
-    <string name="settings_expressive_navbar">Expressive Coloring</string>
+    <string name="settings_expressive_navbar">Выразительная палитра</string>
     <string name="settings_expressive_navbar_desc">Яркая акцентная палитра для панели навигации</string>
     <string name="settings_color_preset">Цветовая схема</string>
     <string name="color_preset_system">Системная</string>
@@ -240,7 +211,6 @@
     <string name="trigger_none">Без причины</string>
     <string name="trigger_management_title">Причины курения</string>
     <string name="trigger_management_desc">Настройка причин и триггеров</string>
-    <string name="trigger_active_count">%1$d активных</string>
     <string name="trigger_add_custom">Добавить свою причину</string>
     <string name="trigger_new_title">Новая причина</string>
     <string name="trigger_new_hint">например, Экзамен, Пробка, Перерыв</string>
@@ -274,12 +244,8 @@
     <string name="trigger_manage_desc">Добавить свои или скрыть стандартные</string>
     <string name="trigger_time_patterns_title">Паттерны по времени суток</string>
     <string name="trigger_no_activity_period">Нет тяги</string>
-    <string name="trigger_trend_increase">+%1$d</string>
-    <string name="trigger_trend_decrease">-%1$d</string>
     <string name="trigger_trend_new">Новый</string>
-    <string name="trigger_detail_share_format">%1$d раз • %2$d%% от всех перекуров</string>
     <string name="trigger_hourly_distribution_title">Почасовая интенсивность</string>
-    <string name="trigger_detail_peak_hour_format">Пик: %1$02d:00–%2$02d:00 (%3$d раз)</string>
     <string name="trigger_detail_no_peak">Равномерно в течение дня</string>
     <string name="trigger_hero_badge_main">Основной фактор</string>
     <string name="trigger_detail_share_smoke_free">%3$s • %2$d%% от всех позывов</string>
@@ -291,17 +257,17 @@
     <string name="settings_pack_size">Сигарет в пачке</string>
     <string name="settings_currency">Валюта</string>
     <string name="settings_tap_configure">Нажмите для настройки</string>
-    <string name="settings_pack_subtitle_pattern">%1$s %2$s (%3$d шт.)</string>
+    <string name="settings_pack_subtitle_pattern">%1$s (%2$d шт.)</string>
     <string name="pack_settings_desc">Стоимость и объём пачки для точного подсчёта расходов и экономии</string>
     <string name="pack_cost_summary_title">Расчёт стоимости</string>
-    <string name="pack_per_cigarette_cost">1 сигарета: %1$s %2$s</string>
-    <string name="pack_daily_monthly_cost">При лимите %1$d шт./день: ~%2$s %3$s/день (~%4$s %3$s/мес)</string>
+    <string name="pack_per_cigarette_cost">1 сигарета: %1$s</string>
+    <string name="pack_daily_monthly_cost">При лимите %1$d шт./день: ~%2$s/день (~%3$s/мес)</string>
     <string name="pack_size_presets">Сигарет в пачке:</string>
     <string name="pack_size_custom">Своё</string>
     <string name="pack_save_button">Сохранить</string>
     <string name="pack_settings_saved">Параметры пачки сохранены</string>
-    <string name="pack_price_per_piece_format">%1$s %2$s / шт.</string>
-    <string name="pack_subtitle_piece_rate">%1$s %2$s/шт.</string>
+    <string name="pack_price_per_piece_format">%1$s / шт.</string>
+    <string name="pack_subtitle_piece_rate">%1$s/шт.</string>
 
     <string name="stats_money_saved">Сэкономлено денег</string>
     <string name="stats_life_saved">Сохранено времени жизни</string>
@@ -391,14 +357,11 @@
         курения.</string>
 
     <string name="tapering_plan_dialog_title">План постепенного снижения</string>
-    <string name="tapering_plan_subtitle_active">Снижение на 1 шт. каждые %1$d дн.</string>
     <string name="tapering_plan_subtitle_off">Выключен</string>
     <string name="daily_limit_subtitle_with_tapering">%1$d шт./день • Снижение каждые %2$d дн.</string>
     <string name="tapering_plan_pace_label">Темп снижения лимита</string>
     <string name="tapering_plan_pace_days">%1$d дн.</string>
     <string name="tapering_plan_forecast_title">Прогноз отказа от курения (0 шт.)</string>
-    <string name="tapering_plan_forecast_desc">При таком темпе полный отказ через ~%1$d дн. (%2$s)</string>
-    <string name="tapering_plan_step_info">Каждые %1$d дн. приложение предложит сделать шаг и уменьшить лимит на 1 сигарету.</string>
     <string name="tapering_chart_duration_label">Длительность</string>
     <string name="tapering_chart_duration_value">~%1$d дн.</string>
     <string name="tapering_chart_savings_label">Экономия за план</string>
@@ -406,17 +369,13 @@
     <string name="tapering_chart_step_label">Шаг %1$d • %2$s</string>
     <string name="tapering_chart_start_label">Старт • %1$s</string>
     <string name="tapering_chart_goal_label">Цель • %1$s</string>
-    <string name="tapering_chart_a11y_desc">График плана снижения с %1$d до 0 сигарет в день за %2$d дн., выход на ноль %3$s</string>
 
     <string name="tapering_checkin_celebration_title">Новая ступень!</string>
     <string name="tapering_checkin_new_goal">Новая цель</string>
     <string name="tapering_checkin_cigs_per_day_unit">шт./день</string>
     <string name="tapering_checkin_savings_hint">Снижение на 1 шт. сбережёт вам ~30 сигарет в следующем месяце!</string>
-    <string name="tapering_checkin_desc">Прошла ровно неделя с вашего прошлого шага! Вы отлично
-        справлялись с лимитом %1$d шт./день.</string>
     <string name="tapering_checkin_was">Было</string>
     <string name="tapering_checkin_reduce_to">Снизить лимит до %1$d шт./день</string>
-    <string name="tapering_checkin_keep_limit">Оставить лимит %1$d шт./день</string>
     <string name="tapering_checkin_snooze">Напомнить через 3 дня</string>
 
     <string name="stats_resisted_cravings">Преодолённая тяга</string>
@@ -440,11 +399,9 @@
     <string name="settings_baseline_title">Точка отсчёта и стаж</string>
     <string name="settings_baseline_subtitle_active">База: %1$d шт./день • %2$s</string>
     <string name="settings_baseline_subtitle_off">Укажите привычную норму для отслеживания снижения</string>
-    <string name="baseline_sheet_title">Точка отсчёта (Базовый уровень)</string>
     <string name="baseline_sheet_desc">Укажите вашу привычную норму курения до приложения. Это станет эталоном для подсчёта реального процента сокращения (-%), невыкуренных сигарет и индекса пачко-лет.</string>
     <string name="baseline_daily_label">Привычная норма (сигарет в день)</string>
     <string name="baseline_start_date_label">Когда начали курить</string>
-    <string name="baseline_years_format">%1$d лет</string>
     <string name="baseline_years_months_format">%1$dг %2$dм</string>
     <string name="baseline_years_short_format">%1$dг</string>
     <string name="baseline_preview_section_title">Расчётный итог</string>
@@ -467,8 +424,6 @@
     <string name="baseline_stats_reduction_badge">−%1$d%% снижение</string>
     <string name="baseline_stats_no_reduction_badge">На уровне базы</string>
     <string name="baseline_stats_avoided_title">Не выкурено благодаря снижению</string>
-    <string name="baseline_stats_avoided_desc">%1$d сигарет не выкурено • %2$s сбережено</string>
-    <string name="baseline_stats_past_summary">Прошлый стаж: %1$s (~%2$s сиг., %3$s)</string>
     <string name="baseline_banner_title">Следите за динамикой снижения</string>
     <string name="baseline_banner_desc">Задайте точку отсчёта, чтобы видеть процент снижения (-%), количество невыкуренных сигарет и индекс пачко-лет.</string>
     <string name="baseline_banner_button">Задать точку отсчёта</string>
@@ -508,7 +463,6 @@
     <string name="peak_period_evening">Вечером (18:00 - 00:00)</string>
     <string name="peak_period_night">Ночью (00:00 - 06:00)</string>
     <string name="peak_hours_no_data">Недостаточно данных для пиковых часов</string>
-    <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Достижение разблокировано!</string>
 
@@ -531,7 +485,6 @@
     <string name="notification_channel_ongoing_low_name">Постоянный статус (тихий)</string>
     <string name="notification_channel_ongoing_default_name">Постоянный статус</string>
     <string name="notification_channel_ongoing_desc">Отображает время с последней сигареты и дневной прогресс</string>
-    <string name="notification_title_app_name">SmokingYou</string>
     <string name="notification_content_with_limit">Сегодня: %1$d из %2$d (%3$d%%)</string>
     <string name="notification_content_no_limit">Сегодня выкурено: %1$d</string>
     <string name="notification_content_resisted_count"> • Преодолено: %1$d</string>
@@ -545,21 +498,14 @@
     <string name="widget_show_resist_button_title">Кнопка «Сдержался» в виджете</string>
     <string name="widget_show_resist_button_desc">Отображать кнопку «Сдержался» в виджете 3x1</string>
     <string name="close_menu">Закрыть меню</string>
-    <string name="widget_tab_timer">Таймер и контроль (3x1)</string>
-    <string name="widget_tab_quick_add">Быстрая запись (1x1)</string>
     <string name="widget_add_to_home_screen">Добавить на главный экран</string>
     <string name="widget_pin_hint">Если лаунчер не поддерживает автодобавление — зажмите свободное место на рабочем столе → Виджеты → SmokingYou</string>
-    <string name="widget_feature_bg_update">Автообновление</string>
-    <string name="widget_feature_one_tap">В 1 касание</string>
-    <string name="widget_feature_instant">Без открытия приложения</string>
-    <string name="widget_preview_screen_title">Рабочий стол</string>
     <string name="widget_quick_add_info_text">Компактная иконка 1x1 для моментальной фиксации выкуренной сигареты в одно касание без перехода в приложение.</string>
     <string name="ach_category_all">Все</string>
     <string name="ach_view_grid">Сетка</string>
     <string name="ach_view_list">Список</string>
     <string name="ach_hero_title">Мастерство наград</string>
     <string name="ach_unlocked_count">%1$d из %2$d получено (%3$d%%)</string>
-    <string name="ach_streak_days">%1$d дн.</string>
     <string name="ach_streak_smokefree">Серия без курения</string>
     <string name="ach_status_unlocked">Разблокировано</string>
     <string name="ach_status_in_progress">В процессе</string>
@@ -572,17 +518,10 @@
 
     <string name="stats_sheet_life_title">Сохранено времени жизни</string>
     <string name="stats_sheet_life_fact_desc">Каждая невыкуренная сигарета возвращает около 11 минут полноценной жизни. В этот период организм сразу запускает регенерацию клеток и восстанавливает нормальное насыщение крови кислородом.</string>
-    <string name="stats_sheet_life_milestones_title">Стадии очищения организма</string>
-    <string name="stats_sheet_life_milestone_1">20 минут: Пульс и артериальное давление приходят в норму</string>
-    <string name="stats_sheet_life_milestone_2">8 часов: Кислород в крови восстанавливается до нормы</string>
-    <string name="stats_sheet_life_milestone_3">24 часа: Лёгкие начинают очищаться от токсинов и слизи</string>
 
     <string name="stats_sheet_money_title">Финансовая свобода</string>
     <string name="stats_sheet_money_current">Текущая экономия</string>
     <string name="stats_sheet_money_projections_title">Прогноз при текущем темпе</string>
-    <string name="stats_sheet_money_month">Через 1 месяц: %1$s</string>
-    <string name="stats_sheet_money_half_year">Через 6 месяцев: %1$s</string>
-    <string name="stats_sheet_money_year">Через 1 год: %1$s</string>
     <string name="stats_sheet_money_tip_desc">Отказ даже от одной пачки в день за год дает внушительную сумму — эквивалент нового флагманского смартфона, годового абонемента в спортзал или поездки на море.</string>
 
     <string name="stats_sheet_streak_title">Серии без курения</string>
@@ -599,14 +538,11 @@
     <string name="stats_sheet_consumption_avg_label">В среднем за день</string>
     <string name="stats_sheet_consumption_total_label">Всего выкурено</string>
     <string name="stats_sheet_consumption_range_label">Диапазон в день</string>
-    <string name="stats_sheet_consumption_range_val">От %1$d до %2$d шт.</string>
-    <string name="stats_sheet_consumption_tracking_days">Период отслеживания: %1$d дн.</string>
 
     <string name="stats_sheet_resisted_title">Осознанный контроль</string>
     <string name="stats_sheet_resisted_count_label">Успешно удержано</string>
     <string name="stats_sheet_resisted_technique_desc">Острая тяга накатывает волной: её пик длится всего 15–30 секунд. Осознанная пауза позволяет пережить пик и постепенно перестроить нейронные связи привычки.</string>
 
-    <string name="stats_sheet_pack_years_title">Индекс пачко-лет</string>
     <string name="stats_sheet_pack_years_calc_desc">Формула: (Количество сигарет в день / 20) × Стаж курения в годах. Международный стандарт доказательной медицины для оценки кумулятивной нагрузки на лёгкие и сосуды.</string>
 
     <string name="stats_financial_goal_title">Финансовая цель</string>
@@ -633,7 +569,6 @@
     <string name="btn_previous">Назад</string>
     <string name="btn_next">Вперёд</string>
     <string name="baseline_edit">Изменить базовую норму</string>
-    <string name="stats_sheet_life_cigs_not_smoked">%1$d невыкуренных сигарет</string>
     <string name="stats_sheet_who_progress_format">Выполнено %1$d из %2$d</string>
 
     <string name="month_jan_short">Янв</string>
@@ -668,14 +603,6 @@
     <string name="support_treat_button">Угостить автора</string>
     <string name="support_payment_boosty_desc">Карты РФ, зарубежные карты</string>
     <string name="support_payment_tribute_desc">Зарубежные карты, крипта</string>
-    <string name="ach_secret_title_masked">\???</string>
-    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
-    <plurals name="chart_point_description">
-        <item quantity="one">%1$s: %2$d сигарета</item>
-        <item quantity="few">%1$s: %2$d сигареты</item>
-        <item quantity="many">%1$s: %2$d сигарет</item>
-        <item quantity="other">%1$s: %2$d сигареты</item>
-    </plurals>
     <string name="about_developer_role">Разработчик</string>
     <string name="about_copy_version">Скопировать версию</string>
     <string name="about_version_copied">Версия скопирована в буфер обмена</string>
@@ -685,7 +612,6 @@
     <string name="about_report_bug_desc">Создать issue или предложить идею на GitHub</string>
     <string name="about_licenses">Открытые лицензии</string>
     <string name="about_licenses_desc">GNU GPL v3.0 и сторонние библиотеки</string>
-    <string name="about_license_app_title">GNU General Public License v3.0</string>
     <string name="about_license_app_desc">SmokingYou — свободное ПО с открытым исходным кодом. Вы можете свободно запускать, изучать, распространять и изменять его по лицензии GPLv3.</string>
     <string name="about_license_view_full">Полный текст лицензии на GitHub</string>
     <string name="about_libraries_title">Сторонние библиотеки</string>
@@ -704,12 +630,6 @@
 
     <string name="tapering_checkin_final_title">Время стать свободным!</string>
     <string name="tapering_checkin_final_desc">Неделя на лимите в 1 сигарету позади. Готовы к финальному шагу на 0?</string>
-    <plurals name="tapering_checkin_final_desc_days">
-        <item quantity="one">%1$d день на лимите в 1 сигарету позади. Готовы к финальному шагу на 0?</item>
-        <item quantity="few">%1$d дня на лимите в 1 сигарету позади. Готовы к финальному шагу на 0?</item>
-        <item quantity="many">%1$d дней на лимите в 1 сигарету позади. Готовы к финальному шагу на 0?</item>
-        <item quantity="other">%1$d дня на лимите в 1 сигарету позади. Готовы к финальному шагу на 0?</item>
-    </plurals>
     <string name="tapering_checkin_final_hint">Приложение переключится в режим «Без сигарет», сохранит всю историю и начнёт отсчёт чистой серии с сегодняшнего дня.</string>
     <string name="tapering_checkin_become_smoke_free">Перейти в «Без сигарет» (0/день)</string>
 
@@ -747,12 +667,6 @@
     <string name="stats_sheet_smoke_free_avoided_label">Не выкурено сигарет</string>
     <string name="stats_sheet_smoke_free_days_label">Дней без сигарет</string>
     <string name="stats_sheet_smoke_free_slips_val">Зафиксировано срывов: %1$d</string>
-
-    <string name="ach_section_smoking_only">Только для курящих</string>
-    <string name="ach_status_smoking_only">Для курящих</string>
-    <string name="ach_smoking_only_sheet_title">Только для курящих</string>
-    <string name="ach_smoking_only_sukuna_motivation">Ваше главное достижение — отсутствие курения в жизни. Stand proud, you are strong!</string>
-    <string name="ach_smoking_only_quote_badge">Stand proud, you are strong</string>
 
     <string name="widget_quick_resist_label">Сдерж.</string>
     <string name="widget_smoke_free_label">Без сигарет</string>
@@ -806,17 +720,13 @@
     <string name="weekly_comparison_cravings_desc_increase">Преодолено больше позывов: в среднем на %1$s позывов/день больше, чем на прошлой неделе.</string>
     <string name="weekly_comparison_cravings_desc_no_change">Частота позывов осталась на уровне прошлой недели.</string>
     <string name="weekly_comparison_cravings_per_day_unit">позывов/день</string>
-    <string name="weekly_comparison_cravings_total_summary">Всего: %1$d позывов за %2$d д.</string>
     <string name="peak_craving_hours_summary">Пик тяги: %1$s (%2$d%% всех позывов)</string>
     <string name="peak_craving_count_format">%1$s позывов</string>
-    <string name="widget_feature_1x1_launcher">1×1 лаунчер</string>
     <string name="error_invalid_pack_size">Введите корректный размер пачки</string>
     <string name="stats_days_tracked_label">Дней отслеживания</string>
     <string name="stats_streak_short">Серия</string>
     <string name="stats_streak_best_short">Рекорд %1$d</string>
     <string name="stats_who_short">ВОЗ</string>
-    <string name="stats_baseline_avoided_short">−%1$d сигарет</string>
-    <string name="stats_detail_about_title">О показателе</string>
     <string name="stats_detail_scale_title">Шкала</string>
     <string name="stats_detail_daily_pace">%1$s / день</string>
     <string name="stats_detail_horizon_1m">1 мес</string>
@@ -824,7 +734,6 @@
     <string name="stats_detail_horizon_6m">6 мес</string>
     <string name="stats_detail_horizon_1y">1 год</string>
     <string name="stats_detail_savings_breakdown_title">Из чего сложилась экономия</string>
-    <string name="stats_detail_from_clean_days">Чистые дни</string>
     <string name="stats_detail_from_resisted">Сдержанные тяги</string>
     <string name="stats_detail_goal_set_btn">Задать цель</string>
     <string name="stats_detail_goal_edit_btn">Изменить цель</string>
@@ -842,9 +751,6 @@
     <string name="stats_detail_daily_range_max">Макс</string>
     <string name="stats_detail_baseline_comparison_title">Сравнение с прошлой привычкой</string>
     <string name="stats_detail_baseline_past_title">История до трекера</string>
-    <string name="stats_detail_pack_years_low_range">&lt; 10</string>
-    <string name="stats_detail_pack_years_mod_range">10–20</string>
-    <string name="stats_detail_pack_years_high_range">20+</string>
     <string name="stats_detail_streak_last_28">Последние 28 дней</string>
     <string name="stats_detail_streak_clean_ratio">%1$d из %2$d чистых</string>
     <string name="stats_detail_streak_top_title">Лучшие серии</string>
@@ -870,7 +776,7 @@
     <string name="stats_resisted_equivalent_hint">Уже учтено в общей экономии</string>
     <string name="baseline_stats_increase_badge">+%1$d%% выше базы</string>
     <string name="trigger_detail_share_tracking">%3$s • %2$d%% от всех сигарет</string>
-    <string name="trigger_detail_peak_hour_plural_format">Пик: %1$02d:00–%2$02d:00 (%3$s)</string>
+    <string name="trigger_detail_peak_hour_plural_format">Пик: %1$s (%2$s)</string>
     <string name="stats_total_resisted">Всего преодолено позывов</string>
     <string name="graph_avg_unit_hour">%1$s / ч</string>
     <string name="graph_avg_unit_day">%1$s / дн.</string>
@@ -960,15 +866,13 @@
     <string name="support_chip_no_ads">Без рекламы</string>
     <string name="support_chip_open_source">Open-source</string>
     <string name="support_chip_solo_dev">1 разработчик</string>
-    <plurals name="support_prompt_days_title">
-        <item quantity="one">Уже %1$d день со SmokingYou</item>
-        <item quantity="few">Уже %1$d дня со SmokingYou</item>
-        <item quantity="many">Уже %1$d дней со SmokingYou</item>
-        <item quantity="other">Уже %1$d дней со SmokingYou</item>
-    </plurals>
     <string name="update_error_empty_response">Пустой ответ от сервера</string>
     <string name="update_error_rate_limit">Превышен лимит запросов к API GitHub. Попробуйте позже.</string>
     <string name="update_error_forbidden">Доступ к API GitHub запрещён (HTTP %1$d)</string>
     <string name="update_error_http">Ошибка сервера (HTTP %1$d)</string>
     <string name="update_error_network">Ошибка сетевого подключения</string>
+    <string name="font_preview_glyph">Аа</string>
+    <string name="font_preview_metrics_sample">20 шт. • 250 ₽ • 98%</string>
+    <string name="widget_preview_savings_amount">1 850 ₽</string>
+    <string name="widget_preview_savings_avoided">Не выкурено: 24</string>
 </resources>

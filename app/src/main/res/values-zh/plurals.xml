@@ -15,4 +15,52 @@
     <plurals name="chart_point_resisted_description">
         <item quantity="other">%1$s：%2$d 次克制</item>
     </plurals>
+    <plurals name="chart_point_description">
+        <item quantity="other">%1$s：%2$d 支香烟</item>
+    </plurals>
+    <plurals name="support_prompt_days_title">
+        <item quantity="other">使用 SmokingYou 已 %1$d 天</item>
+    </plurals>
+    <plurals name="tapering_checkin_final_desc_days">
+        <item quantity="other">每天 1 支的 %1$d 天阶段已经完成。准备好迈出归零的最后一步了吗？</item>
+    </plurals>
+    <plurals name="baseline_years_plural">
+        <item quantity="other">%1$d 年</item>
+    </plurals>
+    <plurals name="stats_sheet_life_cigs_not_smoked">
+        <item quantity="other">少抽了 %1$d 支香烟</item>
+    </plurals>
+    <plurals name="stats_baseline_avoided_short">
+        <item quantity="other">少抽 %1$d 支</item>
+    </plurals>
+    <plurals name="trigger_active_count">
+        <item quantity="other">%1$d 个已启用</item>
+    </plurals>
+    <plurals name="ach_streak_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="stats_sheet_consumption_tracking_days">
+        <item quantity="other">已追踪 %1$d 天</item>
+    </plurals>
+    <plurals name="tapering_plan_subtitle_active">
+        <item quantity="other">每 %1$d 天减少 1 支</item>
+    </plurals>
+    <plurals name="tapering_plan_forecast_desc">
+        <item quantity="other">预计约 %1$d 天后完全戒烟（%2$s）</item>
+    </plurals>
+    <plurals name="tapering_plan_step_info">
+        <item quantity="other">每 %1$d 天，应用将提示你将每日限额减少 1 支。</item>
+    </plurals>
+    <plurals name="tapering_checkin_desc">
+        <item quantity="other">距离上次减量已经过去一周！你在每天 %1$d 支的限额下表现得很棒。</item>
+    </plurals>
+    <plurals name="tapering_checkin_keep_limit">
+        <item quantity="other">保持每天 %1$d 支的限额</item>
+    </plurals>
+    <plurals name="weekly_comparison_cravings_total_summary">
+        <item quantity="other">总计：%2$d 天内共 %1$d 次烟瘾</item>
+    </plurals>
+    <plurals name="tapering_chart_a11y_desc">
+        <item quantity="other">减量计划图表：%2$d 天内从每天 %1$d 支减至 0 支，预计 %3$s 归零</item>
+    </plurals>
 </resources>

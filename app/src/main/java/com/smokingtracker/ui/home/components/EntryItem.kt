@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.home.components
 
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -52,9 +53,9 @@ import com.smokingtracker.ui.theme.ResistedDark
 import com.smokingtracker.ui.theme.ResistedLight
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -83,10 +84,13 @@ fun EntryItem(
     shape: Shape = MaterialTheme.shapes.extraLarge
 ) {
     val locale = LocalLocale.current.platformLocale
-    val timeStr = remember(entryTime, locale) { SimpleDateFormat("HH:mm", locale).format(Date(entryTime)) }
+    val context = LocalContext.current
+    val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
+    val timeStr = remember(entryTime, locale, is24Hour) {
+        LocalizedDateTimeFormatter.formatTime(entryTime, locale, is24Hour)
+    }
     var isExpanded by rememberSaveable(entryTime) { mutableStateOf(false) }
     var showTimePicker by rememberSaveable(entryTime) { mutableStateOf(false) }
-    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val futureDateError = if (!LocalInspectionMode.current) stringResource(R.string.edit_future_time_error) else ""
 
@@ -97,12 +101,12 @@ fun EntryItem(
         label = "chevron_rotation"
     )
 
-    val timePickerState = remember(entryTime) {
+    val timePickerState = remember(entryTime, is24Hour) {
         val cal = Calendar.getInstance().apply { timeInMillis = entryTime }
         TimePickerState(
             initialHour = cal.get(Calendar.HOUR_OF_DAY),
             initialMinute = cal.get(Calendar.MINUTE),
-            is24Hour = true,
+            is24Hour = is24Hour,
         )
     }
 

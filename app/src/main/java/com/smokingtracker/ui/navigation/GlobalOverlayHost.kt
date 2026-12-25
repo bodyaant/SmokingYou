@@ -265,7 +265,7 @@ private fun ProactiveSupportOverlay(
     if (activePrompt != null && canShow && !showSupportBottomSheet) {
         val symbol = remember(activePrompt.currency) { currencySymbol(activePrompt.currency) }
         val formattedSaved = remember(activePrompt.totalMoneySaved, symbol, locale) {
-            "${String.format(locale, "%.0f", activePrompt.totalMoneySaved)} $symbol"
+            com.smokingtracker.util.CurrencyFormatter.formatMoney(activePrompt.totalMoneySaved, symbol, locale, decimals = 0)
         }
         ProactiveSupportBottomSheet(
             headlineKind = activePrompt.headlineKind,

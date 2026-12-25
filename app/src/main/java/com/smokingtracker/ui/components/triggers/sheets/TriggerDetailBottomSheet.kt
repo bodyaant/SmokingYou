@@ -93,6 +93,8 @@ fun TriggerDetailBottomSheet(
     val chartPalette = rememberChartColorPalette()
     val haptic = LocalHapticFeedback.current
     val locale = LocalLocale.current.platformLocale
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val is24Hour = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
 
     val triggerName = resolveTriggerLabel(triggerKey)
     val tipResId = remember(triggerKey) { getCopingStrategyTip(triggerKey) }
@@ -231,15 +233,21 @@ fun TriggerDetailBottomSheet(
                         val sh = selectedHour!!
                         val eh = (sh + 1) % 24
                         val selCount = hourlyCounts[sh]
-                        val timeRange = String.format(locale, "%02d:00–%02d:00", sh, eh)
+                        val timeRange = com.smokingtracker.util.LocalizedDateTimeFormatter.formatHourRange(sh, eh, locale, is24Hour)
                         val countStr = stringResource(countFormatRes, selCount.toString())
                         stringResource(R.string.peak_hours_selected_format, timeRange, countStr)
                     } else if (selectedQuadrant != null) {
                         val countStr = stringResource(countFormatRes, qCount.toString())
                         stringResource(R.string.peak_hours_quadrant_format, qName, countStr, qPct)
                     } else if (peakHourCount > 0) {
+                        val peakRange = com.smokingtracker.util.LocalizedDateTimeFormatter.formatHourRange(
+                            peakHour,
+                            (peakHour + 1) % 24,
+                            locale,
+                            is24Hour,
+                        )
                         val peakTimesStr = pluralStringResource(R.plurals.trigger_times_plural, peakHourCount, peakHourCount)
-                        stringResource(R.string.trigger_detail_peak_hour_plural_format, peakHour, (peakHour + 1) % 24, peakTimesStr)
+                        stringResource(R.string.trigger_detail_peak_hour_plural_format, peakRange, peakTimesStr)
                     } else {
                         stringResource(R.string.trigger_detail_no_peak)
                     }
@@ -407,7 +415,7 @@ fun TriggerDetailBottomSheet(
                                     .weight(1f)
                                     .fillMaxHeight()
                                     .semantics(mergeDescendants = true) {
-                                        contentDescription = String.format(locale, "%02d:00–%02d:00: %d", hour, (hour + 1) % 24, count)
+                                        contentDescription = "${com.smokingtracker.util.LocalizedDateTimeFormatter.formatHourRange(hour, hour + 1, locale, is24Hour)}: $count"
                                         selected = isSelected
                                     }
                                     // no ripple: the bar recolors on selection, which is the feedback

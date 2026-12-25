@@ -62,10 +62,7 @@ import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.components.ConfettiBurst
 import com.smokingtracker.ui.components.pulse
 import com.smokingtracker.ui.theme.Spacing
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -161,10 +158,7 @@ fun AchievementDetailBottomSheet(
                 if (isUnlocked && unlockTimestamp != null && unlockTimestamp > 0L) {
                     val locale = LocalLocale.current.platformLocale
                     val formattedDate = remember(unlockTimestamp, locale) {
-                        val unlockDate = Instant.ofEpochMilli(unlockTimestamp)
-                            .atZone(ZoneId.systemDefault())
-                            .toLocalDate()
-                        DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(unlockDate)
+                        LocalizedDateTimeFormatter.formatFullDate(unlockTimestamp, locale)
                     }
                     Surface(
                         shape = CircleShape,

@@ -20,4 +20,68 @@
         <item quantity="one">%1$s: %2$d karşı konuldu</item>
         <item quantity="other">%1$s: %2$d karşı konuldu</item>
     </plurals>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d sigara</item>
+        <item quantity="other">%1$s: %2$d sigara</item>
+    </plurals>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">SmokingYou ile %1$d gün</item>
+        <item quantity="other">SmokingYou ile %1$d gün</item>
+    </plurals>
+    <plurals name="tapering_checkin_final_desc_days">
+        <item quantity="one">Günde 1 sigara sınırıyla %1$d günü tamamladınız. 0\'a geçmeye hazır mısınız?</item>
+        <item quantity="other">Günde 1 sigara sınırıyla %1$d günü tamamladınız. 0\'a geçmeye hazır mısınız?</item>
+    </plurals>
+    <plurals name="baseline_years_plural">
+        <item quantity="one">%1$d yıl</item>
+        <item quantity="other">%1$d yıl</item>
+    </plurals>
+    <plurals name="stats_sheet_life_cigs_not_smoked">
+        <item quantity="one">%1$d içilmeyen sigara</item>
+        <item quantity="other">%1$d içilmeyen sigara</item>
+    </plurals>
+    <plurals name="stats_baseline_avoided_short">
+        <item quantity="one">−%1$d sigara</item>
+        <item quantity="other">−%1$d sigara</item>
+    </plurals>
+    <plurals name="trigger_active_count">
+        <item quantity="one">%1$d etkin</item>
+        <item quantity="other">%1$d etkin</item>
+    </plurals>
+    <plurals name="ach_streak_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <plurals name="stats_sheet_consumption_tracking_days">
+        <item quantity="one">%1$d gün boyunca izlendi</item>
+        <item quantity="other">%1$d gün boyunca izlendi</item>
+    </plurals>
+    <plurals name="tapering_plan_subtitle_active">
+        <item quantity="one">Her %1$d günde 1 sigara azalt</item>
+        <item quantity="other">Her %1$d günde 1 sigara azalt</item>
+    </plurals>
+    <plurals name="tapering_plan_forecast_desc">
+        <item quantity="one">Yaklaşık %1$d günde tamamen bırakma (%2$s)</item>
+        <item quantity="other">Yaklaşık %1$d günde tamamen bırakma (%2$s)</item>
+    </plurals>
+    <plurals name="tapering_plan_step_info">
+        <item quantity="one">Her %1$d günde uygulama, limitinizi 1 sigara azaltmanızı önerecektir.</item>
+        <item quantity="other">Her %1$d günde uygulama, limitinizi 1 sigara azaltmanızı önerecektir.</item>
+    </plurals>
+    <plurals name="tapering_checkin_desc">
+        <item quantity="one">Son adımınızdan bu yana bir hafta geçti! %1$d sigara sınırıyla harika iş çıkardınız.</item>
+        <item quantity="other">Son adımınızdan bu yana bir hafta geçti! %1$d sigara sınırıyla harika iş çıkardınız.</item>
+    </plurals>
+    <plurals name="tapering_checkin_keep_limit">
+        <item quantity="one">%1$d sigara sınırını koru</item>
+        <item quantity="other">%1$d sigara sınırını koru</item>
+    </plurals>
+    <plurals name="weekly_comparison_cravings_total_summary">
+        <item quantity="one">Toplam: %1$d istek (%2$d gün)</item>
+        <item quantity="other">Toplam: %1$d istek (%2$d gün)</item>
+    </plurals>
+    <plurals name="tapering_chart_a11y_desc">
+        <item quantity="one">%2$d günde günde %1$d sigaradan 0\'a düşürme planı grafiği, %3$s tarihinde sıfıra ulaşır</item>
+        <item quantity="other">%2$d günde günde %1$d sigaradan 0\'a düşürme planı grafiği, %3$s tarihinde sıfıra ulaşır</item>
+    </plurals>
 </resources>

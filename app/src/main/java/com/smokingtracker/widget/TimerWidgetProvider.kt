@@ -330,7 +330,11 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
             val defaultAccent = if (isSmokeFree) palette.resistContent else palette.accentContent
             return when (config.timerSecondaryMetric) {
                 WidgetTimerSecondaryMetric.SAVINGS -> {
-                    val money = WidgetLayoutBinder.formatMoney(snapshot.savingsData.totalMoneySaved, snapshot.currencySymbol)
+                    val money = WidgetLayoutBinder.formatMoney(
+                        amount = snapshot.savingsData.totalMoneySaved,
+                        symbol = snapshot.currencySymbol,
+                        locale = LocaleHelper.currentLocale(context),
+                    )
                     context.getString(R.string.widget_saved_short_format, money) to palette.resistContent
                 }
                 WidgetTimerSecondaryMetric.NEXT_MILESTONE -> {

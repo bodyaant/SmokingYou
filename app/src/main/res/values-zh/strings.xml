@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SmokingYou</string>
-    <string name="home_title">SmokingYou</string>
     <string name="add_entry">记录吸烟</string>
     <string name="invalid_future_entry">不能记录未来的时间</string>
     <string name="start_tracking">开始记录</string>
@@ -97,7 +95,6 @@
     <string name="my_achievements">我的成就</string>
 
     <string name="ach_category_login">连续打卡</string>
-    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">无烟天数</string>
     <string name="ach_category_secret">隐藏成就</string>
     <string name="ach_secret_hidden_desc">该成就的达成条件暂未公开...</string>
@@ -132,32 +129,11 @@
     <string name="ach_nosmoke_1y_title">清新纯粹</string>
     <string name="ach_nosmoke_1y_desc">坚持 1 年未吸烟</string>
 
-    <string name="ach_night_owl_title">夜猫子</string>
-    <string name="ach_night_owl_desc">在凌晨 03:00 至 05:00 之间吸烟</string>
-    <string name="ach_morning_ritual_title">清晨仪式</string>
-    <string name="ach_morning_ritual_desc">连续 5 天在早晨 07:00 前记录第一支烟</string>
-    <string name="ach_synchronization_title">分秒不差</string>
-    <string name="ach_synchronization_desc">在整点 00:00 或 12:00 准确记录吸烟</string>
-    <string name="ach_punctuality_title">严谨规律</string>
-    <string name="ach_punctuality_desc">连续 3 支烟以完全相同的时间间隔抽完</string>
-
-    <string name="ach_hesitant_title">摇摆不定</string>
-    <string name="ach_hesitant_desc">记录吸烟后在 10 秒内立即撤销或删除</string>
-    <string name="ach_explorer_title">探索者</string>
-    <string name="ach_explorer_desc">一天内切换语言或主题超过 3 次</string>
     <string name="ach_archivist_title">归档专家</string>
     <string name="ach_archivist_desc">在设置中完成首次数据备份</string>
-    <string name="ach_analytics_collector_title">数据狂热者</string>
-    <string name="ach_analytics_collector_desc">一天内访问“数据分析”页面超过 10 次</string>
 
-    <string name="ach_double_damage_title">压力倍增</string>
-    <string name="ach_double_damage_desc">10 分钟内记录 2 支烟。今天过得不容易吧？</string>
     <string name="ach_inflation_title">物价通胀</string>
     <string name="ach_inflation_desc">在设置中修改香烟单包价格</string>
-    <string name="ach_crisis_title">刚好达标</string>
-    <string name="ach_crisis_desc">一天内吸烟数量刚好等于每日限额</string>
-    <string name="ach_blind_eye_title">视而不见</string>
-    <string name="ach_blind_eye_desc">一天内超额吸烟达到或超过 5 支。限制？什么限制？</string>
 
     <string name="backup_error">保存备份时出错</string>
     <string name="restore_error">恢复数据时出错</string>
@@ -189,10 +165,7 @@
     <string name="settings_info">关于</string>
     <string name="about_app">关于应用</string>
     <string name="about_app_desc">版本信息、开发者与链接</string>
-    <string name="link_github">GitHub</string>
-    <string name="link_telegram">Telegram</string>
     <string name="settings_font">界面字体</string>
-    <string name="font_family_gs_flex">GS Flex</string>
     <string name="font_preset_zenith">天顶 (Zenith)</string>
     <string name="font_preset_neo">新潮 (Neo)</string>
     <string name="font_preset_impact">醒目 (Impact)</string>
@@ -209,7 +182,7 @@
     <string name="font_reset_button">重置</string>
     <string name="settings_amoled_theme">纯黑模式 (AMOLED)</string>
     <string name="settings_amoled_theme_desc">深色模式下采用完全纯黑背景</string>
-    <string name="settings_expressive_navbar">Expressive Coloring</string>
+    <string name="settings_expressive_navbar">表现力配色</string>
     <string name="settings_expressive_navbar_desc">为导航栏启用更鲜明的强调色配色</string>
     <string name="settings_color_preset">配色方案</string>
     <string name="color_preset_system">系统</string>
@@ -238,7 +211,6 @@
     <string name="trigger_none">无特定原因</string>
     <string name="trigger_management_title">吸烟诱因</string>
     <string name="trigger_management_desc">自定义诱因与原因</string>
-    <string name="trigger_active_count">%1$d 个启用中</string>
     <string name="trigger_add_custom">添加自定义诱因</string>
     <string name="trigger_new_title">新建诱因</string>
     <string name="trigger_new_hint">例如：考试、堵车、茶歇</string>
@@ -272,12 +244,8 @@
     <string name="trigger_manage_desc">添加自定义诱因或调整默认选项</string>
     <string name="trigger_time_patterns_title">时段特征</string>
     <string name="trigger_no_activity_period">无烟瘾</string>
-    <string name="trigger_trend_increase">+%1$d</string>
-    <string name="trigger_trend_decrease">-%1$d</string>
     <string name="trigger_trend_new">新</string>
-    <string name="trigger_detail_share_format">%1$d 次 • 占全部渴望的 %2$d%%</string>
     <string name="trigger_hourly_distribution_title">每小时强度</string>
-    <string name="trigger_detail_peak_hour_format">高峰：%1$02d:00–%2$02d:00（%3$d 次）</string>
     <string name="trigger_detail_no_peak">全天分布均匀</string>
     <string name="trigger_hero_badge_main">主要诱因</string>
     <string name="trigger_detail_share_smoke_free">%3$s • 占所有烟瘾的 %2$d%%</string>
@@ -289,17 +257,17 @@
     <string name="settings_pack_size">每包支数</string>
     <string name="settings_currency">货币符号</string>
     <string name="settings_tap_configure">点击配置</string>
-    <string name="settings_pack_subtitle_pattern">%1$s %2$s (%3$d 支)</string>
+    <string name="settings_pack_subtitle_pattern">%1$s (%2$d 支)</string>
     <string name="pack_settings_desc">设置每包价格与支数，用于计算你的开销和节省金额</string>
     <string name="pack_cost_summary_title">实时开销统计</string>
-    <string name="pack_per_cigarette_cost">每支香烟：%1$s %2$s</string>
-    <string name="pack_daily_monthly_cost">按每日 %1$d 支计算：约 %2$s %3$s/天 (约 %4$s %3$s/月)</string>
+    <string name="pack_per_cigarette_cost">每支香烟：%1$s</string>
+    <string name="pack_daily_monthly_cost">按每日 %1$d 支计算：约 %2$s/天（约 %3$s/月）</string>
     <string name="pack_size_presets">每包支数：</string>
     <string name="pack_size_custom">自定义</string>
     <string name="pack_save_button">保存</string>
     <string name="pack_settings_saved">香烟设置已保存</string>
-    <string name="pack_price_per_piece_format">%1$s %2$s / 支</string>
-    <string name="pack_subtitle_piece_rate">%1$s %2$s/支</string>
+    <string name="pack_price_per_piece_format">%1$s / 支</string>
+    <string name="pack_subtitle_piece_rate">%1$s/支</string>
 
     <string name="stats_money_saved">节省开销</string>
     <string name="stats_life_saved">挽回生命时长</string>
@@ -390,14 +358,11 @@
     <string name="mindful_pause_tip_5">掐灭最后一支烟仅 20 分钟后，肺部就会开始自我清理与修复。</string>
 
     <string name="tapering_plan_dialog_title">循序渐进减量计划</string>
-    <string name="tapering_plan_subtitle_active">每 %1$d 天减少 1 支</string>
     <string name="tapering_plan_subtitle_off">已关闭</string>
     <string name="daily_limit_subtitle_with_tapering">%1$d 支/天 • 每 %2$d 天递减</string>
     <string name="tapering_plan_pace_label">减量节奏</string>
     <string name="tapering_plan_pace_days">%1$d 天</string>
     <string name="tapering_plan_forecast_title">彻底戒烟目标预测 (0 支)</string>
-    <string name="tapering_plan_forecast_desc">预计 ~%1$d 天后彻底戒烟 (%2$s)</string>
-    <string name="tapering_plan_step_info">每隔 %1$d 天，应用将提醒你将每日限额减少 1 支。</string>
     <string name="tapering_chart_duration_label">持续时间</string>
     <string name="tapering_chart_duration_value">~%1$d 天</string>
     <string name="tapering_chart_savings_label">预计节省</string>
@@ -405,16 +370,13 @@
     <string name="tapering_chart_step_label">第 %1$d 步 • %2$s</string>
     <string name="tapering_chart_start_label">开始 • %1$s</string>
     <string name="tapering_chart_goal_label">目标 • %1$s</string>
-    <string name="tapering_chart_a11y_desc">减量计划图表：在 %2$d 天内从每天 %1$d 支降至 0 支，预计 %3$s 清零</string>
 
     <string name="tapering_checkin_celebration_title">达成新阶段！</string>
     <string name="tapering_checkin_new_goal">新目标</string>
     <string name="tapering_checkin_cigs_per_day_unit">支/天</string>
     <string name="tapering_checkin_savings_hint">每日减少 1 支，下个月将少抽约 30 支香烟！</string>
-    <string name="tapering_checkin_desc">距离上次减量已过去一周！你很好地保持了 %1$d 支的限额。</string>
     <string name="tapering_checkin_was">原限额</string>
     <string name="tapering_checkin_reduce_to">将限额降至 %1$d 支/天</string>
-    <string name="tapering_checkin_keep_limit">保持当前 %1$d 支限额</string>
     <string name="tapering_checkin_snooze">3 天后提醒</string>
 
     <string name="stats_resisted_cravings">克制烟瘾次数</string>
@@ -434,11 +396,9 @@
     <string name="settings_baseline_title">初始吸烟基准</string>
     <string name="settings_baseline_subtitle_active">基准：%1$d 支/天 • %2$s</string>
     <string name="settings_baseline_subtitle_off">设置以往习惯以追踪减量成效</string>
-    <string name="baseline_sheet_title">初始吸烟基准</string>
     <string name="baseline_sheet_desc">请输入你使用本应用前通常的吸烟量。这将被用作基准参考，以计算你的减量进度 (-%)、减少的吸烟数量以及包年指数。</string>
     <string name="baseline_daily_label">习惯每日吸烟量 (支/天)</string>
     <string name="baseline_start_date_label">烟龄起始日期</string>
-    <string name="baseline_years_format">%1$d 年</string>
     <string name="baseline_years_months_format">%1$d年 %2$d个月</string>
     <string name="baseline_years_short_format">%1$d年</string>
     <string name="baseline_preview_section_title">估算汇总</string>
@@ -461,8 +421,6 @@
     <string name="baseline_stats_reduction_badge">减少 %1$d%%</string>
     <string name="baseline_stats_no_reduction_badge">处于基准水平</string>
     <string name="baseline_stats_avoided_title">减量少吸香烟</string>
-    <string name="baseline_stats_avoided_desc">少抽 %1$d 支香烟 • 节省 %2$s</string>
-    <string name="baseline_stats_past_summary">既往历史：%1$s (~%2$s 支, %3$s)</string>
     <string name="baseline_banner_title">追踪你的减量进展</string>
     <string name="baseline_banner_desc">设置初始吸烟基准，即可查看减量百分比 (-%)、少抽香烟数及包年指数。</string>
     <string name="baseline_banner_button">设置基准</string>
@@ -502,7 +460,6 @@
     <string name="peak_period_evening">傍晚 (18:00 - 00:00)</string>
     <string name="peak_period_night">夜间 (00:00 - 06:00)</string>
     <string name="peak_hours_no_data">数据不足，无法计算高峰时段</string>
-    <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">解锁成就！</string>
 
@@ -525,7 +482,6 @@
     <string name="notification_channel_ongoing_low_name">常驻状态（静音）</string>
     <string name="notification_channel_ongoing_default_name">常驻状态</string>
     <string name="notification_channel_ongoing_desc">显示控烟计时器与每日吸烟进度</string>
-    <string name="notification_title_app_name">SmokingYou</string>
     <string name="notification_content_with_limit">今日：%1$d / %2$d (%3$d%%)</string>
     <string name="notification_content_no_limit">今日已吸：%1$d 支</string>
     <string name="notification_content_resisted_count"> • 克服烟瘾：%1$d</string>
@@ -540,21 +496,14 @@
     <string name="widget_show_resist_button_title">小组件显示“挺过去了”按钮</string>
     <string name="widget_show_resist_button_desc">在 3x1 小组件中显示快速克制烟瘾按钮</string>
     <string name="close_menu">关闭菜单</string>
-    <string name="widget_tab_timer">计时与控制 (3x1)</string>
-    <string name="widget_tab_quick_add">快捷记录 (1x1)</string>
     <string name="widget_add_to_home_screen">添加到主屏幕</string>
     <string name="widget_pin_hint">如果启动器不支持自动添加，请长按桌面空白处 → 小组件 → SmokingYou</string>
-    <string name="widget_feature_bg_update">自动更新</string>
-    <string name="widget_feature_one_tap">一键记录</string>
-    <string name="widget_feature_instant">无需打开应用</string>
-    <string name="widget_preview_screen_title">主屏幕</string>
     <string name="widget_quick_add_info_text">紧凑的 1x1 图标，无需打开应用，只需轻触即可即时记录吸烟。</string>
     <string name="ach_category_all">全部</string>
     <string name="ach_view_grid">网格</string>
     <string name="ach_view_list">列表</string>
     <string name="ach_hero_title">成就达成</string>
     <string name="ach_unlocked_count">已解锁 %1$d / %2$d (%3$d%%)</string>
-    <string name="ach_streak_days">%1$d 天</string>
     <string name="ach_streak_smokefree">无烟坚持</string>
     <string name="ach_status_unlocked">已解锁</string>
     <string name="ach_status_in_progress">进行中</string>
@@ -567,17 +516,10 @@
 
     <string name="stats_sheet_life_title">挽回的生命时间</string>
     <string name="stats_sheet_life_fact_desc">每少吸一支烟，预计可挽回约 11 分钟寿命。身体会立即启动细胞修复，并恢复血液中的正常含氧量。</string>
-    <string name="stats_sheet_life_milestones_title">身体恢复阶段</string>
-    <string name="stats_sheet_life_milestone_1">20分钟：脉搏与血压逐渐恢复正常</string>
-    <string name="stats_sheet_life_milestone_2">8小时：血液中的氧气水平恢复理想状态</string>
-    <string name="stats_sheet_life_milestone_3">24小时：肺部开始排出黏液和烟草残留物</string>
 
     <string name="stats_sheet_money_title">财务自由</string>
     <string name="stats_sheet_money_current">当前节省金额</string>
     <string name="stats_sheet_money_projections_title">按当前进度预测</string>
-    <string name="stats_sheet_money_month">1 个月后：%1$s</string>
-    <string name="stats_sheet_money_half_year">6 个月后：%1$s</string>
-    <string name="stats_sheet_money_year">1 年后：%1$s</string>
     <string name="stats_sheet_money_tip_desc">哪怕每天少抽一包烟，一年下来也能积攒可观的资金——足够买一部新旗舰手机、办理健身房年卡或享受一次度假。</string>
 
     <string name="stats_sheet_streak_title">无烟坚持天数</string>
@@ -594,14 +536,11 @@
     <string name="stats_sheet_consumption_avg_label">每日平均</string>
     <string name="stats_sheet_consumption_total_label">吸烟总数</string>
     <string name="stats_sheet_consumption_range_label">每日波动范围</string>
-    <string name="stats_sheet_consumption_range_val">从 %1$d 到 %2$d 支</string>
-    <string name="stats_sheet_consumption_tracking_days">已记录天数：%1$d 天</string>
 
     <string name="stats_sheet_resisted_title">正念自控</string>
     <string name="stats_sheet_resisted_count_label">已成功抵御烟瘾</string>
     <string name="stats_sheet_resisted_technique_desc">烟瘾就像海浪，剧烈的渴望通常只会达到顶峰 15 到 30 秒，随后便会消退。通过正念暂停，你可以顺着这股波浪克制冲动，并重塑大脑的自动回路。</string>
 
-    <string name="stats_sheet_pack_years_title">包年指数 (Pack-Years)</string>
     <string name="stats_sheet_pack_years_calc_desc">计算公式：（每日吸烟支数 / 20）× 烟龄年数。呼吸医学领域衡量烟草累积负荷的全球通用标准。</string>
 
     <string name="stats_financial_goal_title">财务目标</string>
@@ -628,7 +567,6 @@
     <string name="btn_previous">上一个</string>
     <string name="btn_next">下一个</string>
     <string name="baseline_edit">编辑吸烟基准</string>
-    <string name="stats_sheet_life_cigs_not_smoked">少抽了 %1$d 支香烟</string>
     <string name="stats_sheet_who_progress_format">已达成 %1$d / %2$d 个阶段</string>
 
     <string name="month_jan_short">1月</string>
@@ -663,11 +601,6 @@
     <string name="support_treat_button">请开发者喝一杯</string>
     <string name="support_payment_boosty_desc">银行卡（俄罗斯/国际）</string>
     <string name="support_payment_tribute_desc">国际银行卡、加密货币</string>
-    <string name="ach_secret_title_masked">\???</string>
-    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
-    <plurals name="chart_point_description">
-        <item quantity="other">%1$s：%2$d 支香烟</item>
-    </plurals>
     <string name="about_developer_role">开发者</string>
     <string name="about_copy_version">复制版本</string>
     <string name="about_version_copied">版本信息已复制到剪贴板</string>
@@ -677,7 +610,6 @@
     <string name="about_report_bug_desc">在 GitHub 上提交问题或功能建议</string>
     <string name="about_licenses">开源许可证</string>
     <string name="about_licenses_desc">GNU GPL v3.0 及第三方库</string>
-    <string name="about_license_app_title">GNU General Public License v3.0</string>
     <string name="about_license_app_desc">SmokingYou 是自由且开源的 Copyleft 软件。您可以在 GPLv3 协议下自由运行、研究、分享和修改它。</string>
     <string name="about_license_view_full">在 GitHub 上查看完整许可证</string>
     <string name="about_libraries_title">第三方开源库</string>
@@ -696,9 +628,6 @@
 
     <string name="tapering_checkin_final_title">准备迎接无烟生活！</string>
     <string name="tapering_checkin_final_desc">每天 1 支的阶段已经完成。准备好迈出归零的最后一步了吗？</string>
-    <plurals name="tapering_checkin_final_desc_days">
-        <item quantity="other">每天 1 支的 %1$d 天阶段已经完成。准备好迈出归零的最后一步了吗？</item>
-    </plurals>
     <string name="tapering_checkin_final_hint">应用将切换为“无烟模式”，完整保留你的记录，并从今天开始累计清零天数。</string>
     <string name="tapering_checkin_become_smoke_free">切换至无烟模式 (0/天)</string>
 
@@ -736,12 +665,6 @@
     <string name="stats_sheet_smoke_free_avoided_label">少抽香烟总数</string>
     <string name="stats_sheet_smoke_free_days_label">无烟天数</string>
     <string name="stats_sheet_smoke_free_slips_val">已记录破戒：%1$d 次</string>
-
-    <string name="ach_section_smoking_only">仅限吸烟阶段</string>
-    <string name="ach_status_smoking_only">吸烟阶段</string>
-    <string name="ach_smoking_only_sheet_title">仅限吸烟阶段</string>
-    <string name="ach_smoking_only_sukuna_motivation">你最大的成就，就是远离香烟的生活。Stand proud, you are strong!</string>
-    <string name="ach_smoking_only_quote_badge">Stand proud, you are strong</string>
 
     <string name="widget_quick_resist_label">克制</string>
     <string name="widget_smoke_free_label">已戒烟</string>
@@ -795,17 +718,13 @@
     <string name="weekly_comparison_cravings_desc_increase">克服了更多烟瘾：与上周相比，平均每天多克服 %1$s 次烟瘾。</string>
     <string name="weekly_comparison_cravings_desc_no_change">烟瘾频率与上周持平。</string>
     <string name="weekly_comparison_cravings_per_day_unit">次/天</string>
-    <string name="weekly_comparison_cravings_total_summary">总计：%2$d 天内共 %1$d 次烟瘾</string>
     <string name="peak_craving_hours_summary">高峰时段：%1$s（占全部烟瘾的 %2$d%%）</string>
     <string name="peak_craving_count_format">%1$s 次烟瘾</string>
-    <string name="widget_feature_1x1_launcher">1×1 桌面</string>
     <string name="error_invalid_pack_size">请输入有效的每包支数</string>
     <string name="stats_days_tracked_label">记录天数</string>
     <string name="stats_streak_short">连续天数</string>
     <string name="stats_streak_best_short">最高 %1$d</string>
     <string name="stats_who_short">WHO</string>
-    <string name="stats_baseline_avoided_short">少抽 %1$d 支</string>
-    <string name="stats_detail_about_title">关于指标</string>
     <string name="stats_detail_scale_title">等级标准</string>
     <string name="stats_detail_daily_pace">%1$s / 天</string>
     <string name="stats_detail_horizon_1m">1个月</string>
@@ -813,7 +732,6 @@
     <string name="stats_detail_horizon_6m">6个月</string>
     <string name="stats_detail_horizon_1y">1年</string>
     <string name="stats_detail_savings_breakdown_title">节省构成</string>
-    <string name="stats_detail_from_clean_days">无烟天数</string>
     <string name="stats_detail_from_resisted">抵制烟瘾</string>
     <string name="stats_detail_goal_set_btn">设定目标</string>
     <string name="stats_detail_goal_edit_btn">编辑目标</string>
@@ -831,9 +749,6 @@
     <string name="stats_detail_daily_range_max">最高</string>
     <string name="stats_detail_baseline_comparison_title">习惯对比</string>
     <string name="stats_detail_baseline_past_title">过往吸烟史</string>
-    <string name="stats_detail_pack_years_low_range">&lt; 10</string>
-    <string name="stats_detail_pack_years_mod_range">10–20</string>
-    <string name="stats_detail_pack_years_high_range">20+</string>
     <string name="stats_detail_streak_last_28">最近 28 天</string>
     <string name="stats_detail_streak_clean_ratio">%2$d 天中 %1$d 天无烟</string>
     <string name="stats_detail_streak_top_title">最佳记录</string>
@@ -859,7 +774,7 @@
     <string name="stats_resisted_equivalent_hint">已计入总节省统计</string>
     <string name="baseline_stats_increase_badge">高于基准 +%1$d%%</string>
     <string name="trigger_detail_share_tracking">%3$s • 占所有香烟的 %2$d%%</string>
-    <string name="trigger_detail_peak_hour_plural_format">高峰：%1$02d:00–%2$02d:00（%3$s）</string>
+    <string name="trigger_detail_peak_hour_plural_format">高峰：%1$s（%2$s）</string>
     <string name="stats_total_resisted">累计克制烟瘾</string>
     <string name="graph_avg_unit_hour">%1$s / 小时</string>
     <string name="graph_avg_unit_day">%1$s / 天</string>
@@ -949,12 +864,13 @@
     <string name="support_chip_no_ads">无广告</string>
     <string name="support_chip_open_source">开源</string>
     <string name="support_chip_solo_dev">独立开发</string>
-    <plurals name="support_prompt_days_title">
-        <item quantity="other">使用 SmokingYou 已 %1$d 天</item>
-    </plurals>
     <string name="update_error_empty_response">服务器返回空响应</string>
     <string name="update_error_rate_limit">已超出 GitHub API 请求限制，请稍后重试。</string>
     <string name="update_error_forbidden">GitHub API 访问被拒绝（HTTP %1$d）</string>
     <string name="update_error_http">服务器错误（HTTP %1$d）</string>
     <string name="update_error_network">网络连接错误</string>
+    <string name="font_preview_glyph">汉字</string>
+    <string name="font_preview_metrics_sample">20 支 • ¥25 • 98%</string>
+    <string name="widget_preview_savings_amount">¥18.5</string>
+    <string name="widget_preview_savings_avoided">少抽 24 支</string>
 </resources>

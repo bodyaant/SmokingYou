@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="stats_days_plural">
         <item quantity="one">%d день</item>
         <item quantity="few">%d дні</item>
@@ -12,7 +12,7 @@
         <item quantity="many">Минуло %1$d днів з вашого минулого кроку! Ви чудово трималися ліміту %2$d шт./день.</item>
         <item quantity="other">Минуло %1$d днів з вашого минулого кроку! Ви чудово трималися ліміту %2$d шт./день.</item>
     </plurals>
-    <plurals name="stats_days_unit_only">
+    <plurals name="stats_days_unit_only" tools:ignore="ImpliedQuantity">
         <item quantity="one">день</item>
         <item quantity="few">дні</item>
         <item quantity="many">днів</item>
@@ -22,12 +22,108 @@
         <item quantity="one">%d раз</item>
         <item quantity="few">%d рази</item>
         <item quantity="many">%d разів</item>
-        <item quantity="other">%d раза</item>
+        <item quantity="other">%d разу</item>
     </plurals>
     <plurals name="chart_point_resisted_description">
         <item quantity="one">%1$s: %2$d потяг подолано</item>
         <item quantity="few">%1$s: %2$d потяги подолано</item>
         <item quantity="many">%1$s: %2$d потягів подолано</item>
         <item quantity="other">%1$s: %2$d потягу подолано</item>
+    </plurals>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d сигарета</item>
+        <item quantity="few">%1$s: %2$d сигарети</item>
+        <item quantity="many">%1$s: %2$d сигарет</item>
+        <item quantity="other">%1$s: %2$d сигарети</item>
+    </plurals>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">Уже %1$d день зі SmokingYou</item>
+        <item quantity="few">Уже %1$d дні зі SmokingYou</item>
+        <item quantity="many">Уже %1$d днів зі SmokingYou</item>
+        <item quantity="other">Уже %1$d днів зі SmokingYou</item>
+    </plurals>
+    <plurals name="tapering_checkin_final_desc_days">
+        <item quantity="one">%1$d день на ліміті в 1 сигарету позаду. Готові до фінального кроку на 0?</item>
+        <item quantity="few">%1$d дні на ліміті в 1 сигарету позаду. Готові до фінального кроку на 0?</item>
+        <item quantity="many">%1$d днів на ліміті в 1 сигарету позаду. Готові до фінального кроку на 0?</item>
+        <item quantity="other">%1$d дня на ліміті в 1 сигарету позаду. Готові до фінального кроку на 0?</item>
+    </plurals>
+    <plurals name="baseline_years_plural">
+        <item quantity="one">%1$d рік</item>
+        <item quantity="few">%1$d роки</item>
+        <item quantity="many">%1$d років</item>
+        <item quantity="other">%1$d року</item>
+    </plurals>
+    <plurals name="stats_sheet_life_cigs_not_smoked">
+        <item quantity="one">%1$d невикурена сигарета</item>
+        <item quantity="few">%1$d невикурені сигарети</item>
+        <item quantity="many">%1$d невикурених сигарет</item>
+        <item quantity="other">%1$d невикуреної сигарети</item>
+    </plurals>
+    <plurals name="stats_baseline_avoided_short">
+        <item quantity="one">−%1$d сигарета</item>
+        <item quantity="few">−%1$d сигарети</item>
+        <item quantity="many">−%1$d сигарет</item>
+        <item quantity="other">−%1$d сигарети</item>
+    </plurals>
+    <plurals name="trigger_active_count">
+        <item quantity="one">%1$d активний</item>
+        <item quantity="few">%1$d активні</item>
+        <item quantity="many">%1$d активних</item>
+        <item quantity="other">%1$d активного</item>
+    </plurals>
+    <plurals name="ach_streak_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="stats_sheet_consumption_tracking_days">
+        <item quantity="one">Період відстеження: %1$d день</item>
+        <item quantity="few">Період відстеження: %1$d дні</item>
+        <item quantity="many">Період відстеження: %1$d днів</item>
+        <item quantity="other">Період відстеження: %1$d дня</item>
+    </plurals>
+    <plurals name="tapering_plan_subtitle_active">
+        <item quantity="one">Зниження на 1 шт. кожен %1$d день</item>
+        <item quantity="few">Зниження на 1 шт. кожні %1$d дні</item>
+        <item quantity="many">Зниження на 1 шт. кожні %1$d днів</item>
+        <item quantity="other">Зниження на 1 шт. кожні %1$d дня</item>
+    </plurals>
+    <plurals name="tapering_plan_forecast_desc">
+        <item quantity="one">За такого темпу повна відмова через ~%1$d день (%2$s)</item>
+        <item quantity="few">За такого темпу повна відмова через ~%1$d дні (%2$s)</item>
+        <item quantity="many">За такого темпу повна відмова через ~%1$d днів (%2$s)</item>
+        <item quantity="other">За такого темпу повна відмова через ~%1$d дня (%2$s)</item>
+    </plurals>
+    <plurals name="tapering_plan_step_info">
+        <item quantity="one">Кожен %1$d день застосунок запропонує зробити крок і зменшити ліміт на 1 сигарету.</item>
+        <item quantity="few">Кожні %1$d дні застосунок запропонує зробити крок і зменшити ліміт на 1 сигарету.</item>
+        <item quantity="many">Кожні %1$d днів застосунок запропонує зробити крок і зменшити ліміт на 1 сигарету.</item>
+        <item quantity="other">Кожні %1$d дня застосунок запропонує зробити крок і зменшити ліміт на 1 сигарету.</item>
+    </plurals>
+    <plurals name="tapering_checkin_desc">
+        <item quantity="one">Минув рівно тиждень із вашого минулого кроку! Ви чудово трималися ліміту %1$d сигарета/день.</item>
+        <item quantity="few">Минув рівно тиждень із вашого минулого кроку! Ви чудово трималися ліміту %1$d сигарети/день.</item>
+        <item quantity="many">Минув рівно тиждень із вашого минулого кроку! Ви чудово трималися ліміту %1$d сигарет/день.</item>
+        <item quantity="other">Минув рівно тиждень із вашого минулого кроку! Ви чудово трималися ліміту %1$d сигарети/день.</item>
+    </plurals>
+    <plurals name="tapering_checkin_keep_limit">
+        <item quantity="one">Залишити ліміт %1$d сигарета/день</item>
+        <item quantity="few">Залишити ліміт %1$d сигарети/день</item>
+        <item quantity="many">Залишити ліміт %1$d сигарет/день</item>
+        <item quantity="other">Залишити ліміт %1$d сигарети/день</item>
+    </plurals>
+    <plurals name="weekly_comparison_cravings_total_summary">
+        <item quantity="one">Усього: %1$d потяг за %2$d дн.</item>
+        <item quantity="few">Усього: %1$d потяги за %2$d дн.</item>
+        <item quantity="many">Усього: %1$d потягів за %2$d дн.</item>
+        <item quantity="other">Усього: %1$d потягу за %2$d дн.</item>
+    </plurals>
+    <plurals name="tapering_chart_a11y_desc">
+        <item quantity="one">Графік плану зниження з %1$d до 0 сигарет на день за %2$d день, вихід на нуль %3$s</item>
+        <item quantity="few">Графік плану зниження з %1$d до 0 сигарет на день за %2$d дні, вихід на нуль %3$s</item>
+        <item quantity="many">Графік плану зниження з %1$d до 0 сигарет на день за %2$d днів, вихід на нуль %3$s</item>
+        <item quantity="other">Графік плану зниження з %1$d до 0 сигарет на день за %2$d дня, вихід на нуль %3$s</item>
     </plurals>
 </resources>

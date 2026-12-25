@@ -45,8 +45,9 @@ import com.smokingtracker.ui.statistics.sections.SavingsSetupWarningCard
 import com.smokingtracker.ui.statistics.sections.getCurrencySymbol
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.CurrencyFormatter
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import org.koin.compose.koinInject
-import java.text.SimpleDateFormat
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -102,9 +103,8 @@ fun StatisticsList(
         }
     }
 
-    val dateFormat = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
-    val trackingSinceStr = remember(stats.trackingSince, dateFormat, noDataStr) {
-        stats.trackingSince?.let { dateFormat.format(Date(it)) } ?: noDataStr
+    val trackingSinceStr = remember(stats.trackingSince, locale, noDataStr) {
+        stats.trackingSince?.let { LocalizedDateTimeFormatter.formatFullDate(it, locale) } ?: noDataStr
     }
 
     val lastCigaretteTime = remember(appMode, quitDateMillis, entries, trackingStartMillis, nowMillis) {
@@ -255,7 +255,7 @@ fun StatisticsList(
         if (showSupportBanner && computedSavings.totalMoneySaved > 0f) {
             item(key = "stats_support_banner") {
                 val formattedSaved = remember(computedSavings.totalMoneySaved, currencySymbol, locale) {
-                    "${String.format(locale, "%.0f", computedSavings.totalMoneySaved)} $currencySymbol"
+                    CurrencyFormatter.formatMoney(computedSavings.totalMoneySaved, currencySymbol, locale, decimals = 0)
                 }
                 StatisticsSupportBanner(
                     moneySavedFormatted = formattedSaved,

@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,10 +65,11 @@ import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.CurrencyFormatter
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -104,16 +106,20 @@ fun TaperingChartPreview(
     }
 
     val startYear = plan.points.firstOrNull()?.date?.year ?: plan.targetDate.year
-    val headerSameYearFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
-    val headerWithYearFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM yyyy", locale) }
-    val axisSameYearFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
-    val axisWithYearFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM yy", locale) }
 
     fun formatHeaderDate(date: LocalDate): String =
-        if (date.year != startYear) headerWithYearFormatter.format(date) else headerSameYearFormatter.format(date)
+        if (date.year != startYear) {
+            LocalizedDateTimeFormatter.formatShortDayMonthYear(date, locale, shortYear = false)
+        } else {
+            LocalizedDateTimeFormatter.formatShortDayMonth(date, locale)
+        }
 
     fun formatAxisDate(date: LocalDate): String =
-        if (date.year != startYear) axisWithYearFormatter.format(date) else axisSameYearFormatter.format(date)
+        if (date.year != startYear) {
+            LocalizedDateTimeFormatter.formatShortDayMonthYear(date, locale, shortYear = true)
+        } else {
+            LocalizedDateTimeFormatter.formatShortDayMonth(date, locale)
+        }
 
     val todayLabel = stringResource(R.string.settings_quit_date_today)
     val cigsPerDayUnit = stringResource(R.string.daily_limit_cigs_per_day)
@@ -161,8 +167,9 @@ fun TaperingChartPreview(
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = stringResource(
-                                    R.string.tapering_plan_forecast_desc,
+                                text = pluralStringResource(
+                                    R.plurals.tapering_plan_forecast_desc,
+                                    plan.totalDaysToZero,
                                     plan.totalDaysToZero,
                                     plan.formattedTargetDate,
                                 ),
@@ -239,8 +246,9 @@ fun TaperingChartPreview(
                     }
                     "$label, ${activePoint.limit} $cigsPerDayUnit"
                 } else {
-                    stringResource(
-                        R.string.tapering_chart_a11y_desc,
+                    pluralStringResource(
+                        R.plurals.tapering_chart_a11y_desc,
+                        plan.totalDaysToZero,
                         plan.initialLimit,
                         plan.totalDaysToZero,
                         plan.formattedTargetDate,
@@ -570,7 +578,7 @@ fun TaperingChartPreview(
                             textAlign = TextAlign.End,
                         )
                         Text(
-                            text = "~${String.format(locale, "%,.0f %s", estimatedSavings, currencySymbol)}",
+                            text = "~${CurrencyFormatter.formatMoney(estimatedSavings, currencySymbol, locale, decimals = 0, grouping = true)}",
                             style = MaterialTheme.typography.titleMedium,
                             color = palette.primary,
                             textAlign = TextAlign.End,

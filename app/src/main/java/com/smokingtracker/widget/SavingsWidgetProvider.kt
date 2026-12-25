@@ -194,7 +194,11 @@ class SavingsWidgetProvider : AppWidgetProvider(), KoinComponent {
                 return views
             }
 
-            val money = WidgetLayoutBinder.formatMoney(snapshot.savingsData.totalMoneySaved, snapshot.currencySymbol)
+            val money = WidgetLayoutBinder.formatMoney(
+                amount = snapshot.savingsData.totalMoneySaved,
+                symbol = snapshot.currencySymbol,
+                locale = LocaleHelper.currentLocale(context),
+            )
             views.setTextViewText(R.id.tv_savings_amount, money)
 
             val avoided = snapshot.savingsData.totalAvoidedCigarettes

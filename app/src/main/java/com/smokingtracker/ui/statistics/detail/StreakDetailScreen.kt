@@ -48,8 +48,8 @@ import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.subContainer
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle as JavaTextStyle
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
@@ -61,7 +61,6 @@ fun StreakDetailScreen(
     onBack: () -> Unit,
 ) {
     val locale = LocalLocale.current.platformLocale
-    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
     val milestones = remember { listOf(1, 3, 7, 14, 30, 90, 180, 365) }
     val currentTier = remember(currentStreakDays) {
         milestones.lastOrNull { currentStreakDays >= it } ?: 0
@@ -306,7 +305,7 @@ fun StreakDetailScreen(
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
-                                        text = "${seg.startDate.format(dateFormatter)} – ${seg.endDate.format(dateFormatter)}",
+                                        text = "${LocalizedDateTimeFormatter.formatShortDayMonth(seg.startDate, locale)} – ${LocalizedDateTimeFormatter.formatShortDayMonth(seg.endDate, locale)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

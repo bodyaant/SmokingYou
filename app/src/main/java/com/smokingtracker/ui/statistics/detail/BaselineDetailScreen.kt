@@ -191,7 +191,13 @@ fun BaselineDetailScreen(
                 StatMetricPairRow(
                     firstValue = String.format(locale, "%,d", baselineAnalytics.totalAvoidedCigarettes),
                     firstLabel = stringResource(R.string.baseline_stats_avoided_title),
-                    secondValue = String.format(locale, "%,.0f %s", baselineAnalytics.totalAvoidedMoney, currencySymbol),
+                    secondValue = com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                        amount = baselineAnalytics.totalAvoidedMoney,
+                        symbol = currencySymbol,
+                        locale = locale,
+                        decimals = 0,
+                        grouping = true,
+                    ),
                     secondLabel = stringResource(R.string.stats_money_saved),
                     firstColor = MaterialTheme.colorScheme.primary,
                     secondColor = MaterialTheme.colorScheme.secondary,
@@ -276,7 +282,13 @@ fun BaselineDetailScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = String.format(locale, "%,.0f %s", baselineAnalytics.pastMoneySpent, currencySymbol),
+                            text = com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                                amount = baselineAnalytics.pastMoneySpent,
+                                symbol = currencySymbol,
+                                locale = locale,
+                                decimals = 0,
+                                grouping = true,
+                            ),
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                         )

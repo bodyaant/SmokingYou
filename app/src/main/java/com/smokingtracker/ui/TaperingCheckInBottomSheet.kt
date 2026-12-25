@@ -149,7 +149,7 @@ private fun TaperingCheckInSheetBody(
                         intervalDays
                     )
                 intervalDays == 7 ->
-                    stringResource(R.string.tapering_checkin_desc, currentLimit)
+                    pluralStringResource(R.plurals.tapering_checkin_desc, currentLimit, currentLimit)
                 else ->
                     pluralStringResource(
                         R.plurals.tapering_checkin_desc_days,
@@ -262,7 +262,7 @@ private fun TaperingCheckInSheetBody(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = stringResource(R.string.tapering_checkin_keep_limit, currentLimit),
+                        text = pluralStringResource(R.plurals.tapering_checkin_keep_limit, currentLimit, currentLimit),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -281,7 +281,7 @@ private fun TaperingCheckInSheetBody(
                         .heightIn(min = primaryButtonHeight)
                 ) {
                     Text(
-                        text = stringResource(R.string.tapering_checkin_keep_limit, currentLimit),
+                        text = pluralStringResource(R.plurals.tapering_checkin_keep_limit, currentLimit, currentLimit),
                         style = ButtonDefaults.textStyleFor(primaryButtonHeight),
                         textAlign = TextAlign.Center
                     )

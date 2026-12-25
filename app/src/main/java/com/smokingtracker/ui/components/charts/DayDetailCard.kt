@@ -252,8 +252,8 @@ fun DayDetailCard(
                     Text(
                         text = when {
                             isSmokeFreeMode && count == 0 -> "–"
-                            cost > 0f -> String.format(locale, "%.1f %s", cost, currencySymbol).trim()
-                            else -> "0 $currencySymbol".trim()
+                            cost > 0f -> com.smokingtracker.util.CurrencyFormatter.formatMoney(cost, currencySymbol, locale, decimals = 1)
+                            else -> com.smokingtracker.util.CurrencyFormatter.formatMoney(0f, currencySymbol, locale, decimals = 0)
                         },
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,

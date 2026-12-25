@@ -58,7 +58,7 @@ fun ResistedCravingsDetailScreen(
     val context = LocalContext.current
     val locale = LocalLocale.current.platformLocale
     val formattedMoney = remember(resistedMoneySaved, currencySymbol, locale) {
-        "${String.format(locale, "%.2f", resistedMoneySaved)} $currencySymbol"
+        com.smokingtracker.util.CurrencyFormatter.formatMoney(resistedMoneySaved, currencySymbol, locale, decimals = 2)
     }
     val formattedLife = remember(resistedLifeMinutes, context) {
         formatMinutesShort(resistedLifeMinutes, context)

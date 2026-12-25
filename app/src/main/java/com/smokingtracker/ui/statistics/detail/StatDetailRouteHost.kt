@@ -27,7 +27,7 @@ import com.smokingtracker.ui.statistics.sections.DEFAULT_WHO_MILESTONES
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.util.Date
 
 @Composable
@@ -62,9 +62,8 @@ fun StatDetailRouteHost(
     val symbol = remember(currency) { currencySymbol(currency) }
     val locale = LocalLocale.current.platformLocale
     val noDataStr = stringResource(R.string.stats_no_data)
-    val dateFormat = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
-    val trackingSinceStr = remember(stats.trackingSince, dateFormat, noDataStr) {
-        stats.trackingSince?.let { dateFormat.format(Date(it)) } ?: noDataStr
+    val trackingSinceStr = remember(stats.trackingSince, locale, noDataStr) {
+        stats.trackingSince?.let { LocalizedDateTimeFormatter.formatFullDate(it, locale) } ?: noDataStr
     }
 
     when (kind) {

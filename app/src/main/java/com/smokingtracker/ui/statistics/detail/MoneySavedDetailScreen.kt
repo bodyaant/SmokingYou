@@ -84,12 +84,12 @@ fun MoneySavedDetailScreen(
     val goalPercent = (goalProgress * 100f).roundToInt()
 
     val formattedSaved = remember(savingsData.totalMoneySaved, currencySymbol, locale) {
-        "${String.format(locale, "%.2f", savingsData.totalMoneySaved)} $currencySymbol"
+        com.smokingtracker.util.CurrencyFormatter.formatMoney(savingsData.totalMoneySaved, currencySymbol, locale, decimals = 2)
     }
     val dailyPaceBadge = if (projections.dailyMoneyRate > 0.01f) {
         stringResource(
             R.string.stats_detail_daily_pace,
-            "${String.format(locale, "%.1f", projections.dailyMoneyRate)} $currencySymbol",
+            com.smokingtracker.util.CurrencyFormatter.formatMoney(projections.dailyMoneyRate, currencySymbol, locale, decimals = 1),
         )
     } else {
         null
@@ -171,10 +171,14 @@ fun MoneySavedDetailScreen(
                                     stringResource(R.string.stats_goal_reached)
                                 } else {
                                     val remaining = (savingsGoalAmount - savingsData.totalMoneySaved).coerceAtLeast(0f)
-                                    val remFmt = if (remaining < 10f) "%.2f" else "%.0f"
                                     stringResource(
                                         R.string.stats_goal_remaining_format,
-                                        "${String.format(locale, remFmt, remaining)} $currencySymbol",
+                                        com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                                            amount = remaining,
+                                            symbol = currencySymbol,
+                                            locale = locale,
+                                            decimals = if (remaining < 10f) 2 else 0,
+                                        ),
                                     )
                                 },
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -185,9 +189,14 @@ fun MoneySavedDetailScreen(
                                 },
                                 modifier = Modifier.weight(1f),
                             )
-                            val targetFmt = if (savingsGoalAmount % 1f == 0f) "%.0f" else "%.2f"
                             Text(
-                                text = "${String.format(locale, targetFmt, savingsGoalAmount)} $currencySymbol",
+                                text = com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                                    amount = savingsGoalAmount,
+                                    symbol = currencySymbol,
+                                    locale = locale,
+                                    decimals = 2,
+                                    trimZeroDecimals = true,
+                                ),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -290,13 +299,13 @@ fun MoneySavedDetailScreen(
                     segments = listOf(
                         StatRatioSegment(
                             label = stringResource(R.string.stats_detail_from_reduction),
-                            valueText = "${String.format(locale, "%.0f", savingsData.streakMoneySaved)} $currencySymbol",
+                            valueText = com.smokingtracker.util.CurrencyFormatter.formatMoney(savingsData.streakMoneySaved, currencySymbol, locale, decimals = 0),
                             value = savingsData.streakMoneySaved,
                             color = MaterialTheme.colorScheme.secondary,
                         ),
                         StatRatioSegment(
                             label = stringResource(R.string.stats_detail_from_resisted),
-                            valueText = "${String.format(locale, "%.0f", savingsData.resistedMoneySaved)} $currencySymbol",
+                            valueText = com.smokingtracker.util.CurrencyFormatter.formatMoney(savingsData.resistedMoneySaved, currencySymbol, locale, decimals = 0),
                             value = savingsData.resistedMoneySaved,
                             color = MaterialTheme.colorScheme.primary,
                         ),
@@ -339,11 +348,8 @@ fun MoneySavedDetailScreen(
     }
 }
 
-private fun formatCompactCurrency(amount: Float, symbol: String, locale: Locale): String = when {
-    amount >= 1_000_000f -> "${String.format(locale, "%.1fM", amount / 1_000_000f)} $symbol"
-    amount >= 10_000f -> "${String.format(locale, "%.1fk", amount / 1_000f)} $symbol"
-    else -> "${String.format(locale, "%.0f", amount)} $symbol"
-}
+private fun formatCompactCurrency(amount: Float, symbol: String, locale: Locale): String =
+    com.smokingtracker.util.CurrencyFormatter.formatCompactMoney(amount, symbol, locale)
 
 @PreviewLightDark
 @Composable

@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -295,8 +296,9 @@ fun BaselineSummaryCard(
 
                 if (baselineAnalytics.totalAvoidedCigarettes > 0) {
                     Text(
-                        text = stringResource(
-                            R.string.stats_baseline_avoided_short,
+                        text = pluralStringResource(
+                            R.plurals.stats_baseline_avoided_short,
+                            baselineAnalytics.totalAvoidedCigarettes,
                             baselineAnalytics.totalAvoidedCigarettes,
                         ),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),

@@ -47,18 +47,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="$18.5"
+        android:text="@string/widget_preview_savings_amount"
         android:textColor="@color/widget_primary_text_color"
         android:textSize="22sp"
-        android:textStyle="bold"
-        tools:ignore="HardcodedText" />
+        android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="24 avoided"
+        android:text="@string/widget_preview_savings_avoided"
         android:textColor="@color/widget_secondary_text_color"
-        android:textSize="11sp"
-        tools:ignore="HardcodedText" />
+        android:textSize="11sp" />
 </LinearLayout>

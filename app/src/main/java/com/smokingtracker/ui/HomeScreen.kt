@@ -78,10 +78,10 @@ import com.smokingtracker.ui.home.dialogs.TriggerSheetMode
 import com.smokingtracker.ui.home.models.AppSnackbarVisuals
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 
@@ -454,8 +454,9 @@ internal fun HomeScreenContent(
         )
     }
 
-    val dateFormat = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
-    val selectedDateStr = remember(currentDateMillis, dateFormat) { dateFormat.format(Date(currentDateMillis)) }
+    val selectedDateStr = remember(currentDateMillis, locale) {
+        LocalizedDateTimeFormatter.formatFullDate(currentDateMillis, locale)
+    }
 
     val canGoNext = remember(currentDateMillis, todayStartMs) {
         startOfDayMillis(currentDateMillis) < todayStartMs

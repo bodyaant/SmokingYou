@@ -94,6 +94,8 @@ fun PeakSmokingHoursBottomSheet(
         title = stringResource(if (isSmokeFreeMode) R.string.peak_craving_hours_title else R.string.peak_hours_title)
     ) {
         val locale = LocalLocale.current.platformLocale
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val is24Hour = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -104,7 +106,7 @@ fun PeakSmokingHoursBottomSheet(
                 val selCount = distribution.hourlyCounts[selectedHour!!]
                 val startH = selectedHour!!
                 val endH = (selectedHour!! + 1) % 24
-                val formatTime = String.format(locale, "%02d:00–%02d:00", startH, endH)
+                val formatTime = com.smokingtracker.util.LocalizedDateTimeFormatter.formatHourRange(startH, endH, locale, is24Hour)
                 val countStr = stringResource(
                     if (isSmokeFreeMode) R.string.peak_craving_count_format else R.string.history_cigs_count_format,
                     selCount.toString()
@@ -319,7 +321,7 @@ fun PeakSmokingHoursBottomSheet(
                                     .weight(1f)
                                     .fillMaxHeight()
                                     .semantics(mergeDescendants = true) {
-                                        contentDescription = String.format(locale, "%02d:00–%02d:00: %d", hour, (hour + 1) % 24, count)
+                                        contentDescription = "${com.smokingtracker.util.LocalizedDateTimeFormatter.formatHourRange(hour, hour + 1, locale, is24Hour)}: $count"
                                         selected = isSelected
                                     }
                                     // no ripple: the bar recolors on selection, which is the feedback

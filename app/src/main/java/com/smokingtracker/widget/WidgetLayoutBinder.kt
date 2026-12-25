@@ -34,17 +34,19 @@ object WidgetLayoutBinder {
         }
     }
 
-    fun formatMoney(amount: Float, symbol: String): String {
+    fun formatMoney(
+        amount: Float,
+        symbol: String,
+        locale: Locale = Locale.getDefault(),
+    ): String {
         val safe = if (amount.isFinite()) amount.coerceAtLeast(0f) else 0f
-        val formatted = if (abs(safe - safe.toInt()) < 0.01f || safe >= 100f) {
-            String.format(Locale.getDefault(), "%.0f", safe)
-        } else {
-            String.format(Locale.getDefault(), "%.1f", safe)
-        }
-        return when (symbol) {
-            "$", "€", "£" -> "$symbol$formatted"
-            else -> "$formatted $symbol"
-        }
+        val decimals = if (abs(safe - safe.toInt()) < 0.01f || safe >= 100f) 0 else 1
+        return com.smokingtracker.util.CurrencyFormatter.formatMoney(
+            amount = safe,
+            symbol = symbol,
+            locale = locale,
+            decimals = decimals,
+        )
     }
 
     fun applyBackground(

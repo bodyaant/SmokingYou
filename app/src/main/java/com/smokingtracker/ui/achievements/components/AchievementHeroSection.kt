@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -87,7 +88,7 @@ fun AchievementHeroSection(
                 Column(modifier = Modifier.weight(1f)) {
                     if (smokeFreeStreakDays > 0) {
                         Text(
-                            text = stringResource(R.string.ach_streak_days, smokeFreeStreakDays),
+                            text = pluralStringResource(R.plurals.ach_streak_days, smokeFreeStreakDays, smokeFreeStreakDays),
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
                             color = MaterialTheme.colorScheme.onSurface
                         )

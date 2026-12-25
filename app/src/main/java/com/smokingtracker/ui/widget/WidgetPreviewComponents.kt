@@ -295,7 +295,7 @@ private fun TimerWidgetPreview(
 
     val secondaryLine = when (config.timerSecondaryMetric) {
         WidgetTimerSecondaryMetric.SAVINGS -> {
-            val money = WidgetLayoutBinder.formatMoney(snapshot.savingsData.totalMoneySaved, snapshot.currencySymbol)
+            val money = WidgetLayoutBinder.formatMoney(snapshot.savingsData.totalMoneySaved, snapshot.currencySymbol, locale)
             stringResource(R.string.widget_saved_short_format, money) to resistContent
         }
         WidgetTimerSecondaryMetric.NEXT_MILESTONE -> {
@@ -732,11 +732,12 @@ private fun SavingsWidgetPreview(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val locale = LocalLocale.current.platformLocale
     val primaryText = WidgetThemeResolver.toComposeColor(palette.primaryText)
     val secondaryText = WidgetThemeResolver.toComposeColor(palette.secondaryText)
     val resistBg = WidgetThemeResolver.toComposeColor(palette.resistBg)
     val resistContent = WidgetThemeResolver.toComposeColor(palette.resistContent)
-    val money = WidgetLayoutBinder.formatMoney(snapshot.savingsData.totalMoneySaved, snapshot.currencySymbol)
+    val money = WidgetLayoutBinder.formatMoney(snapshot.savingsData.totalMoneySaved, snapshot.currencySymbol, locale)
     val avoided = snapshot.savingsData.totalAvoidedCigarettes
 
     if (size == WidgetPreviewSize.S_2X1) {

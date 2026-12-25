@@ -207,7 +207,13 @@ fun BaselineRiskStatsCard(
                     )
                     Text(
                         text = if (hasPackPrice) {
-                            String.format(locale, "%,.0f %s", preview.estimatedPastCost, currencySymbol)
+                            com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                                amount = preview.estimatedPastCost,
+                                symbol = currencySymbol,
+                                locale = locale,
+                                decimals = 0,
+                                grouping = true,
+                            )
                         } else {
                             "—"
                         },

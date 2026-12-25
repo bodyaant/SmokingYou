@@ -1,6 +1,4 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">SmokingYou</string>
-    <string name="home_title">SmokingYou</string>
     <string name="add_entry">Giriş Ekle</string>
     <string name="invalid_future_entry">Geçersiz gelecek zaman girişi</string>
     <string name="start_tracking">Takibe başla</string>
@@ -96,7 +94,6 @@
     <string name="my_achievements">Başarımlarım</string>
 
     <string name="ach_category_login">Uygulama Kullanım Serisi</string>
-    <string name="ach_share_text">🏆 %1$s\n%2$s\n#SmokingYou</string>
     <string name="ach_category_nosmoke">Sigarasız Günler</string>
     <string name="ach_category_secret">Gizli Başarımlar</string>
     <string name="ach_secret_hidden_desc">Bu başarımın koşulları gizlidir...</string>
@@ -131,33 +128,11 @@
     <string name="ach_nosmoke_1y_title">Arınma</string>
     <string name="ach_nosmoke_1y_desc">1 yıl sigarasız</string>
 
-    <string name="ach_night_owl_title">Gece Kuşu</string>
-    <string name="ach_night_owl_desc">Saat 03:00 ile 05:00 arasında sigara için</string>
-    <string name="ach_morning_ritual_title">Sabah Ritüeli</string>
-    <string name="ach_morning_ritual_desc">Üst üste 5 gün boyunca ilk sigaranızı saat 07:00\'den önce
-        kaydedin</string>
-    <string name="ach_synchronization_title">Senkronizasyon</string>
-    <string name="ach_synchronization_desc">Tam saat 00:00 veya 12:00\'de bir sigara kaydedin</string>
-    <string name="ach_punctuality_title">Dakiklik</string>
-    <string name="ach_punctuality_desc">Tam olarak aynı aralıklarla arka arkaya 3 sigara için</string>
-
-    <string name="ach_hesitant_title">Tereddütlü</string>
-    <string name="ach_hesitant_desc">Bir sigara kaydedin ve 10 saniye içinde hemen iptal edin veya silin</string>
-    <string name="ach_explorer_title">Kâşif</string>
-    <string name="ach_explorer_desc">Bir günde dili veya temayı 3 kereden fazla değiştirin</string>
     <string name="ach_archivist_title">Arşivci</string>
     <string name="ach_archivist_desc">Ayarlar\'da ilk veri yedeğinizi alın</string>
-    <string name="ach_analytics_collector_title">Analiz Toplayıcı</string>
-    <string name="ach_analytics_collector_desc">Bir günde Analiz sekmesini 10\'dan fazla ziyaret edin</string>
 
-    <string name="ach_double_damage_title">Çift Hasar</string>
-    <string name="ach_double_damage_desc">10 dakikadan az arayla 2 sigara kaydedin. Zor bir gün mü?</string>
     <string name="ach_inflation_title">Enflasyon</string>
     <string name="ach_inflation_desc">Ayarlar\'da paket fiyatını değiştirin</string>
-    <string name="ach_crisis_title">Kriz</string>
-    <string name="ach_crisis_desc">Bir günde tam olarak günlük limitiniz kadar sigara için</string>
-    <string name="ach_blind_eye_title">Gözlerimi Kaparım</string>
-    <string name="ach_blind_eye_desc">Günlük limitinizi bir günde 5+ sigara aşın. Limit mi? Ne limiti?</string>
 
     <string name="backup_error">Yedek kaydedilirken hata oluştu</string>
     <string name="restore_error">Veriler geri yüklenirken hata oluştu</string>
@@ -190,10 +165,7 @@
     <string name="settings_info">Hakkında</string>
     <string name="about_app">Uygulama hakkında</string>
     <string name="about_app_desc">Sürüm, geliştirici ve bağlantılar</string>
-    <string name="link_github">GitHub</string>
-    <string name="link_telegram">Telegram</string>
     <string name="settings_font">Arayüz Yazı Tipi</string>
-    <string name="font_family_gs_flex">GS Flex</string>
     <string name="font_preset_zenith">Zenith</string>
     <string name="font_preset_neo">Neo</string>
     <string name="font_preset_impact">Impact</string>
@@ -210,7 +182,7 @@
     <string name="font_reset_button">Sıfırla</string>
     <string name="settings_amoled_theme">AMOLED Teması</string>
     <string name="settings_amoled_theme_desc">Karanlık modda tamamen siyah arka plan</string>
-    <string name="settings_expressive_navbar">Expressive Coloring</string>
+    <string name="settings_expressive_navbar">Canlı renklendirme</string>
     <string name="settings_expressive_navbar_desc">Gezinme çubuğu için daha canlı vurgu renkleri</string>
     <string name="settings_color_preset">Renk Düzeni</string>
     <string name="color_preset_system">Sistem</string>
@@ -239,7 +211,6 @@
     <string name="trigger_none">Neden yok</string>
     <string name="trigger_management_title">Sigara Nedenleri</string>
     <string name="trigger_management_desc">Tetikleyicileri ve nedenleri özelleştirin</string>
-    <string name="trigger_active_count">%1$d etkin</string>
     <string name="trigger_add_custom">Özel neden ekle</string>
     <string name="trigger_new_title">Yeni Neden</string>
     <string name="trigger_new_hint">örn. Sınav, Trafik, Kahve molası</string>
@@ -273,12 +244,8 @@
     <string name="trigger_manage_desc">Özel tetikleyiciler ekleyin veya standart olanları düzenleyin</string>
     <string name="trigger_time_patterns_title">Günün Saatlerine Göre Dağılım</string>
     <string name="trigger_no_activity_period">İstek yok</string>
-    <string name="trigger_trend_increase">+%1$d</string>
-    <string name="trigger_trend_decrease">-%1$d</string>
     <string name="trigger_trend_new">Yeni</string>
-    <string name="trigger_detail_share_format">%1$d kez • tüm isteklerin %%%2$d kadarı</string>
     <string name="trigger_hourly_distribution_title">Saatlik Yoğunluk</string>
-    <string name="trigger_detail_peak_hour_format">Zirve: %1$02d:00–%2$02d:00 (%3$d kez)</string>
     <string name="trigger_detail_no_peak">Gün içine dengeli dağılmış</string>
     <string name="trigger_hero_badge_main">Ana Faktör</string>
     <string name="trigger_detail_share_smoke_free">%3$s • tüm isteklerin %%%2$d kadarı</string>
@@ -290,17 +257,17 @@
     <string name="settings_pack_size">Paketteki sigara sayısı</string>
     <string name="settings_currency">Para Birimi</string>
     <string name="settings_tap_configure">Yapılandırmak için dokunun</string>
-    <string name="settings_pack_subtitle_pattern">%1$s %2$s (%3$d adet)</string>
+    <string name="settings_pack_subtitle_pattern">%1$s (%2$d adet)</string>
     <string name="pack_settings_desc">Giderlerinizi ve tasarruflarınızı hesaplamak için paket fiyatı ve adedi</string>
     <string name="pack_cost_summary_title">Maliyet Özeti</string>
-    <string name="pack_per_cigarette_cost">1 sigara: %1$s %2$s</string>
-    <string name="pack_daily_monthly_cost">Günde %1$d sigara ile: ~%2$s %3$s/gün (~%4$s %3$s/ay)</string>
+    <string name="pack_per_cigarette_cost">1 sigara: %1$s</string>
+    <string name="pack_daily_monthly_cost">Günde %1$d sigara ile: ~%2$s/gün (~%3$s/ay)</string>
     <string name="pack_size_presets">Paketteki sigara sayısı:</string>
     <string name="pack_size_custom">Özel</string>
     <string name="pack_save_button">Kaydet</string>
     <string name="pack_settings_saved">Paket ayarları kaydedildi</string>
-    <string name="pack_price_per_piece_format">%1$s %2$s / adet</string>
-    <string name="pack_subtitle_piece_rate">%1$s %2$s/adet</string>
+    <string name="pack_price_per_piece_format">%1$s / adet</string>
+    <string name="pack_subtitle_piece_rate">%1$s/adet</string>
 
     <string name="stats_money_saved">Tasarruf Edilen Para</string>
     <string name="stats_life_saved">Kazanılan Ömür</string>
@@ -397,14 +364,11 @@
         temizlenmeye başlar.</string>
 
     <string name="tapering_plan_dialog_title">Kademeli Azaltma Planı</string>
-    <string name="tapering_plan_subtitle_active">Her %1$d günde 1 sigara azaltma</string>
     <string name="tapering_plan_subtitle_off">Kapalı</string>
     <string name="daily_limit_subtitle_with_tapering">%1$d sigara/gün • Her %2$d günde azalt</string>
     <string name="tapering_plan_pace_label">Azaltma Temposu</string>
     <string name="tapering_plan_pace_days">%1$d gün</string>
     <string name="tapering_plan_forecast_title">Bırakma Hedefi Tahmini (0 sigara)</string>
-    <string name="tapering_plan_forecast_desc">~%1$d gün sonra tamamen bırakma (%2$s)</string>
-    <string name="tapering_plan_step_info">Uygulama her %1$d günde bir limiti 1 sigara düşürmenizi önerecektir.</string>
     <string name="tapering_chart_duration_label">Süre</string>
     <string name="tapering_chart_duration_value">~%1$d g.</string>
     <string name="tapering_chart_savings_label">Tahmini tasarruf</string>
@@ -412,17 +376,13 @@
     <string name="tapering_chart_step_label">Adım %1$d • %2$s</string>
     <string name="tapering_chart_start_label">Başlangıç • %1$s</string>
     <string name="tapering_chart_goal_label">Hedef • %1$s</string>
-    <string name="tapering_chart_a11y_desc">Günde %1$d sigaradan 0 sigaraya %2$d günlük azaltma planı grafiği, sıfıra ulaşma tarihi %3$s</string>
 
     <string name="tapering_checkin_celebration_title">Yeni Aşamaya Geçildi!</string>
     <string name="tapering_checkin_new_goal">Yeni Hedef</string>
     <string name="tapering_checkin_cigs_per_day_unit">sigara/gün</string>
     <string name="tapering_checkin_savings_hint">1 sigara azaltmak önümüzdeki ay size ~30 sigara kazandıracak!</string>
-    <string name="tapering_checkin_desc">Son adımınızdan bu yana tam bir hafta geçti! %1$d sigaralık
-        limitle harika gittiniz.</string>
     <string name="tapering_checkin_was">Önceki</string>
     <string name="tapering_checkin_reduce_to">Limiti günde %1$d sigaraya düşür</string>
-    <string name="tapering_checkin_keep_limit">%1$d sigaralık limiti koru</string>
     <string name="tapering_checkin_snooze">3 gün sonra hatırlat</string>
 
     <string name="stats_resisted_cravings">Direnilen İstekler</string>
@@ -442,11 +402,9 @@
     <string name="settings_baseline_title">Başlangıç Noktası ve Geçmiş</string>
     <string name="settings_baseline_subtitle_active">Temel: %1$d adet/gün • %2$s</string>
     <string name="settings_baseline_subtitle_off">Azaltmayı takip etmek için alışılmış miktarınızı belirleyin</string>
-    <string name="baseline_sheet_title">Başlangıç Noktası (Temel Seviye)</string>
     <string name="baseline_sheet_desc">Uygulamayı kullanmaya başlamadan önceki alışılmış sigara miktarınızı belirtin. Bu değer, azaltma ilerlemenizi (-%), içilmeyen sigaraları ve paket-yıl indeksinizi hesaplamak için temel referans olarak kullanılır.</string>
     <string name="baseline_daily_label">Alışılmış Tüketim (sigara / gün)</string>
     <string name="baseline_start_date_label">Sigaraya başlama tarihi</string>
-    <string name="baseline_years_format">%1$d yıl</string>
     <string name="baseline_years_months_format">%1$dy %2$da</string>
     <string name="baseline_years_short_format">%1$dy</string>
     <string name="baseline_preview_section_title">Tahmini Özet</string>
@@ -469,8 +427,6 @@
     <string name="baseline_stats_reduction_badge">−%%%1$d azalma</string>
     <string name="baseline_stats_no_reduction_badge">Temel seviyede</string>
     <string name="baseline_stats_avoided_title">Azaltarak Önlenen Sigaralar</string>
-    <string name="baseline_stats_avoided_desc">%1$d sigara içilmedi • %2$s tasarruf edildi</string>
-    <string name="baseline_stats_past_summary">Önceki sigara geçmişi: %1$s (~%2$s sigara, %3$s)</string>
     <string name="baseline_banner_title">Azaltma dinamiklerinizi takip edin</string>
     <string name="baseline_banner_desc">Azaltma yüzdenizi (-%), içilmeyen sigara sayısını ve paket-yıl indeksinizi görmek için başlangıç noktanızı ayarlayın.</string>
     <string name="baseline_banner_button">Başlangıç Noktası Ayarla</string>
@@ -510,7 +466,6 @@
     <string name="peak_period_evening">Akşam (18:00 - 00:00)</string>
     <string name="peak_period_night">Gece (00:00 - 06:00)</string>
     <string name="peak_hours_no_data">Yoğun saatleri hesaplamak için yeterli veri yok</string>
-    <string name="peak_hours_selected_format">%1$s • %2$s</string>
 
     <string name="achievement_unlocked_dialog_title">Başarım Açıldı!</string>
 
@@ -533,7 +488,6 @@
     <string name="notification_channel_ongoing_low_name">Kalıcı Durum (Sessiz)</string>
     <string name="notification_channel_ongoing_default_name">Kalıcı Durum</string>
     <string name="notification_channel_ongoing_desc">Sigarasızlık sayacını ve günlük içim ilerlemesini gösterir</string>
-    <string name="notification_title_app_name">SmokingYou</string>
     <string name="notification_content_with_limit">Bugün: %1$d / %2$d (%%%3$d)</string>
     <string name="notification_content_no_limit">Bugün içilen: %1$d</string>
     <string name="notification_content_resisted_count"> • Direnilen: %1$d</string>
@@ -548,21 +502,14 @@
     <string name="widget_show_resist_button_title">Araç takımında «Direndim» düğmesi</string>
     <string name="widget_show_resist_button_desc">3x1 araç takımında hızlı direnme düğmesini göster</string>
     <string name="close_menu">Menüyü kapat</string>
-    <string name="widget_tab_timer">Zamanlayıcı ve Kontrol (3x1)</string>
-    <string name="widget_tab_quick_add">Hızlı Kayıt (1x1)</string>
     <string name="widget_add_to_home_screen">Ana ekrana ekle</string>
     <string name="widget_pin_hint">Başlatıcı otomatik eklemeyi desteklemiyorsa, ana ekranda boş bir alana basılı tutun → Araç takımları → SmokingYou</string>
-    <string name="widget_feature_bg_update">Otomatik güncelleme</string>
-    <string name="widget_feature_one_tap">Tek dokunuşla</string>
-    <string name="widget_feature_instant">Uygulama açılmadan</string>
-    <string name="widget_preview_screen_title">Ana ekran</string>
     <string name="widget_quick_add_info_text">Uygulamayı açmadan tek bir dokunuşla sigara kaydetmek için kompakt 1x1 simgesi.</string>
     <string name="ach_category_all">Tümü</string>
     <string name="ach_view_grid">Izgara</string>
     <string name="ach_view_list">Liste</string>
     <string name="ach_hero_title">Başarım Ustalığı</string>
     <string name="ach_unlocked_count">%1$d / %2$d açıldı (%%%3$d)</string>
-    <string name="ach_streak_days">%1$d gün</string>
     <string name="ach_streak_smokefree">Sigarasız seri</string>
     <string name="ach_status_unlocked">Açıldı</string>
     <string name="ach_status_in_progress">Devam ediyor</string>
@@ -575,17 +522,10 @@
 
     <string name="stats_sheet_life_title">Geri Kazanılan Yaşam Süresi</string>
     <string name="stats_sheet_life_fact_desc">İçilmeyen her sigara yaklaşık 11 dakikalık ömür kazandırır. Vücut anında hücresel yenilenmeyi başlatır ve kandaki oksijen oranını dengeler.</string>
-    <string name="stats_sheet_life_milestones_title">İyileşme Aşamaları</string>
-    <string name="stats_sheet_life_milestone_1">20 dakika: Nabız ve kan basıncı normale döner</string>
-    <string name="stats_sheet_life_milestone_2">8 saat: Kandaki oksijen seviyesi ideal düzeye ulaşır</string>
-    <string name="stats_sheet_life_milestone_3">24 saat: Akciğerler mukus ve katran kalıntılarını temizlemeye başlar</string>
 
     <string name="stats_sheet_money_title">Finansal Özgürlük</string>
     <string name="stats_sheet_money_current">Mevcut Tasarruf</string>
     <string name="stats_sheet_money_projections_title">Mevcut Hıza Göre Tahmin</string>
-    <string name="stats_sheet_money_month">1 ayda: %1$s</string>
-    <string name="stats_sheet_money_half_year">6 ayda: %1$s</string>
-    <string name="stats_sheet_money_year">1 yılda: %1$s</string>
     <string name="stats_sheet_money_tip_desc">Günde sadece bir paket bırakmak bile yılda ciddi bir birikim sağlar — yeni bir akıllı telefon, yıllık spor salonu üyeliği veya tatil için yeterlidir.</string>
 
     <string name="stats_sheet_streak_title">Sigarasız Seriler</string>
@@ -602,14 +542,11 @@
     <string name="stats_sheet_consumption_avg_label">Günlük Ortalama</string>
     <string name="stats_sheet_consumption_total_label">Toplam Sigara</string>
     <string name="stats_sheet_consumption_range_label">Günlük Aralık</string>
-    <string name="stats_sheet_consumption_range_val">%1$d - %2$d adet</string>
-    <string name="stats_sheet_consumption_tracking_days">Takip süresi: %1$d gün</string>
 
     <string name="stats_sheet_resisted_title">Bilinçli Kontrol</string>
     <string name="stats_sheet_resisted_count_label">Direnilen İstekler</string>
     <string name="stats_sheet_resisted_technique_desc">Şiddetli krizler bir dalga gibi gelir ve 15–30 saniye içinde zirveye ulaşıp geçer. Bilinçli bir mola vermek bu dalgayı aşmanıza ve beyninizin otomatik döngüsünü kırmanıza yardımcı olur.</string>
 
-    <string name="stats_sheet_pack_years_title">Paket-Yıl Endeksi</string>
     <string name="stats_sheet_pack_years_calc_desc">Formül: (Günlük içilen sigara / 20) × Sigara içilen yıl. Göğüs hastalıklarında kümülatif maruziyeti ölçmek için kullanılan küresel standarttır.</string>
 
     <string name="stats_financial_goal_title">Finansal hedef</string>
@@ -636,7 +573,6 @@
     <string name="btn_previous">Önceki</string>
     <string name="btn_next">Sonraki</string>
     <string name="baseline_edit">Başlangıç geçmişini düzenle</string>
-    <string name="stats_sheet_life_cigs_not_smoked">%1$d içilmeyen sigara</string>
     <string name="stats_sheet_who_progress_format">%1$d / %2$d tamamlandı</string>
 
     <string name="month_jan_short">Oca</string>
@@ -671,12 +607,6 @@
     <string name="support_treat_button">Geliştiriciye ısmarla</string>
     <string name="support_payment_boosty_desc">Kartlar (RU/Uluslararası)</string>
     <string name="support_payment_tribute_desc">Uluslararası kartlar, kripto</string>
-    <string name="ach_secret_title_masked">\???</string>
-    <string name="ach_filter_label">%1$s (%2$d/%3$d)</string>
-    <plurals name="chart_point_description">
-        <item quantity="one">%1$s: %2$d sigara</item>
-        <item quantity="other">%1$s: %2$d sigara</item>
-    </plurals>
     <string name="about_developer_role">Geliştirici</string>
     <string name="about_copy_version">Sürümü kopyala</string>
     <string name="about_version_copied">Sürüm bilgisi panoya kopyalandı</string>
@@ -686,7 +616,6 @@
     <string name="about_report_bug_desc">GitHub\'da sorun bildirin veya özellik önerin</string>
     <string name="about_licenses">Açık kaynak lisansları</string>
     <string name="about_licenses_desc">GNU GPL v3.0 ve üçüncü taraf kütüphaneler</string>
-    <string name="about_license_app_title">GNU General Public License v3.0</string>
     <string name="about_license_app_desc">SmokingYou özgür ve açık kaynaklı (copyleft) bir yazılımdır. GPLv3 kapsamında özgürce çalıştırabilir, inceleyebilir, paylaşabilir ve değiştirebilirsiniz.</string>
     <string name="about_license_view_full">Tam lisansı GitHub\'da görüntüle</string>
     <string name="about_libraries_title">Üçüncü taraf kütüphaneler</string>
@@ -705,10 +634,6 @@
 
     <string name="tapering_checkin_final_title">Sigarasız hayata hazır mısınız!</string>
     <string name="tapering_checkin_final_desc">Günde 1 sigara sınırıyla bir haftayı tamamladınız. 0\'a geçmeye hazır mısınız?</string>
-    <plurals name="tapering_checkin_final_desc_days">
-        <item quantity="one">Günde 1 sigara sınırıyla %1$d günü tamamladınız. 0\'a geçmeye hazır mısınız?</item>
-        <item quantity="other">Günde 1 sigara sınırıyla %1$d günü tamamladınız. 0\'a geçmeye hazır mısınız?</item>
-    </plurals>
     <string name="tapering_checkin_final_hint">Uygulama Sigarasız moda geçer, geçmişinizi korur ve temiz serinizi bugünden başlatır.</string>
     <string name="tapering_checkin_become_smoke_free">Sigarasız moda geç (0/gün)</string>
 
@@ -746,12 +671,6 @@
     <string name="stats_sheet_smoke_free_avoided_label">İçilmeyen sigara</string>
     <string name="stats_sheet_smoke_free_days_label">Sigarasız gün</string>
     <string name="stats_sheet_smoke_free_slips_val">Kaydedilen kaçamak: %1$d</string>
-
-    <string name="ach_section_smoking_only">Sadece içiciler için</string>
-    <string name="ach_status_smoking_only">İçiciler için</string>
-    <string name="ach_smoking_only_sheet_title">Sadece içiciler için</string>
-    <string name="ach_smoking_only_sukuna_motivation">En büyük başarınız sigarasız bir hayat. Stand proud, you are strong!</string>
-    <string name="ach_smoking_only_quote_badge">Stand proud, you are strong</string>
 
     <string name="widget_quick_resist_label">Diren</string>
     <string name="widget_smoke_free_label">Sigarasız</string>
@@ -805,17 +724,13 @@
     <string name="weekly_comparison_cravings_desc_increase">Daha fazla istek aşıldı: geçen haftaya göre günde ortalama %1$s daha fazla istek.</string>
     <string name="weekly_comparison_cravings_desc_no_change">İstek sıklığı geçen haftayla aynı kaldı.</string>
     <string name="weekly_comparison_cravings_per_day_unit">istek/gün</string>
-    <string name="weekly_comparison_cravings_total_summary">Toplam: %1$d istek (%2$d gün)</string>
     <string name="peak_craving_hours_summary">En yoğun dönem: %1$s (%2$d%% oranında)</string>
     <string name="peak_craving_count_format">%1$s istek</string>
-    <string name="widget_feature_1x1_launcher">1×1 Başlatıcı</string>
     <string name="error_invalid_pack_size">Geçerli bir paket boyutu girin</string>
     <string name="stats_days_tracked_label">Takip günü</string>
     <string name="stats_streak_short">Seri</string>
     <string name="stats_streak_best_short">Rekor %1$d</string>
     <string name="stats_who_short">DSÖ</string>
-    <string name="stats_baseline_avoided_short">%1$d içilmedi</string>
-    <string name="stats_detail_about_title">Hakkında</string>
     <string name="stats_detail_scale_title">Ölçek</string>
     <string name="stats_detail_daily_pace">%1$s / gün</string>
     <string name="stats_detail_horizon_1m">1 ay</string>
@@ -823,7 +738,6 @@
     <string name="stats_detail_horizon_6m">6 ay</string>
     <string name="stats_detail_horizon_1y">1 yıl</string>
     <string name="stats_detail_savings_breakdown_title">Tasarruf dağılımı</string>
-    <string name="stats_detail_from_clean_days">Temiz günler</string>
     <string name="stats_detail_from_resisted">Direnilen istekler</string>
     <string name="stats_detail_goal_set_btn">Hedef belirle</string>
     <string name="stats_detail_goal_edit_btn">Hedefi düzenle</string>
@@ -841,9 +755,6 @@
     <string name="stats_detail_daily_range_max">Maks</string>
     <string name="stats_detail_baseline_comparison_title">Alışkanlık karşılaştırması</string>
     <string name="stats_detail_baseline_past_title">Önceki kullanım geçmişi</string>
-    <string name="stats_detail_pack_years_low_range">&lt; 10</string>
-    <string name="stats_detail_pack_years_mod_range">10–20</string>
-    <string name="stats_detail_pack_years_high_range">20+</string>
     <string name="stats_detail_streak_last_28">Son 28 gün</string>
     <string name="stats_detail_streak_clean_ratio">%2$d günden %1$d temiz</string>
     <string name="stats_detail_streak_top_title">En iyi seriler</string>
@@ -869,7 +780,7 @@
     <string name="stats_resisted_equivalent_hint">Toplam tasarrufa zaten dahil edildi</string>
     <string name="baseline_stats_increase_badge">Başlangıca göre +%1$d%%</string>
     <string name="trigger_detail_share_tracking">%3$s • tüm sigaraların %%%2$d kadarı</string>
-    <string name="trigger_detail_peak_hour_plural_format">Zirve: %1$02d:00–%2$02d:00 (%3$s)</string>
+    <string name="trigger_detail_peak_hour_plural_format">Zirve: %1$s (%2$s)</string>
     <string name="stats_total_resisted">Toplam karşı konulan istek</string>
     <string name="graph_avg_unit_hour">%1$s / sa</string>
     <string name="graph_avg_unit_day">%1$s / gün</string>
@@ -959,13 +870,13 @@
     <string name="support_chip_no_ads">Reklamsız</string>
     <string name="support_chip_open_source">Açık kaynak</string>
     <string name="support_chip_solo_dev">Tek geliştirici</string>
-    <plurals name="support_prompt_days_title">
-        <item quantity="one">SmokingYou ile %1$d gün</item>
-        <item quantity="other">SmokingYou ile %1$d gün</item>
-    </plurals>
     <string name="update_error_empty_response">Sunucudan boş yanıt alındı</string>
     <string name="update_error_rate_limit">GitHub API istek sınırı aşıldı. Lütfen daha sonra tekrar deneyin.</string>
     <string name="update_error_forbidden">GitHub API erişimi engellendi (HTTP %1$d)</string>
     <string name="update_error_http">Sunucu hatası (HTTP %1$d)</string>
     <string name="update_error_network">Ağ bağlantı hatası</string>
+    <string name="font_preview_glyph">Aa</string>
+    <string name="font_preview_metrics_sample">20 adet • 75 ₺ • 98%</string>
+    <string name="widget_preview_savings_amount">350 ₺</string>
+    <string name="widget_preview_savings_avoided">24 içilmedi</string>
 </resources>

@@ -86,14 +86,13 @@ import com.smokingtracker.ui.graph.sheets.PeakSmokingHoursBottomSheet
 import com.smokingtracker.ui.graph.sheets.WeeklyComparisonBottomSheet
 import com.smokingtracker.ui.graph.triggers.TriggersTab
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Calendar
-import java.util.Date
 import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import com.smokingtracker.ui.navigation.StatDetailKind
 
@@ -230,6 +229,8 @@ fun GraphScreenContent(
     val isInspectionMode = LocalInspectionMode.current
     val locale = LocalLocale.current.platformLocale
     val weekStartDay = remember(locale) { firstDayOfWeek(locale) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val is24Hour = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
     var showSupportSheet by rememberSaveable { mutableStateOf(false) }
 
     var clockTick by remember { mutableIntStateOf(0) }
@@ -505,9 +506,9 @@ fun GraphScreenContent(
         ) { page ->
             when (page) {
                 0 -> {
-                    val dateFormat = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
-
-                    val dailyStr = remember(dailyDate, dateFormat) { dateFormat.format(dailyDate.time) }
+                    val dailyStr = remember(dailyDate, locale) {
+                        LocalizedDateTimeFormatter.formatFullDate(dailyDate.timeInMillis, locale, dailyDate.timeZone.toZoneId())
+                    }
                     val canGoNextDaily = remember(dailyDate, todayLocalDate) {
                         toLocalDate(dailyDate.timeInMillis, dailyDate.timeZone.toZoneId()).isBefore(todayLocalDate)
                     }
@@ -516,8 +517,7 @@ fun GraphScreenContent(
                         val zoneId = weeklyDate.timeZone.toZoneId()
                         val weekStartDate = startOfWeek(toLocalDate(weeklyDate.timeInMillis, zoneId), weekStartDay)
                         val weekEndDate = weekStartDate.plusDays(6)
-                        val weekFormat = SimpleDateFormat("d MMM", locale)
-                        "${weekFormat.format(Date(startOfDayMillis(weekStartDate, zoneId)))} - ${weekFormat.format(Date(startOfDayMillis(weekEndDate, zoneId)))}"
+                        "${LocalizedDateTimeFormatter.formatShortDayMonth(weekStartDate, locale)} - ${LocalizedDateTimeFormatter.formatShortDayMonth(weekEndDate, locale)}"
                     }
                     val canGoNextWeekly = remember(weeklyDate, todayLocalDate, weekStartDay) {
                         val selectedWeekStart = startOfWeek(
@@ -529,8 +529,7 @@ fun GraphScreenContent(
                     }
 
                     val monthlyStr = remember(monthlyDate, locale) {
-                        SimpleDateFormat("LLLL yyyy", locale).format(monthlyDate.time)
-                            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+                        LocalizedDateTimeFormatter.formatMonthYear(monthlyDate.timeInMillis, locale, monthlyDate.timeZone.toZoneId())
                     }
                     val canGoNextMonthly = remember(monthlyDate, todayLocalDate) {
                         val selectedMonth = toLocalDate(monthlyDate.timeInMillis, monthlyDate.timeZone.toZoneId()).withDayOfMonth(1)
@@ -539,7 +538,7 @@ fun GraphScreenContent(
                     }
 
                     val yearlyStr = remember(yearlyDate, locale) {
-                        SimpleDateFormat("yyyy", locale).format(yearlyDate.time)
+                        LocalizedDateTimeFormatter.formatYear(yearlyDate.timeInMillis, locale, yearlyDate.timeZone.toZoneId())
                     }
                     val canGoNextYearly = remember(yearlyDate, todayLocalDate) {
                         toLocalDate(yearlyDate.timeInMillis, yearlyDate.timeZone.toZoneId()).year < todayLocalDate.year
@@ -697,16 +696,14 @@ fun GraphScreenContent(
                         }
                     }
 
-                    val xAxisLabels = remember(selectedPeriod, weeklyDate, monthlyDailyData.size, locale, yearMonthLabels, weekStartDay) {
+                    val xAxisLabels = remember(selectedPeriod, weeklyDate, monthlyDailyData.size, locale, yearMonthLabels, weekStartDay, is24Hour) {
                         when (selectedPeriod) {
-                            ChartPeriod.DAY -> (0..23).map { String.format(locale, "%02d:00", it) }
+                            ChartPeriod.DAY -> (0..23).map { LocalizedDateTimeFormatter.formatHourTick(it, locale, is24Hour) }
                             ChartPeriod.WEEK -> {
                                 val zoneId = weeklyDate.timeZone.toZoneId()
                                 val weekStart = startOfWeek(toLocalDate(weeklyDate.timeInMillis, zoneId), weekStartDay)
-                                val dayFormat = SimpleDateFormat("EE", locale)
                                 (0..6).map { offset ->
-                                    val name = dayFormat.format(Date(startOfDayMillis(weekStart.plusDays(offset.toLong()), zoneId)))
-                                    name.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+                                    LocalizedDateTimeFormatter.formatShortWeekday(weekStart.plusDays(offset.toLong()), locale)
                                 }
                             }
                             ChartPeriod.MONTH -> {
@@ -718,31 +715,28 @@ fun GraphScreenContent(
                     }
 
                     val tooltipFormatter: (Int) -> String = remember(
-                        selectedPeriod, dailyDate, weeklyDate, monthlyDate, yearlyDate, locale, weekStartDay,
+                        selectedPeriod, dailyDate, weeklyDate, monthlyDate, yearlyDate, locale, weekStartDay, is24Hour,
                     ) {
                         { index ->
                             when (selectedPeriod) {
                                 ChartPeriod.DAY -> {
-                                    val nextHour = (index + 1) % 24
-                                    String.format(locale, "%02d:00 – %02d:00", index, nextHour)
+                                    LocalizedDateTimeFormatter.formatHourRange(index, index + 1, locale, is24Hour)
                                 }
                                 ChartPeriod.WEEK -> {
                                     val zoneId = weeklyDate.timeZone.toZoneId()
                                     val dayDate = startOfWeek(toLocalDate(weeklyDate.timeInMillis, zoneId), weekStartDay).plusDays(index.toLong())
-                                    SimpleDateFormat("EEEE, d MMMM", locale).format(Date(startOfDayMillis(dayDate, zoneId)))
-                                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+                                    LocalizedDateTimeFormatter.formatWeekdayDayMonth(dayDate, locale)
                                 }
                                 ChartPeriod.MONTH -> {
                                     val cal = monthlyDate.clone() as Calendar
                                     cal.set(Calendar.DAY_OF_MONTH, index + 1)
-                                    SimpleDateFormat("d MMMM", locale).format(cal.time)
+                                    LocalizedDateTimeFormatter.formatLongDayMonth(cal.timeInMillis, locale, cal.timeZone.toZoneId())
                                 }
                                 ChartPeriod.YEAR -> {
                                     val cal = yearlyDate.clone() as Calendar
                                     cal.set(Calendar.DAY_OF_MONTH, 1)
                                     cal.set(Calendar.MONTH, index)
-                                    SimpleDateFormat("LLLL yyyy", locale).format(cal.time)
-                                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+                                    LocalizedDateTimeFormatter.formatMonthYear(cal.timeInMillis, locale, cal.timeZone.toZoneId())
                                 }
                             }
                         }

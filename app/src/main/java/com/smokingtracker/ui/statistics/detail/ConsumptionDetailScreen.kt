@@ -15,6 +15,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.R
@@ -23,8 +24,8 @@ import com.smokingtracker.domain.statistics.ConsumptionDetailAnalytics
 import com.smokingtracker.domain.statistics.WeeklyBarPoint
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.theme.AppTheme
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -42,7 +43,6 @@ fun ConsumptionDetailScreen(
 ) {
     val locale = LocalLocale.current.platformLocale
     val chartPalette = rememberChartColorPalette()
-    val weekFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
 
     val effectiveDays = if (isSmokeFreeMode) {
         smokeFreeDays
@@ -106,7 +106,7 @@ fun ConsumptionDetailScreen(
                     icon = Icons.Filled.BarChart,
                     bars = analytics.weeklyBars.map { point ->
                         StatPillBarEntry(
-                            label = point.weekStart.format(weekFormatter),
+                            label = LocalizedDateTimeFormatter.formatShortDayMonth(point.weekStart, locale),
                             valueText = "${point.totalCount}",
                             value = point.totalCount.toFloat(),
                             color = when {
@@ -185,7 +185,11 @@ fun ConsumptionDetailScreen(
                     maxLabel = stringResource(R.string.stats_detail_daily_range_max),
                     maxValueText = "${stats.maxPerDay}",
                     avgFraction = avgFraction,
-                    subtitle = stringResource(R.string.stats_sheet_consumption_tracking_days, stats.totalTrackingDays),
+                    subtitle = pluralStringResource(
+                        R.plurals.stats_sheet_consumption_tracking_days,
+                        stats.totalTrackingDays,
+                        stats.totalTrackingDays,
+                    ),
                 )
             }
         } else if (isSmokeFreeMode) {

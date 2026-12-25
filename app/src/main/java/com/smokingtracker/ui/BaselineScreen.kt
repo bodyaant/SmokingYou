@@ -75,8 +75,8 @@ import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import org.koin.androidx.compose.koinViewModel
-import java.text.SimpleDateFormat
 import java.util.Date
 import kotlin.math.roundToInt
 
@@ -190,7 +190,6 @@ fun BaselineScreenContent(
     }
 
     val locale = LocalLocale.current.platformLocale
-    val dateFormatter = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
 
     val isStartDateValid = selectedStartDate != 0L &&
         selectedStartDate >= MIN_VALID_HISTORICAL_MILLIS &&
@@ -431,7 +430,7 @@ fun BaselineScreenContent(
                                 modifier = Modifier.size(20.dp),
                             )
                             Text(
-                                text = dateFormatter.format(Date(selectedStartDate)),
+                                text = LocalizedDateTimeFormatter.formatFullDate(selectedStartDate, locale),
                                 style = MaterialTheme.typography.titleMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

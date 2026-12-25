@@ -20,4 +20,68 @@
         <item quantity="one">%1$s: %2$d resisted</item>
         <item quantity="other">%1$s: %2$d resisted</item>
     </plurals>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d cigarette</item>
+        <item quantity="other">%1$s: %2$d cigarettes</item>
+    </plurals>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">%1$d day with SmokingYou</item>
+        <item quantity="other">%1$d days with SmokingYou</item>
+    </plurals>
+    <plurals name="tapering_checkin_final_desc_days">
+        <item quantity="one">%1$d day at 1 cigarette a day is behind you. Ready for your final step to 0?</item>
+        <item quantity="other">%1$d days at 1 cigarette a day are behind you. Ready for your final step to 0?</item>
+    </plurals>
+    <plurals name="baseline_years_plural">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+    <plurals name="stats_sheet_life_cigs_not_smoked">
+        <item quantity="one">%1$d cigarette not smoked</item>
+        <item quantity="other">%1$d cigarettes not smoked</item>
+    </plurals>
+    <plurals name="stats_baseline_avoided_short">
+        <item quantity="one">%1$d avoided</item>
+        <item quantity="other">%1$d avoided</item>
+    </plurals>
+    <plurals name="trigger_active_count">
+        <item quantity="one">%1$d active</item>
+        <item quantity="other">%1$d active</item>
+    </plurals>
+    <plurals name="ach_streak_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="stats_sheet_consumption_tracking_days">
+        <item quantity="one">Tracked for %1$d day</item>
+        <item quantity="other">Tracked across %1$d days</item>
+    </plurals>
+    <plurals name="tapering_plan_subtitle_active">
+        <item quantity="one">Reduce by 1 cig. every %1$d day</item>
+        <item quantity="other">Reduce by 1 cig. every %1$d days</item>
+    </plurals>
+    <plurals name="tapering_plan_forecast_desc">
+        <item quantity="one">Full cessation in ~%1$d day (%2$s)</item>
+        <item quantity="other">Full cessation in ~%1$d days (%2$s)</item>
+    </plurals>
+    <plurals name="tapering_plan_step_info">
+        <item quantity="one">Every %1$d day, the app will prompt you to reduce your limit by 1 cigarette.</item>
+        <item quantity="other">Every %1$d days, the app will prompt you to reduce your limit by 1 cigarette.</item>
+    </plurals>
+    <plurals name="tapering_checkin_desc">
+        <item quantity="one">A week has passed since your last step! You did great with a limit of %1$d cigarette.</item>
+        <item quantity="other">A week has passed since your last step! You did great with a limit of %1$d cigarettes.</item>
+    </plurals>
+    <plurals name="tapering_checkin_keep_limit">
+        <item quantity="one">Keep limit of %1$d cigarette</item>
+        <item quantity="other">Keep limit of %1$d cigarettes</item>
+    </plurals>
+    <plurals name="weekly_comparison_cravings_total_summary">
+        <item quantity="one">Total: %1$d craving across %2$d d.</item>
+        <item quantity="other">Total: %1$d cravings across %2$d d.</item>
+    </plurals>
+    <plurals name="tapering_chart_a11y_desc">
+        <item quantity="one">Reduction plan chart from %1$d to 0 cigarettes per day over %2$d day, reaching zero on %3$s</item>
+        <item quantity="other">Reduction plan chart from %1$d to 0 cigarettes per day over %2$d days, reaching zero on %3$s</item>
+    </plurals>
 </resources>

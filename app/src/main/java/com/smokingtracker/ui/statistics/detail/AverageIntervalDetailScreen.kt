@@ -26,8 +26,8 @@ import com.smokingtracker.domain.statistics.SmokingIntervalData
 import com.smokingtracker.ui.components.statistics.formatMinutesShort
 import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.AppTheme
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -39,7 +39,6 @@ fun AverageIntervalDetailScreen(
 ) {
     val context = LocalContext.current
     val locale = LocalLocale.current.platformLocale
-    val dayFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
 
     val avgText = if (intervalData.avgIntervalMinutes > 0) {
         formatMinutesShort(intervalData.avgIntervalMinutes, context)
@@ -179,7 +178,7 @@ fun AverageIntervalDetailScreen(
                     icon = Icons.Filled.Timeline,
                     bars = analytics.recentDailyAverages.mapIndexed { idx, pt ->
                         StatPillBarEntry(
-                            label = pt.date.format(dayFormatter),
+                            label = LocalizedDateTimeFormatter.formatShortDayMonth(pt.date, locale),
                             valueText = formatMinutesShort(pt.avgMinutes, context),
                             value = pt.avgMinutes.toFloat(),
                             color = if (idx == lastIdx) primary else MaterialTheme.colorScheme.primaryContainer,

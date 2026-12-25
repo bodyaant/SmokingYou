@@ -72,11 +72,16 @@ fun MoneySavedBentoCard(
 
     val goalPercent = (targetProgress.coerceIn(0f, 1f) * 100f).roundToInt()
     val formattedSaved = remember(moneySaved, currencySymbol, locale) {
-        "${String.format(locale, "%.2f", moneySaved)} $currencySymbol"
+        com.smokingtracker.util.CurrencyFormatter.formatMoney(moneySaved, currencySymbol, locale, decimals = 2)
     }
     val formattedTarget = remember(savingsGoalAmount, currencySymbol, locale) {
-        val fmt = if (savingsGoalAmount % 1f == 0f) "%.0f" else "%.2f"
-        "${String.format(locale, fmt, savingsGoalAmount)} $currencySymbol"
+        com.smokingtracker.util.CurrencyFormatter.formatMoney(
+            amount = savingsGoalAmount,
+            symbol = currencySymbol,
+            locale = locale,
+            decimals = 2,
+            trimZeroDecimals = true,
+        )
     }
 
     Card(

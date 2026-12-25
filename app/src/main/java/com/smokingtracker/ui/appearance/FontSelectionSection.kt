@@ -1,6 +1,7 @@
 package com.smokingtracker.ui.appearance
 
 import android.content.res.Configuration
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -40,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +55,8 @@ import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.GSFlexPreset
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.LocalizedDateTimeFormatter
+import java.time.LocalTime
 import com.smokingtracker.ui.theme.VariableFontFactory
 import com.smokingtracker.ui.theme.resolveAppTypography
 import com.smokingtracker.ui.theme.toGSFlexPresetOrNull
@@ -315,8 +319,14 @@ private fun FontPreviewShowcase(
 
         Spacer(modifier = Modifier.height(Spacing.sm))
 
+        val context = LocalContext.current
+        val locale = LocalLocale.current.platformLocale
+        val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
+        val sampleTime = remember(locale, is24Hour) {
+            LocalizedDateTimeFormatter.formatLocalTime(LocalTime.of(12, 45), locale, is24Hour)
+        }
         Text(
-            text = "Aa • 12:45",
+            text = "${stringResource(R.string.font_preview_glyph)} • $sampleTime",
             style = previewTypography.displaySmall,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
@@ -335,7 +345,7 @@ private fun FontPreviewShowcase(
         Spacer(modifier = Modifier.height(Spacing.xs))
 
         Text(
-            text = "20 pcs • \$5.50 • 98%",
+            text = stringResource(R.string.font_preview_metrics_sample),
             style = previewTypography.titleMedium.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

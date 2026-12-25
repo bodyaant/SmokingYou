@@ -51,8 +51,7 @@ import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
-import java.text.SimpleDateFormat
-import java.util.Date
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -66,7 +65,6 @@ fun AppModeBottomSheet(
 ) {
     val haptic = LocalHapticFeedback.current
     val locale = LocalLocale.current.platformLocale
-    val dateFormat = remember(locale) { SimpleDateFormat("d MMMM yyyy", locale) }
 
     var selectedMode by rememberSaveable { mutableStateOf(currentMode) }
     var selectedQuitDateMillis by rememberSaveable {
@@ -205,7 +203,7 @@ fun AppModeBottomSheet(
                         val dateText = if (usesNowAsQuitDate && currentMode != AppMode.SMOKE_FREE) {
                             stringResource(R.string.app_mode_quit_now_chip)
                         } else {
-                            dateFormat.format(Date(selectedQuitDateMillis))
+                            LocalizedDateTimeFormatter.formatFullDate(selectedQuitDateMillis, locale)
                         }
                         Text(text = dateText)
                     }

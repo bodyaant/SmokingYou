@@ -35,9 +35,9 @@ import com.smokingtracker.AchievementsManager
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -125,10 +125,7 @@ fun AchievementBentoCard(
                     Spacer(modifier = Modifier.height(Spacing.xs))
                     val locale = LocalLocale.current.platformLocale
                     val formattedDate = remember(unlockTimestamp, locale) {
-                        val unlockDate = Instant.ofEpochMilli(unlockTimestamp)
-                            .atZone(ZoneId.systemDefault())
-                            .toLocalDate()
-                        DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(unlockDate)
+                        LocalizedDateTimeFormatter.formatFullDate(unlockTimestamp, locale)
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically

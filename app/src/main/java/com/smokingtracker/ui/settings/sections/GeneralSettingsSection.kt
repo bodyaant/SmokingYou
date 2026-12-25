@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.SmokingRooms
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.smokingtracker.R
 import com.smokingtracker.data.AppMode
@@ -19,7 +20,8 @@ import com.smokingtracker.domain.statistics.HealthRiskCalculator
 import com.smokingtracker.ui.components.statistics.currencySymbol
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
-import java.text.SimpleDateFormat
+import com.smokingtracker.util.CurrencyFormatter
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.util.Date
 
 fun LazyListScope.generalSettingsSection(
@@ -52,7 +54,7 @@ fun LazyListScope.generalSettingsSection(
     item(key = "app_mode") {
         val locale = LocalLocale.current.platformLocale
         val quitDateText = if (quitDateMillis > 0L) {
-            SimpleDateFormat("d MMM yyyy", locale).format(Date(quitDateMillis))
+            LocalizedDateTimeFormatter.formatMediumDate(quitDateMillis, locale)
         } else {
             stringResource(R.string.settings_quit_date_today)
         }
@@ -75,7 +77,7 @@ fun LazyListScope.generalSettingsSection(
         item(key = "quit_date") {
             val locale = LocalLocale.current.platformLocale
             val quitDateSubtitle = if (quitDateMillis > 0L) {
-                SimpleDateFormat("d MMMM yyyy", locale).format(Date(quitDateMillis))
+                LocalizedDateTimeFormatter.formatFullDate(quitDateMillis, locale)
             } else {
                 stringResource(R.string.settings_quit_date_today)
             }
@@ -118,7 +120,7 @@ fun LazyListScope.generalSettingsSection(
             HealthRiskCalculator.calculateSmokingDuration(historicalStartDate, endMillis).yearsInt
         } else 0
         val baselineSubtitle = if (hasHistoricalBaseline && historicalDailyAvg > 0) {
-            val yearsStr = stringResource(R.string.baseline_years_format, yearsSmoked)
+            val yearsStr = pluralStringResource(R.plurals.baseline_years_plural, yearsSmoked, yearsSmoked)
             stringResource(R.string.settings_baseline_subtitle_active, historicalDailyAvg, yearsStr)
         } else {
             stringResource(R.string.settings_baseline_subtitle_off)
@@ -138,7 +140,7 @@ fun LazyListScope.generalSettingsSection(
         SettingsRow(
             icon = Icons.Filled.Psychology,
             title = stringResource(R.string.trigger_management_title),
-            supporting = stringResource(R.string.trigger_active_count, activeTriggerCount),
+            supporting = pluralStringResource(R.plurals.trigger_active_count, activeTriggerCount, activeTriggerCount),
             index = 3, count = 5,
             onClick = onTriggersClick
         )
@@ -147,11 +149,22 @@ fun LazyListScope.generalSettingsSection(
         val currentPlatformLocale = LocalLocale.current.platformLocale
         val symbol = remember(currency) { currencySymbol(currency) }
         val packSubtitle = if (packPrice > 0f) {
-            val formattedPrice = if (packPrice % 1f == 0f) packPrice.toInt().toString() else packPrice.toString()
+            val formattedPrice = CurrencyFormatter.formatMoney(
+                amount = packPrice,
+                symbol = symbol,
+                locale = currentPlatformLocale,
+                decimals = 2,
+                trimZeroDecimals = true,
+            )
             val pricePerCig = if (packSize > 0) packPrice / packSize else 0f
-            val formattedPerCig = String.format(currentPlatformLocale, "%.2f", pricePerCig)
-            val base = stringResource(R.string.settings_pack_subtitle_pattern, formattedPrice, symbol, packSize)
-            val rate = stringResource(R.string.pack_subtitle_piece_rate, formattedPerCig, symbol)
+            val formattedPerCig = CurrencyFormatter.formatMoney(
+                amount = pricePerCig,
+                symbol = symbol,
+                locale = currentPlatformLocale,
+                decimals = 2,
+            )
+            val base = stringResource(R.string.settings_pack_subtitle_pattern, formattedPrice, packSize)
+            val rate = stringResource(R.string.pack_subtitle_piece_rate, formattedPerCig)
             "$base • $rate"
         } else {
             stringResource(R.string.settings_tap_configure)

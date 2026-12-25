@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="stats_days_plural">
         <item quantity="one">%d dia</item>
         <item quantity="many">%d dias</item>
@@ -10,8 +10,9 @@
         <item quantity="many">Passaram %1$d dias desde o seu último passo! Você se saiu muito bem com o limite de %2$d cigarros.</item>
         <item quantity="other">Passaram %1$d dias desde o seu último passo! Você se saiu muito bem com o limite de %2$d cigarros.</item>
     </plurals>
-    <plurals name="stats_days_unit_only">
+    <plurals name="stats_days_unit_only" tools:ignore="ImpliedQuantity">
         <item quantity="one">dia</item>
+        <item quantity="many">dias</item>
         <item quantity="other">dias</item>
     </plurals>
     <plurals name="trigger_times_plural">
@@ -23,5 +24,85 @@
         <item quantity="one">%1$s: %2$d resistida</item>
         <item quantity="many">%1$s: %2$d resistidas</item>
         <item quantity="other">%1$s: %2$d resistidas</item>
+    </plurals>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d cigarro</item>
+        <item quantity="many">%1$s: %2$d cigarros</item>
+        <item quantity="other">%1$s: %2$d cigarros</item>
+    </plurals>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">%1$d dia com o SmokingYou</item>
+        <item quantity="many">%1$d dias com o SmokingYou</item>
+        <item quantity="other">%1$d dias com o SmokingYou</item>
+    </plurals>
+    <plurals name="tapering_checkin_final_desc_days">
+        <item quantity="one">%1$d dia com 1 cigarro por dia ficou para trás. Pronto para o passo final até 0?</item>
+        <item quantity="many">%1$d dias com 1 cigarro por dia ficaram para trás. Pronto para o passo final até 0?</item>
+        <item quantity="other">%1$d dias com 1 cigarro por dia ficaram para trás. Pronto para o passo final até 0?</item>
+    </plurals>
+    <plurals name="baseline_years_plural">
+        <item quantity="one">%1$d ano</item>
+        <item quantity="many">%1$d anos</item>
+        <item quantity="other">%1$d anos</item>
+    </plurals>
+    <plurals name="stats_sheet_life_cigs_not_smoked">
+        <item quantity="one">%1$d cigarro não fumado</item>
+        <item quantity="many">%1$d cigarros não fumados</item>
+        <item quantity="other">%1$d cigarros não fumados</item>
+    </plurals>
+    <plurals name="stats_baseline_avoided_short">
+        <item quantity="one">−%1$d cig.</item>
+        <item quantity="many">−%1$d cigs.</item>
+        <item quantity="other">−%1$d cigs.</item>
+    </plurals>
+    <plurals name="trigger_active_count">
+        <item quantity="one">%1$d ativo</item>
+        <item quantity="many">%1$d ativos</item>
+        <item quantity="other">%1$d ativos</item>
+    </plurals>
+    <plurals name="ach_streak_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="stats_sheet_consumption_tracking_days">
+        <item quantity="one">Monitorado por %1$d dia</item>
+        <item quantity="many">Monitorado por %1$d dias</item>
+        <item quantity="other">Monitorado por %1$d dias</item>
+    </plurals>
+    <plurals name="tapering_plan_subtitle_active">
+        <item quantity="one">Reduzir 1 cig. a cada %1$d dia</item>
+        <item quantity="many">Reduzir 1 cig. a cada %1$d dias</item>
+        <item quantity="other">Reduzir 1 cig. a cada %1$d dias</item>
+    </plurals>
+    <plurals name="tapering_plan_forecast_desc">
+        <item quantity="one">Parada completa em ~%1$d dia (%2$s)</item>
+        <item quantity="many">Parada completa em ~%1$d dias (%2$s)</item>
+        <item quantity="other">Parada completa em ~%1$d dias (%2$s)</item>
+    </plurals>
+    <plurals name="tapering_plan_step_info">
+        <item quantity="one">A cada %1$d dia, o app vai sugerir reduzir o seu limite em 1 cigarro.</item>
+        <item quantity="many">A cada %1$d dias, o app vai sugerir reduzir o seu limite em 1 cigarro.</item>
+        <item quantity="other">A cada %1$d dias, o app vai sugerir reduzir o seu limite em 1 cigarro.</item>
+    </plurals>
+    <plurals name="tapering_checkin_desc">
+        <item quantity="one">Passou uma semana desde o último passo! Você mandou bem com o limite de %1$d cigarro.</item>
+        <item quantity="many">Passou uma semana desde o último passo! Você mandou bem com o limite de %1$d cigarros.</item>
+        <item quantity="other">Passou uma semana desde o último passo! Você mandou bem com o limite de %1$d cigarros.</item>
+    </plurals>
+    <plurals name="tapering_checkin_keep_limit">
+        <item quantity="one">Manter limite de %1$d cigarro</item>
+        <item quantity="many">Manter limite de %1$d cigarros</item>
+        <item quantity="other">Manter limite de %1$d cigarros</item>
+    </plurals>
+    <plurals name="weekly_comparison_cravings_total_summary">
+        <item quantity="one">Total: %1$d vontade em %2$d d.</item>
+        <item quantity="many">Total: %1$d vontades em %2$d d.</item>
+        <item quantity="other">Total: %1$d vontades em %2$d d.</item>
+    </plurals>
+    <plurals name="tapering_chart_a11y_desc">
+        <item quantity="one">Gráfico do plano de redução de %1$d a 0 cigarros por dia em %2$d dia, chegando a zero em %3$s</item>
+        <item quantity="many">Gráfico do plano de redução de %1$d a 0 cigarros por dia em %2$d dias, chegando a zero em %3$s</item>
+        <item quantity="other">Gráfico do plano de redução de %1$d a 0 cigarros por dia em %2$d dias, chegando a zero em %3$s</item>
     </plurals>
 </resources>

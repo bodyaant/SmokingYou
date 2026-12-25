@@ -74,6 +74,7 @@ import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.graph.models.ChartPeriod
 import com.smokingtracker.ui.graph.models.resolveLastSelectableIndex
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.util.Calendar
@@ -213,6 +214,8 @@ fun GraphChartSection(
 ) {
     val motion = MaterialTheme.motionScheme
     val locale = LocalLocale.current.platformLocale
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val is24Hour = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
     val chartPalette = rememberChartColorPalette()
     val isDayGranularity = selectedPeriod == ChartPeriod.WEEK || selectedPeriod == ChartPeriod.MONTH
 
@@ -379,7 +382,7 @@ fun GraphChartSection(
                                 "PEAK" -> {
                                     val startH = hourlyDistribution!!.peakHour
                                     val endH = (startH + 1) % 24
-                                    val peakTimeStr = String.format(locale, "%02d:00–%02d:00", startH, endH)
+                                    val peakTimeStr = LocalizedDateTimeFormatter.formatHourRange(startH, endH, locale, is24Hour)
                                     val peakText = "${stringResource(R.string.graph_metric_peak)}: $peakTimeStr"
                                     HeaderContextBadge(
                                         style = BadgeStyle(

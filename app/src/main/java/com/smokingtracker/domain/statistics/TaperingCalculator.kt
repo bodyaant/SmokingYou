@@ -3,9 +3,9 @@ package com.smokingtracker.domain.statistics
 import com.smokingtracker.daysBetween
 import com.smokingtracker.groupCountByDay
 import com.smokingtracker.toLocalDate
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -102,10 +102,11 @@ object TaperingCalculator {
         targetDate: LocalDate,
         locale: Locale = Locale.getDefault(),
         fromDate: LocalDate = LocalDate.now(),
-    ): String {
-        val pattern = if (targetDate.year != fromDate.year) "d MMM yyyy" else "d MMMM"
-        return DateTimeFormatter.ofPattern(pattern, locale).format(targetDate)
-    }
+    ): String = LocalizedDateTimeFormatter.formatTargetDate(
+        targetDate = targetDate,
+        locale = locale,
+        fromDate = fromDate,
+    )
 
     fun generateReductionPoints(
         initialLimit: Int,

@@ -40,6 +40,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -246,7 +247,7 @@ fun DailyLimitScreenContent(
                             SettingsSwitchRow(
                                 title = stringResource(R.string.tapering_plan_dialog_title),
                                 supporting = if (taperingEnabled) {
-                                    stringResource(R.string.tapering_plan_subtitle_active, taperingInterval)
+                                    pluralStringResource(R.plurals.tapering_plan_subtitle_active, taperingInterval, taperingInterval)
                                 } else {
                                     stringResource(R.string.tapering_plan_subtitle_off)
                                 },
@@ -297,7 +298,7 @@ fun DailyLimitScreenContent(
                                         vibrationEnabled = vibrationEnabled,
                                     )
 
-                                    SheetHint(stringResource(R.string.tapering_plan_step_info, taperingInterval))
+                                    SheetHint(pluralStringResource(R.plurals.tapering_plan_step_info, taperingInterval, taperingInterval))
                                 }
                             }
                         }

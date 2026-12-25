@@ -43,16 +43,7 @@ import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.Spacing
 
-internal val AVAILABLE_CURRENCIES = listOf(
-    "RUB",
-    "USD",
-    "EUR",
-    "KZT",
-    "TRY",
-    "UAH",
-    "GBP",
-    "BYN"
-)
+internal val AVAILABLE_CURRENCIES: List<String> = com.smokingtracker.util.CurrencyFormatter.AVAILABLE_CURRENCIES
 
 // Worldwide regulatory & retail standards: 20 is the legal minimum/only count across EU/US/RU/UK/CIS;
 // 25 ("Big Pack" / King Size) and 30 ("Maxi / XXL Pack") are the main larger formats in EU/CA/AU.
@@ -209,12 +200,16 @@ fun PackSettingsBottomSheet(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            val formattedPricePerCig = String.format(locale, "%.2f", pricePerCig)
+                            val formattedPricePerCig = com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                                amount = pricePerCig,
+                                symbol = currentCurrencySymbol,
+                                locale = locale,
+                                decimals = 2,
+                            )
                             Text(
                                 text = stringResource(
                                     R.string.pack_price_per_piece_format,
                                     formattedPricePerCig,
-                                    currentCurrencySymbol
                                 ),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -249,20 +244,34 @@ fun PackSettingsBottomSheet(
                     ) {
                         Text(
                             text = if (dailyLimit > 0) {
-                                val formattedDayCost = String.format(locale, "%.1f", dailyCost)
-                                val formattedMonthCost = String.format(locale, "%.0f", monthlyCost)
+                                val formattedDayCost = com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                                    amount = dailyCost,
+                                    symbol = currentCurrencySymbol,
+                                    locale = locale,
+                                    decimals = 1,
+                                )
+                                val formattedMonthCost = com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                                    amount = monthlyCost,
+                                    symbol = currentCurrencySymbol,
+                                    locale = locale,
+                                    decimals = 0,
+                                )
                                 stringResource(
                                     R.string.pack_daily_monthly_cost,
                                     dailyLimit,
                                     formattedDayCost,
-                                    currentCurrencySymbol,
-                                    formattedMonthCost
+                                    formattedMonthCost,
                                 )
                             } else {
+                                val formattedPerCig = com.smokingtracker.util.CurrencyFormatter.formatMoney(
+                                    amount = pricePerCig,
+                                    symbol = currentCurrencySymbol,
+                                    locale = locale,
+                                    decimals = 2,
+                                )
                                 stringResource(
                                     R.string.pack_per_cigarette_cost,
-                                    String.format(locale, "%.2f", pricePerCig),
-                                    currentCurrencySymbol
+                                    formattedPerCig,
                                 )
                             },
                             style = MaterialTheme.typography.bodyMedium,

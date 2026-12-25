@@ -39,10 +39,10 @@ import com.smokingtracker.AchievementData
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -130,8 +130,11 @@ fun AchievementGridTile(
                             val unlockDate = Instant.ofEpochMilli(unlockTimestamp)
                                 .atZone(ZoneId.systemDefault())
                                 .toLocalDate()
-                            val pattern = if (nowYear == unlockDate.year) "d MMM" else "d MMM yyyy"
-                            DateTimeFormatter.ofPattern(pattern, locale).format(unlockDate)
+                            if (nowYear == unlockDate.year) {
+                                LocalizedDateTimeFormatter.formatShortDayMonth(unlockDate, locale)
+                            } else {
+                                LocalizedDateTimeFormatter.formatMediumDate(unlockDate, locale)
+                            }
                         } else {
                             null
                         }

@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,9 +48,8 @@ import com.smokingtracker.toLocalDate
 import com.smokingtracker.ui.components.charts.rememberChartColorPalette
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.theme.Spacing
-import java.text.SimpleDateFormat
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.util.Calendar
-import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,19 +65,16 @@ fun WeeklyComparisonBottomSheet(
     val weekStartDay = remember(locale) { firstDayOfWeek(locale) }
 
     val (thisWeekDateRange, prevWeekDateRange) = remember(weeklyDate, locale, weekStartDay) {
-        val fmt = SimpleDateFormat("d MMM", locale)
         val zoneId = weeklyDate.timeZone.toZoneId()
         val refDate = toLocalDate(weeklyDate.timeInMillis, zoneId)
         val thisStartDate = startOfWeek(refDate, weekStartDay)
         val prevStartDate = thisStartDate.minusDays(7)
-        val thisStart = Date(startOfDayMillis(thisStartDate, zoneId))
-        val thisEnd = Date(startOfDayMillis(thisStartDate.plusDays(6), zoneId))
-        val prevStart = Date(startOfDayMillis(prevStartDate, zoneId))
-        val prevEnd = Date(startOfDayMillis(prevStartDate.plusDays(6), zoneId))
+        val thisEndDate = thisStartDate.plusDays(6)
+        val prevEndDate = prevStartDate.plusDays(6)
 
         Pair(
-            "${fmt.format(thisStart)} – ${fmt.format(thisEnd)}",
-            "${fmt.format(prevStart)} – ${fmt.format(prevEnd)}"
+            "${LocalizedDateTimeFormatter.formatShortDayMonth(thisStartDate, locale)} – ${LocalizedDateTimeFormatter.formatShortDayMonth(thisEndDate, locale)}",
+            "${LocalizedDateTimeFormatter.formatShortDayMonth(prevStartDate, locale)} – ${LocalizedDateTimeFormatter.formatShortDayMonth(prevEndDate, locale)}"
         )
     }
 
@@ -276,11 +273,20 @@ fun WeeklyComparisonBottomSheet(
                         )
                     }
                     Text(
-                        text = stringResource(
-                            if (isSmokeFreeMode) R.string.weekly_comparison_cravings_total_summary else R.string.weekly_comparison_total_summary,
-                            comparison.thisWeekCount,
-                            comparison.daysElapsedThisWeek
-                        ),
+                        text = if (isSmokeFreeMode) {
+                            pluralStringResource(
+                                R.plurals.weekly_comparison_cravings_total_summary,
+                                comparison.thisWeekCount,
+                                comparison.thisWeekCount,
+                                comparison.daysElapsedThisWeek,
+                            )
+                        } else {
+                            stringResource(
+                                R.string.weekly_comparison_total_summary,
+                                comparison.thisWeekCount,
+                                comparison.daysElapsedThisWeek,
+                            )
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                     )
@@ -342,11 +348,20 @@ fun WeeklyComparisonBottomSheet(
                         )
                     }
                     Text(
-                        text = stringResource(
-                            if (isSmokeFreeMode) R.string.weekly_comparison_cravings_total_summary else R.string.weekly_comparison_total_summary,
-                            comparison.lastWeekCount,
-                            7
-                        ),
+                        text = if (isSmokeFreeMode) {
+                            pluralStringResource(
+                                R.plurals.weekly_comparison_cravings_total_summary,
+                                comparison.lastWeekCount,
+                                comparison.lastWeekCount,
+                                7,
+                            )
+                        } else {
+                            stringResource(
+                                R.string.weekly_comparison_total_summary,
+                                comparison.lastWeekCount,
+                                7,
+                            )
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
                     )

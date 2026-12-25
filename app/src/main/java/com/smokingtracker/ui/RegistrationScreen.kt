@@ -132,6 +132,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -171,7 +172,8 @@ import com.smokingtracker.ui.theme.rememberPolygonMorphShape
 import com.smokingtracker.ui.theme.rememberStepMorphShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
+import com.smokingtracker.util.CurrencyFormatter
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
@@ -1147,7 +1149,14 @@ private fun ReduceSetupPage(
                     TaperingCalculator.calculateTargetDate(daysToZero),
                     locale,
                 )
-                SheetHint(text = stringResource(R.string.tapering_plan_forecast_desc, daysToZero, targetDateStr))
+                SheetHint(
+                    text = pluralStringResource(
+                        R.plurals.tapering_plan_forecast_desc,
+                        daysToZero,
+                        daysToZero,
+                        targetDateStr,
+                    ),
+                )
             }
         }
 
@@ -1193,7 +1202,6 @@ private fun SmokeFreeSetupPage(
     val vibrationEnabled = LocalVibrationEnabled.current
     val locale = LocalLocale.current.platformLocale
     val motion = MaterialTheme.motionScheme
-    val dateFormat = remember(locale) { SimpleDateFormat("d MMM yyyy", locale) }
 
     Column(
         modifier = Modifier
@@ -1245,7 +1253,7 @@ private fun SmokeFreeSetupPage(
             )
             Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
             val dateText = if (quitDatePreset == null) {
-                dateFormat.format(Date(customQuitDateMillis))
+                LocalizedDateTimeFormatter.formatMediumDate(customQuitDateMillis, locale)
             } else {
                 stringResource(R.string.settings_tap_configure)
             }
@@ -1398,7 +1406,7 @@ private fun PastHabitBaselineControls(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     ) {
                         Text(
-                            text = stringResource(R.string.baseline_years_format, yearsSmoked),
+                            text = pluralStringResource(R.plurals.baseline_years_plural, yearsSmoked, yearsSmoked),
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
                         )
@@ -1897,24 +1905,7 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-internal fun detectDefaultCurrency(locale: Locale): String {
-    return when (locale.country.uppercase(Locale.US)) {
-        "RU" -> "RUB"
-        "KZ" -> "KZT"
-        "TR" -> "TRY"
-        "UA" -> "UAH"
-        "BY" -> "BYN"
-        "GB", "UK" -> "GBP"
-        "DE", "ES", "FR", "IT", "PT", "NL", "BE", "AT", "FI", "IE", "GR" -> "EUR"
-        else -> when (locale.language.lowercase(Locale.US)) {
-            "ru" -> "RUB"
-            "uk" -> "UAH"
-            "tr" -> "TRY"
-            "de", "es", "fr", "it", "pt" -> "EUR"
-            else -> "USD"
-        }
-    }
-}
+internal fun detectDefaultCurrency(locale: Locale): String = CurrencyFormatter.detectDefaultCurrency(locale)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -1983,14 +1974,14 @@ private fun formatMoneyCompact(
     symbol: String,
     locale: Locale,
     allowDecimals: Boolean,
-): String {
-    val number = if (allowDecimals && abs(amount - amount.roundToInt()) >= 0.005f) {
-        String.format(locale, "%,.2f", amount)
-    } else {
-        String.format(locale, "%,.0f", amount)
-    }
-    return "$number $symbol".trim()
-}
+): String = CurrencyFormatter.formatMoney(
+    amount = amount,
+    symbol = symbol,
+    locale = locale,
+    decimals = if (allowDecimals) 2 else 0,
+    grouping = true,
+    trimZeroDecimals = allowDecimals,
+)
 
 @Preview(name = "Welcome - Light", showBackground = true)
 @Preview(name = "Welcome - Dark", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)

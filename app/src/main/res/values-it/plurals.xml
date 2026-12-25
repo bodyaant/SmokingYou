@@ -12,6 +12,7 @@
     </plurals>
     <plurals name="stats_days_unit_only">
         <item quantity="one">giorno</item>
+        <item quantity="many">giorni</item>
         <item quantity="other">giorni</item>
     </plurals>
     <plurals name="trigger_times_plural">
@@ -23,5 +24,85 @@
         <item quantity="one">%1$s: %2$d resistito</item>
         <item quantity="many">%1$s: %2$d resistiti</item>
         <item quantity="other">%1$s: %2$d resistiti</item>
+    </plurals>
+    <plurals name="chart_point_description">
+        <item quantity="one">%1$s: %2$d sigaretta</item>
+        <item quantity="many">%1$s: %2$d sigarette</item>
+        <item quantity="other">%1$s: %2$d sigarette</item>
+    </plurals>
+    <plurals name="support_prompt_days_title">
+        <item quantity="one">%1$d giorno con SmokingYou</item>
+        <item quantity="many">%1$d giorni con SmokingYou</item>
+        <item quantity="other">%1$d giorni con SmokingYou</item>
+    </plurals>
+    <plurals name="tapering_checkin_final_desc_days">
+        <item quantity="one">%1$d giorno a 1 sigaretta al giorno è alle spalle. Pronto per arrivare a 0?</item>
+        <item quantity="many">%1$d giorni a 1 sigaretta al giorno sono alle spalle. Pronto per arrivare a 0?</item>
+        <item quantity="other">%1$d giorni a 1 sigaretta al giorno sono alle spalle. Pronto per arrivare a 0?</item>
+    </plurals>
+    <plurals name="baseline_years_plural">
+        <item quantity="one">%1$d anno</item>
+        <item quantity="many">%1$d anni</item>
+        <item quantity="other">%1$d anni</item>
+    </plurals>
+    <plurals name="stats_sheet_life_cigs_not_smoked">
+        <item quantity="one">%1$d sigaretta non fumata</item>
+        <item quantity="many">%1$d sigarette non fumate</item>
+        <item quantity="other">%1$d sigarette non fumate</item>
+    </plurals>
+    <plurals name="stats_baseline_avoided_short">
+        <item quantity="one">−%1$d sig.</item>
+        <item quantity="many">−%1$d sig.</item>
+        <item quantity="other">−%1$d sig.</item>
+    </plurals>
+    <plurals name="trigger_active_count">
+        <item quantity="one">%1$d attivo</item>
+        <item quantity="many">%1$d attivi</item>
+        <item quantity="other">%1$d attivi</item>
+    </plurals>
+    <plurals name="ach_streak_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="many">%1$d giorni</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
+    <plurals name="stats_sheet_consumption_tracking_days">
+        <item quantity="one">Monitorato per %1$d giorno</item>
+        <item quantity="many">Monitorato per %1$d giorni</item>
+        <item quantity="other">Monitorato per %1$d giorni</item>
+    </plurals>
+    <plurals name="tapering_plan_subtitle_active">
+        <item quantity="one">Riduci di 1 sig. ogni %1$d giorno</item>
+        <item quantity="many">Riduci di 1 sig. ogni %1$d giorni</item>
+        <item quantity="other">Riduci di 1 sig. ogni %1$d giorni</item>
+    </plurals>
+    <plurals name="tapering_plan_forecast_desc">
+        <item quantity="one">Smettere del tutto in ~%1$d giorno (%2$s)</item>
+        <item quantity="many">Smettere del tutto in ~%1$d giorni (%2$s)</item>
+        <item quantity="other">Smettere del tutto in ~%1$d giorni (%2$s)</item>
+    </plurals>
+    <plurals name="tapering_plan_step_info">
+        <item quantity="one">Ogni %1$d giorno l\'app ti proporrà di ridurre il limite di 1 sigaretta.</item>
+        <item quantity="many">Ogni %1$d giorni l\'app ti proporrà di ridurre il limite di 1 sigaretta.</item>
+        <item quantity="other">Ogni %1$d giorni l\'app ti proporrà di ridurre il limite di 1 sigaretta.</item>
+    </plurals>
+    <plurals name="tapering_checkin_desc">
+        <item quantity="one">È passata una settimana dall\'ultimo passo! Ottimo lavoro con il limite di %1$d sigaretta.</item>
+        <item quantity="many">È passata una settimana dall\'ultimo passo! Ottimo lavoro con il limite di %1$d sigarette.</item>
+        <item quantity="other">È passata una settimana dall\'ultimo passo! Ottimo lavoro con il limite di %1$d sigarette.</item>
+    </plurals>
+    <plurals name="tapering_checkin_keep_limit">
+        <item quantity="one">Mantieni il limite di %1$d sigaretta</item>
+        <item quantity="many">Mantieni il limite di %1$d sigarette</item>
+        <item quantity="other">Mantieni il limite di %1$d sigarette</item>
+    </plurals>
+    <plurals name="weekly_comparison_cravings_total_summary">
+        <item quantity="one">Totale: %1$d voglia in %2$d gg.</item>
+        <item quantity="many">Totale: %1$d voglie in %2$d gg.</item>
+        <item quantity="other">Totale: %1$d voglie in %2$d gg.</item>
+    </plurals>
+    <plurals name="tapering_chart_a11y_desc">
+        <item quantity="one">Grafico del piano di riduzione da %1$d a 0 sigarette al giorno in %2$d giorno, obiettivo zero il %3$s</item>
+        <item quantity="many">Grafico del piano di riduzione da %1$d a 0 sigarette al giorno in %2$d giorni, obiettivo zero il %3$s</item>
+        <item quantity="other">Grafico del piano di riduzione da %1$d a 0 sigarette al giorno in %2$d giorni, obiettivo zero il %3$s</item>
     </plurals>
 </resources>
