@@ -473,7 +473,21 @@ private fun UpdateCheckRow(
     val supporting = when (updateCheckState) {
         is UpdateCheckState.Checking -> stringResource(R.string.update_checking)
         is UpdateCheckState.NoUpdate -> stringResource(R.string.update_no_updates)
-        is UpdateCheckState.Error -> stringResource(R.string.update_error, updateCheckState.message)
+        is UpdateCheckState.Error -> {
+            val detail = when (val err = updateCheckState.error) {
+                com.smokingtracker.data.manager.GitHubUpdateManager.UpdateError.EmptyResponse ->
+                    stringResource(R.string.update_error_empty_response)
+                com.smokingtracker.data.manager.GitHubUpdateManager.UpdateError.RateLimitExceeded ->
+                    stringResource(R.string.update_error_rate_limit)
+                is com.smokingtracker.data.manager.GitHubUpdateManager.UpdateError.AccessForbidden ->
+                    stringResource(R.string.update_error_forbidden, err.httpCode)
+                is com.smokingtracker.data.manager.GitHubUpdateManager.UpdateError.HttpError ->
+                    stringResource(R.string.update_error_http, err.httpCode)
+                is com.smokingtracker.data.manager.GitHubUpdateManager.UpdateError.Network ->
+                    err.detail?.takeIf { it.isNotBlank() } ?: stringResource(R.string.update_error_network)
+            }
+            stringResource(R.string.update_error, detail)
+        }
         is UpdateCheckState.NewUpdate -> stringResource(
             R.string.about_update_available,
             updateCheckState.release.tagName.orEmpty(),

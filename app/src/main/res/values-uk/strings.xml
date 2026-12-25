@@ -964,4 +964,9 @@
         <item quantity="many">Уже %1$d днів зі SmokingYou</item>
         <item quantity="other">Уже %1$d днів зі SmokingYou</item>
     </plurals>
+    <string name="update_error_empty_response">Порожня відповідь від сервера</string>
+    <string name="update_error_rate_limit">Перевищено ліміт запитів до API GitHub. Спробуйте пізніше.</string>
+    <string name="update_error_forbidden">Доступ до API GitHub заборонено (HTTP %1$d)</string>
+    <string name="update_error_http">Помилка сервера (HTTP %1$d)</string>
+    <string name="update_error_network">Помилка підключення до мережі</string>
 </resources>

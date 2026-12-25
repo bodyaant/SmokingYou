@@ -59,7 +59,7 @@ class GitHubUpdateManager(
             _updateCheckState.value = when (val result = checkForUpdates()) {
                 is UpdateResult.NewUpdate -> UpdateCheckState.NewUpdate(result.release)
                 is UpdateResult.NoUpdate  -> if (isManual) UpdateCheckState.NoUpdate else UpdateCheckState.Idle
-                is UpdateResult.Error     -> if (isManual) UpdateCheckState.Error(result.message) else UpdateCheckState.Idle
+                is UpdateResult.Error     -> if (isManual) UpdateCheckState.Error(result.error) else UpdateCheckState.Idle
             }
         } catch (e: CancellationException) {
             if (_updateCheckState.value == UpdateCheckState.Checking) {
@@ -104,28 +104,32 @@ class GitHubUpdateManager(
                             UpdateResult.NoUpdate
                         }
                     } else {
-                        UpdateResult.Error("Empty response body")
+                        UpdateResult.Error(UpdateError.EmptyResponse)
                     }
                 }
                 HttpURLConnection.HTTP_FORBIDDEN, 429 -> {
                     val remaining = connection.getHeaderField("X-RateLimit-Remaining")?.trim()
-                    if (responseCode == 429 || remaining == "0") {
-                        UpdateResult.Error("GitHub API rate limit exceeded. Please try again later.")
-                    } else {
-                        UpdateResult.Error("GitHub API access forbidden (HTTP $responseCode)")
-                    }
+                    UpdateResult.Error(mapHttpError(responseCode, remaining))
                 }
                 else -> {
-                    UpdateResult.Error("API error code: $responseCode")
+                    UpdateResult.Error(mapHttpError(responseCode, null))
                 }
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            UpdateResult.Error(e.localizedMessage ?: "Network connection error")
+            UpdateResult.Error(UpdateError.Network(e.localizedMessage?.takeIf { it.isNotBlank() }))
         } finally {
             connection?.disconnect()
         }
+    }
+
+    internal fun mapHttpError(responseCode: Int, rateLimitRemaining: String?): UpdateError = when {
+        responseCode == 429 -> UpdateError.RateLimitExceeded
+        responseCode == HttpURLConnection.HTTP_FORBIDDEN && rateLimitRemaining?.trim() == "0" ->
+            UpdateError.RateLimitExceeded
+        responseCode == HttpURLConnection.HTTP_FORBIDDEN -> UpdateError.AccessForbidden(responseCode)
+        else -> UpdateError.HttpError(responseCode)
     }
 
     internal fun isNewerVersion(latest: String, current: String): Boolean {
@@ -209,10 +213,18 @@ class GitHubUpdateManager(
         return if (parsedSegments.isNotEmpty()) SemVer(parsedSegments, effectivePreRelease) else null
     }
 
+    sealed interface UpdateError {
+        data object EmptyResponse : UpdateError
+        data object RateLimitExceeded : UpdateError
+        data class AccessForbidden(val httpCode: Int) : UpdateError
+        data class HttpError(val httpCode: Int) : UpdateError
+        data class Network(val detail: String? = null) : UpdateError
+    }
+
     sealed class UpdateResult {
         data class NewUpdate(val release: GitHubRelease) : UpdateResult()
         data object NoUpdate : UpdateResult()
-        data class Error(val message: String) : UpdateResult()
+        data class Error(val error: UpdateError) : UpdateResult()
     }
 }
 

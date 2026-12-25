@@ -964,4 +964,9 @@
         <item quantity="one">%1$d Tag mit SmokingYou</item>
         <item quantity="other">%1$d Tage mit SmokingYou</item>
     </plurals>
+    <string name="update_error_empty_response">Leere Antwort vom Server</string>
+    <string name="update_error_rate_limit">GitHub-API-Limit erreicht. Bitte versuche es später erneut.</string>
+    <string name="update_error_forbidden">Zugriff auf GitHub-API verweigert (HTTP %1$d)</string>
+    <string name="update_error_http">Serverfehler (HTTP %1$d)</string>
+    <string name="update_error_network">Netzwerkverbindungsfehler</string>
 </resources>

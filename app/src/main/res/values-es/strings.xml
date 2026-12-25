@@ -971,4 +971,9 @@
         <item quantity="one">%1$d día con SmokingYou</item>
         <item quantity="other">%1$d días con SmokingYou</item>
     </plurals>
+    <string name="update_error_empty_response">Respuesta vacía del servidor</string>
+    <string name="update_error_rate_limit">Se superó el límite de la API de GitHub. Inténtalo más tarde.</string>
+    <string name="update_error_forbidden">Acceso denegado a la API de GitHub (HTTP %1$d)</string>
+    <string name="update_error_http">Error del servidor (HTTP %1$d)</string>
+    <string name="update_error_network">Error de conexión de red</string>
 </resources>
