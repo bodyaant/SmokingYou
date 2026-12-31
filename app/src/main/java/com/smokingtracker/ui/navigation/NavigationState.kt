@@ -100,6 +100,15 @@ class NavigationState(
 
 class Navigator(val state: NavigationState) {
 
+    fun navigateToRoot(route: AppRoute.TopLevel) {
+        if (route !in state.backStacks) return
+        state.topLevelRoute = route
+        val stack = state.backStacks[route] ?: return
+        while (stack.size > 1) {
+            stack.removeAt(stack.lastIndex)
+        }
+    }
+
     fun navigate(route: AppRoute) {
         if (route is AppRoute.TopLevel && route in state.backStacks) {
             if (state.topLevelRoute == route) {

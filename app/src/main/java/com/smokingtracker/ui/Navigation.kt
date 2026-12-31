@@ -102,14 +102,23 @@ fun MainApp(viewModel: MainViewModel, uiState: MainUiState) {
     val motion = MaterialTheme.motionScheme
 
     LaunchedEffect(isRegistered, onboardingRestoreState) {
-        if (isRegistered == true && (onboardingRestoreState as? BackupRestoreUiState.Done)?.requiresActivityRecreate == true) {
+        val doneState = onboardingRestoreState as? BackupRestoreUiState.Done
+        if (isRegistered == true && doneState != null) {
             viewModel.resetOnboardingRestoreState()
-            context.findActivity()?.recreate()
+            if (doneState.requiresActivityRecreate) {
+                context.findActivity()?.recreate()
+            }
         }
     }
 
+    val effectiveRegistered = if (onboardingRestoreState is BackupRestoreUiState.Loading) {
+        false
+    } else {
+        isRegistered
+    }
+
     AnimatedContent(
-        targetState = isRegistered,
+        targetState = effectiveRegistered,
         transitionSpec = {
             fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec())
         },
@@ -246,20 +255,16 @@ private fun AuthenticatedAppShell(
     val navigator = remember(navigationState) { Navigator(navigationState) }
     val currentRoute = navigationState.currentRoute
 
-    LaunchedEffect(pendingWidgetLaunchAction, homeAppMode) {
+    LaunchedEffect(pendingWidgetLaunchAction) {
         val action = pendingWidgetLaunchAction ?: return@LaunchedEffect
         when (action) {
             WidgetLaunchAction.OPEN_MINDFUL_PAUSE -> {
-                navigator.navigate(AppRoute.Home)
+                navigator.navigateToRoot(AppRoute.Home)
                 homeViewModel.triggerFabMindfulPause()
             }
             WidgetLaunchAction.OPEN_LOG_WITH_TRIGGER -> {
-                navigator.navigate(AppRoute.Home)
-                if (homeAppMode == com.smokingtracker.data.preferences.AppMode.SMOKE_FREE) {
-                    homeViewModel.triggerFabResisted()
-                } else {
-                    homeViewModel.triggerFabSmoked()
-                }
+                navigator.navigateToRoot(AppRoute.Home)
+                homeViewModel.triggerFabLogWithTrigger()
             }
             WidgetLaunchAction.OPEN_SAVINGS -> navigator.navigate(AppRoute.StatDetail(StatDetailKind.MONEY_SAVED))
             WidgetLaunchAction.OPEN_WHO_RECOVERY -> navigator.navigate(AppRoute.StatDetail(StatDetailKind.WHO_RECOVERY))

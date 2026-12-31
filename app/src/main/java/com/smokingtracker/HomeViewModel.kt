@@ -95,6 +95,19 @@ class HomeViewModel(
         _fabActionEvents.trySend(HomeFabUiAction.OpenResistedTriggerDialog)
     }
 
+    fun triggerFabLogWithTrigger() {
+        if (!allowFabAction()) return
+        safeLaunch(ioDispatcher) {
+            val mode = userPreferences.appMode.first()
+            val action = if (mode == AppMode.SMOKE_FREE) {
+                HomeFabUiAction.OpenResistedTriggerDialog
+            } else {
+                HomeFabUiAction.OpenSmokedDialog
+            }
+            _fabActionEvents.trySend(action)
+        }
+    }
+
     val smokingEntries: StateFlow<List<Long>> = repository.nonResistedTimestamps
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
