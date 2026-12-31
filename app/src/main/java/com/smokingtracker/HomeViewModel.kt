@@ -4,28 +4,24 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smokingtracker.data.TriggerItem
-import com.smokingtracker.data.TriggerType
 import com.smokingtracker.data.local.SmokingEntryEntity
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.AppMode
-import com.smokingtracker.data.preferences.QuickAddWidgetAction
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.preferences.WakingSchedule
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
+import com.smokingtracker.domain.home.HomeEntryMutator
+import com.smokingtracker.domain.home.TaperingCheckInCoordinator
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
-import com.smokingtracker.domain.statistics.TaperingCalculator
-import com.smokingtracker.domain.statistics.TaperingComplianceResult
-import com.smokingtracker.widget.WidgetUpdateManager
+import com.smokingtracker.ui.home.models.HomeUiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -33,14 +29,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 sealed interface HomeFabUiAction {
@@ -50,35 +39,106 @@ sealed interface HomeFabUiAction {
 }
 
 class HomeViewModel(
-    private val repository: SmokingRepository,
+    repository: SmokingRepository,
     private val triggerRepository: TriggerRepository,
     private val userPreferences: UserPreferences,
-    private val appMetaPreferences: AppMetaPreferences,
-    private val achievementsCoordinator: AchievementsCoordinator,
-    private val widgetUpdateManager: WidgetUpdateManager,
+    appMetaPreferences: AppMetaPreferences,
+    private val entryMutator: HomeEntryMutator,
+    private val taperingCoordinator: TaperingCheckInCoordinator,
     val statisticsManager: StatisticsManager = StatisticsManager(),
     val achievementsManager: AchievementsManager = AchievementsManager(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
-    private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main
+    private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
 ) : ViewModel() {
 
-    private val entryMutationMutex = Mutex()
-    private val taperingMutex = Mutex()
-    private val lastEntryActionTimestampNs = AtomicLong(0L)
     private val lastFabActionTimestampNs = AtomicLong(0L)
-    internal val recentSmokedEntryCreationTimesMs = ConcurrentHashMap<Long, Long>()
 
     private val _fabActionEvents = Channel<HomeFabUiAction>(capacity = Channel.BUFFERED)
     val fabActionEvents: Flow<HomeFabUiAction> = _fabActionEvents.receiveAsFlow()
 
-    private val _selectedDateMillis = MutableStateFlow(System.currentTimeMillis())
-    val selectedDateMillis: StateFlow<Long> = _selectedDateMillis.asStateFlow()
+    val appMode: StateFlow<AppMode> = userPreferences.appMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppMode.TRACKING)
 
-    fun setSelectedDate(timestampMillis: Long) {
-        if (timestampMillis <= 0L) return
-        val maxAllowed = System.currentTimeMillis()
-        _selectedDateMillis.value = timestampMillis.coerceAtMost(maxAllowed)
+    val showTaperingCheckIn: StateFlow<Boolean> = taperingCoordinator.state
+        .map { it.showCheckIn }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    private val firstAppLaunchMillisFlow: Flow<Long?> = appMetaPreferences.appLaunchDates
+        .map { it.minOrNull() }
+        .distinctUntilChanged()
+
+    private val entriesSlice: Flow<EntriesSlice> = combine(
+        repository.nonResistedTimestamps,
+        repository.smokingEntries,
+        appMetaPreferences.unlockedAchievements,
+    ) { entries, entities, achievements ->
+        EntriesSlice(entries, entities, achievements)
+    }
+
+    private val prefsSlice: Flow<PrefsSlice> = combine(
+        userPreferences.dailyLimit,
+        userPreferences.taperingIntervalDays,
+        userPreferences.showTimerMilestone,
+        userPreferences.pacingTimerEnabled,
+        userPreferences.wakingSchedule,
+    ) { dailyLimit, taperingIntervalDays, showTimerMilestone, pacingTimerEnabled, wakingSchedule ->
+        PrefsSlice(dailyLimit, taperingIntervalDays, showTimerMilestone, pacingTimerEnabled, wakingSchedule)
+    }
+
+    private val modeSlice: Flow<ModeSlice> = combine(
+        userPreferences.appMode,
+        userPreferences.quitDateMillis,
+        repository.nonResistedTimestamps,
+        firstAppLaunchMillisFlow,
+    ) { mode, quitDate, smokedTs, firstLaunch ->
+        val now = System.currentTimeMillis()
+        val anchor = SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
+            appMode = mode,
+            quitDateMillis = quitDate,
+            lastSmokedTimestamp = smokedTs.filter { it in 1L..now }.maxOrNull(),
+            firstAppLaunchMillis = firstLaunch,
+            nowMillis = now,
+        )
+        ModeSlice(mode, anchor)
+    }.distinctUntilChanged()
+
+    private val triggersSlice: Flow<TriggersSlice> = combine(
+        triggerRepository.customTriggers,
+        triggerRepository.activeTriggers,
+    ) { customTriggers, activeTriggers ->
+        TriggersSlice(customTriggers, activeTriggers)
+    }
+
+    val uiState: StateFlow<HomeUiState> = combine(
+        entriesSlice,
+        prefsSlice,
+        modeSlice,
+        triggersSlice,
+        taperingCoordinator.state,
+    ) { entries, prefs, mode, triggers, tapering ->
+        HomeUiState(
+            smokingEntries = entries.smokingEntries,
+            allSmokingEntities = entries.allEntities,
+            dailyLimit = prefs.dailyLimit,
+            unlockedAchievements = entries.unlockedAchievements,
+            customTriggers = triggers.customTriggers,
+            activeTriggers = triggers.activeTriggers,
+            showTaperingCheckIn = tapering.showCheckIn,
+            taperingCompliance = tapering.compliance,
+            taperingIntervalDays = prefs.taperingIntervalDays,
+            showTimerMilestone = prefs.showTimerMilestone,
+            pacingTimerEnabled = prefs.pacingTimerEnabled,
+            wakingSchedule = prefs.wakingSchedule,
+            appMode = mode.appMode,
+            smokeFreeAnchorMillis = mode.smokeFreeAnchorMillis,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
+
+    init {
+        safeLaunch(ioDispatcher) {
+            taperingCoordinator.observeEligibility()
+        }
     }
 
     fun triggerFabSmoked() {
@@ -109,86 +169,9 @@ class HomeViewModel(
         }
     }
 
-    val smokingEntries: StateFlow<List<Long>> = repository.nonResistedTimestamps
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val allSmokingEntities: StateFlow<List<SmokingEntryEntity>> = repository.smokingEntries
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val resistedEntries: StateFlow<List<SmokingEntryEntity>> = repository.resistedEntries
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val dailyLimit: StateFlow<Int> = userPreferences.dailyLimit
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
-
-    val unlockedAchievements: StateFlow<Set<String>> = appMetaPreferences.unlockedAchievements
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-
-    val customTriggers: StateFlow<List<String>> = triggerRepository.customTriggers
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val disabledDefaultTriggers: StateFlow<Set<String>> = triggerRepository.disabledDefaultTriggers
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-
-    val activeTriggers: StateFlow<List<TriggerItem>> = triggerRepository.activeTriggers
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            TriggerType.allEntries().map { TriggerItem.fromBuiltIn(it) }
-        )
-
-    private val _showTaperingCheckIn = MutableStateFlow(false)
-    val showTaperingCheckIn: StateFlow<Boolean> = _showTaperingCheckIn.asStateFlow()
-
-    private val _taperingCompliance = MutableStateFlow<TaperingComplianceResult?>(null)
-    val taperingCompliance: StateFlow<TaperingComplianceResult?> = _taperingCompliance.asStateFlow()
-
-    val taperingIntervalDays: StateFlow<Int> = userPreferences.taperingIntervalDays
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 7)
-
-    val showTimerMilestone: StateFlow<Boolean> = userPreferences.showTimerMilestone
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    val pacingTimerEnabled: StateFlow<Boolean> = userPreferences.pacingTimerEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    val wakingSchedule: StateFlow<WakingSchedule> = userPreferences.wakingSchedule
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WakingSchedule.DEFAULT)
-
-    val appMode: StateFlow<AppMode> = userPreferences.appMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppMode.TRACKING)
-
-    val quitDateMillis: StateFlow<Long> = userPreferences.quitDateMillis
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
-
-    private val firstAppLaunchMillisFlow: Flow<Long?> = appMetaPreferences.appLaunchDates
-        .map { it.minOrNull() }
-        .distinctUntilChanged()
-
-    val smokeFreeAnchorMillis: StateFlow<Long?> = combine(
-        userPreferences.appMode,
-        userPreferences.quitDateMillis,
-        repository.nonResistedTimestamps,
-        firstAppLaunchMillisFlow
-    ) { mode, quitDate, smokedTs, firstLaunch ->
-        val now = System.currentTimeMillis()
-        SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
-            appMode = mode,
-            quitDateMillis = quitDate,
-            lastSmokedTimestamp = smokedTs.filter { it in 1L..now }.maxOrNull(),
-            firstAppLaunchMillis = firstLaunch,
-            nowMillis = now
-        )
-    }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    suspend fun addCustomTriggerSuspend(name: String): String? =
-        triggerRepository.addCustomTrigger(name)
-
     fun addCustomTrigger(name: String, onResult: ((String?) -> Unit)? = null) {
         safeLaunch(ioDispatcher) {
-            val added = addCustomTriggerSuspend(name)
+            val added = triggerRepository.addCustomTrigger(name)
             if (onResult != null) {
                 withContext(mainDispatcher) {
                     onResult(added)
@@ -197,404 +180,93 @@ class HomeViewModel(
         }
     }
 
-    fun removeCustomTrigger(name: String) {
-        safeLaunch(ioDispatcher) {
-            triggerRepository.removeCustomTrigger(name)
-        }
-    }
-
-    fun toggleDefaultTrigger(key: String, isEnabled: Boolean) {
-        safeLaunch(ioDispatcher) {
-            triggerRepository.toggleDefaultTrigger(key, isEnabled)
-        }
-    }
-
-    init {
-        safeLaunch(ioDispatcher) {
-            combine(
-                appMetaPreferences.isRegistered,
-                userPreferences.appMode,
-                userPreferences.taperingPlanEnabled,
-                userPreferences.dailyLimit,
-                userPreferences.taperingIntervalDays
-            ) { isRegistered, appMode, taperingEnabled, dailyLimit, intervalDays ->
-                TaperingEligibilityParams(
-                    isRegistered = isRegistered,
-                    appMode = appMode,
-                    taperingEnabled = taperingEnabled,
-                    dailyLimit = dailyLimit,
-                    intervalDays = intervalDays
-                )
-            }
-                .distinctUntilChanged()
-                .collect { params ->
-                    if (!params.isRegistered ||
-                        params.appMode == AppMode.SMOKE_FREE ||
-                        !params.taperingEnabled ||
-                        params.dailyLimit <= MIN_TAPERING_DAILY_LIMIT
-                    ) {
-                        taperingMutex.withLock {
-                            _showTaperingCheckIn.value = false
-                            _taperingCompliance.value = null
-                        }
-                    } else {
-                        evaluateTaperingPlanEligibility()
-                    }
-                }
-        }
-    }
-
-    fun addSmokingEntry(timestamp: Long = System.currentTimeMillis()) {
-        addSmokingEntryWithTrigger(timestamp, null)
-    }
-
     fun addSmokingEntryWithTrigger(timestamp: Long = System.currentTimeMillis(), trigger: String?) {
-        if (!allowEntryAddAction()) return
-        val validTimestamp = sanitizeTimestamp(timestamp) ?: return
-        val cleanTrigger = sanitizeTrigger(trigger)
-
         safeLaunch(ioDispatcher) {
-            entryMutationMutex.withLock {
-                val insertedId = repository.addEntry(validTimestamp, cleanTrigger)
-                if (insertedId <= 0L) return@withLock
-
-                recordSmokedEntryCreationTime(insertedId)
-                achievementsCoordinator.checkAndUpdateSuspend()
-                widgetUpdateManager.updateAllAsync()
-            }
+            entryMutator.addSmokedEntry(timestamp = timestamp, trigger = trigger)
         }
     }
 
     fun addResistedEntry(trigger: String?, timestamp: Long = System.currentTimeMillis()) {
-        if (!allowEntryAddAction()) return
         safeLaunch(ioDispatcher) {
-            addResistedEntryInternal(trigger = trigger, timestamp = timestamp)
+            entryMutator.addResistedEntry(trigger = trigger, timestamp = timestamp)
         }
     }
 
     fun recordMindfulPauseResisted(trigger: String?, timestamp: Long = System.currentTimeMillis()) {
-        if (!allowEntryAddAction()) return
         safeLaunch(ioDispatcher) {
-            addResistedEntryInternal(
+            entryMutator.addResistedEntry(
                 trigger = trigger,
                 timestamp = timestamp,
-                markMindfulPauseCompleted = true
+                markMindfulPauseCompleted = true,
             )
-        }
-    }
-
-    private suspend fun addResistedEntryInternal(
-        trigger: String?,
-        timestamp: Long,
-        markMindfulPauseCompleted: Boolean = false
-    ): Boolean {
-        val validTimestamp = sanitizeTimestamp(timestamp) ?: return false
-        val cleanTrigger = sanitizeTrigger(trigger)
-
-        return entryMutationMutex.withLock {
-            val insertedId = repository.addResistedEntry(validTimestamp, cleanTrigger)
-            if (insertedId <= 0L) return@withLock false
-
-            if (markMindfulPauseCompleted) {
-                appMetaPreferences.setHasCompletedMindfulPause(true)
-            }
-            achievementsCoordinator.checkAndUpdateSuspend()
-            widgetUpdateManager.updateAllAsync()
-            true
         }
     }
 
     fun removeSmokingEntry(id: Long, timestamp: Long, isResisted: Boolean = false) {
-        if (id <= 0L) return
         safeLaunch(ioDispatcher) {
-            entryMutationMutex.withLock {
-                val now = System.currentTimeMillis()
-                val cancelledWithin10s = determineHesitantCancellation(
-                    id = id,
-                    timestamp = timestamp,
-                    isResisted = isResisted,
-                    recentSmokedEntryCreationTimesMs = recentSmokedEntryCreationTimesMs,
-                    now = now
-                )
-
-                val removed = repository.removeEntryById(id)
-                if (!removed) return@withLock
-
-                if (cancelledWithin10s) {
-                    appMetaPreferences.setHasCancelledWithin10s(true)
-                }
-                achievementsCoordinator.checkAndUpdateSuspend()
-                widgetUpdateManager.updateAllAsync()
-            }
+            entryMutator.removeEntry(id = id, timestamp = timestamp, isResisted = isResisted)
         }
     }
 
     fun editSmokingEntry(id: Long, oldTimestamp: Long, newTimestamp: Long) {
-        if (id <= 0L) return
-        val validNewTimestamp = sanitizeTimestamp(newTimestamp) ?: return
-        if (validNewTimestamp == oldTimestamp) return
-
         safeLaunch(ioDispatcher) {
-            entryMutationMutex.withLock {
-                val updated = repository.updateEntryTimestampById(id, validNewTimestamp)
-                if (!updated) return@withLock
-
-                achievementsCoordinator.checkAndUpdateSuspend()
-                widgetUpdateManager.updateAllAsync()
-            }
+            entryMutator.editEntryTimestamp(id = id, oldTimestamp = oldTimestamp, newTimestamp = newTimestamp)
         }
     }
 
     fun updateSmokingEntryTrigger(id: Long, trigger: String?) {
-        if (id <= 0L) return
-        val cleanTrigger = sanitizeTrigger(trigger)
-
         safeLaunch(ioDispatcher) {
-            entryMutationMutex.withLock {
-                val updated = repository.updateEntryTriggerById(id, cleanTrigger)
-                if (!updated) return@withLock
-
-                achievementsCoordinator.checkAndUpdateSuspend()
-                widgetUpdateManager.updateAllAsync()
-            }
-        }
-    }
-
-    fun refreshState() {
-        safeLaunch(ioDispatcher) {
-            achievementsCoordinator.checkAndUpdateSuspend()
-            widgetUpdateManager.updateAllAsync()
-        }
-    }
-
-    fun checkTaperingPlanEligibility() {
-        safeLaunch(ioDispatcher) {
-            evaluateTaperingPlanEligibility()
-        }
-    }
-
-    private suspend fun evaluateTaperingPlanEligibility() {
-        taperingMutex.withLock {
-            if (!appMetaPreferences.isRegistered.first() || userPreferences.appMode.first() == AppMode.SMOKE_FREE) {
-                _showTaperingCheckIn.value = false
-                _taperingCompliance.value = null
-                return@withLock
-            }
-            val enabled = userPreferences.taperingPlanEnabled.first()
-            if (!enabled) {
-                _showTaperingCheckIn.value = false
-                _taperingCompliance.value = null
-                return@withLock
-            }
-
-            val limit = userPreferences.dailyLimit.first()
-            if (limit <= MIN_TAPERING_DAILY_LIMIT) {
-                _showTaperingCheckIn.value = false
-                _taperingCompliance.value = null
-                return@withLock
-            }
-
-            val now = System.currentTimeMillis()
-            val snoozeUntil = userPreferences.taperingSnoozeUntil.first()
-            if (snoozeUntil > 0L && now < snoozeUntil) {
-                _showTaperingCheckIn.value = false
-                _taperingCompliance.value = null
-                return@withLock
-            }
-
-            val intervalDays = userPreferences.taperingIntervalDays.first()
-            val lastCheckin = userPreferences.lastTaperingCheckinDate.first()
-
-            if (lastCheckin <= 0L || lastCheckin > now) {
-                userPreferences.updateLastTaperingCheckinDate(now)
-                _showTaperingCheckIn.value = false
-                _taperingCompliance.value = null
-                return@withLock
-            }
-
-            val smokedTimestamps = repository.nonResistedTimestamps.first()
-            val result = TaperingCalculator.evaluateCompliance(
-                entries = smokedTimestamps,
-                currentLimit = limit,
-                lastCheckinMillis = lastCheckin,
-                intervalDays = intervalDays,
-                nowMillis = now,
-            )
-            if (result.isEligible) {
-                _taperingCompliance.value = result
-                _showTaperingCheckIn.value = true
-            } else {
-                _taperingCompliance.value = null
-                _showTaperingCheckIn.value = false
-            }
-        }
-    }
-
-    fun dismissTaperingCheckIn() {
-        _showTaperingCheckIn.value = false
-    }
-
-    fun acceptTaperingReduction() {
-        safeLaunch(ioDispatcher) {
-            taperingMutex.withLock {
-                val now = System.currentTimeMillis()
-                val currentLimit = userPreferences.dailyLimit.first()
-                userPreferences.updateTaperingSnoozeUntil(0L)
-                _taperingCompliance.value = null
-                when {
-                    currentLimit > 1 -> {
-                        userPreferences.setDailyLimit(currentLimit - 1)
-                        userPreferences.updateLastTaperingCheckinDate(now)
-                        _showTaperingCheckIn.value = false
-                        achievementsCoordinator.checkAndUpdateSuspend()
-                        widgetUpdateManager.updateAllAsync()
-                    }
-                    currentLimit == 1 -> {
-                        userPreferences.switchToSmokeFreeMode(
-                            quitDateMillis = now,
-                            defaultWidgetAction = QuickAddWidgetAction.LOG_RESIST
-                        )
-                        userPreferences.setTaperingPlanEnabled(false)
-                        userPreferences.updateLastTaperingCheckinDate(now)
-                        _showTaperingCheckIn.value = false
-                        achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = false)
-                        widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
-                    }
-                    else -> {
-                        userPreferences.updateLastTaperingCheckinDate(now)
-                        _showTaperingCheckIn.value = false
-                    }
-                }
-            }
-        }
-    }
-
-    fun keepTaperingLimit() {
-        safeLaunch(ioDispatcher) {
-            taperingMutex.withLock {
-                userPreferences.updateTaperingSnoozeUntil(0L)
-                userPreferences.updateLastTaperingCheckinDate(System.currentTimeMillis())
-                _taperingCompliance.value = null
-                _showTaperingCheckIn.value = false
-            }
-        }
-    }
-
-    fun snoozeTaperingCheckIn() {
-        safeLaunch(ioDispatcher) {
-            taperingMutex.withLock {
-                val safeInterval = TaperingCalculator.validateIntervalDays(userPreferences.taperingIntervalDays.first())
-                val snoozeDays = minOf(SNOOZE_DAYS, safeInterval.toLong())
-                val snoozeUntilMillis = startOfDayMillis(LocalDate.now().plusDays(snoozeDays))
-                userPreferences.updateTaperingSnoozeUntil(snoozeUntilMillis)
-                _taperingCompliance.value = null
-                _showTaperingCheckIn.value = false
-            }
-        }
-    }
-
-    fun switchToSmokeFreeMode(
-        quitDateMillis: Long = System.currentTimeMillis(),
-        suppressAchievementAlerts: Boolean = true
-    ) {
-        val validQuitDate = sanitizeTimestamp(quitDateMillis) ?: System.currentTimeMillis()
-        safeLaunch(ioDispatcher) {
-            taperingMutex.withLock {
-                userPreferences.switchToSmokeFreeMode(
-                    quitDateMillis = validQuitDate,
-                    defaultWidgetAction = QuickAddWidgetAction.LOG_RESIST
-                )
-                _taperingCompliance.value = null
-                _showTaperingCheckIn.value = false
-                achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = suppressAchievementAlerts)
-                widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
-            }
-        }
-    }
-
-    fun switchToTrackingMode() {
-        safeLaunch(ioDispatcher) {
-            taperingMutex.withLock {
-                userPreferences.switchToTrackingMode(defaultWidgetAction = QuickAddWidgetAction.LOG_SMOKE)
-                achievementsCoordinator.checkAndUpdateSuspend()
-                widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
-            }
+            entryMutator.updateEntryTrigger(id = id, trigger = trigger)
         }
     }
 
     fun recordRelapse(
         timestamp: Long = System.currentTimeMillis(),
         trigger: String? = null,
-        switchToTracking: Boolean = false
+        switchToTracking: Boolean = false,
     ) {
-        if (!allowEntryAddAction()) return
-        val validTimestamp = sanitizeTimestamp(timestamp) ?: return
-        val cleanTrigger = sanitizeTrigger(trigger)
-
         safeLaunch(ioDispatcher) {
-            entryMutationMutex.withLock {
-                val insertedId = repository.addEntry(validTimestamp, cleanTrigger)
-                if (insertedId <= 0L) return@withLock
-
-                recordSmokedEntryCreationTime(insertedId)
-                if (switchToTracking) {
-                    taperingMutex.withLock {
-                        userPreferences.switchToTrackingMode(defaultWidgetAction = QuickAddWidgetAction.LOG_SMOKE)
-                        _taperingCompliance.value = null
-                        _showTaperingCheckIn.value = false
-                    }
-                }
-                achievementsCoordinator.checkAndUpdateSuspend()
-                widgetUpdateManager.updateAllAsync(forceStaticWidgets = switchToTracking)
-            }
+            entryMutator.recordRelapse(
+                timestamp = timestamp,
+                trigger = trigger,
+                switchToTracking = switchToTracking,
+                onSwitchToTracking = { taperingCoordinator.switchToTrackingUnderLock() },
+            )
         }
     }
 
-    fun resolveTimestampForSelectedDate(nowMillis: Long = System.currentTimeMillis()): Long {
-        val zoneId = ZoneId.systemDefault()
-        val selectedDay = toLocalDate(_selectedDateMillis.value, zoneId)
-        val today = toLocalDate(nowMillis, zoneId)
-        if (!selectedDay.isBefore(today)) {
-            return nowMillis
-        }
-        val currentLocalTime = Instant.ofEpochMilli(nowMillis).atZone(zoneId).toLocalTime()
-        val candidateMillis = selectedDay.atTime(currentLocalTime).atZone(zoneId).toInstant().toEpochMilli()
-        return candidateMillis.coerceIn(1L, nowMillis)
-    }
-
-    private fun sanitizeTimestamp(timestamp: Long, nowMillis: Long = System.currentTimeMillis()): Long? {
-        if (timestamp <= 0L) return null
-        if (timestamp > nowMillis + FUTURE_CLOCK_SKEW_TOLERANCE_MS) return null
-        return timestamp.coerceAtMost(nowMillis)
-    }
-
-    private fun sanitizeTrigger(trigger: String?): String? {
-        val normalized = trigger?.let(TriggerItem::normalizeCustomName)?.takeIf { it.isNotEmpty() }
-            ?: return null
-        return TriggerType.fromKey(normalized)?.key ?: normalized
-    }
-
-    private fun recordSmokedEntryCreationTime(entryId: Long) {
-        val now = System.currentTimeMillis()
-        recentSmokedEntryCreationTimesMs[entryId] = now
-        if (recentSmokedEntryCreationTimesMs.size > 64) {
-            val cutoff = now - CREATION_TRACKING_TTL_MS
-            val iterator = recentSmokedEntryCreationTimesMs.entries.iterator()
-            while (iterator.hasNext()) {
-                if (iterator.next().value < cutoff) {
-                    iterator.remove()
-                }
-            }
+    fun refreshState() {
+        safeLaunch(ioDispatcher) {
+            entryMutator.refreshState()
         }
     }
 
-    private fun allowEntryAddAction(): Boolean {
-        val nowNs = System.nanoTime()
-        val prevNs = lastEntryActionTimestampNs.get()
-        if (prevNs != 0L && (nowNs - prevNs) in 0L until ENTRY_ACTION_DEBOUNCE_NS) {
-            return false
+    fun checkTaperingPlanEligibility() {
+        safeLaunch(ioDispatcher) {
+            taperingCoordinator.evaluateEligibility()
         }
-        return lastEntryActionTimestampNs.compareAndSet(prevNs, nowNs)
+    }
+
+    fun dismissTaperingCheckIn() {
+        taperingCoordinator.dismiss()
+    }
+
+    fun acceptTaperingReduction() {
+        safeLaunch(ioDispatcher) {
+            taperingCoordinator.acceptReduction()
+        }
+    }
+
+    fun keepTaperingLimit() {
+        safeLaunch(ioDispatcher) {
+            taperingCoordinator.keepLimit()
+        }
+    }
+
+    fun snoozeTaperingCheckIn() {
+        safeLaunch(ioDispatcher) {
+            taperingCoordinator.snooze()
+        }
     }
 
     private fun allowFabAction(): Boolean {
@@ -608,7 +280,7 @@ class HomeViewModel(
 
     private fun safeLaunch(
         dispatcher: CoroutineDispatcher = ioDispatcher,
-        block: suspend () -> Unit
+        block: suspend () -> Unit,
     ) {
         viewModelScope.launch(dispatcher) {
             try {
@@ -621,41 +293,32 @@ class HomeViewModel(
         }
     }
 
-    private data class TaperingEligibilityParams(
-        val isRegistered: Boolean,
-        val appMode: AppMode,
-        val taperingEnabled: Boolean,
+    private data class EntriesSlice(
+        val smokingEntries: List<Long>,
+        val allEntities: List<SmokingEntryEntity>,
+        val unlockedAchievements: Set<String>,
+    )
+
+    private data class PrefsSlice(
         val dailyLimit: Int,
-        val intervalDays: Int
+        val taperingIntervalDays: Int,
+        val showTimerMilestone: Boolean,
+        val pacingTimerEnabled: Boolean,
+        val wakingSchedule: WakingSchedule,
+    )
+
+    private data class ModeSlice(
+        val appMode: AppMode,
+        val smokeFreeAnchorMillis: Long?,
+    )
+
+    private data class TriggersSlice(
+        val customTriggers: List<String>,
+        val activeTriggers: List<TriggerItem>,
     )
 
     companion object {
         private const val TAG = "HomeViewModel"
-        private const val ENTRY_ACTION_DEBOUNCE_NS = 350_000_000L
         private const val FAB_ACTION_DEBOUNCE_NS = 300_000_000L
-        const val CANCEL_WINDOW_MS = 10_000L
-        private const val CREATION_TRACKING_TTL_MS = 60_000L
-        private const val FUTURE_CLOCK_SKEW_TOLERANCE_MS = 60_000L
-        private const val MIN_TAPERING_DAILY_LIMIT = 0
-        private const val SNOOZE_DAYS = 3L
-
-        internal fun determineHesitantCancellation(
-            id: Long,
-            timestamp: Long,
-            isResisted: Boolean,
-            recentSmokedEntryCreationTimesMs: MutableMap<Long, Long>,
-            now: Long = System.currentTimeMillis()
-        ): Boolean {
-            if (isResisted) {
-                recentSmokedEntryCreationTimesMs.remove(id)
-                return false
-            }
-            val createdAt = recentSmokedEntryCreationTimesMs.remove(id)
-            return if (createdAt != null) {
-                (now - createdAt) in 0L..CANCEL_WINDOW_MS
-            } else {
-                timestamp > 0L && (now - timestamp) in 0L..CANCEL_WINDOW_MS
-            }
-        }
     }
 }

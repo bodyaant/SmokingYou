@@ -31,6 +31,8 @@ import com.smokingtracker.data.repository.DataStoreTriggerRepository
 import com.smokingtracker.data.repository.RoomSmokingRepository
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
+import com.smokingtracker.domain.home.HomeEntryMutator
+import com.smokingtracker.domain.home.TaperingCheckInCoordinator
 import com.smokingtracker.notification.OngoingNotificationManager
 import com.smokingtracker.widget.WidgetDataLoader
 import com.smokingtracker.widget.WidgetUpdateManager
@@ -203,18 +205,34 @@ val appModule = module {
             mainDispatcher = get(MainDispatcherQualifier)
         )
     }
+    factory {
+        HomeEntryMutator(
+            repository = get(),
+            appMetaPreferences = get(),
+            achievementsCoordinator = get(),
+            widgetUpdateManager = get()
+        )
+    }
+    factory {
+        TaperingCheckInCoordinator(
+            repository = get(),
+            userPreferences = get(),
+            appMetaPreferences = get(),
+            achievementsCoordinator = get(),
+            widgetUpdateManager = get()
+        )
+    }
     viewModel {
         HomeViewModel(
             repository = get(),
             triggerRepository = get(),
             userPreferences = get(),
             appMetaPreferences = get(),
-            achievementsCoordinator = get(),
-            widgetUpdateManager = get(),
+            entryMutator = get(),
+            taperingCoordinator = get(),
             statisticsManager = get(),
             achievementsManager = get(),
             ioDispatcher = get(IoDispatcherQualifier),
-            defaultDispatcher = get(DefaultDispatcherQualifier),
             mainDispatcher = get(MainDispatcherQualifier)
         )
     }
