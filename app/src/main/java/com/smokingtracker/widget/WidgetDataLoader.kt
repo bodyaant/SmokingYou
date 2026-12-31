@@ -140,7 +140,8 @@ class WidgetDataLoader(
         val elapsedMillis = referenceTimestamp?.let { (nowMillis - it).coerceAtLeast(0L) } ?: 0L
         val elapsedMinutes = elapsedMillis / 60_000f
 
-        val countsByDay = groupCountByDay(smokedTimestamps.filter { it in 1L..nowMillis }, zoneId)
+        val chartSource = if (appMode == AppMode.SMOKE_FREE) resistedTimestamps else smokedTimestamps
+        val countsByDay = groupCountByDay(chartSource.filter { it in 1L..nowMillis }, zoneId)
         val last7DaysCounts = (6 downTo 0).map { offset ->
             countsByDay[today.minusDays(offset.toLong())] ?: 0
         }

@@ -103,6 +103,7 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
         val appContext = context.applicationContext ?: context
         val hasOtherTimeWidgets = hasAnyActiveWidgets(
             appContext,
+            QuickAddWidgetProvider::class.java,
             DailySummaryWidgetProvider::class.java,
             SavingsWidgetProvider::class.java,
             HealthRecoveryWidgetProvider::class.java,

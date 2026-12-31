@@ -226,12 +226,14 @@ class AppearanceViewModel(
             themePreferences.saveThemePreference(theme)
             appMetaPreferences.recordThemeOrLangChange()
             achievementsCoordinator.checkAndUpdateSuspend()
+            widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
         }
     }
 
     fun updateAmoledTheme(enabled: Boolean) {
         safeLaunch(ioDispatcher) {
             themePreferences.saveAmoledTheme(enabled)
+            widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
         }
     }
 
@@ -262,6 +264,7 @@ class AppearanceViewModel(
     fun updateColorPreset(preset: ColorPreset) {
         safeLaunch(ioDispatcher) {
             themePreferences.saveColorPreset(preset)
+            widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
         }
     }
 

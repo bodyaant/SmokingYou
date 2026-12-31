@@ -16,6 +16,7 @@ import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.widget.DailySummaryWidgetProvider
 import com.smokingtracker.widget.HealthRecoveryWidgetProvider
+import com.smokingtracker.widget.QuickAddWidgetProvider
 import com.smokingtracker.widget.SavingsWidgetProvider
 import com.smokingtracker.widget.TimerWidgetProvider
 import com.smokingtracker.widget.WidgetUpdateManager
@@ -67,6 +68,7 @@ class BootReceiver : BroadcastReceiver(), KoinComponent {
                                 .getAppWidgetIds(ComponentName(appContext, TimerWidgetProvider::class.java))
                                 .isNotEmpty()
                             val hasOtherTimeWidgets = listOf(
+                                QuickAddWidgetProvider::class.java,
                                 DailySummaryWidgetProvider::class.java,
                                 SavingsWidgetProvider::class.java,
                                 HealthRecoveryWidgetProvider::class.java,

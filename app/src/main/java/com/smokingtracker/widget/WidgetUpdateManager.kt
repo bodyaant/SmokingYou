@@ -9,6 +9,7 @@ import android.util.Log
 import com.smokingtracker.data.preferences.EffectiveWidgetConfig
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.preferences.WidgetPreferences
+import com.smokingtracker.notification.BootReceiver
 import com.smokingtracker.notification.OngoingNotificationManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -124,6 +125,10 @@ class WidgetUpdateManager(
 
                 if (refreshPreviews && Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                     updateGeneratedPreviewsApi35(targetContext, appWidgetManager, snapshot)
+                }
+
+                if (hasAnyWidget && timerIds.isEmpty()) {
+                    BootReceiver.scheduleMidnightRollover(targetContext)
                 }
             }
         } catch (e: CancellationException) {

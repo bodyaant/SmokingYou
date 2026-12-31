@@ -413,6 +413,7 @@ class SettingsViewModel(
             themePreferences.saveThemePreference(theme)
             appMetaPreferences.recordThemeOrLangChange()
             achievementsCoordinator.checkAndUpdateSuspend()
+            widgetUpdateManager.updateAllAsync(forceStaticWidgets = true)
         }
     }
 
@@ -462,6 +463,7 @@ class SettingsViewModel(
                 appMetaPreferences.setHasChangedPackPrice(true)
             }
             achievementsCoordinator.checkAndUpdateSuspend()
+            widgetUpdateManager.updateAllAsync()
         }
     }
 
@@ -609,6 +611,7 @@ class SettingsViewModel(
                 dailyAvg = dailyAvg
             )
             achievementsCoordinator.checkAndUpdateSuspend()
+            widgetUpdateManager.updateAllAsync()
         }
     }
 
@@ -616,6 +619,7 @@ class SettingsViewModel(
         safeLaunch(ioDispatcher) {
             userPreferences.clearHistoricalBaseline()
             achievementsCoordinator.checkAndUpdateSuspend()
+            widgetUpdateManager.updateAllAsync()
         }
     }
 

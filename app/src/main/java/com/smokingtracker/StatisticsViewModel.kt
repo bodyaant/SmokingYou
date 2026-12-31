@@ -12,6 +12,7 @@ import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
+import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,7 @@ class StatisticsViewModel(
     private val appMetaPreferences: AppMetaPreferences,
     private val achievementsCoordinator: AchievementsCoordinator,
     val statisticsManager: StatisticsManager = StatisticsManager(),
+    private val widgetUpdateManager: WidgetUpdateManager? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main
@@ -416,6 +418,7 @@ class StatisticsViewModel(
         if (cleanTitle.isEmpty() && (!amount.isFinite() || amount <= 0f)) {
             safeLaunch(ioDispatcher) {
                 userPreferences.saveSavingsGoal("", 0f)
+                widgetUpdateManager?.updateAllAsync()
             }
             return
         }
@@ -424,6 +427,7 @@ class StatisticsViewModel(
 
         safeLaunch(ioDispatcher) {
             userPreferences.saveSavingsGoal(cleanTitle, safeAmount)
+            widgetUpdateManager?.updateAllAsync()
         }
     }
 

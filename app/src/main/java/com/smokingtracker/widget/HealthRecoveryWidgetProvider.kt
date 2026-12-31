@@ -15,6 +15,7 @@ import com.smokingtracker.data.preferences.EffectiveWidgetConfig
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.preferences.WidgetPreferences
 import com.smokingtracker.di.ApplicationScopeQualifier
+import com.smokingtracker.notification.BootReceiver
 import com.smokingtracker.ui.components.statistics.formatMinutesShort
 import com.smokingtracker.util.LocaleHelper
 import kotlinx.coroutines.CancellationException
@@ -42,6 +43,7 @@ class HealthRecoveryWidgetProvider : AppWidgetProvider(), KoinComponent {
                 withTimeoutOrNull(BROADCAST_TIMEOUT_MS) {
                     val snapshot = get<WidgetDataLoader>().loadSnapshot(appContext)
                     updateAppWidgets(appContext, appWidgetManager, appWidgetIds, snapshot)
+                    BootReceiver.scheduleMidnightRollover(appContext)
                 }
             } catch (e: CancellationException) {
                 throw e

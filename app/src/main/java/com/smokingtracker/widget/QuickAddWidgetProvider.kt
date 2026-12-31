@@ -20,6 +20,7 @@ import com.smokingtracker.data.preferences.WidgetPreferences
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.di.MainDispatcherQualifier
+import com.smokingtracker.notification.BootReceiver
 import com.smokingtracker.util.LocaleHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -47,6 +48,7 @@ class QuickAddWidgetProvider : AppWidgetProvider(), KoinComponent {
                 withTimeoutOrNull(BROADCAST_TIMEOUT_MS) {
                     val snapshot = get<WidgetDataLoader>().loadSnapshot(appContext)
                     updateAppWidgets(appContext, appWidgetManager, appWidgetIds, snapshot)
+                    BootReceiver.scheduleMidnightRollover(appContext)
                 }
             } catch (e: CancellationException) {
                 throw e

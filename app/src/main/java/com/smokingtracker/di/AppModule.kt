@@ -234,6 +234,7 @@ val appModule = module {
             appMetaPreferences = get(),
             achievementsCoordinator = get(),
             statisticsManager = get(),
+            widgetUpdateManager = get(),
             ioDispatcher = get(IoDispatcherQualifier),
             defaultDispatcher = get(DefaultDispatcherQualifier),
             mainDispatcher = get(MainDispatcherQualifier)
