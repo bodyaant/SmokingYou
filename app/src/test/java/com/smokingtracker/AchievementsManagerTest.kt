@@ -1,11 +1,11 @@
 package com.smokingtracker
 
 import com.smokingtracker.data.preferences.AppMode
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
@@ -31,7 +31,7 @@ class AchievementsManagerTest {
             "secret_blind_eye",
         )
         for (id in removedIds) {
-            assertNull("Removed secret $id should not exist", manager.getAchievementById(id))
+            assertNull(manager.getAchievementById(id), "Removed secret $id should not exist")
         }
     }
 

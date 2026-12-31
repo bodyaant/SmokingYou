@@ -1,8 +1,8 @@
 package com.smokingtracker.util
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.util.Locale
 
 class CurrencyFormatterTest {
@@ -75,12 +75,12 @@ class CurrencyFormatterTest {
         assertEquals("$950", small)
 
         val enLarge = CurrencyFormatter.formatCompactMoney(1_500_000.0, "$", Locale.US)
-        assertTrue("Expected prefix $ and M suffix in '$enLarge'", enLarge.startsWith("$") && enLarge.contains("M"))
+        assertTrue(enLarge.startsWith("$") && enLarge.contains("M"), "Expected prefix $ and M suffix in '$enLarge'")
 
         val zhLarge = CurrencyFormatter.formatCompactMoney(15_000.0, "¥", Locale.SIMPLIFIED_CHINESE)
-        assertTrue("Expected prefix ¥ and 万 in '$zhLarge'", zhLarge.startsWith("¥") && zhLarge.contains("万"))
+        assertTrue(zhLarge.startsWith("¥") && zhLarge.contains("万"), "Expected prefix ¥ and 万 in '$zhLarge'")
 
         val ruLarge = CurrencyFormatter.formatCompactMoney(1_500_000.0, "₽", Locale.forLanguageTag("ru-RU"))
-        assertTrue("Expected ₽ suffix and млн in '$ruLarge'", ruLarge.endsWith("₽") && ruLarge.contains("млн"))
+        assertTrue(ruLarge.endsWith("₽") && ruLarge.contains("млн"), "Expected ₽ suffix and млн in '$ruLarge'")
     }
 }

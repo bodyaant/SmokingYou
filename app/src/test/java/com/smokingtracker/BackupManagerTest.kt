@@ -1,10 +1,11 @@
 package com.smokingtracker
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 class BackupManagerTest {
 
@@ -66,29 +67,39 @@ class BackupManagerTest {
         assertEquals("coffee", entries[1].trigger)
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test
     fun `parseBackupData rejects malformed json`() {
-        BackupManager.parseBackupData("{not valid json")
+        assertThrows<IllegalArgumentException> {
+            BackupManager.parseBackupData("{not valid json")
+        }
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test
     fun `parseBackupData rejects json array root`() {
-        BackupManager.parseBackupData("[1, 2, 3]")
+        assertThrows<IllegalArgumentException> {
+            BackupManager.parseBackupData("[1, 2, 3]")
+        }
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test
     fun `parseBackupData rejects json missing entries and smokingEntries`() {
-        BackupManager.parseBackupData("""{"version": 4, "isRegistered": true}""")
+        assertThrows<IllegalArgumentException> {
+            BackupManager.parseBackupData("""{"version": 4, "isRegistered": true}""")
+        }
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test
     fun `parseBackupData rejects json missing core metadata`() {
-        BackupManager.parseBackupData("""{"entries": []}""")
+        assertThrows<IllegalArgumentException> {
+            BackupManager.parseBackupData("""{"entries": []}""")
+        }
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test
     fun `parseBackupData rejects unsupported future version`() {
-        BackupManager.parseBackupData("""{"version": 999, "isRegistered": true, "entries": []}""")
+        assertThrows<IllegalArgumentException> {
+            BackupManager.parseBackupData("""{"version": 999, "isRegistered": true, "entries": []}""")
+        }
     }
 
     @Test

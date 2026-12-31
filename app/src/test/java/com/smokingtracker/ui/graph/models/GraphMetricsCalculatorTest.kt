@@ -1,7 +1,7 @@
 package com.smokingtracker.ui.graph.models
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class GraphMetricsCalculatorTest {
 

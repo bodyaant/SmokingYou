@@ -2,9 +2,9 @@ package com.smokingtracker
 
 import com.smokingtracker.ui.achievements.share.GITHUB_QR_MATRIX
 import com.smokingtracker.ui.achievements.share.SMOKING_YOU_GITHUB_URL
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -30,9 +30,9 @@ class AchievementShareQrTest {
                     val dist = max(abs(dx), abs(dy))
                     val expectedDark = dist != 2 && dist != 4
                     assertEquals(
-                        "Finder mismatch at ($r, $c)",
                         expectedDark,
                         GITHUB_QR_MATRIX[r][c] == '#',
+                        "Finder mismatch at ($r, $c)",
                     )
                 }
             }
@@ -40,8 +40,8 @@ class AchievementShareQrTest {
 
         // Verify horizontal and vertical timing patterns between finder separators (row 6 and column 6).
         for (i in 8 until size - 8) {
-            assertEquals("Timing row mismatch at (6, $i)", i % 2 == 0, GITHUB_QR_MATRIX[6][i] == '#')
-            assertEquals("Timing col mismatch at ($i, 6)", i % 2 == 0, GITHUB_QR_MATRIX[i][6] == '#')
+            assertEquals(i % 2 == 0, GITHUB_QR_MATRIX[6][i] == '#', "Timing row mismatch at (6, $i)")
+            assertEquals(i % 2 == 0, GITHUB_QR_MATRIX[i][6] == '#', "Timing col mismatch at ($i, 6)")
         }
 
         // Verify Version 3 alignment pattern centered at (22, 22).
@@ -49,9 +49,9 @@ class AchievementShareQrTest {
             for (dx in -2..2) {
                 val dist = max(abs(dx), abs(dy))
                 assertEquals(
-                    "Alignment mismatch at (${22 + dy}, ${22 + dx})",
                     dist != 1,
                     GITHUB_QR_MATRIX[22 + dy][22 + dx] == '#',
+                    "Alignment mismatch at (${22 + dy}, ${22 + dx})",
                 )
             }
         }
@@ -81,15 +81,15 @@ class AchievementShareQrTest {
         for (k in 0 until 8) {
             format2 = (format2 shl 1) or bitAt(8, size - 8 + k)
         }
-        assertEquals("Format copies disagree", format1, format2)
-        assertEquals("Unexpected BCH format word", 0x5E7C, format1)
+        assertEquals(format1, format2, "Format copies disagree")
+        assertEquals(0x5E7C, format1, "Unexpected BCH format word")
 
         val rawFormat = format1 xor 0x5412
         val eccLevelBits = rawFormat ushr 13
         val mask = (rawFormat ushr 10) and 0b111
-        assertEquals("Expected ECC level M (00)", 0, eccLevelBits)
-        assertEquals("Expected mask 2", 2, mask)
-        assertEquals("BCH check failed", format1, computeFormatBits(eccLevelBits, mask))
+        assertEquals(0, eccLevelBits, "Expected ECC level M (00)")
+        assertEquals(2, mask, "Expected mask 2")
+        assertEquals(format1, computeFormatBits(eccLevelBits, mask), "BCH check failed")
 
         val isFunction = Array(size) { BooleanArray(size) }
         for (i in 0 until size) {
@@ -176,7 +176,7 @@ class AchievementShareQrTest {
             for (coef in codewords) {
                 eval = gfMul(eval, root) xor coef
             }
-            assertEquals("Non-zero RS syndrome at root $i", 0, eval)
+            assertEquals(0, eval, "Non-zero RS syndrome at root $i")
         }
 
         // Decode Byte mode payload.

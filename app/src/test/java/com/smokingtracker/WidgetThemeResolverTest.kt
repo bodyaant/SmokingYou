@@ -5,11 +5,11 @@ import com.smokingtracker.data.preferences.QuickAddWidgetAction
 import com.smokingtracker.data.preferences.WidgetColorSource
 import com.smokingtracker.widget.QuickAddWidgetProvider
 import com.smokingtracker.widget.WidgetThemeResolver
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class WidgetThemeResolverTest {
 
@@ -37,9 +37,9 @@ class WidgetThemeResolverTest {
                 assertTrue(dark.isDark)
                 assertEquals(255, light.backgroundAlpha)
                 assertNotEquals(
-                    "Resist and primary accent backgrounds should differ for $preset / $source",
                     light.resistBg,
                     light.containerBg,
+                    "Resist and primary accent backgrounds should differ for $preset / $source",
                 )
             }
         }

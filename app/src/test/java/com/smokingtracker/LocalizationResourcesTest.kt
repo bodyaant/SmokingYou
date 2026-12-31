@@ -1,8 +1,8 @@
 package com.smokingtracker
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -103,8 +103,8 @@ class LocalizationResourcesTest {
             ?.toSet()
             .orEmpty()
 
-        assertEquals("values-* directories must match locales_config.xml (excluding en)", configLocales - "en", valueLocales)
-        assertEquals("fastlane metadata languages must match locales_config.xml", configLocales, fastlaneLocales)
+        assertEquals(configLocales - "en", valueLocales, "values-* directories must match locales_config.xml (excluding en)")
+        assertEquals(configLocales, fastlaneLocales, "fastlane metadata languages must match locales_config.xml")
     }
 
     @Test
@@ -115,9 +115,9 @@ class LocalizationResourcesTest {
         val (baseStrings, nonTranslatable, baseDups) = parseStrings(baseFile)
         val (basePluralsInStrings, _) = parsePlurals(baseFile)
 
-        assertTrue("Duplicate strings in values/strings.xml: $baseDups", baseDups.isEmpty())
-        assertTrue("Plurals must live in plurals.xml, not values/strings.xml: ${basePluralsInStrings.keys}", basePluralsInStrings.isEmpty())
-        assertTrue("Expected translatable=false entries in values/strings.xml", nonTranslatable.isNotEmpty())
+        assertTrue(baseDups.isEmpty(), "Duplicate strings in values/strings.xml: $baseDups")
+        assertTrue(basePluralsInStrings.isEmpty(), "Plurals must live in plurals.xml, not values/strings.xml: ${basePluralsInStrings.keys}")
+        assertTrue(nonTranslatable.isNotEmpty(), "Expected translatable=false entries in values/strings.xml")
 
         val expectedTranslatableKeys = baseStrings.keys - nonTranslatable
         val unescapedApostrophe = Regex("(?<!\\\\)'")
@@ -126,8 +126,8 @@ class LocalizationResourcesTest {
             val trimmed = value.trim()
             if (!(trimmed.startsWith('"') && trimmed.endsWith('"'))) {
                 assertTrue(
-                    "Unescaped apostrophe in values/strings.xml key=$key: $value",
                     !unescapedApostrophe.containsMatchIn(value),
+                    "Unescaped apostrophe in values/strings.xml key=$key: $value",
                 )
             }
         }
@@ -137,32 +137,32 @@ class LocalizationResourcesTest {
             ?.sortedBy { it.name }
             .orEmpty()
 
-        assertTrue("Expected translated values-* directories", localeDirs.isNotEmpty())
+        assertTrue(localeDirs.isNotEmpty(), "Expected translated values-* directories")
 
         for (dir in localeDirs) {
             val file = File(dir, "strings.xml")
-            assertTrue("Missing $file", file.isFile)
+            assertTrue(file.isFile, "Missing $file")
             val (locStrings, _, locDups) = parseStrings(file)
             val (locPluralsInStrings, _) = parsePlurals(file)
 
-            assertTrue("Duplicate strings in ${dir.name}/strings.xml: $locDups", locDups.isEmpty())
-            assertTrue("Plurals must live in plurals.xml, not ${dir.name}/strings.xml: ${locPluralsInStrings.keys}", locPluralsInStrings.isEmpty())
+            assertTrue(locDups.isEmpty(), "Duplicate strings in ${dir.name}/strings.xml: $locDups")
+            assertTrue(locPluralsInStrings.isEmpty(), "Plurals must live in plurals.xml, not ${dir.name}/strings.xml: ${locPluralsInStrings.keys}")
 
             val missing = (expectedTranslatableKeys - locStrings.keys).sorted()
             val extra = (locStrings.keys - expectedTranslatableKeys).sorted()
-            assertTrue("Missing keys in ${dir.name}/strings.xml: $missing", missing.isEmpty())
-            assertTrue("Extra or non-translatable duplicate keys in ${dir.name}/strings.xml: $extra", extra.isEmpty())
+            assertTrue(missing.isEmpty(), "Missing keys in ${dir.name}/strings.xml: $missing")
+            assertTrue(extra.isEmpty(), "Extra or non-translatable duplicate keys in ${dir.name}/strings.xml: $extra")
 
             for ((key, value) in locStrings) {
                 val basePh = extractPlaceholders(baseStrings.getValue(key))
                 val locPh = extractPlaceholders(value)
-                assertEquals("Placeholder mismatch in ${dir.name}/strings.xml key=$key", basePh, locPh)
+                assertEquals(basePh, locPh, "Placeholder mismatch in ${dir.name}/strings.xml key=$key")
 
                 val trimmed = value.trim()
                 if (!(trimmed.startsWith('"') && trimmed.endsWith('"'))) {
                     assertTrue(
-                        "Unescaped apostrophe in ${dir.name}/strings.xml key=$key: $value",
                         !unescapedApostrophe.containsMatchIn(value),
+                        "Unescaped apostrophe in ${dir.name}/strings.xml key=$key: $value",
                     )
                 }
             }
@@ -174,11 +174,11 @@ class LocalizationResourcesTest {
         val root = resolveProjectRoot()
         val resDir = File(root, "app/src/main/res")
         val (basePlurals, baseDups) = parsePlurals(File(resDir, "values/plurals.xml"))
-        assertTrue("Duplicate plurals in values/plurals.xml: $baseDups", baseDups.isEmpty())
-        assertTrue("Expected plurals in values/plurals.xml", basePlurals.isNotEmpty())
+        assertTrue(baseDups.isEmpty(), "Duplicate plurals in values/plurals.xml: $baseDups")
+        assertTrue(basePlurals.isNotEmpty(), "Expected plurals in values/plurals.xml")
 
         for ((name, items) in basePlurals) {
-            assertEquals("CLDR quantities mismatch in values/plurals.xml name=$name", expectedPluralQuantities("en"), items.keys)
+            assertEquals(expectedPluralQuantities("en"), items.keys, "CLDR quantities mismatch in values/plurals.xml name=$name")
         }
 
         val localeDirs = resDir.listFiles()
@@ -191,27 +191,27 @@ class LocalizationResourcesTest {
         for (dir in localeDirs) {
             val code = dir.name.removePrefix("values-")
             val file = File(dir, "plurals.xml")
-            assertTrue("Missing $file", file.isFile)
+            assertTrue(file.isFile, "Missing $file")
             val (locPlurals, locDups) = parsePlurals(file)
-            assertTrue("Duplicate plurals in ${dir.name}/plurals.xml: $locDups", locDups.isEmpty())
+            assertTrue(locDups.isEmpty(), "Duplicate plurals in ${dir.name}/plurals.xml: $locDups")
 
             val missing = (basePlurals.keys - locPlurals.keys).sorted()
             val extra = (locPlurals.keys - basePlurals.keys).sorted()
-            assertTrue("Missing plurals in ${dir.name}/plurals.xml: $missing", missing.isEmpty())
-            assertTrue("Extra plurals in ${dir.name}/plurals.xml: $extra", extra.isEmpty())
+            assertTrue(missing.isEmpty(), "Missing plurals in ${dir.name}/plurals.xml: $missing")
+            assertTrue(extra.isEmpty(), "Extra plurals in ${dir.name}/plurals.xml: $extra")
 
             val expectedQty = expectedPluralQuantities(code)
             for ((name, items) in locPlurals) {
-                assertEquals("CLDR quantities mismatch in ${dir.name}/plurals.xml name=$name", expectedQty, items.keys)
+                assertEquals(expectedQty, items.keys, "CLDR quantities mismatch in ${dir.name}/plurals.xml name=$name")
                 val basePh = extractPlaceholders(basePlurals.getValue(name).getValue("other"))
                 for ((qty, text) in items) {
                     val locPh = extractPlaceholders(text)
-                    assertEquals("Placeholder mismatch in ${dir.name}/plurals.xml $name[$qty]", basePh, locPh)
+                    assertEquals(basePh, locPh, "Placeholder mismatch in ${dir.name}/plurals.xml $name[$qty]")
                     val trimmed = text.trim()
                     if (!(trimmed.startsWith('"') && trimmed.endsWith('"'))) {
                         assertTrue(
-                            "Unescaped apostrophe in ${dir.name}/plurals.xml $name[$qty]: $text",
                             !unescapedApostrophe.containsMatchIn(text),
+                            "Unescaped apostrophe in ${dir.name}/plurals.xml $name[$qty]: $text",
                         )
                     }
                 }

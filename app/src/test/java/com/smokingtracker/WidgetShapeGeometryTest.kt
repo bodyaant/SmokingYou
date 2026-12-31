@@ -1,8 +1,8 @@
 package com.smokingtracker
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 class WidgetShapeGeometryTest {
@@ -29,13 +29,13 @@ class WidgetShapeGeometryTest {
 
         for (name in shapeFiles) {
             val file = File(baseDir, name)
-            assertTrue("Missing vector drawable: ${file.absolutePath}", file.exists())
+            assertTrue(file.exists(), "Missing vector drawable: ${file.absolutePath}")
             val xml = file.readText()
             val match = pathRegex.find(xml) ?: error("No pathData in $name")
             val points = coordRegex.findAll(match.groupValues[1]).map { m ->
                 m.groupValues[1].toDouble() to m.groupValues[2].toDouble()
             }.toList()
-            assertTrue("Too few coordinates in $name", points.size >= 10)
+            assertTrue(points.size >= 10, "Too few coordinates in $name")
 
             val minX = points.minOf { it.first }
             val maxX = points.maxOf { it.first }
@@ -47,10 +47,10 @@ class WidgetShapeGeometryTest {
             val cx = (minX + maxX) / 2.0
             val cy = (minY + maxY) / 2.0
 
-            assertTrue("$name bounds out of [0..48]: x=[$minX,$maxX], y=[$minY,$maxY]", minX >= 0.0 && maxX <= 48.0 && minY >= 0.0 && maxY <= 48.0)
-            assertEquals("$name aspect ratio must be ~1:1 (was $aspect)", 1.0, aspect, 0.04)
-            assertEquals("$name center X must be ~24 (was $cx)", 24.0, cx, 0.5)
-            assertEquals("$name center Y must be ~24 (was $cy)", 24.0, cy, 0.5)
+            assertTrue(minX >= 0.0 && maxX <= 48.0 && minY >= 0.0 && maxY <= 48.0, "$name bounds out of [0..48]: x=[$minX,$maxX], y=[$minY,$maxY]")
+            assertEquals(1.0, aspect, 0.04, "$name aspect ratio must be ~1:1 (was $aspect)")
+            assertEquals(24.0, cx, 0.5, "$name center X must be ~24 (was $cx)")
+            assertEquals(24.0, cy, 0.5, "$name center Y must be ~24 (was $cy)")
         }
     }
 }

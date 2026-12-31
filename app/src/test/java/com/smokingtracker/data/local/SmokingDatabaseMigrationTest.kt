@@ -1,9 +1,9 @@
 package com.smokingtracker.data.local
 
 import androidx.sqlite.db.SupportSQLiteDatabase
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 import java.lang.reflect.Proxy
 
@@ -79,9 +79,9 @@ class SmokingDatabaseMigrationTest {
         val schema2 = File(schemaDir, "2.json")
         val schema3 = File(schemaDir, "3.json")
 
-        assertTrue("Missing 1.json schema", schema1.isFile)
-        assertTrue("Missing 2.json schema", schema2.isFile)
-        assertTrue("Missing 3.json schema", schema3.isFile)
+        assertTrue(schema1.isFile, "Missing 1.json schema")
+        assertTrue(schema2.isFile, "Missing 2.json schema")
+        assertTrue(schema3.isFile, "Missing 3.json schema")
 
         val v2Text = schema2.readText()
         assertTrue(v2Text.contains("\"columnName\": \"isResisted\""))

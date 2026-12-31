@@ -5,9 +5,9 @@ import com.smokingtracker.data.TriggerType
 import com.smokingtracker.data.local.SmokingEntryEntity
 import com.smokingtracker.ui.components.triggers.models.TriggerTrendType
 import com.smokingtracker.ui.graph.models.TriggerPeriod
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 import java.util.Calendar
 
 class TriggerAnalyticsCalculatorTest {
