@@ -55,9 +55,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smokingtracker.BaselineViewModel
 import com.smokingtracker.MIN_VALID_HISTORICAL_MILLIS
 import com.smokingtracker.R
-import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.domain.statistics.SavingsCalculator
 import com.smokingtracker.resolveQuitTimestampFromPickerMillis
@@ -89,28 +89,20 @@ private val DURATION_YEAR_PRESETS = listOf(1, 3, 5, 10, 15)
 @Composable
 fun BaselineScreen(
     onBack: () -> Unit,
-    viewModel: SettingsViewModel = koinViewModel(),
+    viewModel: BaselineViewModel = koinViewModel(),
 ) {
-    val hasHistoricalBaseline by viewModel.hasHistoricalBaseline.collectAsStateWithLifecycle()
-    val historicalStartDate by viewModel.historicalStartDate.collectAsStateWithLifecycle()
-    val historicalDailyAvg by viewModel.historicalDailyAvg.collectAsStateWithLifecycle()
-    val packPrice by viewModel.packPrice.collectAsStateWithLifecycle()
-    val packSize by viewModel.packSize.collectAsStateWithLifecycle()
-    val currency by viewModel.currency.collectAsStateWithLifecycle()
-    val appMode by viewModel.appMode.collectAsStateWithLifecycle()
-    val quitDateMillis by viewModel.quitDateMillis.collectAsStateWithLifecycle()
-    val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     BaselineScreenContent(
-        hasBaseline = hasHistoricalBaseline,
-        historicalStartDate = historicalStartDate,
-        historicalDailyAvg = historicalDailyAvg,
-        packPrice = packPrice,
-        packSize = packSize,
-        currency = currency,
-        appMode = appMode,
-        quitDateMillis = quitDateMillis,
-        vibrationEnabled = vibrationEnabled,
+        hasBaseline = uiState.hasHistoricalBaseline,
+        historicalStartDate = uiState.historicalStartDate,
+        historicalDailyAvg = uiState.historicalDailyAvg,
+        packPrice = uiState.packPrice,
+        packSize = uiState.packSize,
+        currency = uiState.currency,
+        appMode = uiState.appMode,
+        quitDateMillis = uiState.quitDateMillis,
+        vibrationEnabled = uiState.vibrationEnabled,
         onSaveBaseline = viewModel::saveBaseline,
         onClearBaseline = viewModel::clearHistoricalBaseline,
         onBack = onBack,

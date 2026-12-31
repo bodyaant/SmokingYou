@@ -65,8 +65,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smokingtracker.NotificationSettingsViewModel
 import com.smokingtracker.R
-import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.notification.NotificationAccessState
 import com.smokingtracker.notification.NotificationPermissionHelper
@@ -85,39 +85,29 @@ import java.time.LocalTime
 @Composable
 fun NotificationSettingsScreen(
     onBack: () -> Unit,
-    viewModel: SettingsViewModel = koinViewModel(),
+    viewModel: NotificationSettingsViewModel = koinViewModel(),
 ) {
-    val enabled by viewModel.ongoingNotificationEnabled.collectAsStateWithLifecycle()
-    val lowPriority by viewModel.notificationLowPriority.collectAsStateWithLifecycle()
-    val showTimer by viewModel.notificationShowTimer.collectAsStateWithLifecycle()
-    val showProgress by viewModel.notificationShowProgress.collectAsStateWithLifecycle()
-    val showAddButton by viewModel.notificationShowAddButton.collectAsStateWithLifecycle()
-    val showResistButton by viewModel.notificationShowResistButton.collectAsStateWithLifecycle()
-    val showPacing by viewModel.notificationShowPacing.collectAsStateWithLifecycle()
-    val pacingTimerEnabled by viewModel.pacingTimerEnabled.collectAsStateWithLifecycle()
-    val dailyLimit by viewModel.dailyLimit.collectAsStateWithLifecycle()
-    val appMode by viewModel.appMode.collectAsStateWithLifecycle()
-    val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     NotificationSettingsScreenContent(
-        enabled = enabled,
+        enabled = uiState.enabled,
         onEnabledChange = viewModel::updateOngoingNotificationEnabled,
-        lowPriority = lowPriority,
+        lowPriority = uiState.lowPriority,
         onLowPriorityChange = viewModel::updateNotificationLowPriority,
-        showTimer = showTimer,
+        showTimer = uiState.showTimer,
         onShowTimerChange = viewModel::updateNotificationShowTimer,
-        showProgress = showProgress,
+        showProgress = uiState.showProgress,
         onShowProgressChange = viewModel::updateNotificationShowProgress,
-        showAddButton = showAddButton,
+        showAddButton = uiState.showAddButton,
         onShowAddButtonChange = viewModel::updateNotificationShowAddButton,
-        showResistButton = showResistButton,
+        showResistButton = uiState.showResistButton,
         onShowResistButtonChange = viewModel::updateNotificationShowResistButton,
-        showPacing = showPacing,
+        showPacing = uiState.showPacing,
         onShowPacingChange = viewModel::updateNotificationShowPacing,
-        pacingTimerEnabled = pacingTimerEnabled,
-        dailyLimit = dailyLimit,
-        appMode = appMode,
-        vibrationEnabled = vibrationEnabled,
+        pacingTimerEnabled = uiState.pacingTimerEnabled,
+        dailyLimit = uiState.dailyLimit,
+        appMode = uiState.appMode,
+        vibrationEnabled = uiState.vibrationEnabled,
         onRefreshNotification = { viewModel.refreshOngoingNotification(refreshChannels = false) },
         onBack = onBack,
     )

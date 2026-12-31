@@ -74,7 +74,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.R
-import com.smokingtracker.SettingsViewModel
+import com.smokingtracker.TriggerManagementViewModel
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.ui.designsystem.AppAlertDialog
@@ -89,19 +89,17 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun TriggerManagementScreen(
     onBack: () -> Unit,
-    viewModel: SettingsViewModel = koinViewModel(),
+    viewModel: TriggerManagementViewModel = koinViewModel(),
 ) {
-    val customTriggers by viewModel.customTriggers.collectAsStateWithLifecycle()
-    val disabledDefaultTriggers by viewModel.disabledDefaultTriggers.collectAsStateWithLifecycle()
-    val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     TriggerManagementScreenContent(
-        customTriggers = customTriggers,
-        disabledDefaultTriggers = disabledDefaultTriggers,
+        customTriggers = uiState.customTriggers,
+        disabledDefaultTriggers = uiState.disabledDefaultTriggers,
         onAddCustomTrigger = viewModel::addCustomTrigger,
         onRemoveCustomTrigger = viewModel::removeCustomTrigger,
         onToggleDefaultTrigger = viewModel::toggleDefaultTrigger,
-        vibrationEnabled = vibrationEnabled,
+        vibrationEnabled = uiState.vibrationEnabled,
         onBack = onBack,
     )
 }

@@ -11,11 +11,15 @@ import com.smokingtracker.AchievementsViewModel
 import com.smokingtracker.AppIconManager
 import com.smokingtracker.AppearanceViewModel
 import com.smokingtracker.BackupManager
+import com.smokingtracker.BaselineViewModel
+import com.smokingtracker.DailyLimitViewModel
 import com.smokingtracker.HomeViewModel
 import com.smokingtracker.MainViewModel
+import com.smokingtracker.NotificationSettingsViewModel
 import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.StatisticsViewModel
+import com.smokingtracker.TriggerManagementViewModel
 import com.smokingtracker.data.backup.BackupSnapshotStore
 import com.smokingtracker.data.local.MIGRATION_1_2
 import com.smokingtracker.data.local.MIGRATION_2_3
@@ -33,6 +37,8 @@ import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
 import com.smokingtracker.domain.home.HomeEntryMutator
 import com.smokingtracker.domain.home.TaperingCheckInCoordinator
+import com.smokingtracker.domain.settings.SettingsDataResetter
+import com.smokingtracker.domain.settings.SettingsMutationCoordinator
 import com.smokingtracker.notification.OngoingNotificationManager
 import com.smokingtracker.widget.WidgetDataLoader
 import com.smokingtracker.widget.WidgetUpdateManager
@@ -274,21 +280,74 @@ val appModule = module {
             defaultDispatcher = get(DefaultDispatcherQualifier)
         )
     }
-    viewModel {
-        SettingsViewModel(
-            repository = get(),
-            triggerRepository = get(),
-            themePreferences = get(),
+    factory {
+        SettingsMutationCoordinator(
             userPreferences = get(),
+            themePreferences = get(),
             notificationPreferences = get(),
             appMetaPreferences = get(),
-            updateManager = get(),
             achievementsCoordinator = get(),
+            ongoingNotificationManager = get(),
+            widgetUpdateManager = get()
+        )
+    }
+    factory {
+        SettingsDataResetter(
+            repository = get(),
+            userPreferences = get(),
+            appMetaPreferences = get(),
+            notificationPreferences = get(),
+            triggerRepository = get(),
+            ongoingNotificationManager = get(),
+            widgetUpdateManager = get()
+        )
+    }
+    viewModel {
+        SettingsViewModel(
+            userPreferences = get(),
+            triggerRepository = get(),
+            themePreferences = get(),
+            notificationPreferences = get(),
+            appMetaPreferences = get(),
             backupManager = get(),
+            mutationCoordinator = get(),
+            dataResetter = get(),
+            ioDispatcher = get(IoDispatcherQualifier),
+            mainDispatcher = get(MainDispatcherQualifier)
+        )
+    }
+    viewModel {
+        DailyLimitViewModel(
+            userPreferences = get(),
+            achievementsCoordinator = get(),
             ongoingNotificationManager = get(),
             widgetUpdateManager = get(),
+            ioDispatcher = get(IoDispatcherQualifier)
+        )
+    }
+    viewModel {
+        BaselineViewModel(
+            userPreferences = get(),
+            themePreferences = get(),
+            achievementsCoordinator = get(),
+            widgetUpdateManager = get(),
+            ioDispatcher = get(IoDispatcherQualifier)
+        )
+    }
+    viewModel {
+        NotificationSettingsViewModel(
+            notificationPreferences = get(),
+            userPreferences = get(),
+            themePreferences = get(),
+            ongoingNotificationManager = get(),
+            ioDispatcher = get(IoDispatcherQualifier)
+        )
+    }
+    viewModel {
+        TriggerManagementViewModel(
+            triggerRepository = get(),
+            themePreferences = get(),
             ioDispatcher = get(IoDispatcherQualifier),
-            defaultDispatcher = get(DefaultDispatcherQualifier),
             mainDispatcher = get(MainDispatcherQualifier)
         )
     }

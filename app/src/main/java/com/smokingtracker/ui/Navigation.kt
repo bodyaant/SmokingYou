@@ -172,10 +172,11 @@ private fun AuthenticatedAppShell(
     val showTaperingCheckIn by homeViewModel.showTaperingCheckIn.collectAsStateWithLifecycle()
     val pendingWidgetLaunchAction by mainViewModel.pendingWidgetLaunchAction.collectAsStateWithLifecycle()
     val onboardingPendingNotifPrompt by mainViewModel.pendingPostRestoreNotificationPrompt.collectAsStateWithLifecycle()
-    val settingsPendingNotifPrompt by settingsViewModel.pendingPostRestoreNotificationPrompt.collectAsStateWithLifecycle()
-    val settingsRestoreState by settingsViewModel.restoreOperationState.collectAsStateWithLifecycle()
-    val ongoingNotificationEnabled by settingsViewModel.ongoingNotificationEnabled.collectAsStateWithLifecycle()
-    val notificationLowPriority by settingsViewModel.notificationLowPriority.collectAsStateWithLifecycle()
+    val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val settingsPendingNotifPrompt = settingsUiState.pendingPostRestoreNotificationPrompt
+    val settingsRestoreState = settingsUiState.restoreOperationState
+    val ongoingNotificationEnabled = settingsUiState.ongoingNotificationEnabled
+    val notificationLowPriority = settingsUiState.notificationLowPriority
 
     val context = LocalContext.current
     val isInspectionMode = LocalInspectionMode.current
@@ -338,13 +339,13 @@ private fun AuthenticatedAppShell(
             }
             entry<AppRoute.About> {
                 val updateCheckState by mainViewModel.updateCheckState.collectAsStateWithLifecycle()
-                val checkUpdatesOnStart by settingsViewModel.checkUpdatesOnStart.collectAsStateWithLifecycle()
+                val aboutSettingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
                 AboutScreen(
                     onBack = navigator::goBack,
                     updateCheckState = updateCheckState,
                     onCheckForUpdates = { mainViewModel.checkForUpdates(isManual = true) },
                     onResetUpdateCheckState = { mainViewModel.resetUpdateCheckState() },
-                    checkUpdatesOnStart = checkUpdatesOnStart,
+                    checkUpdatesOnStart = aboutSettingsState.checkUpdatesOnStart,
                     onCheckUpdatesOnStartChange = settingsViewModel::updateCheckUpdatesOnStart,
                     vibrationEnabled = vibrationEnabled,
                     onSupportEngaged = mainViewModel::optOutSupportPrompt,
@@ -374,25 +375,21 @@ private fun AuthenticatedAppShell(
             }
             entry<AppRoute.DailyLimitSettings> {
                 DailyLimitScreen(
-                    viewModel = settingsViewModel,
                     onBack = navigator::goBack,
                 )
             }
             entry<AppRoute.BaselineSettings> {
                 BaselineScreen(
-                    viewModel = settingsViewModel,
                     onBack = navigator::goBack,
                 )
             }
             entry<AppRoute.NotificationSettings> {
                 NotificationSettingsScreen(
-                    viewModel = settingsViewModel,
                     onBack = navigator::goBack,
                 )
             }
             entry<AppRoute.TriggerManagement> {
                 TriggerManagementScreen(
-                    viewModel = settingsViewModel,
                     onBack = navigator::goBack,
                 )
             }

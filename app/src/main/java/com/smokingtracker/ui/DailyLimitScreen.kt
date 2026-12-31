@@ -45,8 +45,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smokingtracker.DailyLimitViewModel
 import com.smokingtracker.R
-import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.preferences.WakingSchedule
 import com.smokingtracker.domain.statistics.TaperingCalculator
@@ -64,28 +64,20 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun DailyLimitScreen(
     onBack: () -> Unit,
-    viewModel: SettingsViewModel = koinViewModel(),
+    viewModel: DailyLimitViewModel = koinViewModel(),
 ) {
-    val dailyLimit by viewModel.dailyLimit.collectAsStateWithLifecycle()
-    val taperingPlanEnabled by viewModel.taperingPlanEnabled.collectAsStateWithLifecycle()
-    val taperingIntervalDays by viewModel.taperingIntervalDays.collectAsStateWithLifecycle()
-    val showLimitOnGraph by viewModel.showLimitOnGraph.collectAsStateWithLifecycle()
-    val pacingTimerEnabled by viewModel.pacingTimerEnabled.collectAsStateWithLifecycle()
-    val wakingSchedule by viewModel.wakingSchedule.collectAsStateWithLifecycle()
-    val packPrice by viewModel.packPrice.collectAsStateWithLifecycle()
-    val packSize by viewModel.packSize.collectAsStateWithLifecycle()
-    val currency by viewModel.currency.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     DailyLimitScreenContent(
-        dailyLimit = dailyLimit,
-        taperingPlanEnabled = taperingPlanEnabled,
-        taperingIntervalDays = taperingIntervalDays,
-        showLimitOnGraph = showLimitOnGraph,
-        pacingTimerEnabled = pacingTimerEnabled,
-        wakingSchedule = wakingSchedule,
-        packPrice = packPrice,
-        packSize = packSize,
-        currency = currency,
+        dailyLimit = uiState.dailyLimit,
+        taperingPlanEnabled = uiState.taperingPlanEnabled,
+        taperingIntervalDays = uiState.taperingIntervalDays,
+        showLimitOnGraph = uiState.showLimitOnGraph,
+        pacingTimerEnabled = uiState.pacingTimerEnabled,
+        wakingSchedule = uiState.wakingSchedule,
+        packPrice = uiState.packPrice,
+        packSize = uiState.packSize,
+        currency = uiState.currency,
         onSaveAll = viewModel::saveDailyLimitSettings,
         onBack = onBack,
     )
