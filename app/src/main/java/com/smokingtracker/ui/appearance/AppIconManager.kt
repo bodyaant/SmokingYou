@@ -29,12 +29,16 @@ class AppIconManager(
     internal fun applyIconInternal(preset: AppIconPreset) {
         val pm = application.packageManager
         val aliasPrefix = MainActivity::class.java.`package`?.name ?: "com.smokingtracker"
+        val defaultAlias = presetToAlias(aliasPrefix, AppIconPreset.DEFAULT)
         val targetAlias = presetToAlias(aliasPrefix, preset)
         val targetComponent = ComponentName(application, targetAlias)
 
         try {
             val currentTargetState = pm.getComponentEnabledSetting(targetComponent)
-            if (currentTargetState != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+            val isTargetAlreadyEnabled =
+                currentTargetState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+                    (targetAlias == defaultAlias && currentTargetState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+            if (!isTargetAlreadyEnabled) {
                 pm.setComponentEnabledSetting(
                     targetComponent,
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
@@ -51,7 +55,7 @@ class AppIconManager(
         val targetEnabled = try {
             val state = pm.getComponentEnabledSetting(targetComponent)
             state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
-                (preset == AppIconPreset.DEFAULT && state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+                (targetAlias == defaultAlias && state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
         } catch (e: Exception) {
             false
         }
@@ -65,7 +69,10 @@ class AppIconManager(
             val component = ComponentName(application, alias)
             try {
                 val currentState = pm.getComponentEnabledSetting(component)
-                if (currentState != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                val isAlreadyDisabled =
+                    currentState == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                        (alias != defaultAlias && currentState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+                if (!isAlreadyDisabled) {
                     pm.setComponentEnabledSetting(
                         component,
                         PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
