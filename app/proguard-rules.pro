@@ -21,8 +21,8 @@
 # Explicitly keep GitHub API and Backup models for Gson reflection
 -keep class com.smokingtracker.data.manager.GitHubRelease { *; }
 -keep class com.smokingtracker.data.manager.GitHubAsset { *; }
--keep class com.smokingtracker.BackupManager$BackupData { *; }
--keep class com.smokingtracker.BackupManager$BackupEntry { *; }
+-keep class com.smokingtracker.data.backup.BackupData { *; }
+-keep class com.smokingtracker.data.backup.BackupEntry { *; }
 
 # Keep Gson TypeToken subclasses and their generic type parameters
 -keep class * extends com.google.gson.reflect.TypeToken

@@ -16,6 +16,7 @@ import com.smokingtracker.MainViewModel
 import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.StatisticsManager
 import com.smokingtracker.StatisticsViewModel
+import com.smokingtracker.data.backup.BackupSnapshotStore
 import com.smokingtracker.data.local.MIGRATION_1_2
 import com.smokingtracker.data.local.MIGRATION_2_3
 import com.smokingtracker.data.local.SmokingDatabase
@@ -160,22 +161,28 @@ val appModule = module {
         )
     }
     single {
-        BackupManager(
-            application = androidApplication(),
+        BackupSnapshotStore(
+            repository = get(),
+            triggerRepository = get(),
             themePreferences = get(),
             userPreferences = get(),
             notificationPreferences = get(),
             appMetaPreferences = get(),
-            triggerRepository = get(),
-            repository = get(),
+            widgetPreferences = get(),
+            gson = get()
+        )
+    }
+    single {
+        BackupManager(
+            application = androidApplication(),
+            snapshotStore = get(),
             achievementsCoordinator = get(),
             appIconManager = get(),
             widgetUpdateManager = get(),
             gson = get(),
             ongoingNotificationManager = get(),
             ioDispatcher = get(IoDispatcherQualifier),
-            mainDispatcher = get(MainDispatcherQualifier),
-            widgetPreferences = get()
+            mainDispatcher = get(MainDispatcherQualifier)
         )
     }
 

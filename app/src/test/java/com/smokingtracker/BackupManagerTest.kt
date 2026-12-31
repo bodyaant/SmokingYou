@@ -1,5 +1,23 @@
 package com.smokingtracker
 
+import com.google.gson.Gson
+import com.smokingtracker.data.backup.BackupData
+import com.smokingtracker.data.backup.BackupEntry
+import com.smokingtracker.data.backup.BackupSanitizer
+import com.smokingtracker.data.backup.BackupSnapshot
+import com.smokingtracker.data.local.SmokingEntryEntity
+import com.smokingtracker.data.preferences.AppIconPreset
+import com.smokingtracker.data.preferences.AppMode
+import com.smokingtracker.data.preferences.ColorPreset
+import com.smokingtracker.data.preferences.FontPreset
+import com.smokingtracker.data.preferences.QuickAddWidgetAction
+import com.smokingtracker.data.preferences.ThemePreference
+import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WakingSchedule
+import com.smokingtracker.data.preferences.WidgetColorSource
+import com.smokingtracker.data.preferences.WidgetShapeStyle
+import com.smokingtracker.data.preferences.WidgetThemeMode
+import com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric
 import com.smokingtracker.notification.NotificationAccessState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -30,7 +48,7 @@ class BackupManagerTest {
             }
         """.trimIndent()
 
-        val data = BackupManager.parseBackupData(json)
+        val data = BackupSanitizer.parseBackupData(json)
         assertEquals(4, data.version)
         assertEquals("ru", data.appLanguageTag)
         assertEquals(pre1970, data.historicalStartDate)
@@ -55,8 +73,8 @@ class BackupManagerTest {
             }
         """.trimIndent()
 
-        val data = BackupManager.parseBackupData(json)
-        val entries = BackupManager.sanitizeBackupEntries(data, nowMillis = 1_700_010_000_000L)
+        val data = BackupSanitizer.parseBackupData(json)
+        val entries = BackupSanitizer.sanitizeBackupEntries(data, nowMillis = 1_700_010_000_000L)
 
         assertEquals(2, entries.size)
         // Sorted ascending
@@ -71,35 +89,35 @@ class BackupManagerTest {
     @Test
     fun `parseBackupData rejects malformed json`() {
         assertThrows<IllegalArgumentException> {
-            BackupManager.parseBackupData("{not valid json")
+            BackupSanitizer.parseBackupData("{not valid json")
         }
     }
 
     @Test
     fun `parseBackupData rejects json array root`() {
         assertThrows<IllegalArgumentException> {
-            BackupManager.parseBackupData("[1, 2, 3]")
+            BackupSanitizer.parseBackupData("[1, 2, 3]")
         }
     }
 
     @Test
     fun `parseBackupData rejects json missing entries and smokingEntries`() {
         assertThrows<IllegalArgumentException> {
-            BackupManager.parseBackupData("""{"version": 4, "isRegistered": true}""")
+            BackupSanitizer.parseBackupData("""{"version": 4, "isRegistered": true}""")
         }
     }
 
     @Test
     fun `parseBackupData rejects json missing core metadata`() {
         assertThrows<IllegalArgumentException> {
-            BackupManager.parseBackupData("""{"entries": []}""")
+            BackupSanitizer.parseBackupData("""{"entries": []}""")
         }
     }
 
     @Test
     fun `parseBackupData rejects unsupported future version`() {
         assertThrows<IllegalArgumentException> {
-            BackupManager.parseBackupData("""{"version": 999, "isRegistered": true, "entries": []}""")
+            BackupSanitizer.parseBackupData("""{"version": 999, "isRegistered": true, "entries": []}""")
         }
     }
 
@@ -107,21 +125,21 @@ class BackupManagerTest {
     fun `sanitizeBackupEntries filters invalid timestamps, normalizes built-in triggers, deduplicates, and sorts`() {
         val now = 1_700_000_000_000L
         val tooFarFuture = now + 48L * 60L * 60L * 1000L
-        val data = BackupManager.BackupData(
+        val data = BackupData(
             version = 4,
             isRegistered = true,
             entries = listOf(
-                BackupManager.BackupEntry(timestamp = -50L, trigger = "Stress", isResisted = false),
-                BackupManager.BackupEntry(timestamp = 0L, trigger = "Stress", isResisted = false),
-                BackupManager.BackupEntry(timestamp = tooFarFuture, trigger = "Stress", isResisted = false),
-                BackupManager.BackupEntry(timestamp = 1_699_000_005_000L, trigger = "  stress ", isResisted = false),
-                BackupManager.BackupEntry(timestamp = 1_699_000_005_000L, trigger = "STRESS", isResisted = false),
-                BackupManager.BackupEntry(timestamp = 1_699_000_005_000L, trigger = "stress", isResisted = true),
-                BackupManager.BackupEntry(timestamp = 1_699_000_001_000L, trigger = "   ", isResisted = false),
+                BackupEntry(timestamp = -50L, trigger = "Stress", isResisted = false),
+                BackupEntry(timestamp = 0L, trigger = "Stress", isResisted = false),
+                BackupEntry(timestamp = tooFarFuture, trigger = "Stress", isResisted = false),
+                BackupEntry(timestamp = 1_699_000_005_000L, trigger = "  stress ", isResisted = false),
+                BackupEntry(timestamp = 1_699_000_005_000L, trigger = "STRESS", isResisted = false),
+                BackupEntry(timestamp = 1_699_000_005_000L, trigger = "stress", isResisted = true),
+                BackupEntry(timestamp = 1_699_000_001_000L, trigger = "   ", isResisted = false),
             ),
         )
 
-        val result = BackupManager.sanitizeBackupEntries(data, nowMillis = now)
+        val result = BackupSanitizer.sanitizeBackupEntries(data, nowMillis = now)
 
         assertEquals(3, result.size)
         assertEquals(1_699_000_001_000L, result[0].timestamp)
@@ -142,15 +160,15 @@ class BackupManagerTest {
         val validPre1970 = -143_769_600_000L // 1965
         val tooOld = MIN_VALID_HISTORICAL_MILLIS - 86_400_000L
 
-        assertEquals(validPre1970, BackupManager.sanitizeHistoricalStartDateOrZero(validPre1970, now))
-        assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(0L, now))
-        assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(tooOld, now))
-        assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(null, now))
-        assertEquals(now - 1L, BackupManager.sanitizeHistoricalStartDateOrZero(now + 100_000_000_000L, now))
-        val clampedDrift = BackupManager.sanitizeHistoricalStartDateOrZero(now + 60_000L, now)
+        assertEquals(validPre1970, BackupSanitizer.sanitizeHistoricalStartDateOrZero(validPre1970, now))
+        assertEquals(0L, BackupSanitizer.sanitizeHistoricalStartDateOrZero(0L, now))
+        assertEquals(0L, BackupSanitizer.sanitizeHistoricalStartDateOrZero(tooOld, now))
+        assertEquals(0L, BackupSanitizer.sanitizeHistoricalStartDateOrZero(null, now))
+        assertEquals(now - 1L, BackupSanitizer.sanitizeHistoricalStartDateOrZero(now + 100_000_000_000L, now))
+        val clampedDrift = BackupSanitizer.sanitizeHistoricalStartDateOrZero(now + 60_000L, now)
         assertEquals(now - 1L, clampedDrift)
         assertTrue(isValidHistoricalStartDate(clampedDrift, now))
-        assertEquals(now, BackupManager.sanitizeTimestampOrZero(now + 60_000L, now))
+        assertEquals(now, BackupSanitizer.sanitizeTimestampOrZero(now + 60_000L, now))
     }
 
     @Test
@@ -173,7 +191,7 @@ class BackupManagerTest {
               "widgetSavingsShowGoal": false
             }
         """.trimIndent()
-        val parsed = BackupManager.parseBackupData(newJson)
+        val parsed = BackupSanitizer.parseBackupData(newJson)
         assertEquals("APP_THEME", parsed.widgetColorSource)
         assertEquals("DARK", parsed.widgetThemeMode)
         assertEquals(75, parsed.widgetBackgroundOpacity)
@@ -187,7 +205,7 @@ class BackupManagerTest {
         assertEquals(false, parsed.widgetSavingsShowGoal)
 
         val legacyJson = """{"version": 4, "isRegistered": true, "entries": []}"""
-        val legacy = BackupManager.parseBackupData(legacyJson)
+        val legacy = BackupSanitizer.parseBackupData(legacyJson)
         assertNull(legacy.widgetColorSource)
         assertNull(legacy.widgetBackgroundOpacity)
         assertNull(legacy.widgetShapeStyle)
@@ -195,30 +213,30 @@ class BackupManagerTest {
 
     @Test
     fun `sanitizeNonNegativeFloat rejects NaN, Infinity, and negatives`() {
-        assertEquals(12.5f, BackupManager.sanitizeNonNegativeFloat(12.5f, 0f), 0.001f)
-        assertEquals(0f, BackupManager.sanitizeNonNegativeFloat(0f, 5f), 0.001f)
-        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(-1f, 7f), 0.001f)
-        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(Float.NaN, 7f), 0.001f)
-        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(Float.POSITIVE_INFINITY, 7f), 0.001f)
-        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(Float.NEGATIVE_INFINITY, 7f), 0.001f)
-        assertEquals(7f, BackupManager.sanitizeNonNegativeFloat(null, 7f), 0.001f)
+        assertEquals(12.5f, BackupSanitizer.sanitizeNonNegativeFloat(12.5f, 0f), 0.001f)
+        assertEquals(0f, BackupSanitizer.sanitizeNonNegativeFloat(0f, 5f), 0.001f)
+        assertEquals(7f, BackupSanitizer.sanitizeNonNegativeFloat(-1f, 7f), 0.001f)
+        assertEquals(7f, BackupSanitizer.sanitizeNonNegativeFloat(Float.NaN, 7f), 0.001f)
+        assertEquals(7f, BackupSanitizer.sanitizeNonNegativeFloat(Float.POSITIVE_INFINITY, 7f), 0.001f)
+        assertEquals(7f, BackupSanitizer.sanitizeNonNegativeFloat(Float.NEGATIVE_INFINITY, 7f), 0.001f)
+        assertEquals(7f, BackupSanitizer.sanitizeNonNegativeFloat(null, 7f), 0.001f)
     }
 
     @Test
     fun `parseBackupData parses seasonalDecorEnabled and defaults to true when omitted`() {
         val disabledJson = """{"version": 4, "isRegistered": true, "entries": [], "seasonalDecorEnabled": false}"""
-        val parsedDisabled = BackupManager.parseBackupData(disabledJson)
+        val parsedDisabled = BackupSanitizer.parseBackupData(disabledJson)
         assertEquals(false, parsedDisabled.seasonalDecorEnabled)
 
         val omittedJson = """{"version": 4, "isRegistered": true, "entries": []}"""
-        val parsedOmitted = BackupManager.parseBackupData(omittedJson)
+        val parsedOmitted = BackupSanitizer.parseBackupData(omittedJson)
         assertEquals(true, parsedOmitted.seasonalDecorEnabled ?: true)
     }
 
     @Test
     fun `resolveRestoredNotificationState keeps disabled and suppresses prompt when backup has notification off`() {
         for (state in NotificationAccessState.entries) {
-            val decision = BackupManager.resolveRestoredNotificationState(
+            val decision = BackupSanitizer.resolveRestoredNotificationState(
                 backupNotificationEnabled = false,
                 accessState = state,
             )
@@ -229,7 +247,7 @@ class BackupManagerTest {
 
     @Test
     fun `resolveRestoredNotificationState enables immediately when access is granted`() {
-        val decision = BackupManager.resolveRestoredNotificationState(
+        val decision = BackupSanitizer.resolveRestoredNotificationState(
             backupNotificationEnabled = true,
             accessState = NotificationAccessState.GRANTED,
         )
@@ -245,7 +263,7 @@ class BackupManagerTest {
             NotificationAccessState.CHANNEL_DISABLED,
         )
         for (state in missingStates) {
-            val decision = BackupManager.resolveRestoredNotificationState(
+            val decision = BackupSanitizer.resolveRestoredNotificationState(
                 backupNotificationEnabled = true,
                 accessState = state,
             )
@@ -267,19 +285,235 @@ class BackupManagerTest {
             }
         """.trimIndent()
 
-        val parsed = BackupManager.parseBackupData(pacingJson)
+        val parsed = BackupSanitizer.parseBackupData(pacingJson)
         assertEquals(true, parsed.pacingTimerEnabled)
         assertEquals(false, parsed.notificationShowPacing)
         assertTrue(parsed.wakingSchedule!!.contains("480"))
 
         val legacyJson = """{"version": 4, "isRegistered": true, "entries": []}"""
-        val legacy = BackupManager.parseBackupData(legacyJson)
+        val legacy = BackupSanitizer.parseBackupData(legacyJson)
         assertNull(legacy.pacingTimerEnabled)
         assertNull(legacy.wakingSchedule)
         assertNull(legacy.notificationShowPacing)
         assertEquals(
-            com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric.NEXT_PACING,
-            com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric.fromName("NEXT_PACING"),
+            WidgetTimerSecondaryMetric.NEXT_PACING,
+            WidgetTimerSecondaryMetric.fromName("NEXT_PACING"),
         )
+    }
+
+    @Test
+    fun `sanitizeToSnapshot clamps bounds, falls back on unknown enums, forces isRegistered, and normalizes wakingSchedule`() {
+        val gson = Gson()
+        val now = 1_700_000_000_000L
+        val raw = BackupData(
+            isRegistered = false,
+            appTheme = "UNKNOWN_THEME",
+            colorPreset = "NOPE",
+            fontPreset = "NOPE",
+            appIcon = "NOPE",
+            appMode = "NOPE",
+            quickAddWidgetAction = "NOPE",
+            customFontWeight = 5000,
+            customFontWidth = Float.NaN,
+            customFontRoundness = -10f,
+            dailyLimit = 9999,
+            packPrice = -5f,
+            packSize = 5000,
+            currency = "   ",
+            taperingIntervalDays = 999,
+            historicalDailyAvg = 999,
+            savingsGoalTitle = "  Trip  ",
+            savingsGoalAmount = Float.POSITIVE_INFINITY,
+            wakingSchedule = "{bad json",
+            appLanguageTag = "   ",
+            themeLangChangeCount = -3,
+            analyticsVisitCount = -2,
+            widgetColorSource = "NOPE",
+            widgetThemeMode = "NOPE",
+            widgetBackgroundOpacity = 150,
+            widgetShapeStyle = "NOPE",
+            widgetTimerSecondaryMetric = "NOPE",
+            customTriggers = listOf("Morning", null, "Evening"),
+            disabledDefaultTriggers = setOf("Stress", null),
+        )
+
+        val snapshot = BackupSanitizer.sanitizeToSnapshot(
+            data = raw,
+            entries = emptyList(),
+            notificationEffectiveEnabled = true,
+            nowMillis = now,
+            gson = gson,
+            validAchievementIds = emptySet(),
+        )
+
+        assertTrue(snapshot.isRegistered)
+        assertTrue(snapshot.notificationEnabled)
+        assertEquals(ThemePreference.fromName("UNKNOWN_THEME").name, snapshot.appTheme)
+        assertEquals(ColorPreset.fromName("NOPE").name, snapshot.colorPreset)
+        assertEquals(FontPreset.fromName("NOPE").name, snapshot.fontPreset)
+        assertEquals(AppIconPreset.fromName("NOPE").name, snapshot.appIcon)
+        assertEquals(AppMode.fromName("NOPE").name, snapshot.appMode)
+        assertEquals(QuickAddWidgetAction.fromName("NOPE").name, snapshot.quickAddWidgetAction)
+        assertEquals(1000, snapshot.customFontWeight)
+        assertEquals(100f, snapshot.customFontWidth, 0.001f)
+        assertEquals(0f, snapshot.customFontRoundness, 0.001f)
+        assertEquals(BackupSanitizer.MAX_DAILY_LIMIT, snapshot.dailyLimit)
+        assertEquals(0f, snapshot.packPrice, 0.001f)
+        assertEquals(UserPreferences.DEFAULT_PACK_SIZE, snapshot.packSize)
+        assertEquals(UserPreferences.DEFAULT_CURRENCY, snapshot.currency)
+        assertEquals(UserPreferences.DEFAULT_TAPERING_INTERVAL_DAYS, snapshot.taperingIntervalDays)
+        assertEquals(BackupSanitizer.MAX_DAILY_LIMIT, snapshot.historicalDailyAvg)
+        assertEquals("Trip", snapshot.savingsGoalTitle)
+        assertEquals(0f, snapshot.savingsGoalAmount, 0.001f)
+        assertNull(snapshot.appLanguageTag)
+        assertEquals(0, snapshot.themeLangChangeCount)
+        assertEquals(0, snapshot.analyticsVisitCount)
+        assertEquals(WakingSchedule.DEFAULT.toJson(gson), snapshot.wakingScheduleJson)
+        assertEquals(WidgetColorSource.fromName("NOPE").name, snapshot.widgetColorSource)
+        assertEquals(WidgetThemeMode.fromName("NOPE").name, snapshot.widgetThemeMode)
+        assertEquals(100, snapshot.widgetBackgroundOpacity)
+        assertEquals(WidgetShapeStyle.fromName("NOPE").name, snapshot.widgetShapeStyle)
+        assertEquals(WidgetTimerSecondaryMetric.fromName("NOPE").name, snapshot.widgetTimerSecondaryMetric)
+        assertEquals(listOf("Morning", "Evening"), snapshot.customTriggers)
+        assertEquals(setOf("Stress"), snapshot.disabledDefaultTriggers)
+
+        val snapshotWithNullSchedule = BackupSanitizer.sanitizeToSnapshot(
+            data = BackupData(wakingSchedule = null),
+            entries = emptyList(),
+            notificationEffectiveEnabled = false,
+            nowMillis = now,
+            gson = gson,
+            validAchievementIds = emptySet(),
+        )
+        assertNull(snapshotWithNullSchedule.wakingScheduleJson)
+    }
+
+    @Test
+    fun `sanitizeToSnapshot filters unknown achievements and invalid unlock or launch dates`() {
+        val now = 1_700_000_000_000L
+        val validFutureWithinDrift = now + 60_000L
+        val tooFarFuture = now + BackupSanitizer.MAX_FUTURE_DRIFT_MS + 60_000L
+        val raw = BackupData(
+            unlockedAchievements = setOf("  ach_1 ", "unknown", null, ""),
+            achievementUnlockDates = mapOf(
+                " ach_1 " to 1_699_000_000_000L,
+                "ach_2" to 0L,
+                "ach_3" to tooFarFuture,
+                "unknown" to 1_699_000_000_000L,
+                null to 1_699_000_000_000L,
+                "ach_4" to null,
+                "ach_5" to validFutureWithinDrift,
+            ),
+            appLaunchDates = listOf(0L, -10L, 1_699_000_000_000L, null, validFutureWithinDrift, tooFarFuture),
+        )
+
+        val snapshot = BackupSanitizer.sanitizeToSnapshot(
+            data = raw,
+            entries = emptyList(),
+            notificationEffectiveEnabled = false,
+            nowMillis = now,
+            validAchievementIds = setOf("ach_1", "ach_2", "ach_3", "ach_4", "ach_5"),
+        )
+
+        assertEquals(setOf("ach_1"), snapshot.unlockedAchievements)
+        assertEquals(
+            mapOf("ach_1" to 1_699_000_000_000L, "ach_5" to validFutureWithinDrift),
+            snapshot.achievementUnlockDates,
+        )
+        assertEquals(listOf(1_699_000_000_000L, validFutureWithinDrift), snapshot.appLaunchDates)
+    }
+
+    @Test
+    fun `BackupSnapshot toBackupData round-trips through Gson and parseBackupData`() {
+        val gson = Gson()
+        val wakingJson = WakingSchedule.DEFAULT.toJson(gson)
+        val snapshot = BackupSnapshot(
+            entries = listOf(
+                SmokingEntryEntity(timestamp = 1_700_000_000_000L, trigger = "Stress", isResisted = false),
+                SmokingEntryEntity(timestamp = 1_700_000_060_000L, trigger = "Custom", isResisted = true),
+            ),
+            isRegistered = true,
+            unlockedAchievements = setOf("first_step"),
+            achievementUnlockDates = mapOf("first_step" to 1_700_000_000_000L),
+            hasMadeBackup = true,
+            hasChangedPackPrice = false,
+            hasCancelledWithin10s = true,
+            hasCompletedMindfulPause = true,
+            appLaunchDates = listOf(1_700_000_000_000L),
+            checkUpdatesOnStart = false,
+            themeLangChangeCount = 2,
+            themeLangChangeDate = 1_700_000_000_000L,
+            analyticsVisitCount = 3,
+            analyticsVisitDate = 1_700_000_000_000L,
+            appTheme = ThemePreference.DARK.name,
+            colorPreset = ColorPreset.OCEAN_DEEP.name,
+            fontPreset = FontPreset.SYSTEM.name,
+            amoledTheme = true,
+            expressiveNavBar = true,
+            seasonalDecorEnabled = false,
+            vibrationEnabled = true,
+            useCustomVariableFont = false,
+            customFontWeight = 500,
+            customFontWidth = 100f,
+            customFontRoundness = 0f,
+            appIcon = AppIconPreset.DEFAULT.name,
+            appLanguageTag = "ru",
+            dailyLimit = 10,
+            packPrice = 200f,
+            packSize = 20,
+            currency = "RUB",
+            taperingPlanEnabled = true,
+            taperingIntervalDays = 7,
+            lastTaperingCheckinDate = 1_700_000_000_000L,
+            hasHistoricalBaseline = true,
+            historicalStartDate = -143_769_600_000L,
+            historicalDailyAvg = 15,
+            savingsGoalTitle = "Laptop",
+            savingsGoalAmount = 50_000f,
+            widgetShowResistButton = true,
+            showLimitOnGraph = true,
+            showTimerMilestone = true,
+            pacingTimerEnabled = true,
+            wakingScheduleJson = wakingJson,
+            appMode = AppMode.TRACKING.name,
+            quitDateMillis = 0L,
+            quickAddWidgetAction = QuickAddWidgetAction.LOG_SMOKE.name,
+            customTriggers = listOf("Commute"),
+            disabledDefaultTriggers = setOf("Alcohol"),
+            notificationEnabled = true,
+            notificationLowPriority = false,
+            notificationShowTimer = true,
+            notificationShowProgress = true,
+            notificationShowAddButton = true,
+            notificationShowResistButton = true,
+            notificationShowPacing = false,
+            widgetColorSource = WidgetColorSource.APP_THEME.name,
+            widgetThemeMode = WidgetThemeMode.DARK.name,
+            widgetBackgroundOpacity = 80,
+            widgetShapeStyle = WidgetShapeStyle.COOKIE_12.name,
+            widgetTimerShowSeconds = true,
+            widgetTimerSecondaryMetric = WidgetTimerSecondaryMetric.NEXT_PACING.name,
+            widgetQuickAddShowCounter = false,
+            widgetQuickAddShowLabel = true,
+            widgetQuickAddFullShape = false,
+            widgetDailySummaryShowActions = false,
+            widgetSavingsShowGoal = false,
+        )
+
+        val json = gson.toJson(snapshot.toBackupData())
+        val parsed = BackupSanitizer.parseBackupData(json, gson)
+
+        assertEquals(BackupManager.CURRENT_BACKUP_VERSION, parsed.version)
+        assertEquals(2, parsed.entries?.size)
+        assertEquals("ru", parsed.appLanguageTag)
+        assertEquals(false, parsed.seasonalDecorEnabled)
+        assertEquals(true, parsed.pacingTimerEnabled)
+        assertEquals(wakingJson, parsed.wakingSchedule)
+        assertEquals(false, parsed.notificationShowPacing)
+        assertEquals(listOf("Commute"), parsed.customTriggers)
+        assertEquals(setOf("Alcohol"), parsed.disabledDefaultTriggers)
+        assertEquals("APP_THEME", parsed.widgetColorSource)
+        assertEquals(80, parsed.widgetBackgroundOpacity)
+        assertEquals("NEXT_PACING", parsed.widgetTimerSecondaryMetric)
     }
 }
