@@ -75,6 +75,8 @@ class UserPreferences(
         val WIDGET_SHOW_RESIST_BUTTON = booleanPreferencesKey("widget_show_resist_button")
         val SHOW_LIMIT_ON_GRAPH = booleanPreferencesKey("show_limit_on_graph")
         val SHOW_TIMER_MILESTONE = booleanPreferencesKey("show_timer_milestone")
+        val PACING_TIMER_ENABLED = booleanPreferencesKey("pacing_timer_enabled")
+        val WAKING_SCHEDULE_JSON = stringPreferencesKey("waking_schedule_json")
         val APP_MODE = stringPreferencesKey("app_mode")
         val QUIT_DATE_MILLIS = longPreferencesKey("quit_date_millis")
         val QUICK_ADD_WIDGET_ACTION = stringPreferencesKey("quick_add_widget_action")
@@ -146,6 +148,14 @@ class UserPreferences(
 
     val showTimerMilestone: Flow<Boolean> = dataFlow.map { preferences ->
         preferences[SHOW_TIMER_MILESTONE] ?: true
+    }.distinctUntilChanged()
+
+    val pacingTimerEnabled: Flow<Boolean> = dataFlow.map { preferences ->
+        preferences[PACING_TIMER_ENABLED] ?: false
+    }.distinctUntilChanged()
+
+    val wakingSchedule: Flow<WakingSchedule> = dataFlow.map { preferences ->
+        WakingSchedule.fromJsonOrDefault(preferences[WAKING_SCHEDULE_JSON])
     }.distinctUntilChanged()
 
     val appMode: Flow<AppMode> = dataFlow.map { preferences ->
@@ -220,6 +230,7 @@ class UserPreferences(
                 preferences[APP_MODE] = AppMode.SMOKE_FREE.name
                 preferences[QUIT_DATE_MILLIS] = validQuit
                 preferences[TAPERING_PLAN_ENABLED] = false
+                preferences[PACING_TIMER_ENABLED] = false
                 preferences[DAILY_LIMIT] = 0
                 preferences.remove(LAST_TAPERING_CHECKIN_DATE)
                 preferences[QUICK_ADD_WIDGET_ACTION] = QuickAddWidgetAction.LOG_RESIST.name
@@ -325,6 +336,27 @@ class UserPreferences(
         }
     }
 
+    suspend fun setPacingTimerEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PACING_TIMER_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setWakingSchedule(schedule: WakingSchedule) {
+        val json = schedule.sanitized().toJson()
+        context.dataStore.edit { preferences ->
+            preferences[WAKING_SCHEDULE_JSON] = json
+        }
+    }
+
+    suspend fun setPacingSettings(enabled: Boolean, schedule: WakingSchedule) {
+        val json = schedule.sanitized().toJson()
+        context.dataStore.edit { preferences ->
+            preferences[PACING_TIMER_ENABLED] = enabled
+            preferences[WAKING_SCHEDULE_JSON] = json
+        }
+    }
+
     suspend fun setAppMode(mode: AppMode) {
         context.dataStore.edit { preferences ->
             preferences[APP_MODE] = mode.name
@@ -390,6 +422,8 @@ class UserPreferences(
             preferences.remove(WIDGET_SHOW_RESIST_BUTTON)
             preferences.remove(SHOW_LIMIT_ON_GRAPH)
             preferences.remove(SHOW_TIMER_MILESTONE)
+            preferences.remove(PACING_TIMER_ENABLED)
+            preferences.remove(WAKING_SCHEDULE_JSON)
             preferences.remove(APP_MODE)
             preferences.remove(QUIT_DATE_MILLIS)
             preferences.remove(QUICK_ADD_WIDGET_ACTION)
@@ -412,6 +446,8 @@ class UserPreferences(
         widgetShowResistButtonVal: Boolean = true,
         showLimitOnGraphVal: Boolean = true,
         showTimerMilestoneVal: Boolean = true,
+        pacingTimerEnabledVal: Boolean = false,
+        wakingScheduleJsonVal: String? = null,
         appModeVal: String = AppMode.TRACKING.name,
         quitDateMillisVal: Long = 0L,
         quickAddWidgetActionVal: String = QuickAddWidgetAction.LOG_SMOKE.name
@@ -439,6 +475,12 @@ class UserPreferences(
             preferences[WIDGET_SHOW_RESIST_BUTTON] = widgetShowResistButtonVal
             preferences[SHOW_LIMIT_ON_GRAPH] = showLimitOnGraphVal
             preferences[SHOW_TIMER_MILESTONE] = showTimerMilestoneVal
+            preferences[PACING_TIMER_ENABLED] = pacingTimerEnabledVal
+            if (wakingScheduleJsonVal != null) {
+                preferences[WAKING_SCHEDULE_JSON] = WakingSchedule.fromJsonOrDefault(wakingScheduleJsonVal).toJson()
+            } else {
+                preferences.remove(WAKING_SCHEDULE_JSON)
+            }
             preferences[APP_MODE] = AppMode.fromName(appModeVal).name
             preferences[QUIT_DATE_MILLIS] = quitDateMillisVal.coerceAtLeast(0L)
             preferences[QUICK_ADD_WIDGET_ACTION] = QuickAddWidgetAction.fromName(quickAddWidgetActionVal).name

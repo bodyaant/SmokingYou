@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.widget
 
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,13 +59,16 @@ import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.rectangle
 import com.smokingtracker.R
+import com.smokingtracker.SmokeFreeTimerFormatter
 import com.smokingtracker.data.preferences.EffectiveWidgetConfig
 import com.smokingtracker.data.preferences.QuickAddWidgetAction
 import com.smokingtracker.data.preferences.WidgetShapeStyle
 import com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric
+import com.smokingtracker.domain.statistics.PacingState
 import com.smokingtracker.ui.components.statistics.formatMinutesShort
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.rememberStepMorphShape
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import com.smokingtracker.widget.QuickAddWidgetProvider
 import com.smokingtracker.widget.WidgetDataLoader
 import com.smokingtracker.widget.WidgetDataSnapshot
@@ -306,6 +311,40 @@ private fun TimerWidgetPreview(
                 stringResource(R.string.widget_health_next_short_format, rem) to resistContent
             } else {
                 stringResource(R.string.widget_today_count, snapshot.todayCount) to accentContent
+            }
+        }
+        WidgetTimerSecondaryMetric.NEXT_PACING -> {
+            val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
+            val resources = LocalResources.current
+            when (val state = snapshot.pacingState) {
+                is PacingState.Waiting -> {
+                    val timeStr = LocalizedDateTimeFormatter.formatTime(state.nextAllowedMillis, locale, is24Hour)
+                    val text = if (state.isExtended) {
+                        val extStr = SmokeFreeTimerFormatter.formatRemaining(state.extensionMillis, resources, locale)
+                            ?: stringResource(R.string.minutes_format_min, 1)
+                        stringResource(R.string.pacing_notif_next_at_extended, timeStr, extStr)
+                    } else {
+                        stringResource(R.string.pacing_notif_next_at, timeStr)
+                    }
+                    text to accentContent
+                }
+                is PacingState.Ready -> stringResource(R.string.pacing_notif_ready) to resistContent
+                is PacingState.DayComplete -> {
+                    val wakeStr = LocalizedDateTimeFormatter.formatTime(state.nextWakeMillis, locale, is24Hour)
+                    stringResource(R.string.pacing_notif_next_at, wakeStr) to secondaryText
+                }
+                is PacingState.OutsideWakingHours -> {
+                    val wakeStr = LocalizedDateTimeFormatter.formatTime(state.nextWakeMillis, locale, is24Hour)
+                    stringResource(R.string.pacing_notif_outside_hours, wakeStr) to secondaryText
+                }
+                is PacingState.LimitReached, PacingState.Disabled -> {
+                    val txt = when {
+                        isSmokeFree -> stringResource(R.string.widget_today_resisted_count, snapshot.todayResistedCount)
+                        snapshot.dailyLimit > 0 -> stringResource(R.string.widget_today_limit_format, snapshot.todayCount, snapshot.dailyLimit)
+                        else -> stringResource(R.string.widget_today_count, snapshot.todayCount)
+                    }
+                    txt to (if (isExceeded) errorColor else if (isSmokeFree) resistContent else accentContent)
+                }
             }
         }
         WidgetTimerSecondaryMetric.TODAY_COUNT -> {

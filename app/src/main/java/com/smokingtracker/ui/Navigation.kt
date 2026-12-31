@@ -311,6 +311,7 @@ private fun AuthenticatedAppShell(
                         statisticsViewModel.setGraphScrollTarget(target, dateMillis)
                         navigator.navigate(AppRoute.Graph)
                     },
+                    onNavigateToDailyLimit = { navigator.navigate(AppRoute.DailyLimitSettings) },
                 )
             }
             entry<AppRoute.Graph>(metadata = TopLevelEntryMetadata) {

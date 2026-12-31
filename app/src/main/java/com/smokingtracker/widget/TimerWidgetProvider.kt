@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.text.format.DateFormat
 import android.util.Log
 import android.util.SizeF
 import android.view.View
@@ -15,6 +16,7 @@ import android.widget.RemoteViews
 import androidx.annotation.Keep
 import com.smokingtracker.AchievementsCoordinator
 import com.smokingtracker.R
+import com.smokingtracker.SmokeFreeTimerFormatter
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.EffectiveWidgetConfig
 import com.smokingtracker.data.preferences.ThemePreferences
@@ -24,10 +26,13 @@ import com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.di.ApplicationScopeQualifier
 import com.smokingtracker.di.MainDispatcherQualifier
+import com.smokingtracker.domain.statistics.PacingCalculator
+import com.smokingtracker.domain.statistics.PacingState
 import com.smokingtracker.notification.BootReceiver
 import com.smokingtracker.notification.OngoingNotificationManager
 import com.smokingtracker.ui.components.statistics.formatMinutesShort
 import com.smokingtracker.util.LocaleHelper
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -192,6 +197,7 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                 val localizedContext = LocaleHelper.localizedContext(appContext)
                 val nowElapsedRealtime = SystemClock.elapsedRealtime()
                 var nextDayRolloverMillis: Long? = null
+                var anyWidgetUsesPacing = false
 
                 if (snapshot.referenceTimestamp != null) {
                     val elapsedMs = (snapshot.nowMillis - snapshot.referenceTimestamp).coerceAtLeast(0L)
@@ -206,6 +212,9 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                         defaultQuickAddAction = defaultQuickAction,
                         override = instanceMap[widgetId],
                     )
+                    if (config.timerSecondaryMetric == WidgetTimerSecondaryMetric.NEXT_PACING) {
+                        anyWidgetUsesPacing = true
+                    }
                     val palette = WidgetThemeResolver.resolve(
                         context = localizedContext,
                         colorSource = config.colorSource,
@@ -243,6 +252,12 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                 }
 
                 BootReceiver.scheduleMidnightRollover(appContext, nextDayRolloverMillis)
+                if (anyWidgetUsesPacing) {
+                    BootReceiver.schedulePacingRefresh(
+                        appContext,
+                        PacingCalculator.nextTransitionMillis(snapshot.pacingState),
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -347,6 +362,35 @@ class TimerWidgetProvider : AppWidgetProvider(), KoinComponent {
                     } else {
                         val rem = formatMinutesShort(snapshot.whoProgress.remainingMinutes, context)
                         context.getString(R.string.widget_health_next_short_format, rem) to palette.resistContent
+                    }
+                }
+                WidgetTimerSecondaryMetric.NEXT_PACING -> {
+                    val locale = LocaleHelper.currentLocale(context)
+                    val is24Hour = DateFormat.is24HourFormat(context)
+                    when (val state = snapshot.pacingState) {
+                        is PacingState.Waiting -> {
+                            val timeStr = LocalizedDateTimeFormatter.formatTime(state.nextAllowedMillis, locale, is24Hour)
+                            val text = if (state.isExtended) {
+                                val extStr = SmokeFreeTimerFormatter.formatRemaining(state.extensionMillis, context, locale)
+                                    ?: context.getString(R.string.minutes_format_min, 1)
+                                context.getString(R.string.pacing_notif_next_at_extended, timeStr, extStr)
+                            } else {
+                                context.getString(R.string.pacing_notif_next_at, timeStr)
+                            }
+                            text to palette.accentContent
+                        }
+                        is PacingState.Ready -> context.getString(R.string.pacing_notif_ready) to palette.resistContent
+                        is PacingState.DayComplete -> {
+                            val wakeStr = LocalizedDateTimeFormatter.formatTime(state.nextWakeMillis, locale, is24Hour)
+                            context.getString(R.string.pacing_notif_next_at, wakeStr) to palette.secondaryText
+                        }
+                        is PacingState.OutsideWakingHours -> {
+                            val wakeStr = LocalizedDateTimeFormatter.formatTime(state.nextWakeMillis, locale, is24Hour)
+                            context.getString(R.string.pacing_notif_outside_hours, wakeStr) to palette.secondaryText
+                        }
+                        is PacingState.LimitReached, PacingState.Disabled -> {
+                            defaultSecondaryCount(context, snapshot) to (if (isLimitExceeded) palette.limitExceededText else defaultAccent)
+                        }
                     }
                 }
                 WidgetTimerSecondaryMetric.TODAY_COUNT -> {

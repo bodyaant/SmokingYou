@@ -1,20 +1,25 @@
 package com.smokingtracker.ui.statistics.detail
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.R
 import com.smokingtracker.StatisticsManager
@@ -22,8 +27,10 @@ import com.smokingtracker.domain.statistics.DailyIntervalPoint
 import com.smokingtracker.domain.statistics.IntervalBucket
 import com.smokingtracker.domain.statistics.IntervalBucketKind
 import com.smokingtracker.domain.statistics.IntervalDetailAnalytics
+import com.smokingtracker.domain.statistics.PacingAdherenceSummary
 import com.smokingtracker.domain.statistics.SmokingIntervalData
 import com.smokingtracker.ui.components.statistics.formatMinutesShort
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.util.LocalizedDateTimeFormatter
@@ -35,6 +42,7 @@ fun AverageIntervalDetailScreen(
     intervalData: StatisticsManager.SmokingIntervalData,
     analytics: IntervalDetailAnalytics,
     isSmokeFreeMode: Boolean,
+    pacingAdherence: PacingAdherenceSummary? = null,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -92,6 +100,54 @@ fun AverageIntervalDetailScreen(
                 firstColor = MaterialTheme.colorScheme.tertiary,
                 secondColor = MaterialTheme.colorScheme.primary,
             )
+        }
+
+        if (!isSmokeFreeMode && pacingAdherence != null && pacingAdherence.targetBaseIntervalMinutes > 0) {
+            item(key = "interval_pacing_adherence") {
+                val targetStr = formatMinutesShort(pacingAdherence.targetBaseIntervalMinutes, context)
+                StatDetailCard {
+                    StatDetailCardHeader(
+                        title = stringResource(R.string.stats_detail_pacing_title),
+                        icon = Icons.Filled.Schedule,
+                        trailing = if (pacingAdherence.totalEvaluated > 0) {
+                            {
+                                Text(
+                                    text = "${pacingAdherence.adherencePercent}%",
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        fontFeatureSettings = "tnum",
+                                    ),
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                    )
+                    if (pacingAdherence.totalEvaluated > 0) {
+                        AppLinearWavyProgressIndicator(
+                            progress = { pacingAdherence.adherencePercent / 100f },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.stats_detail_pacing_summary,
+                                pacingAdherence.onPaceCount,
+                                pacingAdherence.totalEvaluated,
+                                targetStr,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.stats_detail_pacing_target_only, targetStr),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
 
         if (intervalData.maxIntervalMinutes > 0) {

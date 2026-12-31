@@ -15,7 +15,8 @@ data class NotificationSettingsSnapshot(
     val showTimer: Boolean = true,
     val showProgress: Boolean = true,
     val showAddButton: Boolean = true,
-    val showResistButton: Boolean = false
+    val showResistButton: Boolean = false,
+    val showPacing: Boolean = true
 )
 
 class NotificationPreferences(private val context: Context) {
@@ -28,6 +29,7 @@ class NotificationPreferences(private val context: Context) {
         val NOTIFICATION_SHOW_PROGRESS = booleanPreferencesKey("notification_show_progress")
         val NOTIFICATION_SHOW_ADD_BUTTON = booleanPreferencesKey("notification_show_add_button")
         val NOTIFICATION_SHOW_RESIST_BUTTON = booleanPreferencesKey("notification_show_resist_button")
+        val NOTIFICATION_SHOW_PACING = booleanPreferencesKey("notification_show_pacing")
 
         // Compatibility aliases; canonical ownership moved to UserPreferences.
         val WIDGET_SHOW_RESIST_BUTTON = UserPreferences.WIDGET_SHOW_RESIST_BUTTON
@@ -58,6 +60,10 @@ class NotificationPreferences(private val context: Context) {
         preferences[NOTIFICATION_SHOW_RESIST_BUTTON] ?: false
     }.distinctUntilChanged()
 
+    val notificationShowPacing: Flow<Boolean> = dataFlow.map { preferences ->
+        preferences[NOTIFICATION_SHOW_PACING] ?: true
+    }.distinctUntilChanged()
+
     val widgetShowResistButton: Flow<Boolean> = dataFlow.map { preferences ->
         preferences[UserPreferences.WIDGET_SHOW_RESIST_BUTTON] ?: true
     }.distinctUntilChanged()
@@ -74,7 +80,8 @@ class NotificationPreferences(private val context: Context) {
             showTimer = preferences[NOTIFICATION_SHOW_TIMER] ?: true,
             showProgress = preferences[NOTIFICATION_SHOW_PROGRESS] ?: true,
             showAddButton = preferences[NOTIFICATION_SHOW_ADD_BUTTON] ?: true,
-            showResistButton = preferences[NOTIFICATION_SHOW_RESIST_BUTTON] ?: false
+            showResistButton = preferences[NOTIFICATION_SHOW_RESIST_BUTTON] ?: false,
+            showPacing = preferences[NOTIFICATION_SHOW_PACING] ?: true
         )
     }
 
@@ -114,6 +121,12 @@ class NotificationPreferences(private val context: Context) {
         }
     }
 
+    suspend fun saveNotificationShowPacing(show: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[NOTIFICATION_SHOW_PACING] = show
+        }
+    }
+
     suspend fun saveWidgetShowResistButton(show: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[UserPreferences.WIDGET_SHOW_RESIST_BUTTON] = show
@@ -134,6 +147,7 @@ class NotificationPreferences(private val context: Context) {
             preferences.remove(NOTIFICATION_SHOW_PROGRESS)
             preferences.remove(NOTIFICATION_SHOW_ADD_BUTTON)
             preferences.remove(NOTIFICATION_SHOW_RESIST_BUTTON)
+            preferences.remove(NOTIFICATION_SHOW_PACING)
             preferences.remove(UserPreferences.WIDGET_SHOW_RESIST_BUTTON)
             preferences.remove(UserPreferences.SHOW_LIMIT_ON_GRAPH)
         }
@@ -146,6 +160,7 @@ class NotificationPreferences(private val context: Context) {
         notificationShowProgressVal: Boolean = true,
         notificationShowAddButtonVal: Boolean = true,
         notificationShowResistButtonVal: Boolean = false,
+        notificationShowPacingVal: Boolean = true,
         widgetShowResistButtonVal: Boolean? = null,
         showLimitOnGraphVal: Boolean? = null
     ) {
@@ -156,6 +171,7 @@ class NotificationPreferences(private val context: Context) {
             preferences[NOTIFICATION_SHOW_PROGRESS] = notificationShowProgressVal
             preferences[NOTIFICATION_SHOW_ADD_BUTTON] = notificationShowAddButtonVal
             preferences[NOTIFICATION_SHOW_RESIST_BUTTON] = notificationShowResistButtonVal
+            preferences[NOTIFICATION_SHOW_PACING] = notificationShowPacingVal
             if (widgetShowResistButtonVal != null) {
                 preferences[UserPreferences.WIDGET_SHOW_RESIST_BUTTON] = widgetShowResistButtonVal
             }

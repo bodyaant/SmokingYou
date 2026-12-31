@@ -9,6 +9,8 @@ import com.smokingtracker.data.preferences.ThemePreference
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
+import com.smokingtracker.domain.statistics.PacingCalculator
+import com.smokingtracker.domain.statistics.PacingState
 import com.smokingtracker.domain.statistics.SavingsCalculator
 import com.smokingtracker.domain.statistics.SavingsData
 import com.smokingtracker.domain.statistics.StreakCalculator
@@ -46,6 +48,8 @@ data class WidgetDataSnapshot(
     val nextAchievementTitleResId: Int? = null,
     val nextAchievementRemainingMs: Long? = null,
     val allAchievementsCompleted: Boolean = false,
+    val pacingTimerEnabled: Boolean = false,
+    val pacingState: PacingState = PacingState.Disabled,
     val appThemePreference: ThemePreference = ThemePreference.SYSTEM,
     val appColorPreset: ColorPreset = ColorPreset.SYSTEM,
     val appAmoledTheme: Boolean = false,
@@ -112,6 +116,8 @@ class WidgetDataLoader(
         val appMode = userPreferences.appMode.first()
         val quitDateMillis = userPreferences.quitDateMillis.first()
         val dailyLimit = userPreferences.dailyLimit.first()
+        val pacingTimerEnabled = userPreferences.pacingTimerEnabled.first()
+        val wakingSchedule = userPreferences.wakingSchedule.first()
         val packPrice = userPreferences.packPrice.first()
         val packSize = userPreferences.packSize.first()
         val currencyCode = userPreferences.currency.first()
@@ -183,6 +189,16 @@ class WidgetDataLoader(
             )
         }
 
+        val pacingState = PacingCalculator.calculate(
+            enabled = pacingTimerEnabled,
+            appMode = appMode,
+            dailyLimit = dailyLimit,
+            schedule = wakingSchedule,
+            smokedTimestamps = smokedTimestamps,
+            nowMillis = nowMillis,
+            zoneId = zoneId,
+        )
+
         return WidgetDataSnapshot(
             isRegistered = true,
             appMode = appMode,
@@ -204,6 +220,8 @@ class WidgetDataLoader(
             nextAchievementTitleResId = nextMilestone?.achievement?.titleResId,
             nextAchievementRemainingMs = nextMilestone?.remainingMs,
             allAchievementsCompleted = nextMilestone?.allMilestonesCompleted ?: false,
+            pacingTimerEnabled = pacingTimerEnabled,
+            pacingState = pacingState,
             appThemePreference = appThemePref,
             appColorPreset = appColorPreset,
             appAmoledTheme = appAmoledTheme,
@@ -248,6 +266,20 @@ class WidgetDataLoader(
                     elapsedMinutes = 85f,
                     hasAnchor = true,
                 ),
+                pacingTimerEnabled = !base.isSmokeFreeMode,
+                pacingState = if (!base.isSmokeFreeMode) {
+                    PacingState.Waiting(
+                        nextAllowedMillis = base.nowMillis + 45 * 60_000L,
+                        effectiveIntervalMs = 2 * 3_600_000L,
+                        baseIntervalMs = 2 * 3_600_000L,
+                        isExtended = false,
+                        extensionMillis = 0L,
+                        remainingToday = 6,
+                        windowEndMillis = base.nowMillis + 8 * 3_600_000L,
+                    )
+                } else {
+                    PacingState.Disabled
+                },
             )
         }
     }

@@ -253,4 +253,33 @@ class BackupManagerTest {
             assertTrue(decision.needsPermissionPrompt, "Expected permission prompt for $state")
         }
     }
+
+    @Test
+    fun `parseBackupData handles pacing fields and legacy backups omitting them`() {
+        val pacingJson = """
+            {
+              "version": 4,
+              "isRegistered": true,
+              "entries": [],
+              "pacingTimerEnabled": true,
+              "wakingSchedule": "{\"defaultWindow\":{\"wakeMinutes\":480,\"sleepMinutes\":1320},\"perDayEnabled\":true,\"dayOverrides\":{}}",
+              "notificationShowPacing": false
+            }
+        """.trimIndent()
+
+        val parsed = BackupManager.parseBackupData(pacingJson)
+        assertEquals(true, parsed.pacingTimerEnabled)
+        assertEquals(false, parsed.notificationShowPacing)
+        assertTrue(parsed.wakingSchedule!!.contains("480"))
+
+        val legacyJson = """{"version": 4, "isRegistered": true, "entries": []}"""
+        val legacy = BackupManager.parseBackupData(legacyJson)
+        assertNull(legacy.pacingTimerEnabled)
+        assertNull(legacy.wakingSchedule)
+        assertNull(legacy.notificationShowPacing)
+        assertEquals(
+            com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric.NEXT_PACING,
+            com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric.fromName("NEXT_PACING"),
+        )
+    }
 }

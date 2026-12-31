@@ -10,6 +10,7 @@ import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.QuickAddWidgetAction
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WakingSchedule
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
@@ -147,6 +148,12 @@ class HomeViewModel(
 
     val showTimerMilestone: StateFlow<Boolean> = userPreferences.showTimerMilestone
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val pacingTimerEnabled: StateFlow<Boolean> = userPreferences.pacingTimerEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val wakingSchedule: StateFlow<WakingSchedule> = userPreferences.wakingSchedule
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WakingSchedule.DEFAULT)
 
     val appMode: StateFlow<AppMode> = userPreferences.appMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppMode.TRACKING)

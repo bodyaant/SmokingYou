@@ -67,7 +67,8 @@ enum class WidgetShapeStyle {
 enum class WidgetTimerSecondaryMetric {
     TODAY_COUNT,
     SAVINGS,
-    NEXT_MILESTONE;
+    NEXT_MILESTONE,
+    NEXT_PACING;
 
     companion object {
         fun fromName(name: String?): WidgetTimerSecondaryMetric {

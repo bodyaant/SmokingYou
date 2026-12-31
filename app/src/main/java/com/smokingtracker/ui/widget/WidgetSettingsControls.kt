@@ -345,9 +345,23 @@ fun WidgetSpecificControls(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
+                        val metricOptions = if (isSmokeFree) {
+                            listOf(
+                                WidgetTimerSecondaryMetric.TODAY_COUNT,
+                                WidgetTimerSecondaryMetric.SAVINGS,
+                                WidgetTimerSecondaryMetric.NEXT_MILESTONE,
+                            )
+                        } else {
+                            WidgetTimerSecondaryMetric.entries
+                        }
+                        val selectedMetric = if (isSmokeFree && config.timerSecondaryMetric == WidgetTimerSecondaryMetric.NEXT_PACING) {
+                            WidgetTimerSecondaryMetric.TODAY_COUNT
+                        } else {
+                            config.timerSecondaryMetric
+                        }
                         SegmentedSelector(
-                            options = WidgetTimerSecondaryMetric.entries,
-                            selected = config.timerSecondaryMetric,
+                            options = metricOptions,
+                            selected = selectedMetric,
                             onSelect = onTimerSecondaryMetricChange,
                             label = { metric ->
                                 stringResource(
@@ -355,6 +369,7 @@ fun WidgetSpecificControls(
                                         WidgetTimerSecondaryMetric.TODAY_COUNT -> R.string.widget_metric_today
                                         WidgetTimerSecondaryMetric.SAVINGS -> R.string.widget_metric_savings
                                         WidgetTimerSecondaryMetric.NEXT_MILESTONE -> R.string.widget_metric_milestone
+                                        WidgetTimerSecondaryMetric.NEXT_PACING -> R.string.widget_metric_pacing
                                     }
                                 )
                             },

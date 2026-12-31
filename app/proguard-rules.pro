@@ -53,4 +53,8 @@
 -keep class com.smokingtracker.data.preferences.WidgetThemeMode { *; }
 -keep class com.smokingtracker.data.preferences.WidgetShapeStyle { *; }
 -keep class com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric { *; }
+-keep class com.smokingtracker.data.preferences.WakingSchedule { *; }
+-keep class com.smokingtracker.data.preferences.DailyWakingWindow { *; }
+-keep class com.smokingtracker.data.preferences.WakingScheduleJsonDto { *; }
+-keep class com.smokingtracker.data.preferences.DailyWakingWindowJsonDto { *; }
 -keep class com.smokingtracker.widget.WidgetLaunchAction { *; }

@@ -3,20 +3,25 @@ package com.smokingtracker.notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.text.format.DateFormat
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.smokingtracker.MainActivity
 import com.smokingtracker.R
+import com.smokingtracker.SmokeFreeTimerFormatter
 import com.smokingtracker.SmokingTrackerApp
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.AppMode
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.data.repository.SmokingRepository
+import com.smokingtracker.domain.statistics.PacingCalculator
+import com.smokingtracker.domain.statistics.PacingState
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
 import com.smokingtracker.startOfDayMillis
 import com.smokingtracker.util.LocaleHelper
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -29,8 +34,15 @@ import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
+
+internal data class NotificationChronometerConfig(
+    val useChronometer: Boolean,
+    val countDown: Boolean,
+    val whenMillis: Long?,
+)
 
 class OngoingNotificationManager(
     context: Context,
@@ -88,6 +100,7 @@ class OngoingNotificationManager(
 
         if (!settings.enabled || (appMetaPreferences != null && !appMetaPreferences.isRegistered.first())) {
             notificationManager.cancel(NOTIFICATION_ID)
+            BootReceiver.cancelPacingRefresh(context)
             lastPostedChannelId = null
             return
         }
@@ -98,6 +111,7 @@ class OngoingNotificationManager(
         )
         if (accessState != NotificationAccessState.GRANTED) {
             Log.w(TAG, "Skipping ongoing notification update: accessState=$accessState, lowPriority=${settings.lowPriority}")
+            BootReceiver.cancelPacingRefresh(context)
             lastPostedChannelId = null
             return
         }
@@ -112,6 +126,8 @@ class OngoingNotificationManager(
             null
         }
         val dailyLimit = userPreferences.dailyLimit.first()
+        val pacingTimerEnabled = userPreferences.pacingTimerEnabled.first()
+        val wakingSchedule = userPreferences.wakingSchedule.first()
 
         val channelId = NotificationPermissionHelper.channelIdForPriority(settings.lowPriority)
 
@@ -124,6 +140,29 @@ class OngoingNotificationManager(
         val todaySmokedCount = repository.getEntryCountInRange(todayStart, todayEnd, isResisted = false)
         val todayResistedCount = repository.getEntryCountInRange(todayStart, todayEnd, isResisted = true)
         val lastSmokedEntity = repository.getLastSmokedEntry(now)
+
+        val pacingState = if (!isSmokeFreeMode && pacingTimerEnabled && settings.showPacing && dailyLimit > 0) {
+            val sessionStart = PacingCalculator.resolveSessionEntryStartMillis(
+                schedule = wakingSchedule,
+                nowMillis = now,
+                zoneId = zoneId,
+            )
+            val sessionSmokedCount = repository.getEntryCountInRange(sessionStart, now, isResisted = false)
+            val lastSessionSmoked = lastSmokedEntity?.timestamp?.takeIf { it in sessionStart..now }
+            PacingCalculator.calculateFromSessionSummary(
+                enabled = true,
+                appMode = appMode,
+                dailyLimit = dailyLimit,
+                schedule = wakingSchedule,
+                sessionSmokedCount = sessionSmokedCount,
+                lastSessionSmokedMillis = lastSessionSmoked,
+                nowMillis = now,
+                zoneId = zoneId,
+            )
+        } else {
+            PacingState.Disabled
+        }
+
         val timerReferenceTimestamp = resolveTimerReferenceTimestamp(
             showTimer = settings.showTimer,
             appMode = appMode,
@@ -131,6 +170,11 @@ class OngoingNotificationManager(
             lastSmokedTimestamp = lastSmokedEntity?.timestamp,
             firstAppLaunchMillis = firstLaunchMillis,
             nowMillis = now
+        )
+        val chronometerConfig = resolveNotificationChronometer(
+            showTimer = settings.showTimer,
+            timerReferenceTimestamp = timerReferenceTimestamp,
+            pacingState = pacingState,
         )
 
         val launchIntent = (context.packageManager.getLaunchIntentForPackage(context.packageName)
@@ -154,15 +198,17 @@ class OngoingNotificationManager(
             .setPriority(if (settings.lowPriority) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_DEFAULT)
             .setContentTitle(localizedContext.getString(R.string.notification_title_app_name))
 
-        if (timerReferenceTimestamp != null) {
-            builder.setUsesChronometer(true)
-            builder.setWhen(timerReferenceTimestamp)
+        builder.setUsesChronometer(chronometerConfig.useChronometer)
+        builder.setChronometerCountDown(chronometerConfig.countDown)
+        if (chronometerConfig.useChronometer && chronometerConfig.whenMillis != null) {
+            builder.setWhen(chronometerConfig.whenMillis)
             builder.setShowWhen(true)
         } else {
-            builder.setUsesChronometer(false)
             builder.setShowWhen(false)
         }
 
+        val locale = localizedContext.resources.configuration.locales[0] ?: Locale.getDefault()
+        val is24Hour = DateFormat.is24HourFormat(context)
         val fullContentText = if (isSmokeFreeMode) {
             localizedContext.getString(R.string.notification_content_smoke_free, todayResistedCount)
         } else {
@@ -175,11 +221,45 @@ class OngoingNotificationManager(
                     localizedContext.getString(R.string.notification_content_no_limit, todaySmokedCount)
                 }
             }
-            if (todayResistedCount > 0) {
-                contentText + localizedContext.getString(R.string.notification_content_resisted_count, todayResistedCount)
-            } else {
-                contentText
+            val pacingSuffix = when (pacingState) {
+                is PacingState.Waiting -> {
+                    val timeStr = LocalizedDateTimeFormatter.formatTime(
+                        pacingState.nextAllowedMillis, locale, is24Hour, zoneId
+                    )
+                    if (pacingState.isExtended) {
+                        val extStr = SmokeFreeTimerFormatter.formatRemaining(
+                            pacingState.extensionMillis, localizedContext, locale
+                        ) ?: localizedContext.getString(R.string.minutes_format_min, 1)
+                        localizedContext.getString(R.string.pacing_notif_next_at_extended, timeStr, extStr)
+                    } else {
+                        localizedContext.getString(R.string.pacing_notif_next_at, timeStr)
+                    }
+                }
+                is PacingState.Ready -> localizedContext.getString(R.string.pacing_notif_ready)
+                is PacingState.DayComplete -> {
+                    val wakeStr = LocalizedDateTimeFormatter.formatTime(
+                        pacingState.nextWakeMillis, locale, is24Hour, zoneId
+                    )
+                    localizedContext.getString(R.string.pacing_notif_next_at, wakeStr)
+                }
+                is PacingState.OutsideWakingHours -> {
+                    val wakeStr = LocalizedDateTimeFormatter.formatTime(
+                        pacingState.nextWakeMillis, locale, is24Hour, zoneId
+                    )
+                    localizedContext.getString(R.string.pacing_notif_outside_hours, wakeStr)
+                }
+                is PacingState.LimitReached, PacingState.Disabled -> null
             }
+            val withPacing = if (pacingSuffix != null) "$contentText • $pacingSuffix" else contentText
+            val finalContent = if (todayResistedCount > 0) {
+                withPacing + localizedContext.getString(R.string.notification_content_resisted_count, todayResistedCount)
+            } else {
+                withPacing
+            }
+            if (pacingSuffix != null) {
+                builder.setStyle(NotificationCompat.BigTextStyle().bigText(finalContent))
+            }
+            finalContent
         }
 
         builder.setContentText(fullContentText)
@@ -231,6 +311,7 @@ class OngoingNotificationManager(
             notificationManager.notify(NOTIFICATION_ID, builder.build())
             lastPostedChannelId = channelId
             BootReceiver.scheduleMidnightRollover(context)
+            BootReceiver.schedulePacingRefresh(context, PacingCalculator.nextTransitionMillis(pacingState))
         } catch (e: SecurityException) {
             lastPostedChannelId = null
             Log.w(TAG, "Missing permission to post ongoing notification", e)
@@ -240,6 +321,40 @@ class OngoingNotificationManager(
     companion object {
         private const val TAG = "OngoingNotificationMgr"
         const val NOTIFICATION_ID = 1001
+
+        internal fun resolveNotificationChronometer(
+            showTimer: Boolean,
+            timerReferenceTimestamp: Long?,
+            pacingState: PacingState,
+        ): NotificationChronometerConfig {
+            if (pacingState is PacingState.Waiting) {
+                return NotificationChronometerConfig(
+                    useChronometer = true,
+                    countDown = true,
+                    whenMillis = pacingState.nextAllowedMillis,
+                )
+            }
+            if (!showTimer) {
+                return NotificationChronometerConfig(
+                    useChronometer = false,
+                    countDown = false,
+                    whenMillis = null,
+                )
+            }
+            return if (timerReferenceTimestamp != null) {
+                NotificationChronometerConfig(
+                    useChronometer = true,
+                    countDown = false,
+                    whenMillis = timerReferenceTimestamp,
+                )
+            } else {
+                NotificationChronometerConfig(
+                    useChronometer = false,
+                    countDown = false,
+                    whenMillis = null,
+                )
+            }
+        }
 
         // Mirror HeroTimerSection: in TRACKING only run the timer from an actual smoked entry;
         // in SMOKE_FREE resolve anchor from quit date or post-quit slip timestamp.

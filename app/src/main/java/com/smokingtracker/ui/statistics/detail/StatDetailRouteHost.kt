@@ -17,6 +17,8 @@ import com.smokingtracker.StatisticsViewModel
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.domain.statistics.ConsumptionDetailAnalytics
 import com.smokingtracker.domain.statistics.IntervalDetailAnalytics
+import com.smokingtracker.domain.statistics.PacingAdherenceSummary
+import com.smokingtracker.domain.statistics.PacingCalculator
 import com.smokingtracker.domain.statistics.ResistedDetailAnalytics
 import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
 import com.smokingtracker.domain.statistics.StatDetailAnalyticsCalculator
@@ -45,6 +47,8 @@ fun StatDetailRouteHost(
     val appMode by viewModel.appMode.collectAsStateWithLifecycle()
     val quitDateMillis by viewModel.quitDateMillis.collectAsStateWithLifecycle()
     val dailyLimit by viewModel.dailyLimit.collectAsStateWithLifecycle()
+    val pacingTimerEnabled by viewModel.pacingTimerEnabled.collectAsStateWithLifecycle()
+    val wakingSchedule by viewModel.wakingSchedule.collectAsStateWithLifecycle()
     val packPrice by viewModel.packPrice.collectAsStateWithLifecycle()
     val packSize by viewModel.packSize.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
@@ -321,10 +325,33 @@ fun StatDetailRouteHost(
                     )
                 }
             }
+            val pacingAdherence by produceState<PacingAdherenceSummary?>(
+                initialValue = null,
+                entries,
+                dailyLimit,
+                pacingTimerEnabled,
+                wakingSchedule,
+                isSmokeFreeMode,
+                nowMillis,
+            ) {
+                value = if (!isSmokeFreeMode && pacingTimerEnabled && dailyLimit > 0) {
+                    withContext(Dispatchers.Default) {
+                        PacingCalculator.calculateAdherenceSummary(
+                            entries = entries,
+                            dailyLimit = dailyLimit,
+                            schedule = wakingSchedule,
+                            nowMillis = nowMillis,
+                        )
+                    }
+                } else {
+                    null
+                }
+            }
             AverageIntervalDetailScreen(
                 intervalData = activeIntervalData,
                 analytics = intervalAnalytics,
                 isSmokeFreeMode = isSmokeFreeMode,
+                pacingAdherence = pacingAdherence,
                 onBack = onBack,
             )
         }

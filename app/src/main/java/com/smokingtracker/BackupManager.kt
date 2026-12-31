@@ -23,6 +23,7 @@ import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WakingSchedule
 import com.smokingtracker.data.preferences.WidgetColorSource
 import com.smokingtracker.data.preferences.WidgetPreferences
 import com.smokingtracker.data.preferences.WidgetShapeStyle
@@ -163,6 +164,10 @@ class BackupManager(
                 widgetShowResistButtonVal = data.widgetShowResistButton ?: true,
                 showLimitOnGraphVal = data.showLimitOnGraph ?: true,
                 showTimerMilestoneVal = data.showTimerMilestone ?: true,
+                pacingTimerEnabledVal = data.pacingTimerEnabled ?: false,
+                wakingScheduleJsonVal = data.wakingSchedule?.let {
+                    WakingSchedule.fromJsonOrDefault(it, gson).toJson(gson)
+                },
                 appModeVal = AppMode.fromName(data.appMode).name,
                 quitDateMillisVal = sanitizeTimestampOrZero(data.quitDateMillis, now),
                 quickAddWidgetActionVal = QuickAddWidgetAction.fromName(data.quickAddWidgetAction).name
@@ -187,6 +192,7 @@ class BackupManager(
                 notificationShowProgressVal = data.notificationShowProgress ?: true,
                 notificationShowAddButtonVal = data.notificationShowAddButton ?: true,
                 notificationShowResistButtonVal = data.notificationShowResistButton ?: false,
+                notificationShowPacingVal = data.notificationShowPacing ?: true,
                 widgetShowResistButtonVal = data.widgetShowResistButton ?: true,
                 showLimitOnGraphVal = data.showLimitOnGraph ?: true
             )
@@ -337,6 +343,8 @@ class BackupManager(
             widgetShowResistButton = userPreferences.widgetShowResistButton.first(),
             showLimitOnGraph = userPreferences.showLimitOnGraph.first(),
             showTimerMilestone = userPreferences.showTimerMilestone.first(),
+            pacingTimerEnabled = userPreferences.pacingTimerEnabled.first(),
+            wakingScheduleJson = userPreferences.wakingSchedule.first().toJson(gson),
             appMode = userPreferences.appMode.first().name,
             quitDateMillis = userPreferences.quitDateMillis.first(),
             quickAddWidgetAction = userPreferences.quickAddWidgetAction.first().name,
@@ -348,6 +356,7 @@ class BackupManager(
             notificationShowProgress = notificationPreferences.notificationShowProgress.first(),
             notificationShowAddButton = notificationPreferences.notificationShowAddButton.first(),
             notificationShowResistButton = notificationPreferences.notificationShowResistButton.first(),
+            notificationShowPacing = notificationPreferences.notificationShowPacing.first(),
             widgetColorSource = widgetGlobal?.colorSource?.name ?: WidgetColorSource.SYSTEM_DYNAMIC.name,
             widgetThemeMode = widgetGlobal?.themeMode?.name ?: WidgetThemeMode.FOLLOW_SYSTEM.name,
             widgetBackgroundOpacity = widgetGlobal?.backgroundOpacity ?: 100,
@@ -399,6 +408,8 @@ class BackupManager(
             widgetShowResistButtonVal = snapshot.widgetShowResistButton,
             showLimitOnGraphVal = snapshot.showLimitOnGraph,
             showTimerMilestoneVal = snapshot.showTimerMilestone,
+            pacingTimerEnabledVal = snapshot.pacingTimerEnabled,
+            wakingScheduleJsonVal = snapshot.wakingScheduleJson,
             appModeVal = snapshot.appMode,
             quitDateMillisVal = snapshot.quitDateMillis,
             quickAddWidgetActionVal = snapshot.quickAddWidgetAction
@@ -410,6 +421,7 @@ class BackupManager(
             notificationShowProgressVal = snapshot.notificationShowProgress,
             notificationShowAddButtonVal = snapshot.notificationShowAddButton,
             notificationShowResistButtonVal = snapshot.notificationShowResistButton,
+            notificationShowPacingVal = snapshot.notificationShowPacing,
             widgetShowResistButtonVal = snapshot.widgetShowResistButton,
             showLimitOnGraphVal = snapshot.showLimitOnGraph
         )
@@ -508,6 +520,8 @@ class BackupManager(
         val widgetShowResistButton: Boolean,
         val showLimitOnGraph: Boolean,
         val showTimerMilestone: Boolean,
+        val pacingTimerEnabled: Boolean = false,
+        val wakingScheduleJson: String? = null,
         val appMode: String,
         val quitDateMillis: Long,
         val quickAddWidgetAction: String,
@@ -519,6 +533,7 @@ class BackupManager(
         val notificationShowProgress: Boolean,
         val notificationShowAddButton: Boolean,
         val notificationShowResistButton: Boolean,
+        val notificationShowPacing: Boolean = true,
         val widgetColorSource: String = WidgetColorSource.SYSTEM_DYNAMIC.name,
         val widgetThemeMode: String = WidgetThemeMode.FOLLOW_SYSTEM.name,
         val widgetBackgroundOpacity: Int = 100,
@@ -570,6 +585,8 @@ class BackupManager(
             widgetShowResistButton = widgetShowResistButton,
             showLimitOnGraph = showLimitOnGraph,
             showTimerMilestone = showTimerMilestone,
+            pacingTimerEnabled = pacingTimerEnabled,
+            wakingSchedule = wakingScheduleJson,
             appMode = appMode,
             quitDateMillis = quitDateMillis,
             quickAddWidgetAction = quickAddWidgetAction,
@@ -588,6 +605,7 @@ class BackupManager(
             notificationShowProgress = notificationShowProgress,
             notificationShowAddButton = notificationShowAddButton,
             notificationShowResistButton = notificationShowResistButton,
+            notificationShowPacing = notificationShowPacing,
             widgetColorSource = widgetColorSource,
             widgetThemeMode = widgetThemeMode,
             widgetBackgroundOpacity = widgetBackgroundOpacity,
@@ -649,6 +667,8 @@ class BackupManager(
         @SerializedName("widgetShowResistButton") val widgetShowResistButton: Boolean? = true,
         @SerializedName("showLimitOnGraph") val showLimitOnGraph: Boolean? = true,
         @SerializedName("showTimerMilestone") val showTimerMilestone: Boolean? = true,
+        @SerializedName("pacingTimerEnabled") val pacingTimerEnabled: Boolean? = null,
+        @SerializedName("wakingSchedule") val wakingSchedule: String? = null,
         @SerializedName("appMode") val appMode: String? = AppMode.TRACKING.name,
         @SerializedName("quitDateMillis") val quitDateMillis: Long? = 0L,
         @SerializedName("quickAddWidgetAction") val quickAddWidgetAction: String? = QuickAddWidgetAction.LOG_SMOKE.name,
@@ -667,6 +687,7 @@ class BackupManager(
         @SerializedName("notificationShowProgress") val notificationShowProgress: Boolean? = true,
         @SerializedName("notificationShowAddButton") val notificationShowAddButton: Boolean? = true,
         @SerializedName("notificationShowResistButton") val notificationShowResistButton: Boolean? = false,
+        @SerializedName("notificationShowPacing") val notificationShowPacing: Boolean? = null,
         @SerializedName("widgetColorSource") val widgetColorSource: String? = null,
         @SerializedName("widgetThemeMode") val widgetThemeMode: String? = null,
         @SerializedName("widgetBackgroundOpacity") val widgetBackgroundOpacity: Int? = null,

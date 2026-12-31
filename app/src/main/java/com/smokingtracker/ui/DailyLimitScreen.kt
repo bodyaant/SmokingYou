@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.R
 import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WakingSchedule
 import com.smokingtracker.domain.statistics.TaperingCalculator
 import com.smokingtracker.ui.components.statistics.currencySymbol
 import com.smokingtracker.ui.designsystem.AppTopAppBar
@@ -69,6 +70,8 @@ fun DailyLimitScreen(
     val taperingPlanEnabled by viewModel.taperingPlanEnabled.collectAsStateWithLifecycle()
     val taperingIntervalDays by viewModel.taperingIntervalDays.collectAsStateWithLifecycle()
     val showLimitOnGraph by viewModel.showLimitOnGraph.collectAsStateWithLifecycle()
+    val pacingTimerEnabled by viewModel.pacingTimerEnabled.collectAsStateWithLifecycle()
+    val wakingSchedule by viewModel.wakingSchedule.collectAsStateWithLifecycle()
     val packPrice by viewModel.packPrice.collectAsStateWithLifecycle()
     val packSize by viewModel.packSize.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
@@ -78,12 +81,12 @@ fun DailyLimitScreen(
         taperingPlanEnabled = taperingPlanEnabled,
         taperingIntervalDays = taperingIntervalDays,
         showLimitOnGraph = showLimitOnGraph,
+        pacingTimerEnabled = pacingTimerEnabled,
+        wakingSchedule = wakingSchedule,
         packPrice = packPrice,
         packSize = packSize,
         currency = currency,
-        onSetDailyLimit = viewModel::setDailyLimit,
-        onSetTaperingPlanSettings = viewModel::setTaperingPlanSettings,
-        onSetShowLimitOnGraph = viewModel::setShowLimitOnGraph,
+        onSaveAll = viewModel::saveDailyLimitSettings,
         onBack = onBack,
     )
 }
@@ -95,13 +98,13 @@ fun DailyLimitScreenContent(
     taperingPlanEnabled: Boolean = false,
     taperingIntervalDays: Int = TaperingCalculator.DEFAULT_INTERVAL_DAYS,
     showLimitOnGraph: Boolean = true,
+    pacingTimerEnabled: Boolean = false,
+    wakingSchedule: WakingSchedule = WakingSchedule.DEFAULT,
     packPrice: Float = 0f,
     packSize: Int = UserPreferences.DEFAULT_PACK_SIZE,
     currency: String = "",
     vibrationEnabled: Boolean = LocalVibrationEnabled.current,
-    onSetDailyLimit: (Int) -> Unit = {},
-    onSetTaperingPlanSettings: (Boolean, Int) -> Unit = { _, _ -> },
-    onSetShowLimitOnGraph: (Boolean) -> Unit = {},
+    onSaveAll: (Int, Boolean, Int, Boolean, Boolean, WakingSchedule) -> Unit = { _, _, _, _, _, _ -> },
     onBack: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -124,14 +127,21 @@ fun DailyLimitScreenContent(
         mutableIntStateOf(normalizeTaperingInterval(taperingIntervalDays))
     }
     var limitOnGraphEnabled by rememberSaveable { mutableStateOf(showLimitOnGraph) }
+    var pacingEnabled by rememberSaveable { mutableStateOf(pacingTimerEnabled && dailyLimit > 0) }
+    var wakingScheduleJson by rememberSaveable { mutableStateOf(wakingSchedule.toJson()) }
+    val currentWakingSchedule = remember(wakingScheduleJson) {
+        WakingSchedule.fromJsonOrDefault(wakingScheduleJson)
+    }
 
-    LaunchedEffect(dailyLimit, taperingPlanEnabled, taperingIntervalDays, showLimitOnGraph) {
+    LaunchedEffect(dailyLimit, taperingPlanEnabled, taperingIntervalDays, showLimitOnGraph, pacingTimerEnabled, wakingSchedule) {
         if (!userModified) {
             limitEnabled = dailyLimit > 0
             limitValue = if (dailyLimit > 0) dailyLimit else TaperingCalculator.DEFAULT_DAILY_LIMIT
             taperingEnabled = taperingPlanEnabled && dailyLimit > 0
             taperingInterval = normalizeTaperingInterval(taperingIntervalDays)
             limitOnGraphEnabled = showLimitOnGraph
+            pacingEnabled = pacingTimerEnabled && dailyLimit > 0
+            wakingScheduleJson = wakingSchedule.toJson()
         }
     }
 
@@ -155,9 +165,15 @@ fun DailyLimitScreenContent(
                 onClick = {
                     val finalLimit = if (limitEnabled) limitValue else 0
                     val finalTapering = limitEnabled && taperingEnabled
-                    onSetDailyLimit(finalLimit)
-                    onSetTaperingPlanSettings(finalTapering, taperingInterval)
-                    onSetShowLimitOnGraph(limitOnGraphEnabled)
+                    val finalPacing = limitEnabled && pacingEnabled
+                    onSaveAll(
+                        finalLimit,
+                        finalTapering,
+                        taperingInterval,
+                        limitOnGraphEnabled,
+                        finalPacing,
+                        currentWakingSchedule,
+                    )
                     Toast.makeText(context, savedStr, Toast.LENGTH_SHORT).show()
                     onBack()
                 },
@@ -303,6 +319,22 @@ fun DailyLimitScreenContent(
                             }
                         }
                     }
+
+                    PacingSettingsSection(
+                        limitValue = limitValue,
+                        pacingEnabled = pacingEnabled,
+                        schedule = currentWakingSchedule,
+                        onPacingEnabledChange = {
+                            userModified = true
+                            pacingEnabled = it
+                        },
+                        onScheduleChange = { updated ->
+                            userModified = true
+                            wakingScheduleJson = updated.sanitized().toJson()
+                        },
+                        vibrationEnabled = vibrationEnabled,
+                        haptic = haptic,
+                    )
                 }
             }
         }

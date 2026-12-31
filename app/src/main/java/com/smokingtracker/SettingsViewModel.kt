@@ -13,6 +13,7 @@ import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WakingSchedule
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
 import com.smokingtracker.notification.OngoingNotificationManager
@@ -138,6 +139,18 @@ class SettingsViewModel(
         initialValue = UserPreferences.DEFAULT_TAPERING_INTERVAL_DAYS
     )
 
+    val pacingTimerEnabled: StateFlow<Boolean> = userPreferences.pacingTimerEnabled.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
+    val wakingSchedule: StateFlow<WakingSchedule> = userPreferences.wakingSchedule.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = WakingSchedule.DEFAULT
+    )
+
     val hasHistoricalBaseline: StateFlow<Boolean> = userPreferences.hasHistoricalBaseline.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -196,6 +209,12 @@ class SettingsViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = false
+    )
+
+    val notificationShowPacing: StateFlow<Boolean> = notificationPreferences.notificationShowPacing.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true
     )
 
     val widgetShowResistButton: StateFlow<Boolean> = userPreferences.widgetShowResistButton.stateIn(
@@ -352,6 +371,13 @@ class SettingsViewModel(
         }
     }
 
+    fun updateNotificationShowPacing(show: Boolean) {
+        safeLaunch(ioDispatcher) {
+            notificationPreferences.saveNotificationShowPacing(show)
+            ongoingNotificationManager.update()
+        }
+    }
+
     fun updateWidgetShowResistButton(show: Boolean) {
         safeLaunch(ioDispatcher) {
             userPreferences.saveWidgetShowResistButton(show)
@@ -434,10 +460,51 @@ class SettingsViewModel(
             if (limit == 0) {
                 userPreferences.setTaperingPlanEnabled(false)
                 userPreferences.updateTaperingSnoozeUntil(0L)
+                userPreferences.setPacingTimerEnabled(false)
             } else if (oldLimit != limit && userPreferences.taperingPlanEnabled.first()) {
                 userPreferences.updateLastTaperingCheckinDate(System.currentTimeMillis())
                 userPreferences.updateTaperingSnoozeUntil(0L)
             }
+            ongoingNotificationManager.update()
+            widgetUpdateManager.updateAllAsync()
+            achievementsCoordinator.checkAndUpdateSuspend()
+        }
+    }
+
+    fun saveDailyLimitSettings(
+        limit: Int,
+        taperingEnabled: Boolean,
+        taperingIntervalDays: Int,
+        showLimitOnGraph: Boolean,
+        pacingEnabled: Boolean,
+        wakingSchedule: WakingSchedule,
+    ) {
+        if (limit < 0) {
+            Log.w(TAG, "Ignoring negative daily limit: $limit")
+            return
+        }
+        val safeIntervalDays = com.smokingtracker.domain.statistics.TaperingCalculator.validateIntervalDays(taperingIntervalDays)
+        val safeSchedule = wakingSchedule.sanitized()
+        val finalTapering = limit > 0 && taperingEnabled
+        val finalPacing = limit > 0 && pacingEnabled
+        safeLaunch(ioDispatcher) {
+            val oldLimit = userPreferences.dailyLimit.first()
+            val wasTaperingEnabled = userPreferences.taperingPlanEnabled.first()
+            userPreferences.setDailyLimit(limit)
+            userPreferences.setTaperingPlanEnabled(finalTapering)
+            userPreferences.setTaperingIntervalDays(safeIntervalDays)
+            val now = System.currentTimeMillis()
+            val lastCheckin = userPreferences.lastTaperingCheckinDate.first()
+            if (finalTapering) {
+                if (!wasTaperingEnabled || oldLimit != limit || lastCheckin <= 0L || lastCheckin > now) {
+                    userPreferences.updateLastTaperingCheckinDate(now)
+                    userPreferences.updateTaperingSnoozeUntil(0L)
+                }
+            } else {
+                userPreferences.updateTaperingSnoozeUntil(0L)
+            }
+            userPreferences.setShowLimitOnGraph(showLimitOnGraph)
+            userPreferences.setPacingSettings(enabled = finalPacing, schedule = safeSchedule)
             ongoingNotificationManager.update()
             widgetUpdateManager.updateAllAsync()
             achievementsCoordinator.checkAndUpdateSuspend()

@@ -53,6 +53,7 @@ import com.smokingtracker.AchievementsManager
 import com.smokingtracker.HomeFabUiAction
 import com.smokingtracker.HomeViewModel
 import com.smokingtracker.data.AppMode
+import com.smokingtracker.data.preferences.WakingSchedule
 import com.smokingtracker.ui.navigation.LocalBottomBarClearance
 import com.smokingtracker.ui.navigation.NavBarDefaults
 import com.smokingtracker.R
@@ -60,14 +61,18 @@ import com.smokingtracker.StatisticsManager
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.domain.seasonal.SeasonalThemePolicy
+import com.smokingtracker.domain.statistics.EntryPacingStatus
+import com.smokingtracker.domain.statistics.PacingCalculator
 import com.smokingtracker.firstDayOfWeek
 import com.smokingtracker.resolveQuitTimestampFromPickerMillis
 import com.smokingtracker.startOfDayMillis
 import com.smokingtracker.startOfTodayMillis
+import com.smokingtracker.toLocalDate
 import com.smokingtracker.ui.home.components.HeroTimerSection
 import com.smokingtracker.ui.home.components.HomeDailyLimitSection
 import com.smokingtracker.ui.home.components.HomeDateSelector
 import com.smokingtracker.ui.home.components.HomeEmptyState
+import com.smokingtracker.ui.home.components.HomePacingSection
 import com.smokingtracker.ui.home.components.HomeSnackbarHost
 import com.smokingtracker.ui.home.components.HomeStatsRow
 import com.smokingtracker.ui.home.components.SwipeableEntryItem
@@ -102,13 +107,16 @@ fun HomeScreen(
     vibrationEnabled: Boolean = true,
     seasonalDecorEnabled: Boolean = true,
     onNavigateToAchievements: () -> Unit = {},
-    onNavigateToGraphs: (String, Long) -> Unit = { _, _ -> }
+    onNavigateToGraphs: (String, Long) -> Unit = { _, _ -> },
+    onNavigateToDailyLimit: () -> Unit = {}
 ) {
     val entries by viewModel.smokingEntries.collectAsStateWithLifecycle()
     val dailyLimit by viewModel.dailyLimit.collectAsStateWithLifecycle()
     val unlockedAchievements by viewModel.unlockedAchievements.collectAsStateWithLifecycle()
     val taperingIntervalDays by viewModel.taperingIntervalDays.collectAsStateWithLifecycle()
     val showTimerMilestone by viewModel.showTimerMilestone.collectAsStateWithLifecycle()
+    val pacingTimerEnabled by viewModel.pacingTimerEnabled.collectAsStateWithLifecycle()
+    val wakingSchedule by viewModel.wakingSchedule.collectAsStateWithLifecycle()
     val appMode by viewModel.appMode.collectAsStateWithLifecycle()
     val smokeFreeAnchorMillis by viewModel.smokeFreeAnchorMillis.collectAsStateWithLifecycle()
     HomeScreenContent(
@@ -119,13 +127,16 @@ fun HomeScreen(
         unlockedAchievements = unlockedAchievements,
         taperingIntervalDays = taperingIntervalDays,
         showTimerMilestone = showTimerMilestone,
+        pacingTimerEnabled = pacingTimerEnabled,
+        wakingSchedule = wakingSchedule,
         viewModel = viewModel,
         statisticsManager = viewModel.statisticsManager,
         achievementsManager = viewModel.achievementsManager,
         vibrationEnabled = vibrationEnabled,
         seasonalDecorEnabled = seasonalDecorEnabled,
         onNavigateToAchievements = onNavigateToAchievements,
-        onNavigateToGraphs = onNavigateToGraphs
+        onNavigateToGraphs = onNavigateToGraphs,
+        onNavigateToDailyLimit = onNavigateToDailyLimit
     )
 }
 
@@ -139,13 +150,16 @@ internal fun HomeScreenContent(
     unlockedAchievements: Set<String> = emptySet(),
     taperingIntervalDays: Int = 7,
     showTimerMilestone: Boolean = true,
+    pacingTimerEnabled: Boolean = false,
+    wakingSchedule: WakingSchedule = WakingSchedule.DEFAULT,
     viewModel: HomeViewModel? = null,
     statisticsManager: StatisticsManager = remember(viewModel) { viewModel?.statisticsManager ?: StatisticsManager() },
     achievementsManager: AchievementsManager = remember(viewModel) { viewModel?.achievementsManager ?: AchievementsManager() },
     vibrationEnabled: Boolean = true,
     seasonalDecorEnabled: Boolean = true,
     onNavigateToAchievements: () -> Unit = {},
-    onNavigateToGraphs: (String, Long) -> Unit = { _, _ -> }
+    onNavigateToGraphs: (String, Long) -> Unit = { _, _ -> },
+    onNavigateToDailyLimit: () -> Unit = {}
 ) {
     var currentDateMillis by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
     var todayStartMs by remember { mutableLongStateOf(startOfTodayMillis()) }
@@ -556,6 +570,15 @@ internal fun HomeScreenContent(
                                     currentCount = selectedDateEntries.size,
                                     dailyLimit = dailyLimit
                                 )
+                                HomePacingSection(
+                                    entries = entries,
+                                    dailyLimit = dailyLimit,
+                                    appMode = appMode,
+                                    pacingTimerEnabled = pacingTimerEnabled,
+                                    wakingSchedule = wakingSchedule,
+                                    isViewingToday = !canGoNext,
+                                    onOpenSettings = onNavigateToDailyLimit
+                                )
                             }
                         }
                         if (winterDecorActive) {
@@ -643,6 +666,39 @@ internal fun HomeScreenContent(
                     }
                 }
 
+                val pacingStatusByEntryId = remember(
+                    selectedDateAllEntities,
+                    dailyLimit,
+                    pacingTimerEnabled,
+                    wakingSchedule,
+                    isSmokeFreeMode,
+                    currentDateMillis,
+                    overLimitEntryIds,
+                ) {
+                    if (!isSmokeFreeMode && pacingTimerEnabled && dailyLimit >= 2) {
+                        val nonResistedAsc = selectedDateAllEntities.filter { !it.isResisted }.sortedBy { it.timestamp }
+                        if (nonResistedAsc.size >= 2) {
+                            val statuses = PacingCalculator.evaluateDayEntries(
+                                dayEntriesAsc = nonResistedAsc.map { it.timestamp },
+                                date = toLocalDate(currentDateMillis),
+                                dailyLimit = dailyLimit,
+                                schedule = wakingSchedule,
+                            )
+                            buildMap<Long, EntryPacingStatus> {
+                                for (item in nonResistedAsc) {
+                                    if (item.id !in overLimitEntryIds) {
+                                        statuses[item.timestamp]?.let { put(item.id, it) }
+                                    }
+                                }
+                            }
+                        } else {
+                            emptyMap()
+                        }
+                    } else {
+                        emptyMap()
+                    }
+                }
+
                 val entriesListState = rememberLazyListState()
                 val latestEntryId = selectedDateAllEntities.firstOrNull()?.id
                 LaunchedEffect(latestEntryId) {
@@ -707,6 +763,7 @@ internal fun HomeScreenContent(
                                 prevEntryTime = prevTime,
                                 isResisted = entity.isResisted,
                                 isOverLimit = overLimitEntryIds.contains(entity.id),
+                                pacingStatus = pacingStatusByEntryId[entity.id],
                                 index = index,
                                 trigger = entity.trigger,
                                 allTriggers = activeTriggers,

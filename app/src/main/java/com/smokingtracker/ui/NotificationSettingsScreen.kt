@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -77,7 +78,9 @@ import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.ui.theme.findActivity
 import com.smokingtracker.ui.theme.subContainer
+import com.smokingtracker.util.LocalizedDateTimeFormatter
 import org.koin.androidx.compose.koinViewModel
+import java.time.LocalTime
 
 @Composable
 fun NotificationSettingsScreen(
@@ -90,6 +93,8 @@ fun NotificationSettingsScreen(
     val showProgress by viewModel.notificationShowProgress.collectAsStateWithLifecycle()
     val showAddButton by viewModel.notificationShowAddButton.collectAsStateWithLifecycle()
     val showResistButton by viewModel.notificationShowResistButton.collectAsStateWithLifecycle()
+    val showPacing by viewModel.notificationShowPacing.collectAsStateWithLifecycle()
+    val pacingTimerEnabled by viewModel.pacingTimerEnabled.collectAsStateWithLifecycle()
     val dailyLimit by viewModel.dailyLimit.collectAsStateWithLifecycle()
     val appMode by viewModel.appMode.collectAsStateWithLifecycle()
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsStateWithLifecycle()
@@ -107,6 +112,9 @@ fun NotificationSettingsScreen(
         onShowAddButtonChange = viewModel::updateNotificationShowAddButton,
         showResistButton = showResistButton,
         onShowResistButtonChange = viewModel::updateNotificationShowResistButton,
+        showPacing = showPacing,
+        onShowPacingChange = viewModel::updateNotificationShowPacing,
+        pacingTimerEnabled = pacingTimerEnabled,
         dailyLimit = dailyLimit,
         appMode = appMode,
         vibrationEnabled = vibrationEnabled,
@@ -130,6 +138,9 @@ fun NotificationSettingsScreenContent(
     onShowAddButtonChange: (Boolean) -> Unit = {},
     showResistButton: Boolean = false,
     onShowResistButtonChange: (Boolean) -> Unit = {},
+    showPacing: Boolean = true,
+    onShowPacingChange: (Boolean) -> Unit = {},
+    pacingTimerEnabled: Boolean = false,
     dailyLimit: Int = 0,
     appMode: AppMode = AppMode.TRACKING,
     vibrationEnabled: Boolean = true,
@@ -381,6 +392,8 @@ fun NotificationSettingsScreenContent(
                         showProgress = showProgress,
                         showAddButton = showAddButton,
                         showResistButton = showResistButton,
+                        showPacing = showPacing,
+                        pacingTimerEnabled = pacingTimerEnabled,
                         dailyLimit = dailyLimit,
                         isSmokeFreeMode = isSmokeFreeMode,
                     )
@@ -408,11 +421,16 @@ fun NotificationSettingsScreenContent(
 
                     Spacer(modifier = Modifier.height(Spacing.xs))
 
+                    val showPacingToggle = !isSmokeFreeMode && pacingTimerEnabled && dailyLimit > 0
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     ) {
-                        val rowCount = if (isSmokeFreeMode) 2 else 4
+                        val rowCount = when {
+                            isSmokeFreeMode -> 2
+                            showPacingToggle -> 5
+                            else -> 4
+                        }
                         SettingsSwitchRow(
                             title = stringResource(R.string.notification_show_timer),
                             checked = showTimer,
@@ -420,19 +438,30 @@ fun NotificationSettingsScreenContent(
                             index = 0,
                             count = rowCount,
                         )
+                        if (showPacingToggle) {
+                            SettingsSwitchRow(
+                                title = stringResource(R.string.notification_show_pacing),
+                                supporting = stringResource(R.string.notification_show_pacing_desc),
+                                checked = showPacing,
+                                onCheckedChange = onShowPacingChange,
+                                index = 1,
+                                count = rowCount,
+                            )
+                        }
                         if (!isSmokeFreeMode) {
+                            val offset = if (showPacingToggle) 1 else 0
                             SettingsSwitchRow(
                                 title = stringResource(R.string.notification_show_progress),
                                 checked = showProgress,
                                 onCheckedChange = onShowProgressChange,
-                                index = 1,
+                                index = 1 + offset,
                                 count = rowCount,
                             )
                             SettingsSwitchRow(
                                 title = stringResource(R.string.notification_show_add_button),
                                 checked = showAddButton,
                                 onCheckedChange = onShowAddButtonChange,
-                                index = 2,
+                                index = 2 + offset,
                                 count = rowCount,
                             )
                         }
@@ -440,7 +469,7 @@ fun NotificationSettingsScreenContent(
                             title = stringResource(R.string.notification_show_resist_button),
                             checked = showResistButton,
                             onCheckedChange = onShowResistButtonChange,
-                            index = if (isSmokeFreeMode) 1 else 3,
+                            index = rowCount - 1,
                             count = rowCount,
                         )
                     }
@@ -456,9 +485,15 @@ private fun NotificationLivePreviewCard(
     showProgress: Boolean,
     showAddButton: Boolean,
     showResistButton: Boolean,
+    showPacing: Boolean = true,
+    pacingTimerEnabled: Boolean = false,
     dailyLimit: Int,
     isSmokeFreeMode: Boolean = false,
 ) {
+    val context = LocalContext.current
+    val locale = LocalLocale.current.platformLocale
+    val is24Hour = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
+    val showPacingPreview = !isSmokeFreeMode && pacingTimerEnabled && showPacing && dailyLimit > 0
     val sampleSmoked = if (dailyLimit > 0) (dailyLimit * 0.4f).roundToInt().coerceAtLeast(4) else 4
     val sampleLimit = if (dailyLimit > 0) dailyLimit else 10
     val samplePercent = if (sampleLimit > 0) (sampleSmoked.toFloat() / sampleLimit * 100f).roundToInt() else 40
@@ -512,10 +547,10 @@ private fun NotificationLivePreviewCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     )
                     Text(
-                        text = if (showTimer) {
-                            stringResource(R.string.notification_preview_timer_sample)
-                        } else {
-                            stringResource(R.string.widget_just_now)
+                        text = when {
+                            showPacingPreview -> stringResource(R.string.notification_preview_pacing_sample)
+                            showTimer -> stringResource(R.string.notification_preview_timer_sample)
+                            else -> stringResource(R.string.widget_just_now)
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
@@ -531,12 +566,20 @@ private fun NotificationLivePreviewCard(
                 } else {
                     stringResource(R.string.notification_content_no_limit, sampleSmoked)
                 }
+                val pacingPart = if (showPacingPreview) {
+                    val sampleTime = remember(locale, is24Hour) {
+                        LocalizedDateTimeFormatter.formatLocalTime(LocalTime.of(15, 30), locale, is24Hour)
+                    }
+                    " • " + stringResource(R.string.pacing_notif_next_at, sampleTime)
+                } else {
+                    ""
+                }
                 val resistedPart = if (showResistButton) {
                     stringResource(R.string.notification_content_resisted_count, 2)
                 } else {
                     ""
                 }
-                contentText + resistedPart
+                contentText + pacingPart + resistedPart
             }
 
             Text(

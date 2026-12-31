@@ -107,6 +107,8 @@ class BootReceiver : BroadcastReceiver(), KoinComponent {
         private const val BROADCAST_TIMEOUT_MS = 9_000L
         private const val REQUEST_CODE_MIDNIGHT = 2001
         private const val REQUEST_CODE_CHRONO_ROLLOVER = 2002
+        private const val REQUEST_CODE_PACING_REFRESH = 2003
+        private const val PACING_TRIGGER_BUFFER_MS = 1_500L
         private const val EXTRA_AUTH_TOKEN = "com.smokingtracker.EXTRA_MIDNIGHT_AUTH_TOKEN"
         const val ACTION_MIDNIGHT_ROLLOVER = "com.smokingtracker.ACTION_MIDNIGHT_ROLLOVER"
 
@@ -149,8 +151,52 @@ class BootReceiver : BroadcastReceiver(), KoinComponent {
                     alarmManager.cancel(pi)
                     pi.cancel()
                 }
+                cancelPacingRefresh(appContext)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to cancel rollover alarms", e)
+            }
+        }
+
+        fun cancelPacingRefresh(context: Context) {
+            try {
+                val appContext = context.applicationContext ?: context
+                val alarmManager = appContext.getSystemService(AlarmManager::class.java) ?: return
+                buildRolloverPendingIntent(
+                    appContext,
+                    REQUEST_CODE_PACING_REFRESH,
+                    PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+                )?.let { pi ->
+                    alarmManager.cancel(pi)
+                    pi.cancel()
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to cancel pacing refresh alarm", e)
+            }
+        }
+
+        fun schedulePacingRefresh(
+            context: Context,
+            triggerAtMillis: Long?
+        ) {
+            if (triggerAtMillis == null) {
+                cancelPacingRefresh(context)
+                return
+            }
+            try {
+                val appContext = context.applicationContext ?: context
+                val alarmManager = appContext.getSystemService(AlarmManager::class.java) ?: return
+                val now = System.currentTimeMillis()
+                val safeTrigger = (triggerAtMillis + PACING_TRIGGER_BUFFER_MS).coerceAtLeast(now + 5_000L)
+                val pacingPi = buildRolloverPendingIntent(
+                    appContext,
+                    REQUEST_CODE_PACING_REFRESH,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                if (pacingPi != null) {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC, safeTrigger, pacingPi)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to schedule pacing refresh alarm", e)
             }
         }
 

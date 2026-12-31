@@ -10,6 +10,7 @@ import com.smokingtracker.data.preferences.NotificationPreferences
 import com.smokingtracker.data.preferences.SupportPromptPreferencesState
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
+import com.smokingtracker.data.preferences.WakingSchedule
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
 import com.smokingtracker.widget.WidgetUpdateManager
@@ -139,6 +140,18 @@ class StatisticsViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = 0
+    )
+
+    val pacingTimerEnabled: StateFlow<Boolean> = userPreferences.pacingTimerEnabled.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
+
+    val wakingSchedule: StateFlow<WakingSchedule> = userPreferences.wakingSchedule.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = WakingSchedule.DEFAULT
     )
 
     val vibrationEnabled: StateFlow<Boolean> = themePreferences.vibrationEnabled.stateIn(

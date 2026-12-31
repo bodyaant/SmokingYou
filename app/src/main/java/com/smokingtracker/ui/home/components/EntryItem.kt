@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.data.TriggerItem
 import com.smokingtracker.data.TriggerType
+import com.smokingtracker.domain.statistics.EntryPacingStatus
 import com.smokingtracker.ui.components.triggers.getTriggerIcon
 import com.smokingtracker.ui.components.triggers.resolveTriggerLabel
 import com.smokingtracker.ui.designsystem.AppTimePickerDialog
@@ -74,6 +77,7 @@ fun EntryItem(
     prevEntryTime: Long? = null,
     isResisted: Boolean = false,
     isOverLimit: Boolean = false,
+    pacingStatus: EntryPacingStatus? = null,
     index: Int = 0,
     trigger: String? = null,
     allTriggers: List<TriggerItem> = remember { TriggerType.allEntries().map { TriggerItem.fromBuiltIn(it) } },
@@ -332,12 +336,36 @@ fun EntryItem(
                         } else {
                             stringResource(R.string.time_over_limit_m, minutes)
                         }
-                        Text(
-                            text = intervalStr,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (isOverLimit) colorScheme.error.copy(alpha = 0.8f) else colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            maxLines = 1
-                        )
+                        val showPacingBadge = !isOverLimit && pacingStatus != null
+                        val intervalColor = when {
+                            isOverLimit -> colorScheme.error.copy(alpha = 0.8f)
+                            pacingStatus == EntryPacingStatus.ON_PACE -> resisted.onContainer
+                            pacingStatus == EntryPacingStatus.EARLY -> colorScheme.tertiary
+                            else -> colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xxs),
+                        ) {
+                            if (showPacingBadge) {
+                                Icon(
+                                    imageVector = if (pacingStatus == EntryPacingStatus.ON_PACE) {
+                                        Icons.Filled.CheckCircle
+                                    } else {
+                                        Icons.Filled.Schedule
+                                    },
+                                    contentDescription = null,
+                                    tint = intervalColor,
+                                    modifier = Modifier.size(13.dp),
+                                )
+                            }
+                            Text(
+                                text = intervalStr,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = intervalColor,
+                                maxLines = 1,
+                            )
+                        }
                     } else {
                         Text(
                             text = stringResource(R.string.first_of_the_day),
@@ -559,6 +587,7 @@ fun SwipeableEntryItem(
     prevEntryTime: Long? = null,
     isResisted: Boolean = false,
     isOverLimit: Boolean = false,
+    pacingStatus: EntryPacingStatus? = null,
     index: Int = 0,
     trigger: String? = null,
     vibrationEnabled: Boolean = true,
@@ -654,6 +683,7 @@ fun SwipeableEntryItem(
             prevEntryTime = prevEntryTime,
             isResisted = isResisted,
             isOverLimit = isOverLimit,
+            pacingStatus = pacingStatus,
             index = index,
             trigger = trigger,
             allTriggers = allTriggers,
