@@ -101,16 +101,15 @@ fun EntryItem(
         label = "chevron_rotation"
     )
 
-    val timePickerState = remember(entryTime, is24Hour) {
-        val cal = Calendar.getInstance().apply { timeInMillis = entryTime }
-        TimePickerState(
-            initialHour = cal.get(Calendar.HOUR_OF_DAY),
-            initialMinute = cal.get(Calendar.MINUTE),
-            is24Hour = is24Hour,
-        )
-    }
-
     if (showTimePicker) {
+        val timePickerState = remember(entryTime, is24Hour) {
+            val cal = Calendar.getInstance().apply { timeInMillis = entryTime }
+            TimePickerState(
+                initialHour = cal.get(Calendar.HOUR_OF_DAY),
+                initialMinute = cal.get(Calendar.MINUTE),
+                is24Hour = is24Hour,
+            )
+        }
         AppTimePickerDialog(
             title = stringResource(R.string.edit_entry),
             onDismissRequest = { showTimePicker = false },
@@ -566,9 +565,9 @@ fun SwipeableEntryItem(
     shape: Shape = MaterialTheme.shapes.extraLarge
 ) {
     val windowInfo = LocalWindowInfo.current
-    val screenWidthPx = remember(windowInfo) {
-        windowInfo.containerSize.width.toFloat()
-    }
+    val screenWidthPx = windowInfo.containerSize.width.toFloat()
+    val latestScreenWidthPx by rememberUpdatedState(screenWidthPx)
+    val latestOnDelete by rememberUpdatedState(onDelete)
     val view = LocalView.current
     val haptic = LocalHapticFeedback.current
 
@@ -580,12 +579,12 @@ fun SwipeableEntryItem(
         positionalThreshold = { distance -> distance * swipeThresholdFraction },
         confirmValueChange = { dismissValue ->
             if (dismissValue == SwipeToDismissBoxValue.StartToEnd || dismissValue == SwipeToDismissBoxValue.EndToStart) {
-                val minThreshold = screenWidthPx * swipeThresholdFraction
+                val minThreshold = latestScreenWidthPx * swipeThresholdFraction
                 val currentAbsOffset = kotlin.math.abs(runCatching { dismissStateRef.requireOffset() }.getOrDefault(0f))
                 if (currentAbsOffset < minThreshold) {
                     false
                 } else {
-                    onDelete()
+                    latestOnDelete()
                     true
                 }
             } else {
