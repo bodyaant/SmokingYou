@@ -44,7 +44,49 @@ fun startOfTodayMillis(zoneId: ZoneId = ZoneId.systemDefault()): Long {
     return startOfDayMillis(LocalDate.now(zoneId), zoneId)
 }
 
-fun firstDayOfWeek(locale: Locale = Locale.getDefault()): DayOfWeek {
+internal fun resolveSystemLocale(): Locale? = try {
+    val locales = android.content.res.Resources.getSystem().configuration.locales
+    if (!locales.isEmpty) locales[0] else null
+} catch (_: Throwable) {
+    null
+}
+
+internal fun parseUnicodeFirstDayOfWeek(locale: Locale): DayOfWeek? =
+    when (locale.getUnicodeLocaleType("fw")?.lowercase(Locale.ROOT)) {
+        "mon" -> DayOfWeek.MONDAY
+        "tue" -> DayOfWeek.TUESDAY
+        "wed" -> DayOfWeek.WEDNESDAY
+        "thu" -> DayOfWeek.THURSDAY
+        "fri" -> DayOfWeek.FRIDAY
+        "sat" -> DayOfWeek.SATURDAY
+        "sun" -> DayOfWeek.SUNDAY
+        else -> null
+    }
+
+private val MONDAY_DEFAULT_BARE_LANGUAGES = setOf(
+    "ru", "de", "es", "fr", "it", "tr", "uk", "zh"
+)
+
+fun firstDayOfWeek(
+    locale: Locale = Locale.getDefault(),
+    systemLocale: Locale? = resolveSystemLocale(),
+): DayOfWeek {
+    parseUnicodeFirstDayOfWeek(locale)?.let { return it }
+    systemLocale?.let(::parseUnicodeFirstDayOfWeek)?.let { return it }
+
+    if (locale.country.isEmpty()) {
+        val lang = locale.language.lowercase(Locale.ROOT)
+        if (lang in MONDAY_DEFAULT_BARE_LANGUAGES) {
+            return DayOfWeek.MONDAY
+        }
+        if (systemLocale != null && systemLocale.country.isNotEmpty()) {
+            return WeekFields.of(systemLocale).firstDayOfWeek
+        }
+        if (lang == "en") {
+            return DayOfWeek.MONDAY
+        }
+    }
+
     return WeekFields.of(locale).firstDayOfWeek
 }
 
