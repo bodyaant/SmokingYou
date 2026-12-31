@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,13 +36,13 @@ import androidx.compose.ui.unit.sp
 import com.smokingtracker.AchievementData
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AchievementGridTile(
     achievement: AchievementData,
@@ -167,12 +165,9 @@ fun AchievementGridTile(
                         modifier = Modifier.size(12.dp)
                     )
                 } else {
-                    LinearWavyProgressIndicator(
-                        progress = { progressFraction.coerceIn(0f, 1f) },
+                    AppLinearWavyProgressIndicator(
+                        progress = { progressFraction },
                         modifier = Modifier.fillMaxWidth(0.88f),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
-                        amplitude = { 1f }
                     )
                 }
             }

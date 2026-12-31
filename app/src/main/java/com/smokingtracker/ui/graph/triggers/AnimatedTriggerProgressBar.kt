@@ -2,13 +2,14 @@ package com.smokingtracker.ui.graph.triggers
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
+import com.smokingtracker.ui.designsystem.AppWavyProgressIndicatorDefaults
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -16,7 +17,7 @@ fun AnimatedTriggerProgressBar(
     targetProgress: Float,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
-    trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest
+    trackColor: Color = AppWavyProgressIndicatorDefaults.trackColor(color)
 ) {
     val animProgress = remember { Animatable(0f) }
     val motion = MaterialTheme.motionScheme
@@ -32,10 +33,10 @@ fun AnimatedTriggerProgressBar(
         }
     }
 
-    LinearWavyProgressIndicator(
-        progress = { animProgress.value.coerceIn(0f, 1f) },
+    AppLinearWavyProgressIndicator(
+        progress = { animProgress.value },
         modifier = modifier,
         color = color,
-        trackColor = trackColor
+        trackColor = trackColor,
     )
 }

@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,12 +32,12 @@ import com.smokingtracker.AchievementData
 import com.smokingtracker.AchievementsManager
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.BadgeMedallion
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.ui.theme.Spacing
 import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.Instant
 import java.time.ZoneId
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AchievementBentoCard(
     achievement: AchievementData,
@@ -148,12 +146,9 @@ fun AchievementBentoCard(
                 if (!isUnlocked && !achievement.isSecret) {
                     Spacer(modifier = Modifier.height(Spacing.md))
 
-                    LinearWavyProgressIndicator(
-                        progress = { progress.fraction.coerceIn(0f, 1f) },
+                    AppLinearWavyProgressIndicator(
+                        progress = { progress.fraction },
                         modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
-                        amplitude = { 1f }
                     )
 
                     Spacer(modifier = Modifier.height(Spacing.xs))

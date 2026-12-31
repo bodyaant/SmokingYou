@@ -22,7 +22,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.Spacing
 
@@ -171,13 +171,10 @@ fun MoneySavedBentoCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
-                    LinearWavyProgressIndicator(
-                        progress = { animatedFill.coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp),
+                    AppLinearWavyProgressIndicator(
+                        progress = { animatedFill },
+                        modifier = Modifier.fillMaxWidth(),
                         color = secondaryColor,
-                        trackColor = secondaryColor.copy(alpha = 0.18f),
                     )
                     Text(
                         text = if (moneySaved >= savingsGoalAmount) {

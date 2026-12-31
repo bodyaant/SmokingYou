@@ -1,5 +1,6 @@
 package com.smokingtracker.ui.home.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,16 +13,17 @@ import androidx.compose.material.icons.filled.SmokingRooms
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -34,6 +36,11 @@ fun HomeDailyLimitSection(
     if (dailyLimit <= 0) return
 
     val progress = (currentCount.toFloat() / dailyLimit.toFloat()).coerceIn(0f, 1f)
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+        label = "dailyLimitProgress",
+    )
     val isLimitReached = progress >= 1f
 
     Spacer(modifier = Modifier.height(Spacing.md))
@@ -66,12 +73,9 @@ fun HomeDailyLimitSection(
 
     Spacer(modifier = Modifier.height(Spacing.sm))
 
-    LinearWavyProgressIndicator(
-        progress = { progress },
+    AppLinearWavyProgressIndicator(
+        progress = { animatedProgress },
         modifier = Modifier.fillMaxWidth(),
-        amplitude = { if (isLimitReached) 0f else 1f },
-        waveSpeed = if (isLimitReached) 0.dp else 16.dp,
         color = if (isLimitReached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant
     )
 }

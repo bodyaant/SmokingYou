@@ -387,7 +387,6 @@ fun TriggersTab(
                                             targetProgress = item.share,
                                             modifier = Modifier.fillMaxWidth(),
                                             color = MaterialTheme.colorScheme.primary,
-                                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                         )
                                     }
                                 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -20,8 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.MilitaryTech
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,6 +41,7 @@ import com.smokingtracker.domain.statistics.DayCleanStatus
 import com.smokingtracker.domain.statistics.StreakDetailAnalytics
 import com.smokingtracker.domain.statistics.StreakSegment
 import com.smokingtracker.firstDayOfWeek
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.Spacing
@@ -52,7 +50,7 @@ import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StreakDetailScreen(
     currentStreakDays: Int,
@@ -88,13 +86,10 @@ fun StreakDetailScreen(
                 ),
                 iconShape = CircleShape,
             ) {
-                LinearWavyProgressIndicator(
+                AppLinearWavyProgressIndicator(
                     progress = { progressToNext },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                 )
             }
         }

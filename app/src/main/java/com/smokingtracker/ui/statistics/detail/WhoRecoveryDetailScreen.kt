@@ -1,6 +1,7 @@
 package com.smokingtracker.ui.statistics.detail
 
 import kotlin.math.roundToInt
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.ui.components.statistics.WhoRecoveryMilestone
 import com.smokingtracker.ui.components.statistics.formatMinutesShort
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.statistics.sections.DEFAULT_WHO_MILESTONES
 import com.smokingtracker.ui.theme.AppTheme
@@ -95,6 +97,11 @@ fun WhoRecoveryDetailScreen(
                 SheetHint(stringResource(R.string.stats_detail_who_no_anchor_hint))
             } else if (nextMilestone != null) {
                 val stageProgress = (effectiveElapsedMinutes / nextMilestone.targetMinutes).coerceIn(0f, 1f)
+                val animatedStageProgress by animateFloatAsState(
+                    targetValue = stageProgress,
+                    animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+                    label = "whoStageProgress",
+                )
                 val remainingMinutes = ceil((nextMilestone.targetMinutes - effectiveElapsedMinutes).coerceAtLeast(1f)).toInt()
                 val remainingText = formatMinutesShort(remainingMinutes, context)
 
@@ -122,13 +129,10 @@ fun WhoRecoveryDetailScreen(
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    LinearWavyProgressIndicator(
-                        progress = { stageProgress },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp),
+                    AppLinearWavyProgressIndicator(
+                        progress = { animatedStageProgress },
+                        modifier = Modifier.fillMaxWidth(),
                         color = MaterialTheme.colorScheme.tertiary,
-                        trackColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f),
                     )
                 }
             } else {

@@ -1,12 +1,12 @@
 package com.smokingtracker.ui.statistics.detail
 
 import kotlin.math.roundToInt
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,7 +23,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,13 +42,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import com.smokingtracker.R
 import com.smokingtracker.domain.statistics.SavingsData
 import com.smokingtracker.domain.statistics.SavingsProjectionAnalytics
 import com.smokingtracker.domain.statistics.StatDetailAnalyticsCalculator
 import com.smokingtracker.ui.components.MoneySavedSupportBanner
 import com.smokingtracker.ui.components.SupportBottomSheet
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.ui.designsystem.AppTopBarIconButton
 import com.smokingtracker.ui.designsystem.SheetHint
 import com.smokingtracker.ui.statistics.dialogs.SavingsGoalDialog
@@ -81,6 +80,11 @@ fun MoneySavedDetailScreen(
     } else {
         0f
     }
+    val animatedGoalProgress by animateFloatAsState(
+        targetValue = goalProgress,
+        animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+        label = "moneyGoalProgress",
+    )
     val goalPercent = (goalProgress * 100f).roundToInt()
 
     val formattedSaved = remember(savingsData.totalMoneySaved, currencySymbol, locale) {
@@ -153,13 +157,10 @@ fun MoneySavedDetailScreen(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        LinearWavyProgressIndicator(
-                            progress = { goalProgress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(10.dp),
+                        AppLinearWavyProgressIndicator(
+                            progress = { animatedGoalProgress },
+                            modifier = Modifier.fillMaxWidth(),
                             color = MaterialTheme.colorScheme.secondary,
-                            trackColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f),
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),

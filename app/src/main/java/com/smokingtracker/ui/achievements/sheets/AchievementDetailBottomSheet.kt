@@ -25,7 +25,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -51,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.smokingtracker.AchievementData
 import com.smokingtracker.AchievementsManager
 import com.smokingtracker.R
+import com.smokingtracker.ui.designsystem.AppLinearWavyProgressIndicator
 import com.smokingtracker.SmokeFreeTimerFormatter
 import com.smokingtracker.ui.designsystem.AppBottomSheet
 import com.smokingtracker.ui.components.BadgeMedallion
@@ -207,12 +207,9 @@ fun AchievementDetailBottomSheet(
                                 )
                             }
 
-                            LinearWavyProgressIndicator(
-                                progress = { progress.fraction.coerceIn(0f, 1f) },
+                            AppLinearWavyProgressIndicator(
+                                progress = { progress.fraction },
                                 modifier = Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
-                                amplitude = { 1f }
                             )
 
                             Row(
