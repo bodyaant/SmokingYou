@@ -21,8 +21,8 @@ interface SmokingDao {
     @Query("SELECT timestamp FROM smoking_entries WHERE isResisted = 0 ORDER BY timestamp ASC")
     fun getNonResistedTimestampsFlow(): Flow<List<Long>>
 
-    @Query("SELECT * FROM smoking_entries WHERE isResisted = 0 ORDER BY timestamp DESC LIMIT 1")
-    suspend fun getLastSmokedEntry(): SmokingEntryEntity?
+    @Query("SELECT * FROM smoking_entries WHERE isResisted = 0 AND timestamp <= :nowMillis ORDER BY timestamp DESC LIMIT 1")
+    suspend fun getLastSmokedEntry(nowMillis: Long): SmokingEntryEntity?
 
     @Query("SELECT COUNT(*) FROM smoking_entries WHERE isResisted = :isResisted AND timestamp BETWEEN :startMillis AND :endMillis")
     suspend fun getEntryCountInRange(startMillis: Long, endMillis: Long, isResisted: Boolean = false): Int

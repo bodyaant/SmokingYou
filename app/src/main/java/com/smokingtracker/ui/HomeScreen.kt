@@ -32,6 +32,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -148,7 +149,9 @@ internal fun HomeScreenContent(
 ) {
     var currentDateMillis by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
     var todayStartMs by remember { mutableLongStateOf(startOfTodayMillis()) }
+    var resumeTick by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
+        resumeTick++
         val freshTodayStart = startOfTodayMillis()
         if (freshTodayStart != todayStartMs) {
             if (startOfDayMillis(currentDateMillis) == todayStartMs) {
@@ -514,7 +517,10 @@ internal fun HomeScreenContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(modifier = Modifier.height(Spacing.md))
-                val lastSmokedTimestamp = remember(entries) { entries.maxOrNull() }
+                val lastSmokedTimestamp = remember(entries, todayStartMs, resumeTick) {
+                    val now = System.currentTimeMillis()
+                    entries.filter { it in 1L..now }.maxOrNull()
+                }
                 val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
                 val heroTimestamp = if (isSmokeFreeMode) {
                     smokeFreeAnchorMillis ?: lastSmokedTimestamp

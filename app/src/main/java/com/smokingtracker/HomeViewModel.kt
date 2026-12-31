@@ -151,11 +151,13 @@ class HomeViewModel(
         repository.nonResistedTimestamps,
         firstAppLaunchMillisFlow
     ) { mode, quitDate, smokedTs, firstLaunch ->
+        val now = System.currentTimeMillis()
         SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
             appMode = mode,
             quitDateMillis = quitDate,
-            lastSmokedTimestamp = smokedTs.maxOrNull(),
-            firstAppLaunchMillis = firstLaunch
+            lastSmokedTimestamp = smokedTs.filter { it in 1L..now }.maxOrNull(),
+            firstAppLaunchMillis = firstLaunch,
+            nowMillis = now
         )
     }
         .distinctUntilChanged()

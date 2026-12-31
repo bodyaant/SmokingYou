@@ -829,12 +829,13 @@ class BackupManager(
 
         internal fun sanitizeTimestampOrZero(value: Long?, nowMillis: Long): Long {
             if (value == null || value <= 0L) return 0L
-            return if (value <= nowMillis + MAX_FUTURE_DRIFT_MS) value else nowMillis
+            return value.coerceAtMost(nowMillis)
         }
 
         internal fun sanitizeHistoricalStartDateOrZero(value: Long?, nowMillis: Long): Long {
             if (value == null || value == 0L || value < MIN_VALID_HISTORICAL_MILLIS) return 0L
-            return if (value <= nowMillis + MAX_FUTURE_DRIFT_MS) value else nowMillis
+            val maxValid = (nowMillis - 1L).coerceAtLeast(MIN_VALID_HISTORICAL_MILLIS)
+            return value.coerceAtMost(maxValid)
         }
     }
 }

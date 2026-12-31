@@ -424,6 +424,7 @@ class UserPreferences(
             preferences[TAPERING_PLAN_ENABLED] = taperingPlanEnabledVal
             preferences[TAPERING_INTERVAL_DAYS] = taperingIntervalDaysVal.takeIf { it > 0 } ?: DEFAULT_TAPERING_INTERVAL_DAYS
             preferences[LAST_TAPERING_CHECKIN_DATE] = lastTaperingCheckinDateVal.coerceAtLeast(0L)
+            preferences.remove(TAPERING_SNOOZE_UNTIL)
             preferences[HAS_HISTORICAL_BASELINE] = hasHistoricalBaselineVal
             preferences[HISTORICAL_START_DATE] = if (
                 historicalStartDateVal != 0L && historicalStartDateVal >= MIN_VALID_HISTORICAL_MILLIS

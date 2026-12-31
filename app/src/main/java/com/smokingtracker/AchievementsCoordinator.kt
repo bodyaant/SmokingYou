@@ -142,7 +142,7 @@ class DefaultAchievementsCoordinator(
         val timeWithoutSmoking = SmokeFreeAnchorResolver.resolveElapsedSmokeFreeMillis(
             appMode = appMode,
             quitDateMillis = quitDateMillis,
-            lastSmokedTimestamp = sortedEntries.lastOrNull(),
+            lastSmokedTimestamp = sortedEntries.lastOrNull { it in 1L..now },
             firstAppLaunchMillis = sortedLaunches.firstOrNull(),
             nowMillis = now
         )

@@ -146,7 +146,11 @@ class BackupManagerTest {
         assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(0L, now))
         assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(tooOld, now))
         assertEquals(0L, BackupManager.sanitizeHistoricalStartDateOrZero(null, now))
-        assertEquals(now, BackupManager.sanitizeHistoricalStartDateOrZero(now + 100_000_000_000L, now))
+        assertEquals(now - 1L, BackupManager.sanitizeHistoricalStartDateOrZero(now + 100_000_000_000L, now))
+        val clampedDrift = BackupManager.sanitizeHistoricalStartDateOrZero(now + 60_000L, now)
+        assertEquals(now - 1L, clampedDrift)
+        assertTrue(isValidHistoricalStartDate(clampedDrift, now))
+        assertEquals(now, BackupManager.sanitizeTimestampOrZero(now + 60_000L, now))
     }
 
     @Test

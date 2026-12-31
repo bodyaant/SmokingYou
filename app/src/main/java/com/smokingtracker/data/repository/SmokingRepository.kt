@@ -23,7 +23,7 @@ interface SmokingRepository {
     val resistedEntries: Flow<List<SmokingEntryEntity>>
 
     suspend fun getAllEntries(): List<SmokingEntryEntity>
-    suspend fun getLastSmokedEntry(): SmokingEntryEntity?
+    suspend fun getLastSmokedEntry(nowMillis: Long = System.currentTimeMillis()): SmokingEntryEntity?
     suspend fun getEntryCountInRange(startMillis: Long, endMillis: Long, isResisted: Boolean = false): Int
 
     suspend fun addEntry(timestamp: Long, trigger: String?): Long
@@ -78,8 +78,8 @@ class RoomSmokingRepository(
         smokingDao.getAllEntriesList()
     }
 
-    override suspend fun getLastSmokedEntry(): SmokingEntryEntity? = safeDbCall(null) {
-        smokingDao.getLastSmokedEntry()
+    override suspend fun getLastSmokedEntry(nowMillis: Long): SmokingEntryEntity? = safeDbCall(null) {
+        smokingDao.getLastSmokedEntry(nowMillis)
     }
 
     override suspend fun getEntryCountInRange(

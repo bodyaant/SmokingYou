@@ -120,11 +120,10 @@ class OngoingNotificationManager(
         val todayStart = startOfDayMillis(today, zoneId)
         val todayEnd = (startOfDayMillis(today.plusDays(1), zoneId) - 1L).coerceAtLeast(todayStart)
 
+        val now = System.currentTimeMillis()
         val todaySmokedCount = repository.getEntryCountInRange(todayStart, todayEnd, isResisted = false)
         val todayResistedCount = repository.getEntryCountInRange(todayStart, todayEnd, isResisted = true)
-        val lastSmokedEntity = repository.getLastSmokedEntry()
-
-        val now = System.currentTimeMillis()
+        val lastSmokedEntity = repository.getLastSmokedEntry(now)
         val timerReferenceTimestamp = resolveTimerReferenceTimestamp(
             showTimer = settings.showTimer,
             appMode = appMode,
