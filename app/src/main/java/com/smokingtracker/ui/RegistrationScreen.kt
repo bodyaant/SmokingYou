@@ -1,15 +1,10 @@
 package com.smokingtracker.ui
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -144,15 +139,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.preferences.UserPreferences
 import com.smokingtracker.domain.statistics.TaperingCalculator
+import com.smokingtracker.notification.NotificationPermissionHelper
 import com.smokingtracker.resolveQuitTimestampFromPickerMillis
 import com.smokingtracker.startOfDayMillis
 import com.smokingtracker.subtractYearsMillis
@@ -168,6 +161,7 @@ import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.HapticFeedbackHelper
 import com.smokingtracker.ui.theme.LocalVibrationEnabled
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.ui.theme.findActivity
 import com.smokingtracker.ui.theme.rememberPolygonMorphShape
 import com.smokingtracker.ui.theme.rememberStepMorphShape
 import kotlinx.coroutines.delay
@@ -1838,17 +1832,8 @@ private fun NotificationPermissionPage(
     }
 }
 
-private fun areAppNotificationsGranted(context: Context): Boolean {
-    val runtimeGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
-    } else {
-        true
-    }
-    return runtimeGranted && NotificationManagerCompat.from(context).areNotificationsEnabled()
-}
+private fun areAppNotificationsGranted(context: Context): Boolean =
+    NotificationPermissionHelper.hasAppNotificationPermission(context)
 
 private fun handleNotificationPermissionRequest(
     context: Context,
@@ -1856,53 +1841,17 @@ private fun handleNotificationPermissionRequest(
     onMarkPermissionRequested: () -> Unit,
     launchRuntimeRequest: () -> Unit,
 ) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val runtimeGranted = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!runtimeGranted) {
-            val activity = context.findActivity()
-            val canShowRationale = activity != null &&
-                ActivityCompat.shouldShowRequestPermissionRationale(
-                    activity,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                )
-            if (!permissionRequestedOnce || canShowRationale) {
-                onMarkPermissionRequested()
-                launchRuntimeRequest()
-                return
-            }
-        }
+    if (NotificationPermissionHelper.isRuntimePermissionRequired(context) &&
+        NotificationPermissionHelper.canShowRuntimePermissionDialog(
+            activity = context.findActivity(),
+            permissionRequestedOnce = permissionRequestedOnce,
+        )
+    ) {
+        onMarkPermissionRequested()
+        launchRuntimeRequest()
+        return
     }
-    openAppNotificationSettings(context)
-}
-
-private fun openAppNotificationSettings(context: Context) {
-    val notifIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    val detailsIntent = Intent(
-        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-        Uri.fromParts("package", context.packageName, null),
-    ).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    try {
-        context.startActivity(notifIntent)
-    } catch (_: Exception) {
-        try {
-            context.startActivity(detailsIntent)
-        } catch (_: Exception) {
-        }
-    }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
+    NotificationPermissionHelper.openAppNotificationSettings(context)
 }
 
 internal fun detectDefaultCurrency(locale: Locale): String = CurrencyFormatter.detectDefaultCurrency(locale)

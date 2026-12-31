@@ -1,5 +1,6 @@
 package com.smokingtracker
 
+import com.smokingtracker.notification.NotificationAccessState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -208,5 +209,44 @@ class BackupManagerTest {
         val omittedJson = """{"version": 4, "isRegistered": true, "entries": []}"""
         val parsedOmitted = BackupManager.parseBackupData(omittedJson)
         assertEquals(true, parsedOmitted.seasonalDecorEnabled ?: true)
+    }
+
+    @Test
+    fun `resolveRestoredNotificationState keeps disabled and suppresses prompt when backup has notification off`() {
+        for (state in NotificationAccessState.entries) {
+            val decision = BackupManager.resolveRestoredNotificationState(
+                backupNotificationEnabled = false,
+                accessState = state,
+            )
+            assertFalse(decision.effectiveEnabled, "Expected disabled for $state")
+            assertFalse(decision.needsPermissionPrompt, "Expected no prompt for $state")
+        }
+    }
+
+    @Test
+    fun `resolveRestoredNotificationState enables immediately when access is granted`() {
+        val decision = BackupManager.resolveRestoredNotificationState(
+            backupNotificationEnabled = true,
+            accessState = NotificationAccessState.GRANTED,
+        )
+        assertTrue(decision.effectiveEnabled)
+        assertFalse(decision.needsPermissionPrompt)
+    }
+
+    @Test
+    fun `resolveRestoredNotificationState disables and requests prompt when access is missing`() {
+        val missingStates = listOf(
+            NotificationAccessState.RUNTIME_PERMISSION_REQUIRED,
+            NotificationAccessState.APP_NOTIFICATIONS_DISABLED,
+            NotificationAccessState.CHANNEL_DISABLED,
+        )
+        for (state in missingStates) {
+            val decision = BackupManager.resolveRestoredNotificationState(
+                backupNotificationEnabled = true,
+                accessState = state,
+            )
+            assertFalse(decision.effectiveEnabled, "Expected disabled until granted for $state")
+            assertTrue(decision.needsPermissionPrompt, "Expected permission prompt for $state")
+        }
     }
 }

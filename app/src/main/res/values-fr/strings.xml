@@ -480,6 +480,17 @@
     <string name="settings_ongoing_notification_desc">Progression permanente et ajout rapide dans les notifications</string>
     <string name="notification_status_enabled_format">Activé • %1$s</string>
     <string name="notification_status_disabled">Désactivé</string>
+    <string name="notification_status_permission_required">Autorisation requise</string>
+    <string name="notification_status_channel_disabled">Canal désactivé</string>
+    <string name="notification_open_settings">Ouvrir les paramètres</string>
+    <string name="notification_permission_banner_title">Notifications désactivées</string>
+    <string name="notification_permission_banner_desc">Autorisez les notifications dans les paramètres système pour afficher l\'indicateur permanent.</string>
+    <string name="notification_channel_banner_title">Canal de notification désactivé</string>
+    <string name="notification_channel_banner_desc">Activez ce canal dans les paramètres système pour afficher la notification permanente.</string>
+    <string name="restore_notification_permission_title">Restaurer la notification permanente ?</string>
+    <string name="restore_notification_permission_message">Votre sauvegarde avait la notification de barre d\'état activée. Autorisez les notifications pour l\'afficher.</string>
+    <string name="restore_notification_channel_message">Votre sauvegarde avait la notification de barre d\'état activée, mais son canal est désactivé dans les paramètres système. Ouvrez les paramètres pour le réactiver.</string>
+    <string name="restore_notification_permission_later">Pas maintenant</string>
     <string name="notification_preview_title">Aperçu</string>
     <string name="notification_preview_timer_sample">2h 45m</string>
     <string name="notification_priority_label">Priorité de la notification</string>

@@ -6,12 +6,14 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.ui.res.stringResource
 import com.smokingtracker.R
+import com.smokingtracker.notification.NotificationAccessState
 import com.smokingtracker.ui.designsystem.SettingsRow
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 
 fun LazyListScope.notificationSettingsSection(
     ongoingNotificationEnabled: Boolean,
     notificationLowPriority: Boolean,
+    notificationAccessState: NotificationAccessState = NotificationAccessState.GRANTED,
     onNotificationClick: () -> Unit,
     onWidgetsClick: () -> Unit,
 ) {
@@ -21,13 +23,16 @@ fun LazyListScope.notificationSettingsSection(
         )
     }
     item(key = "ongoing_notification") {
-        val notifStatus = if (ongoingNotificationEnabled) {
-            stringResource(
+        val notifStatus = when {
+            !ongoingNotificationEnabled -> stringResource(R.string.notification_status_disabled)
+            notificationAccessState == NotificationAccessState.CHANNEL_DISABLED ->
+                stringResource(R.string.notification_status_channel_disabled)
+            notificationAccessState != NotificationAccessState.GRANTED ->
+                stringResource(R.string.notification_status_permission_required)
+            else -> stringResource(
                 R.string.notification_status_enabled_format,
                 stringResource(if (notificationLowPriority) R.string.notification_priority_low else R.string.notification_priority_default)
             )
-        } else {
-            stringResource(R.string.notification_status_disabled)
         }
         SettingsRow(
             icon = Icons.Filled.Notifications,

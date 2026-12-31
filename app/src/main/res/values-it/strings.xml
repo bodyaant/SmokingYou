@@ -479,6 +479,17 @@
     <string name="settings_ongoing_notification_desc">Progresso continuo e registrazione rapida nelle notifiche</string>
     <string name="notification_status_enabled_format">Attivato • %1$s</string>
     <string name="notification_status_disabled">Disattivato</string>
+    <string name="notification_status_permission_required">Autorizzazione richiesta</string>
+    <string name="notification_status_channel_disabled">Canale disattivato</string>
+    <string name="notification_open_settings">Apri impostazioni</string>
+    <string name="notification_permission_banner_title">Notifiche disattivate</string>
+    <string name="notification_permission_banner_desc">Consenti le notifiche nelle impostazioni di sistema per mostrare l\'indicatore persistente.</string>
+    <string name="notification_channel_banner_title">Canale di notifica disattivato</string>
+    <string name="notification_channel_banner_desc">Attiva questo canale nelle impostazioni di sistema per mostrare la notifica persistente.</string>
+    <string name="restore_notification_permission_title">Ripristinare la notifica persistente?</string>
+    <string name="restore_notification_permission_message">Il backup aveva la notifica nella barra di stato attiva. Consenti le notifiche per mostrarla.</string>
+    <string name="restore_notification_channel_message">Il backup aveva la notifica nella barra di stato attiva, ma il suo canale è disattivato nelle impostazioni di sistema. Apri le impostazioni per riattivarlo.</string>
+    <string name="restore_notification_permission_later">Non ora</string>
     <string name="notification_preview_title">Anteprima</string>
     <string name="notification_preview_timer_sample">2h 45m</string>
     <string name="notification_priority_label">Priorità notifica</string>

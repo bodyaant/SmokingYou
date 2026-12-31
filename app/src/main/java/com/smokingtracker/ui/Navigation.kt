@@ -1,5 +1,9 @@
 package com.smokingtracker.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
@@ -27,6 +31,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
@@ -41,9 +47,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -55,9 +64,13 @@ import com.smokingtracker.HomeViewModel
 import com.smokingtracker.MainUiState
 import com.smokingtracker.MainViewModel
 import com.smokingtracker.SettingsViewModel
+import com.smokingtracker.R
 import com.smokingtracker.StatisticsViewModel
+import com.smokingtracker.notification.NotificationAccessState
+import com.smokingtracker.notification.NotificationPermissionHelper
 import com.smokingtracker.ui.achievements.share.AchievementShareScreen
 import com.smokingtracker.ui.components.HomeFabMenu
+import com.smokingtracker.ui.designsystem.AppAlertDialog
 import com.smokingtracker.ui.navigation.AppRoute
 import com.smokingtracker.ui.navigation.BottomNavigationBar
 import com.smokingtracker.ui.navigation.GlobalOverlayHost
@@ -149,6 +162,85 @@ private fun AuthenticatedAppShell(
     val homeAppMode by homeViewModel.appMode.collectAsStateWithLifecycle()
     val showTaperingCheckIn by homeViewModel.showTaperingCheckIn.collectAsStateWithLifecycle()
     val pendingWidgetLaunchAction by mainViewModel.pendingWidgetLaunchAction.collectAsStateWithLifecycle()
+    val onboardingPendingNotifPrompt by mainViewModel.pendingPostRestoreNotificationPrompt.collectAsStateWithLifecycle()
+    val settingsPendingNotifPrompt by settingsViewModel.pendingPostRestoreNotificationPrompt.collectAsStateWithLifecycle()
+    val settingsRestoreState by settingsViewModel.restoreOperationState.collectAsStateWithLifecycle()
+    val ongoingNotificationEnabled by settingsViewModel.ongoingNotificationEnabled.collectAsStateWithLifecycle()
+    val notificationLowPriority by settingsViewModel.notificationLowPriority.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+    val isInspectionMode = LocalInspectionMode.current
+    var awaitingSystemNotifSettingsAfterRestore by rememberSaveable { mutableStateOf(false) }
+    var postRestorePermissionRequestedOnce by rememberSaveable { mutableStateOf(false) }
+    var postRestoreAccessState by remember {
+        mutableStateOf(
+            if (isInspectionMode) {
+                NotificationAccessState.GRANTED
+            } else {
+                NotificationPermissionHelper.checkOngoingNotificationAccess(context, notificationLowPriority)
+            }
+        )
+    }
+
+    val showPostRestoreNotifDialog = !awaitingSystemNotifSettingsAfterRestore &&
+        (onboardingPendingNotifPrompt ||
+            (settingsPendingNotifPrompt && settingsRestoreState is BackupRestoreUiState.Idle))
+
+    fun dismissPostRestoreNotifPrompts() {
+        mainViewModel.dismissPostRestoreNotificationPrompt()
+        settingsViewModel.dismissPostRestoreNotificationPrompt()
+    }
+
+    val postRestorePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { _ ->
+        val access = NotificationPermissionHelper.checkOngoingNotificationAccess(context, notificationLowPriority)
+        postRestoreAccessState = access
+        dismissPostRestoreNotifPrompts()
+        if (access == NotificationAccessState.GRANTED) {
+            settingsViewModel.enableRestoredOngoingNotification()
+        } else if (access == NotificationAccessState.CHANNEL_DISABLED) {
+            awaitingSystemNotifSettingsAfterRestore = true
+            NotificationPermissionHelper.openNotificationSettingsForState(context, access, notificationLowPriority)
+        }
+    }
+
+    LaunchedEffect(showPostRestoreNotifDialog, notificationLowPriority) {
+        if (!isInspectionMode && showPostRestoreNotifDialog) {
+            val access = NotificationPermissionHelper.checkOngoingNotificationAccess(context, notificationLowPriority)
+            postRestoreAccessState = access
+            if (access == NotificationAccessState.GRANTED) {
+                dismissPostRestoreNotifPrompts()
+                settingsViewModel.enableRestoredOngoingNotification()
+            }
+        }
+    }
+
+    if (!isInspectionMode) {
+        LifecycleResumeEffect(
+            context,
+            ongoingNotificationEnabled,
+            notificationLowPriority,
+            awaitingSystemNotifSettingsAfterRestore,
+            showPostRestoreNotifDialog,
+        ) {
+            val access = NotificationPermissionHelper.checkOngoingNotificationAccess(context, notificationLowPriority)
+            postRestoreAccessState = access
+            if (awaitingSystemNotifSettingsAfterRestore) {
+                awaitingSystemNotifSettingsAfterRestore = false
+                if (access == NotificationAccessState.GRANTED) {
+                    dismissPostRestoreNotifPrompts()
+                    settingsViewModel.enableRestoredOngoingNotification()
+                }
+            } else if (showPostRestoreNotifDialog && access == NotificationAccessState.GRANTED) {
+                dismissPostRestoreNotifPrompts()
+                settingsViewModel.enableRestoredOngoingNotification()
+            } else if (ongoingNotificationEnabled && access == NotificationAccessState.GRANTED) {
+                settingsViewModel.refreshOngoingNotification()
+            }
+            onPauseOrDispose { }
+        }
+    }
 
     val navigationState = rememberNavigationState(startRoute = AppRoute.Home)
     val navigator = remember(navigationState) { Navigator(navigationState) }
@@ -407,12 +499,77 @@ private fun AuthenticatedAppShell(
             achievementsViewModel = achievementsViewModel,
             canShowAchievementOverlay = currentRoute !is AppRoute.Achievements &&
                 currentRoute !is AppRoute.AchievementShare,
-            canShowProactiveSupport = currentRoute == AppRoute.Home && !showTaperingCheckIn && !isFabMenuExpanded,
+            canShowProactiveSupport = currentRoute == AppRoute.Home &&
+                !showTaperingCheckIn &&
+                !isFabMenuExpanded &&
+                !showPostRestoreNotifDialog,
             vibrationEnabled = vibrationEnabled,
             onOpenAchievement = { achievementId ->
                 navigator.navigate(AppRoute.Achievements(initialAchievementId = achievementId))
             },
         )
+
+        if (showPostRestoreNotifDialog) {
+            val canLaunchRuntimeDialog =
+                postRestoreAccessState == NotificationAccessState.RUNTIME_PERMISSION_REQUIRED &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    NotificationPermissionHelper.canShowRuntimePermissionDialog(
+                        activity = context.findActivity(),
+                        permissionRequestedOnce = postRestorePermissionRequestedOnce,
+                    )
+            AppAlertDialog(
+                onDismissRequest = { dismissPostRestoreNotifPrompts() },
+                icon = Icons.Filled.NotificationsActive,
+                title = stringResource(R.string.restore_notification_permission_title),
+                text = stringResource(
+                    if (postRestoreAccessState == NotificationAccessState.CHANNEL_DISABLED) {
+                        R.string.restore_notification_channel_message
+                    } else {
+                        R.string.restore_notification_permission_message
+                    }
+                ),
+                confirmText = stringResource(
+                    if (canLaunchRuntimeDialog) {
+                        R.string.onboarding_notif_allow
+                    } else {
+                        R.string.notification_open_settings
+                    }
+                ),
+                dismissText = stringResource(R.string.restore_notification_permission_later),
+                vibrationEnabled = vibrationEnabled,
+                onConfirm = {
+                    val currentAccess = NotificationPermissionHelper.checkOngoingNotificationAccess(
+                        context = context,
+                        lowPriority = notificationLowPriority,
+                    )
+                    postRestoreAccessState = currentAccess
+                    when {
+                        currentAccess == NotificationAccessState.GRANTED -> {
+                            dismissPostRestoreNotifPrompts()
+                            settingsViewModel.enableRestoredOngoingNotification()
+                        }
+                        currentAccess == NotificationAccessState.RUNTIME_PERMISSION_REQUIRED &&
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            NotificationPermissionHelper.canShowRuntimePermissionDialog(
+                                activity = context.findActivity(),
+                                permissionRequestedOnce = postRestorePermissionRequestedOnce,
+                            ) -> {
+                            postRestorePermissionRequestedOnce = true
+                            postRestorePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        else -> {
+                            dismissPostRestoreNotifPrompts()
+                            awaitingSystemNotifSettingsAfterRestore = true
+                            NotificationPermissionHelper.openNotificationSettingsForState(
+                                context = context,
+                                state = currentAccess,
+                                lowPriority = notificationLowPriority,
+                            )
+                        }
+                    }
+                },
+            )
+        }
     }
 }
 

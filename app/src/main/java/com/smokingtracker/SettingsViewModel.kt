@@ -36,7 +36,10 @@ import kotlinx.coroutines.withContext
 sealed interface BackupRestoreUiState {
     data object Idle : BackupRestoreUiState
     data object Loading : BackupRestoreUiState
-    data class Done(val requiresActivityRecreate: Boolean = false) : BackupRestoreUiState
+    data class Done(
+        val requiresActivityRecreate: Boolean = false,
+        val needsNotificationPermission: Boolean = false,
+    ) : BackupRestoreUiState
     data class Error(val message: String? = null) : BackupRestoreUiState
 }
 
@@ -69,6 +72,9 @@ class SettingsViewModel(
 
     private val _restoreOperationState = MutableStateFlow<BackupRestoreUiState>(BackupRestoreUiState.Idle)
     val restoreOperationState: StateFlow<BackupRestoreUiState> = _restoreOperationState.asStateFlow()
+
+    private val _pendingPostRestoreNotificationPrompt = MutableStateFlow(false)
+    val pendingPostRestoreNotificationPrompt: StateFlow<Boolean> = _pendingPostRestoreNotificationPrompt.asStateFlow()
 
     val themePreference: StateFlow<ThemePreference> = themePreferences.appTheme.stateIn(
         scope = viewModelScope,
@@ -292,6 +298,22 @@ class SettingsViewModel(
         safeLaunch(ioDispatcher) {
             notificationPreferences.saveOngoingNotificationEnabled(enabled)
             ongoingNotificationManager.update()
+        }
+    }
+
+    fun dismissPostRestoreNotificationPrompt() {
+        _pendingPostRestoreNotificationPrompt.value = false
+    }
+
+    fun refreshOngoingNotification(refreshChannels: Boolean = false) {
+        ongoingNotificationManager.update(refreshChannels = refreshChannels)
+    }
+
+    fun enableRestoredOngoingNotification() {
+        _pendingPostRestoreNotificationPrompt.value = false
+        safeLaunch(ioDispatcher) {
+            notificationPreferences.saveOngoingNotificationEnabled(true)
+            ongoingNotificationManager.updateSuspend(refreshChannels = true)
         }
     }
 
@@ -520,8 +542,12 @@ class SettingsViewModel(
             try {
                 val result = backupManager.restore(uri)
                 _restoreOperationState.value = BackupRestoreUiState.Done(
-                    requiresActivityRecreate = result.requiresActivityRecreate
+                    requiresActivityRecreate = result.requiresActivityRecreate,
+                    needsNotificationPermission = result.needsNotificationPermission,
                 )
+                if (result.needsNotificationPermission) {
+                    _pendingPostRestoreNotificationPrompt.value = true
+                }
                 withContext(mainDispatcher) {
                     onSuccess()
                 }

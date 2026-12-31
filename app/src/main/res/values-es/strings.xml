@@ -476,6 +476,17 @@
     <string name="settings_ongoing_notification_desc">Progreso persistente y registro rápido en notificaciones</string>
     <string name="notification_status_enabled_format">Activado • %1$s</string>
     <string name="notification_status_disabled">Desactivado</string>
+    <string name="notification_status_permission_required">Permiso necesario</string>
+    <string name="notification_status_channel_disabled">Canal desactivado</string>
+    <string name="notification_open_settings">Abrir ajustes</string>
+    <string name="notification_permission_banner_title">Notificaciones desactivadas</string>
+    <string name="notification_permission_banner_desc">Permite las notificaciones en los ajustes del sistema para mostrar el indicador permanente.</string>
+    <string name="notification_channel_banner_title">Canal de notificaciones desactivado</string>
+    <string name="notification_channel_banner_desc">Activa este canal en los ajustes del sistema para mostrar la notificación permanente.</string>
+    <string name="restore_notification_permission_title">¿Restaurar notificación permanente?</string>
+    <string name="restore_notification_permission_message">Tu copia de seguridad tenía activada la notificación en la barra de estado. Permite las notificaciones para mostrarla.</string>
+    <string name="restore_notification_channel_message">Tu copia de seguridad tenía activada la notificación en la barra de estado, pero su canal está desactivado en los ajustes del sistema. Abre los ajustes para activarlo.</string>
+    <string name="restore_notification_permission_later">Ahora no</string>
     <string name="notification_preview_title">Vista previa</string>
     <string name="notification_preview_timer_sample">2h 45m</string>
     <string name="notification_priority_label">Prioridad de notificación</string>

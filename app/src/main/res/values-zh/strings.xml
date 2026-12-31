@@ -470,6 +470,17 @@
     <string name="settings_ongoing_notification_desc">在通知栏常驻显示控烟进度与快捷记录</string>
     <string name="notification_status_enabled_format">已启用 • %1$s</string>
     <string name="notification_status_disabled">已停用</string>
+    <string name="notification_status_permission_required">需要权限</string>
+    <string name="notification_status_channel_disabled">通知渠道已停用</string>
+    <string name="notification_open_settings">打开设置</string>
+    <string name="notification_permission_banner_title">通知已关闭</string>
+    <string name="notification_permission_banner_desc">请在系统设置中允许通知，以便在通知栏显示常驻状态。</string>
+    <string name="notification_channel_banner_title">通知渠道已停用</string>
+    <string name="notification_channel_banner_desc">请在系统设置中开启此通知渠道，以便显示常驻状态通知。</string>
+    <string name="restore_notification_permission_title">恢复常驻通知？</string>
+    <string name="restore_notification_permission_message">你的备份已开启状态栏常驻通知。允许通知权限后即可在通知栏显示。</string>
+    <string name="restore_notification_channel_message">你的备份已开启状态栏常驻通知，但其通知渠道已在系统设置中被停用。打开设置以重新开启。</string>
+    <string name="restore_notification_permission_later">暂不</string>
     <string name="notification_preview_title">效果预览</string>
     <string name="notification_preview_timer_sample">2时 45分</string>
     <string name="notification_priority_label">通知优先级</string>

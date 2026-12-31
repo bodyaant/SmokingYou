@@ -472,6 +472,17 @@
     <string name="settings_ongoing_notification_desc">Постійний прогрес і швидке додавання в шторці</string>
     <string name="notification_status_enabled_format">Увімкнено • %1$s</string>
     <string name="notification_status_disabled">Вимкнено</string>
+    <string name="notification_status_permission_required">Потрібен дозвіл</string>
+    <string name="notification_status_channel_disabled">Канал вимкнено</string>
+    <string name="notification_open_settings">Відкрити налаштування</string>
+    <string name="notification_permission_banner_title">Сповіщення вимкнено</string>
+    <string name="notification_permission_banner_desc">Дозвольте сповіщення в системних налаштуваннях, щоб показувати постійний індикатор у шторці.</string>
+    <string name="notification_channel_banner_title">Канал сповіщень вимкнено</string>
+    <string name="notification_channel_banner_desc">Увімкніть цей канал у системних налаштуваннях, щоб постійне сповіщення відображалося у шторці.</string>
+    <string name="restore_notification_permission_title">Відновити постійне сповіщення?</string>
+    <string name="restore_notification_permission_message">У резервній копії було увімкнено постійне сповіщення. Дозвольте сповіщення, щоб показати його у шторці.</string>
+    <string name="restore_notification_channel_message">У резервній копії було увімкнено постійне сповіщення, але його канал вимкнено в системних налаштуваннях. Відкрийте налаштування, щоб увімкнути його.</string>
+    <string name="restore_notification_permission_later">Не зараз</string>
     <string name="notification_preview_title">Попередній перегляд</string>
     <string name="notification_preview_timer_sample">2г 45хв</string>
     <string name="notification_priority_label">Пріоритет сповіщення</string>

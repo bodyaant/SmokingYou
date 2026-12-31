@@ -83,6 +83,9 @@ class MainViewModel(
     private val _onboardingRestoreState = MutableStateFlow<BackupRestoreUiState>(BackupRestoreUiState.Idle)
     val onboardingRestoreState: StateFlow<BackupRestoreUiState> = _onboardingRestoreState.asStateFlow()
 
+    private val _pendingPostRestoreNotificationPrompt = MutableStateFlow(false)
+    val pendingPostRestoreNotificationPrompt: StateFlow<Boolean> = _pendingPostRestoreNotificationPrompt.asStateFlow()
+
     private val _pendingWidgetLaunchAction = MutableStateFlow<WidgetLaunchAction?>(null)
     val pendingWidgetLaunchAction: StateFlow<WidgetLaunchAction?> = _pendingWidgetLaunchAction.asStateFlow()
 
@@ -289,6 +292,10 @@ class MainViewModel(
         _onboardingRestoreState.value = BackupRestoreUiState.Idle
     }
 
+    fun dismissPostRestoreNotificationPrompt() {
+        _pendingPostRestoreNotificationPrompt.value = false
+    }
+
     fun restoreBackupFromOnboarding(
         uri: Uri,
         onSuccess: () -> Unit = {},
@@ -312,8 +319,12 @@ class MainViewModel(
             try {
                 val result = manager.restore(uri)
                 _onboardingRestoreState.value = BackupRestoreUiState.Done(
-                    requiresActivityRecreate = result.requiresActivityRecreate
+                    requiresActivityRecreate = result.requiresActivityRecreate,
+                    needsNotificationPermission = result.needsNotificationPermission,
                 )
+                if (result.needsNotificationPermission) {
+                    _pendingPostRestoreNotificationPrompt.value = true
+                }
                 withContext(mainDispatcher) {
                     onSuccess()
                 }

@@ -473,6 +473,17 @@
     <string name="settings_ongoing_notification_desc">Постоянный прогресс и быстрое добавление в шторке</string>
     <string name="notification_status_enabled_format">Включено • %1$s</string>
     <string name="notification_status_disabled">Выключено</string>
+    <string name="notification_status_permission_required">Требуется разрешение</string>
+    <string name="notification_status_channel_disabled">Канал отключён</string>
+    <string name="notification_open_settings">Открыть настройки</string>
+    <string name="notification_permission_banner_title">Уведомления отключены</string>
+    <string name="notification_permission_banner_desc">Разрешите уведомления в системных настройках, чтобы показывать постоянный индикатор в шторке.</string>
+    <string name="notification_channel_banner_title">Канал уведомлений отключён</string>
+    <string name="notification_channel_banner_desc">Включите этот канал в системных настройках, чтобы постоянное уведомление отображалось в шторке.</string>
+    <string name="restore_notification_permission_title">Восстановить постоянное уведомление?</string>
+    <string name="restore_notification_permission_message">В резервной копии было включено постоянное уведомление. Разрешите уведомления, чтобы показать его в шторке.</string>
+    <string name="restore_notification_channel_message">В резервной копии было включено постоянное уведомление, но его канал отключён в системных настройках. Откройте настройки, чтобы включить его.</string>
+    <string name="restore_notification_permission_later">Не сейчас</string>
     <string name="notification_preview_title">Предпросмотр</string>
     <string name="notification_preview_timer_sample">2ч 45м</string>
     <string name="notification_priority_label">Приоритет уведомления</string>

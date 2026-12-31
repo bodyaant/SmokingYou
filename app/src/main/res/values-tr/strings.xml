@@ -476,6 +476,17 @@
     <string name="settings_ongoing_notification_desc">Bildirim alanında kalıcı ilerleme ve hızlı kayıt</string>
     <string name="notification_status_enabled_format">Etkin • %1$s</string>
     <string name="notification_status_disabled">Devre dışı</string>
+    <string name="notification_status_permission_required">İzin gerekli</string>
+    <string name="notification_status_channel_disabled">Kanal devre dışı</string>
+    <string name="notification_open_settings">Ayarları aç</string>
+    <string name="notification_permission_banner_title">Bildirimler kapalı</string>
+    <string name="notification_permission_banner_desc">Kalıcı durum göstergesini görüntülemek için sistem ayarlarında bildirimlere izin verin.</string>
+    <string name="notification_channel_banner_title">Bildirim kanalı devre dışı</string>
+    <string name="notification_channel_banner_desc">Kalıcı durum bildirimini görüntülemek için bu kanalı sistem ayarlarında etkinleştirin.</string>
+    <string name="restore_notification_permission_title">Kalıcı bildirim geri yüklensin mi?</string>
+    <string name="restore_notification_permission_message">Yedekte durum çubuğu bildirimi açıktı. Bildirim panelinde göstermek için bildirimlere izin verin.</string>
+    <string name="restore_notification_channel_message">Yedekte durum çubuğu bildirimi açıktı ancak bildirim kanalı sistem ayarlarında devre dışı. Etkinleştirmek için ayarları açın.</string>
+    <string name="restore_notification_permission_later">Şimdi değil</string>
     <string name="notification_preview_title">Önizleme</string>
     <string name="notification_preview_timer_sample">2sa 45dk</string>
     <string name="notification_priority_label">Bildirim Önceliği</string>

@@ -3,7 +3,6 @@ package com.smokingtracker.notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -46,6 +45,7 @@ class OngoingNotificationManager(
     private val mutex = Mutex()
     private val hasPendingUpdate = AtomicBoolean(false)
     private val hasPendingChannelRefresh = AtomicBoolean(false)
+    private var lastPostedChannelId: String? = null
 
     fun update(context: Context = appContext, refreshChannels: Boolean = false) {
         val targetContext = context.applicationContext ?: context
@@ -88,22 +88,19 @@ class OngoingNotificationManager(
 
         if (!settings.enabled || (appMetaPreferences != null && !appMetaPreferences.isRegistered.first())) {
             notificationManager.cancel(NOTIFICATION_ID)
+            lastPostedChannelId = null
             return
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPermission = androidx.core.content.ContextCompat.checkSelfPermission(
-                context,
-                android.Manifest.permission.POST_NOTIFICATIONS
-            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            if (!hasPermission) return
-        }
-
-        if (!notificationManager.areNotificationsEnabled()) {
+        val accessState = NotificationPermissionHelper.checkOngoingNotificationAccess(
+            context = context,
+            lowPriority = settings.lowPriority
+        )
+        if (accessState != NotificationAccessState.GRANTED) {
+            Log.w(TAG, "Skipping ongoing notification update: accessState=$accessState, lowPriority=${settings.lowPriority}")
+            lastPostedChannelId = null
             return
         }
-
-        SmokingTrackerApp.ensureNotificationChannels(context)
 
         val localizedContext = LocaleHelper.localizedContext(context)
         val appMode = userPreferences.appMode.first()
@@ -116,11 +113,7 @@ class OngoingNotificationManager(
         }
         val dailyLimit = userPreferences.dailyLimit.first()
 
-        val channelId = if (settings.lowPriority) {
-            SmokingTrackerApp.CHANNEL_ONGOING_LOW
-        } else {
-            SmokingTrackerApp.CHANNEL_ONGOING_DEFAULT
-        }
+        val channelId = NotificationPermissionHelper.channelIdForPriority(settings.lowPriority)
 
         val zoneId = ZoneId.systemDefault()
         val today = LocalDate.now(zoneId)
@@ -233,9 +226,14 @@ class OngoingNotificationManager(
         }
 
         try {
+            if (lastPostedChannelId != null && lastPostedChannelId != channelId) {
+                notificationManager.cancel(NOTIFICATION_ID)
+            }
             notificationManager.notify(NOTIFICATION_ID, builder.build())
+            lastPostedChannelId = channelId
             BootReceiver.scheduleMidnightRollover(context)
         } catch (e: SecurityException) {
+            lastPostedChannelId = null
             Log.w(TAG, "Missing permission to post ongoing notification", e)
         }
     }

@@ -2,7 +2,6 @@ package com.smokingtracker.ui
 
 import kotlin.math.roundToInt
 import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,7 +31,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -45,27 +46,36 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smokingtracker.R
 import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.data.AppMode
+import com.smokingtracker.notification.NotificationAccessState
+import com.smokingtracker.notification.NotificationPermissionHelper
 import com.smokingtracker.ui.designsystem.AppTopAppBar
 import com.smokingtracker.ui.designsystem.SegmentedSelector
 import com.smokingtracker.ui.designsystem.SettingsSectionHeader
 import com.smokingtracker.ui.designsystem.SettingsSwitchRow
 import com.smokingtracker.ui.theme.AppTheme
 import com.smokingtracker.ui.theme.Spacing
+import com.smokingtracker.ui.theme.findActivity
 import com.smokingtracker.ui.theme.subContainer
 import org.koin.androidx.compose.koinViewModel
 
@@ -100,6 +110,7 @@ fun NotificationSettingsScreen(
         dailyLimit = dailyLimit,
         appMode = appMode,
         vibrationEnabled = vibrationEnabled,
+        onRefreshNotification = { viewModel.refreshOngoingNotification(refreshChannels = false) },
         onBack = onBack,
     )
 }
@@ -122,34 +133,97 @@ fun NotificationSettingsScreenContent(
     dailyLimit: Int = 0,
     appMode: AppMode = AppMode.TRACKING,
     vibrationEnabled: Boolean = true,
+    onRefreshNotification: () -> Unit = {},
     onBack: () -> Unit = {},
 ) {
     val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
     val context = LocalContext.current
+    val isInspectionMode = LocalInspectionMode.current
     val motion = MaterialTheme.motionScheme
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
+    var accessState by remember {
+        mutableStateOf(
+            if (isInspectionMode) {
+                NotificationAccessState.GRANTED
+            } else {
+                NotificationPermissionHelper.checkOngoingNotificationAccess(context, lowPriority)
+            }
+        )
+    }
+    var permissionRequestedOnce by rememberSaveable { mutableStateOf(false) }
+    var pendingEnableAfterSettings by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(lowPriority) {
+        if (!isInspectionMode) {
+            accessState = NotificationPermissionHelper.checkOngoingNotificationAccess(context, lowPriority)
+        }
+    }
+
+    if (!isInspectionMode) {
+        LifecycleResumeEffect(context, enabled, lowPriority, pendingEnableAfterSettings) {
+            val refreshed = NotificationPermissionHelper.checkOngoingNotificationAccess(context, lowPriority)
+            accessState = refreshed
+            if (pendingEnableAfterSettings) {
+                pendingEnableAfterSettings = false
+                if (refreshed == NotificationAccessState.GRANTED) {
+                    onEnabledChange(true)
+                }
+            } else if (enabled && refreshed == NotificationAccessState.GRANTED) {
+                onRefreshNotification()
+            }
+            onPauseOrDispose { }
+        }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { isGranted ->
-        if (isGranted) {
+        val updatedAccess = NotificationPermissionHelper.checkOngoingNotificationAccess(context, lowPriority)
+        accessState = updatedAccess
+        if (updatedAccess == NotificationAccessState.GRANTED) {
             onEnabledChange(true)
+        } else if (isGranted && updatedAccess == NotificationAccessState.CHANNEL_DISABLED) {
+            pendingEnableAfterSettings = true
+            NotificationPermissionHelper.openNotificationSettingsForState(context, updatedAccess, lowPriority)
+        }
+    }
+
+    fun requestOrOpenNotificationAccess(autoEnableOnReturn: Boolean) {
+        val currentAccess = NotificationPermissionHelper.checkOngoingNotificationAccess(context, lowPriority)
+        accessState = currentAccess
+        when {
+            currentAccess == NotificationAccessState.GRANTED -> {
+                if (autoEnableOnReturn) {
+                    onEnabledChange(true)
+                } else {
+                    onRefreshNotification()
+                }
+            }
+            currentAccess == NotificationAccessState.RUNTIME_PERMISSION_REQUIRED &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                NotificationPermissionHelper.canShowRuntimePermissionDialog(
+                    activity = context.findActivity(),
+                    permissionRequestedOnce = permissionRequestedOnce,
+                ) -> {
+                permissionRequestedOnce = true
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            else -> {
+                if (autoEnableOnReturn) {
+                    pendingEnableAfterSettings = true
+                }
+                NotificationPermissionHelper.openNotificationSettingsForState(context, currentAccess, lowPriority)
+            }
         }
     }
 
     fun handleToggle(targetState: Boolean) {
-        if (targetState && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPerm = ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) == PackageManager.PERMISSION_GRANTED
-            if (!hasPerm) {
-                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            } else {
-                onEnabledChange(true)
-            }
+        if (targetState) {
+            requestOrOpenNotificationAccess(autoEnableOnReturn = true)
         } else {
-            onEnabledChange(targetState)
+            pendingEnableAfterSettings = false
+            onEnabledChange(false)
         }
     }
 
@@ -187,8 +261,13 @@ fun NotificationSettingsScreenContent(
 
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_ongoing_notification_title),
-                supporting = if (enabled) {
-                    stringResource(
+                supporting = when {
+                    !enabled -> stringResource(R.string.notification_status_disabled)
+                    accessState == NotificationAccessState.CHANNEL_DISABLED ->
+                        stringResource(R.string.notification_status_channel_disabled)
+                    accessState != NotificationAccessState.GRANTED ->
+                        stringResource(R.string.notification_status_permission_required)
+                    else -> stringResource(
                         R.string.notification_status_enabled_format,
                         stringResource(
                             if (lowPriority) {
@@ -198,8 +277,6 @@ fun NotificationSettingsScreenContent(
                             },
                         ),
                     )
-                } else {
-                    stringResource(R.string.notification_status_disabled)
                 },
                 checked = enabled,
                 onCheckedChange = { handleToggle(it) },
@@ -207,6 +284,83 @@ fun NotificationSettingsScreenContent(
                 count = 1,
                 icon = Icons.Filled.Notifications,
             )
+
+            AnimatedVisibility(
+                visible = enabled && accessState != NotificationAccessState.GRANTED,
+                enter = expandVertically(animationSpec = motion.defaultSpatialSpec()) + fadeIn(animationSpec = motion.defaultEffectsSpec()),
+                exit = shrinkVertically(animationSpec = motion.fastSpatialSpec()) + fadeOut(animationSpec = motion.fastEffectsSpec()),
+            ) {
+                val isChannelDisabled = accessState == NotificationAccessState.CHANNEL_DISABLED
+                val canLaunchRuntimeDialog =
+                    accessState == NotificationAccessState.RUNTIME_PERMISSION_REQUIRED &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        NotificationPermissionHelper.canShowRuntimePermissionDialog(
+                            activity = context.findActivity(),
+                            permissionRequestedOnce = permissionRequestedOnce,
+                        )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.largeIncreased,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(Spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.NotificationsOff,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (isChannelDisabled) {
+                                        R.string.notification_channel_banner_title
+                                    } else {
+                                        R.string.notification_permission_banner_title
+                                    },
+                                ),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
+                        Text(
+                            text = stringResource(
+                                if (isChannelDisabled) {
+                                    R.string.notification_channel_banner_desc
+                                } else {
+                                    R.string.notification_permission_banner_desc
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        Button(
+                            onClick = { requestOrOpenNotificationAccess(autoEnableOnReturn = false) },
+                            modifier = Modifier.align(Alignment.End),
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    if (canLaunchRuntimeDialog) {
+                                        R.string.onboarding_notif_allow
+                                    } else {
+                                        R.string.notification_open_settings
+                                    },
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
 
             AnimatedVisibility(
                 visible = enabled,

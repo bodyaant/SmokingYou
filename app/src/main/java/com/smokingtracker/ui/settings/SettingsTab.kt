@@ -8,20 +8,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.smokingtracker.BackupRestoreUiState
 import com.smokingtracker.R
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.FontPreset
 import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.data.ThemePreference
+import com.smokingtracker.notification.NotificationAccessState
+import com.smokingtracker.notification.NotificationPermissionHelper
 import com.smokingtracker.resolveQuitTimestampFromPickerMillis
 import com.smokingtracker.ui.BackupBottomSheet
 import com.smokingtracker.ui.PackSettingsBottomSheet
@@ -96,7 +102,36 @@ fun SettingsTab(
     var showAppModeSheet by rememberSaveable { mutableStateOf(false) }
     var showQuitDatePicker by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    val isInspectionMode = LocalInspectionMode.current
     val quitDateUpdatedToast = stringResource(R.string.settings_quit_date_updated)
+    var notificationAccessState by remember {
+        mutableStateOf(
+            if (isInspectionMode) {
+                NotificationAccessState.GRANTED
+            } else {
+                NotificationPermissionHelper.checkOngoingNotificationAccess(context, notificationLowPriority)
+            }
+        )
+    }
+
+    LaunchedEffect(ongoingNotificationEnabled, notificationLowPriority) {
+        if (!isInspectionMode) {
+            notificationAccessState = NotificationPermissionHelper.checkOngoingNotificationAccess(
+                context = context,
+                lowPriority = notificationLowPriority,
+            )
+        }
+    }
+
+    if (!isInspectionMode) {
+        LifecycleResumeEffect(context, ongoingNotificationEnabled, notificationLowPriority) {
+            notificationAccessState = NotificationPermissionHelper.checkOngoingNotificationAccess(
+                context = context,
+                lowPriority = notificationLowPriority,
+            )
+            onPauseOrDispose { }
+        }
+    }
 
     if (showAppModeSheet) {
         AppModeBottomSheet(
@@ -217,6 +252,7 @@ fun SettingsTab(
         notificationSettingsSection(
             ongoingNotificationEnabled = ongoingNotificationEnabled,
             notificationLowPriority = notificationLowPriority,
+            notificationAccessState = notificationAccessState,
             onNotificationClick = onNavigateToNotifications,
             onWidgetsClick = onNavigateToWidgets,
         )

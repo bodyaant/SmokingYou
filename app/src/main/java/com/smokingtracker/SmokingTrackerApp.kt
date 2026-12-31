@@ -98,12 +98,16 @@ class SmokingTrackerApp : Application() {
         private var channelsCreated = false
 
         fun ensureNotificationChannels(context: Context, forceRefresh: Boolean = false) {
-            if (channelsCreated && !forceRefresh) return
+            val appContext = context.applicationContext ?: context
+            val notificationManager = appContext.getSystemService(NotificationManager::class.java) ?: return
+            fun hasAllChannels(): Boolean =
+                notificationManager.getNotificationChannel(CHANNEL_ONGOING_LOW) != null &&
+                    notificationManager.getNotificationChannel(CHANNEL_ONGOING_DEFAULT) != null
+
+            if (channelsCreated && !forceRefresh && hasAllChannels()) return
             synchronized(this) {
-                if (channelsCreated && !forceRefresh) return
-                val appContext = context.applicationContext ?: context
+                if (channelsCreated && !forceRefresh && hasAllChannels()) return
                 val localizedContext = LocaleHelper.localizedContext(appContext)
-                val notificationManager = appContext.getSystemService(NotificationManager::class.java) ?: return
 
                 notificationManager.deleteNotificationChannel(LEGACY_ACHIEVEMENTS_CHANNEL_ID)
 

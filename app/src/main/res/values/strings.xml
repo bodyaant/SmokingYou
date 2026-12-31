@@ -486,6 +486,17 @@
     <string name="settings_ongoing_notification_desc">Sticky progress &amp; quick logging in notification shade</string>
     <string name="notification_status_enabled_format">Enabled • %1$s</string>
     <string name="notification_status_disabled">Disabled</string>
+    <string name="notification_status_permission_required">Permission required</string>
+    <string name="notification_status_channel_disabled">Channel disabled</string>
+    <string name="notification_open_settings">Open settings</string>
+    <string name="notification_permission_banner_title">Notifications are turned off</string>
+    <string name="notification_permission_banner_desc">Allow notifications in system settings to show the ongoing status bar indicator.</string>
+    <string name="notification_channel_banner_title">Notification channel is disabled</string>
+    <string name="notification_channel_banner_desc">Enable this notification channel in system settings to display the ongoing status bar indicator.</string>
+    <string name="restore_notification_permission_title">Restore status bar notification?</string>
+    <string name="restore_notification_permission_message">Your backup had the status bar notification enabled. Allow notifications to display it in the shade.</string>
+    <string name="restore_notification_channel_message">Your backup had the status bar notification enabled, but its notification channel is disabled in system settings. Open settings to turn it back on.</string>
+    <string name="restore_notification_permission_later">Not now</string>
     <string name="notification_preview_title">Preview</string>
     <string name="notification_preview_timer_sample">2h 45m</string>
     <string name="notification_priority_label">Notification Priority</string>

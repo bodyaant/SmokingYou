@@ -1,6 +1,7 @@
 package com.smokingtracker
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.util.Log
@@ -29,6 +30,8 @@ import com.smokingtracker.data.preferences.WidgetThemeMode
 import com.smokingtracker.data.preferences.WidgetTimerSecondaryMetric
 import com.smokingtracker.data.repository.SmokingRepository
 import com.smokingtracker.data.repository.TriggerRepository
+import com.smokingtracker.notification.NotificationAccessState
+import com.smokingtracker.notification.NotificationPermissionHelper
 import com.smokingtracker.notification.OngoingNotificationManager
 import com.smokingtracker.util.LocaleHelper
 import com.smokingtracker.widget.WidgetUpdateManager
@@ -45,7 +48,10 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
 
-data class RestoreResult(val requiresActivityRecreate: Boolean = false)
+data class RestoreResult(
+    val requiresActivityRecreate: Boolean = false,
+    val needsNotificationPermission: Boolean = false,
+)
 
 class BackupManager(
     private val application: Application,
@@ -63,6 +69,8 @@ class BackupManager(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val widgetPreferences: WidgetPreferences? = null,
+    private val notificationAccessChecker: (Context, Boolean) -> NotificationAccessState =
+        NotificationPermissionHelper::checkOngoingNotificationAccess,
 ) {
 
     suspend fun backup(uri: Uri): Unit = withContext(ioDispatcher) {
@@ -160,9 +168,21 @@ class BackupManager(
                 quickAddWidgetActionVal = QuickAddWidgetAction.fromName(data.quickAddWidgetAction).name
             )
 
+            val backupNotificationEnabled = data.notificationEnabled ?: false
+            val backupNotificationLowPriority = data.notificationLowPriority ?: true
+            val notificationDecision = if (backupNotificationEnabled) {
+                SmokingTrackerApp.ensureNotificationChannels(application, forceRefresh = true)
+                resolveRestoredNotificationState(
+                    backupNotificationEnabled = true,
+                    accessState = notificationAccessChecker(application, backupNotificationLowPriority),
+                )
+            } else {
+                RestoredNotificationDecision(effectiveEnabled = false, needsPermissionPrompt = false)
+            }
+
             notificationPreferences.restoreNotificationPreferences(
-                notificationEnabledVal = data.notificationEnabled ?: false,
-                notificationLowPriorityVal = data.notificationLowPriority ?: true,
+                notificationEnabledVal = notificationDecision.effectiveEnabled,
+                notificationLowPriorityVal = backupNotificationLowPriority,
                 notificationShowTimerVal = data.notificationShowTimer ?: true,
                 notificationShowProgressVal = data.notificationShowProgress ?: true,
                 notificationShowAddButtonVal = data.notificationShowAddButton ?: true,
@@ -241,7 +261,8 @@ class BackupManager(
             }
             widgetUpdateManager.updateAll(application, forceStaticWidgets = true)
             return@withContext RestoreResult(
-                requiresActivityRecreate = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && languageChanged
+                requiresActivityRecreate = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && languageChanged,
+                needsNotificationPermission = notificationDecision.needsPermissionPrompt,
             )
         } catch (e: CancellationException) {
             withContext(NonCancellable) {
@@ -659,6 +680,11 @@ class BackupManager(
         @SerializedName("widgetSavingsShowGoal") val widgetSavingsShowGoal: Boolean? = null,
     )
 
+    internal data class RestoredNotificationDecision(
+        val effectiveEnabled: Boolean,
+        val needsPermissionPrompt: Boolean,
+    )
+
     companion object {
         private const val TAG = "BackupManager"
         const val CURRENT_BACKUP_VERSION = 4
@@ -666,6 +692,29 @@ class BackupManager(
         private const val MAX_DAILY_LIMIT = 500
         private const val MAX_PACK_SIZE = 1000
         private const val MAX_TAPERING_DAYS = 365
+
+        internal fun resolveRestoredNotificationState(
+            backupNotificationEnabled: Boolean,
+            accessState: NotificationAccessState,
+        ): RestoredNotificationDecision {
+            if (!backupNotificationEnabled) {
+                return RestoredNotificationDecision(
+                    effectiveEnabled = false,
+                    needsPermissionPrompt = false,
+                )
+            }
+            return if (accessState == NotificationAccessState.GRANTED) {
+                RestoredNotificationDecision(
+                    effectiveEnabled = true,
+                    needsPermissionPrompt = false,
+                )
+            } else {
+                RestoredNotificationDecision(
+                    effectiveEnabled = false,
+                    needsPermissionPrompt = true,
+                )
+            }
+        }
 
         internal fun parseBackupData(json: String, gson: Gson = Gson()): BackupData {
             val trimmed = json.trim()

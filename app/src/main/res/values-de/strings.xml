@@ -475,6 +475,17 @@
     <string name="settings_ongoing_notification_desc">Fortschritt &amp; Schnellerfassung im Benachrichtigungsbereich</string>
     <string name="notification_status_enabled_format">Aktiviert • %1$s</string>
     <string name="notification_status_disabled">Deaktiviert</string>
+    <string name="notification_status_permission_required">Berechtigung erforderlich</string>
+    <string name="notification_status_channel_disabled">Kanal deaktiviert</string>
+    <string name="notification_open_settings">Einstellungen öffnen</string>
+    <string name="notification_permission_banner_title">Benachrichtigungen sind deaktiviert</string>
+    <string name="notification_permission_banner_desc">Erlaube Benachrichtigungen in den Systemeinstellungen, um den fortlaufenden Status in der Leiste anzuzeigen.</string>
+    <string name="notification_channel_banner_title">Benachrichtigungskanal ist deaktiviert</string>
+    <string name="notification_channel_banner_desc">Aktiviere diesen Kanal in den Systemeinstellungen, um die fortlaufende Statusbenachrichtigung anzuzeigen.</string>
+    <string name="restore_notification_permission_title">Statusbenachrichtigung wiederherstellen?</string>
+    <string name="restore_notification_permission_message">In deinem Backup war die Statusleisten-Benachrichtigung aktiviert. Erlaube Benachrichtigungen, um sie anzuzeigen.</string>
+    <string name="restore_notification_channel_message">In deinem Backup war die Statusleisten-Benachrichtigung aktiviert, aber der Kanal ist in den Systemeinstellungen deaktiviert. Öffne die Einstellungen, um ihn zu aktivieren.</string>
+    <string name="restore_notification_permission_later">Nicht jetzt</string>
     <string name="notification_preview_title">Vorschau</string>
     <string name="notification_preview_timer_sample">2 Std. 45 Min.</string>
     <string name="notification_priority_label">Benachrichtigungspriorität</string>
