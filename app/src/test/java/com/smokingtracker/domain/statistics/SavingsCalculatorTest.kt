@@ -189,4 +189,74 @@ class SavingsCalculatorTest {
         assertTrue(analytics.packYears > 60f)
         assertTrue(analytics.pastCigarettes > 400_000L)
     }
+
+    @Test
+    fun `smoke free mode includes pre-quit resisted cravings logged earlier on quit day`() {
+        val quitDay = LocalDate.of(2026, 6, 1)
+        val quitMillis = at(quitDay, 15)
+        val nowMillis = at(quitDay, 18)
+        val morningResisted = listOf(
+            at(quitDay, 9),
+            at(quitDay, 11),
+            at(quitDay, 13),
+        )
+
+        val savingsNoNorm = SavingsCalculator.calculateSavings(
+            entries = emptyList(),
+            resistedCount = morningResisted.size,
+            dailyLimit = 0,
+            packPrice = 200f,
+            packSize = 20,
+            zoneId = zone,
+            nowMillis = nowMillis,
+            appMode = AppMode.SMOKE_FREE,
+            historicalDailyAvg = 0,
+            quitDateMillis = quitMillis,
+            resistedEntries = morningResisted,
+        )
+        assertEquals(3, savingsNoNorm.resistedCount)
+        assertEquals(3, savingsNoNorm.totalAvoidedCigarettes)
+        assertEquals(30f, savingsNoNorm.totalMoneySaved, 0.01f)
+
+        val savingsWithNorm = SavingsCalculator.calculateSavings(
+            entries = emptyList(),
+            resistedCount = morningResisted.size,
+            dailyLimit = 0,
+            packPrice = 200f,
+            packSize = 20,
+            zoneId = zone,
+            nowMillis = nowMillis + 86_400_000L, // 1 full quit day elapsed
+            appMode = AppMode.SMOKE_FREE,
+            historicalDailyAvg = 10,
+            quitDateMillis = quitMillis,
+            resistedEntries = morningResisted,
+        )
+        assertEquals(13, savingsWithNorm.totalAvoidedCigarettes)
+        assertEquals(130f, savingsWithNorm.totalMoneySaved, 0.01f)
+    }
+
+    @Test
+    fun `baseline analytics in smoke free mode handles startDate after quitDate safely`() {
+        val quitDay = LocalDate.of(2026, 1, 1)
+        val startAfterQuit = LocalDate.of(2026, 4, 1)
+        val nowMillis = at(LocalDate.of(2026, 6, 1), 12)
+
+        val analytics = SavingsCalculator.calculateBaselineAnalytics(
+            startDate = at(startAfterQuit, 0),
+            dailyAvg = 20,
+            packPrice = 200f,
+            packSize = 20,
+            entries = emptyList(),
+            resistedEntries = emptyList(),
+            zoneId = zone,
+            nowMillis = nowMillis,
+            appMode = AppMode.SMOKE_FREE,
+            quitDateMillis = at(quitDay, 10),
+        )
+
+        assertNotNull(analytics)
+        assertEquals(0, analytics!!.totalYearsInt)
+        assertEquals(0f, analytics.packYears, 0.001f)
+        assertEquals(0L, analytics.pastCigarettes)
+    }
 }

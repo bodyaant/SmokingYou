@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.smokingtracker.R
+import com.smokingtracker.isValidHistoricalStartDate
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.TriggerType
 import com.smokingtracker.domain.statistics.HealthRiskCalculator
@@ -110,14 +111,18 @@ fun LazyListScope.generalSettingsSection(
         }
     }
     item(key = "baseline") {
-        val yearsSmoked = if (historicalStartDate > 0L) {
-            val now = System.currentTimeMillis()
-            val endMillis = if (appMode == AppMode.SMOKE_FREE && quitDateMillis in (historicalStartDate + 1L)..now) {
+        val now = System.currentTimeMillis()
+        val yearsSmoked = if (isValidHistoricalStartDate(historicalStartDate, now)) {
+            val endMillis = if (appMode == AppMode.SMOKE_FREE && quitDateMillis in 1L..now) {
                 quitDateMillis
             } else {
                 now
             }
-            HealthRiskCalculator.calculateSmokingDuration(historicalStartDate, endMillis).yearsInt
+            if (endMillis <= historicalStartDate) {
+                0
+            } else {
+                HealthRiskCalculator.calculateSmokingDuration(historicalStartDate, endMillis).yearsInt
+            }
         } else 0
         val baselineSubtitle = if (hasHistoricalBaseline && historicalDailyAvg > 0) {
             val yearsStr = pluralStringResource(R.plurals.baseline_years_plural, yearsSmoked, yearsSmoked)

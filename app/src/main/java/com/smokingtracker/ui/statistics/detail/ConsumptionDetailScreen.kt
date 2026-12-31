@@ -126,6 +126,7 @@ fun ConsumptionDetailScreen(
 
         val totalCategorized = analytics.cleanDays + analytics.inLimitDays + analytics.overLimitDays
         if (totalCategorized > 0) {
+            val effectiveLimit = if (isSmokeFreeMode) 0 else dailyLimit
             item(key = "consumption_breakdown") {
                 val segments = buildList {
                     add(
@@ -138,7 +139,7 @@ fun ConsumptionDetailScreen(
                     )
                     add(
                         StatRatioSegment(
-                            label = if (dailyLimit > 0) {
+                            label = if (effectiveLimit > 0) {
                                 stringResource(R.string.graph_within_limit_badge)
                             } else {
                                 stringResource(R.string.stats_detail_smoked_days)
@@ -148,7 +149,7 @@ fun ConsumptionDetailScreen(
                             color = chartPalette.primary,
                         ),
                     )
-                    if (dailyLimit > 0 && analytics.overLimitDays > 0) {
+                    if (effectiveLimit > 0 && analytics.overLimitDays > 0) {
                         add(
                             StatRatioSegment(
                                 label = stringResource(R.string.stats_detail_over_limit_days),

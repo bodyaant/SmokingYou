@@ -134,6 +134,38 @@ class StatDetailAnalyticsCalculatorTest {
     }
 
     @Test
+    fun `consumption detail in smoke free mode ignores stale daily limit and pre-quit entries`() {
+        val quitDay = LocalDate.of(2026, 5, 8)
+        val today = LocalDate.of(2026, 5, 10)
+        val quitMillis = at(quitDay, 15)
+        val entries = listOf(
+            // Pre-quit days (must be excluded)
+            at(quitDay.minusDays(2), 9), at(quitDay.minusDays(2), 12), at(quitDay.minusDays(2), 15),
+            // Earlier on quit day before quitMillis (must be excluded)
+            at(quitDay, 9), at(quitDay, 11),
+            // Post-quit slips on May 9 (would exceed stale dailyLimit=1 if not ignored)
+            at(quitDay.plusDays(1), 10), at(quitDay.plusDays(1), 16),
+        )
+
+        val result = StatDetailAnalyticsCalculator.calculateConsumptionDetail(
+            entries = entries,
+            trackingSinceMillis = at(quitDay.minusDays(2), 8),
+            dailyLimit = 1,
+            zoneId = zone,
+            nowMillis = at(today, 20),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            appMode = AppMode.SMOKE_FREE,
+            quitDateMillis = quitMillis,
+        )
+
+        // May 8: clean (0 post-quit), May 9: smoked (2 slips, not over-limit), May 10: clean (0)
+        assertEquals(2, result.cleanDays)
+        assertEquals(1, result.inLimitDays)
+        assertEquals(0, result.overLimitDays)
+        assertEquals(2, result.weeklyBars.last().totalCount)
+    }
+
+    @Test
     fun `projections compute rates, horizons, and goal ETA safely`() {
         val projWithBaseline = StatDetailAnalyticsCalculator.calculateProjections(
             moneySaved = 50f,

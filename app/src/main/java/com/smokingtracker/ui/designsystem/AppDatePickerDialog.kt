@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.smokingtracker.R
@@ -28,10 +29,25 @@ fun AppDatePickerDialog(
     initialDateMillis: Long,
     onDateSelected: (Long) -> Unit,
     onDismissRequest: () -> Unit,
+    maxDateMillis: Long? = null,
 ) {
+    val effectiveMaxMillis = maxDateMillis?.let { minOf(it, System.currentTimeMillis()) }
+    val selectableDates = remember(effectiveMaxMillis) {
+        if (effectiveMaxMillis == null) {
+            PastOrToday
+        } else {
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                    isUtcPickerDatePastOrToday(utcTimeMillis, nowMillis = effectiveMaxMillis)
+            }
+        }
+    }
     val state = rememberDatePickerState(
-        initialSelectedDateMillis = localMillisToUtcDatePickerMillis(initialDateMillis),
-        selectableDates = PastOrToday,
+        initialSelectedDateMillis = localMillisToUtcDatePickerMillis(
+            epochMillis = initialDateMillis,
+            nowMillis = effectiveMaxMillis ?: System.currentTimeMillis(),
+        ),
+        selectableDates = selectableDates,
     )
 
     DatePickerDialog(

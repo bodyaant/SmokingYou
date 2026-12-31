@@ -75,6 +75,8 @@ fun StatDetailRouteHost(
                 stats.trackingSince,
                 dailyLimit,
                 weekStartDay,
+                appMode,
+                quitDateMillis,
             ) {
                 value = withContext(Dispatchers.Default) {
                     StatDetailAnalyticsCalculator.calculateConsumptionDetail(
@@ -82,6 +84,8 @@ fun StatDetailRouteHost(
                         trackingSinceMillis = stats.trackingSince,
                         dailyLimit = dailyLimit,
                         firstDayOfWeek = weekStartDay,
+                        appMode = appMode,
+                        quitDateMillis = quitDateMillis,
                     )
                 }
             }
@@ -97,7 +101,7 @@ fun StatDetailRouteHost(
             ConsumptionDetailScreen(
                 stats = stats,
                 analytics = consumptionAnalytics,
-                dailyLimit = dailyLimit,
+                dailyLimit = if (isSmokeFreeMode) 0 else dailyLimit,
                 trackingSince = trackingSinceStr,
                 isSmokeFreeMode = isSmokeFreeMode,
                 avoidedCigarettes = savingsData.totalAvoidedCigarettes,

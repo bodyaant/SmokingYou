@@ -61,6 +61,7 @@ import com.smokingtracker.SettingsViewModel
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.domain.statistics.SavingsCalculator
 import com.smokingtracker.resolveQuitTimestampFromPickerMillis
+import com.smokingtracker.startOfDayMillis
 import com.smokingtracker.startOfTodayMillis
 import com.smokingtracker.subtractYearsMillis
 import com.smokingtracker.toLocalDate
@@ -191,9 +192,18 @@ fun BaselineScreenContent(
 
     val locale = LocalLocale.current.platformLocale
 
+    val maxAllowedExclusiveMillis = remember(appMode, quitDateMillis) {
+        val now = System.currentTimeMillis()
+        if (appMode == AppMode.SMOKE_FREE && quitDateMillis in 1L..now) {
+            startOfDayMillis(quitDateMillis)
+        } else {
+            startOfTodayMillis()
+        }
+    }
+
     val isStartDateValid = selectedStartDate != 0L &&
         selectedStartDate >= MIN_VALID_HISTORICAL_MILLIS &&
-        selectedStartDate < startOfTodayMillis()
+        selectedStartDate < maxAllowedExclusiveMillis
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -480,6 +490,7 @@ fun BaselineScreenContent(
                 selectedStartDate = resolveQuitTimestampFromPickerMillis(utcPickerMillis = utcMillis)
             },
             onDismissRequest = { showDatePickerDialog = false },
+            maxDateMillis = (maxAllowedExclusiveMillis - 1L).coerceAtLeast(MIN_VALID_HISTORICAL_MILLIS),
         )
     }
 

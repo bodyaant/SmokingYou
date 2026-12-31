@@ -598,6 +598,12 @@ class SettingsViewModel(
             return
         }
         safeLaunch(ioDispatcher) {
+            val mode = userPreferences.appMode.first()
+            val quitDate = userPreferences.quitDateMillis.first()
+            if (mode == AppMode.SMOKE_FREE && quitDate in 1L..now && startDate >= startOfDayMillis(quitDate)) {
+                Log.w(TAG, "Ignoring baseline startDate after quitDateMillis: startDate=$startDate, quitDate=$quitDate")
+                return@safeLaunch
+            }
             userPreferences.saveHistoricalBaseline(
                 startDate = startDate,
                 dailyAvg = dailyAvg

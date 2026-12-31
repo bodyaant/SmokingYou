@@ -119,15 +119,28 @@ object StatDetailAnalyticsCalculator {
         zoneId: ZoneId = ZoneId.systemDefault(),
         nowMillis: Long = System.currentTimeMillis(),
         firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+        appMode: AppMode = AppMode.TRACKING,
+        quitDateMillis: Long = 0L,
     ): ConsumptionDetailAnalytics {
         val today = toLocalDate(nowMillis, zoneId)
-        val validEntries = entries.filter { it in 1L..nowMillis }
+        val isSmokeFree = appMode == AppMode.SMOKE_FREE
+        val effectiveLimit = if (isSmokeFree) 0 else dailyLimit.coerceAtLeast(0)
+        val validQuitMillis = if (isSmokeFree) quitDateMillis.takeIf { it in 1L..nowMillis } else null
+        val validEntries = if (validQuitMillis != null) {
+            entries.filter { it in validQuitMillis..nowMillis }
+        } else {
+            entries.filter { it in 1L..nowMillis }
+        }
         val countsByDay = groupCountByDay(validEntries, zoneId)
 
-        val firstDate = listOfNotNull(
-            trackingSinceMillis?.takeIf { it in 1L..nowMillis }?.let { toLocalDate(it, zoneId) },
-            countsByDay.keys.minOrNull(),
-        ).minOrNull()?.let { if (it.isAfter(today)) today else it }
+        val firstDate = if (validQuitMillis != null) {
+            toLocalDate(validQuitMillis, zoneId).let { if (it.isAfter(today)) today else it }
+        } else {
+            listOfNotNull(
+                trackingSinceMillis?.takeIf { it in 1L..nowMillis }?.let { toLocalDate(it, zoneId) },
+                countsByDay.keys.minOrNull(),
+            ).minOrNull()?.let { if (it.isAfter(today)) today else it }
+        }
 
         var cleanDays = 0
         var inLimitDays = 0
@@ -138,7 +151,7 @@ object StatDetailAnalyticsCalculator {
                 val c = countsByDay[cursor] ?: 0
                 when {
                     c == 0 -> cleanDays++
-                    dailyLimit > 0 && c > dailyLimit -> overLimitDays++
+                    effectiveLimit > 0 && c > effectiveLimit -> overLimitDays++
                     else -> inLimitDays++
                 }
                 cursor = cursor.plusDays(1)

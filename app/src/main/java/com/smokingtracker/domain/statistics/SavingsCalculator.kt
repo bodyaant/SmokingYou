@@ -126,6 +126,7 @@ object SavingsCalculator {
                         preAvoided += maxOf(baseDiff, resOnDay).toLong()
                         d = d.plusDays(1)
                     }
+                    preAvoided += (preResistedByDay[quitDay] ?: 0).toLong()
                 }
 
                 val fullQuitDays = (nowMillis - effectiveQuit).coerceAtLeast(0L) / SmokeFreeAnchorResolver.DAY_MILLIS
@@ -297,16 +298,20 @@ object SavingsCalculator {
         if (!isValidHistoricalStartDate(startDate, nowMillis) || dailyAvg <= 0) return null
 
         val validQuit = if (appMode == AppMode.SMOKE_FREE) {
-            quitDateMillis.takeIf { it in startDate..nowMillis }
+            quitDateMillis.takeIf { it in 1L..nowMillis }
         } else {
             null
         }
         val smokingEndMillis = validQuit ?: nowMillis
-        val duration = HealthRiskCalculator.calculateSmokingDuration(
-            startDateMillis = startDate,
-            nowMillis = smokingEndMillis,
-            zoneId = zoneId
-        )
+        val duration = if (validQuit != null && validQuit <= startDate) {
+            SmokingDuration(totalDays = 0, yearsFloat = 0f, yearsInt = 0, monthsInt = 0)
+        } else {
+            HealthRiskCalculator.calculateSmokingDuration(
+                startDateMillis = startDate,
+                nowMillis = smokingEndMillis,
+                zoneId = zoneId
+            )
+        }
 
         val packYears = HealthRiskCalculator.calculatePackYears(dailyAvg, duration.yearsFloat)
         val riskLevel = HealthRiskCalculator.calculateRiskLevel(packYears)
@@ -337,12 +342,17 @@ object SavingsCalculator {
             ).minOrNull() ?: nowMillis
         }
 
-        val effectiveTrackingStart = earliestAppTimestamp.coerceIn(startDate, smokingEndMillis)
+        val safeSmokingEndMillis = smokingEndMillis.coerceAtLeast(startDate)
+        val effectiveTrackingStart = earliestAppTimestamp.coerceIn(startDate, safeSmokingEndMillis)
         val startLocalDate = toLocalDate(startDate, zoneId)
         val trackingStartDay = toLocalDate(effectiveTrackingStart, zoneId)
         val today = toLocalDate(nowMillis, zoneId)
 
-        val priorDays = daysBetween(startLocalDate, trackingStartDay).coerceAtLeast(0L)
+        val priorDays = if (validQuit != null && validQuit <= startDate) {
+            0L
+        } else {
+            daysBetween(startLocalDate, trackingStartDay).coerceAtLeast(0L)
+        }
         val pastCigarettes = priorDays * dailyAvg.toLong()
         val pastMoneySpent = pastCigarettes.toDouble() * pricePerCig
 
