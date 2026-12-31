@@ -55,6 +55,12 @@ class StatisticsViewModel(
     private val _graphTargetDateMillis = MutableStateFlow<Long?>(null)
     val graphTargetDateMillis: StateFlow<Long?> = _graphTargetDateMillis.asStateFlow()
 
+    private val timeRefreshMillis = MutableStateFlow(System.currentTimeMillis())
+
+    fun refreshTimeMetrics(nowMillis: Long = System.currentTimeMillis()) {
+        timeRefreshMillis.value = nowMillis
+    }
+
     fun setGraphScrollTarget(target: String?, dateMillis: Long? = null) {
         val clean = target?.trim()?.takeIf { it.isNotEmpty() }
         _graphTargetDateMillis.value = dateMillis?.takeIf { it > 0L }
@@ -215,11 +221,13 @@ class StatisticsViewModel(
         repository.nonResistedTimestamps,
         firstAppLaunchDateFlow,
         userPreferences.appMode,
-        userPreferences.quitDateMillis
-    ) { entries, trackingStart, mode, quitDate ->
+        userPreferences.quitDateMillis,
+        timeRefreshMillis
+    ) { entries, trackingStart, mode, quitDate, nowMillis ->
         statisticsManager.calculateStats(
             entries = entries,
             trackingStartMillis = if (mode == AppMode.SMOKE_FREE) trackingStart else null,
+            nowMillis = nowMillis,
             appMode = mode,
             quitDateMillis = quitDate
         )
@@ -237,20 +245,26 @@ class StatisticsViewModel(
         resistedTimestampsFlow,
         combine(userPreferences.dailyLimit, userPreferences.historicalDailyAvg) { limit, histAvg -> limit to histAvg },
         combine(userPreferences.packPrice, userPreferences.packSize) { price, size -> price to size },
-        combine(userPreferences.appMode, userPreferences.quitDateMillis, firstAppLaunchDateFlow) { mode, quitDate, launch ->
-            Triple(mode, quitDate, launch)
+        combine(
+            userPreferences.appMode,
+            userPreferences.quitDateMillis,
+            firstAppLaunchDateFlow,
+            timeRefreshMillis
+        ) { mode, quitDate, launch, nowMillis ->
+            ModeTimePart(mode, quitDate, launch, nowMillis)
         }
-    ) { entries, resistedTs, (limit, histAvg), (price, size), (mode, quitDate, launch) ->
+    ) { entries, resistedTs, (limit, histAvg), (price, size), modeTime ->
         statisticsManager.calculateSavings(
             entries = entries,
             resistedCount = resistedTs.size,
             dailyLimit = limit,
             packPrice = price,
             packSize = size,
-            trackingStartMillis = if (mode == AppMode.SMOKE_FREE) launch else null,
-            appMode = mode,
+            trackingStartMillis = if (modeTime.appMode == AppMode.SMOKE_FREE) modeTime.firstLaunch else null,
+            nowMillis = modeTime.nowMillis,
+            appMode = modeTime.appMode,
             historicalDailyAvg = histAvg,
-            quitDateMillis = quitDate,
+            quitDateMillis = modeTime.quitDateMillis,
             resistedEntries = resistedTs
         )
     }
@@ -275,8 +289,14 @@ class StatisticsViewModel(
         repository.nonResistedTimestamps,
         resistedTimestampsFlow,
         firstAppLaunchDateFlow,
-        combine(userPreferences.appMode, userPreferences.quitDateMillis) { mode, quitDate -> mode to quitDate }
-    ) { prefs, entries, resistedTs, trackingStart, (mode, quitDate) ->
+        combine(
+            userPreferences.appMode,
+            userPreferences.quitDateMillis,
+            timeRefreshMillis
+        ) { mode, quitDate, nowMillis ->
+            ModeTimePart(mode, quitDate, null, nowMillis)
+        }
+    ) { prefs, entries, resistedTs, trackingStart, modeTime ->
         if (prefs.hasBaseline) {
             statisticsManager.calculateBaselineAnalytics(
                 startDate = prefs.startDate,
@@ -286,8 +306,9 @@ class StatisticsViewModel(
                 entries = entries,
                 resistedEntries = resistedTs,
                 trackingStartMillis = trackingStart,
-                appMode = mode,
-                quitDateMillis = quitDate
+                nowMillis = modeTime.nowMillis,
+                appMode = modeTime.appMode,
+                quitDateMillis = modeTime.quitDateMillis
             )
         } else {
             null
@@ -301,8 +322,12 @@ class StatisticsViewModel(
             initialValue = null
         )
 
-    val smokingIntervals: StateFlow<StatisticsManager.SmokingIntervalData> = repository.nonResistedTimestamps
-        .map { entries -> statisticsManager.calculateSmokingIntervals(entries) }
+    val smokingIntervals: StateFlow<StatisticsManager.SmokingIntervalData> = combine(
+        repository.nonResistedTimestamps,
+        timeRefreshMillis
+    ) { entries, nowMillis ->
+        statisticsManager.calculateSmokingIntervals(entries, nowMillis = nowMillis)
+    }
         .distinctUntilChanged()
         .flowOn(defaultDispatcher)
         .stateIn(
@@ -311,8 +336,12 @@ class StatisticsViewModel(
             initialValue = StatisticsManager.SmokingIntervalData.EMPTY
         )
 
-    val resistedIntervals: StateFlow<StatisticsManager.SmokingIntervalData> = resistedTimestampsFlow
-        .map { entries -> statisticsManager.calculateSmokingIntervals(entries, applySleepFilter = false) }
+    val resistedIntervals: StateFlow<StatisticsManager.SmokingIntervalData> = combine(
+        resistedTimestampsFlow,
+        timeRefreshMillis
+    ) { entries, nowMillis ->
+        statisticsManager.calculateSmokingIntervals(entries, nowMillis = nowMillis, applySleepFilter = false)
+    }
         .distinctUntilChanged()
         .flowOn(defaultDispatcher)
         .stateIn(
@@ -376,6 +405,7 @@ class StatisticsViewModel(
     }
 
     fun refreshStatistics() {
+        timeRefreshMillis.value = System.currentTimeMillis()
         safeLaunch(ioDispatcher) {
             achievementsCoordinator.checkAndUpdateSuspend()
         }
@@ -427,6 +457,13 @@ class StatisticsViewModel(
             }
         }
     }
+
+    private data class ModeTimePart(
+        val appMode: AppMode,
+        val quitDateMillis: Long,
+        val firstLaunch: Long?,
+        val nowMillis: Long
+    )
 
     private data class BaselinePrefsPart(
         val hasBaseline: Boolean,

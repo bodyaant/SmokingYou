@@ -91,6 +91,12 @@ class AchievementsViewModel(
         initialValue = emptyMap()
     )
 
+    private val timeRefreshMillis = MutableStateFlow(System.currentTimeMillis())
+
+    fun refreshTimeMetrics(nowMillis: Long = System.currentTimeMillis()) {
+        timeRefreshMillis.value = nowMillis
+    }
+
     val uiState: StateFlow<AchievementsUiState> = combine(
         combine(
             repository.nonResistedTimestamps,
@@ -107,10 +113,10 @@ class AchievementsViewModel(
             appMetaPreferences.hasCompletedMindfulPause
         ) { mode, quitDate, hasCompletedMindfulPause ->
             AchievementsModePrefs(mode, quitDate, hasCompletedMindfulPause)
-        }
-    ) { raw, modePrefs ->
+        },
+        timeRefreshMillis
+    ) { raw, modePrefs, nowMillis ->
         val zoneId = ZoneId.systemDefault()
-        val nowMillis = System.currentTimeMillis()
         val sortedEntries = if (raw.entries.isAscending()) raw.entries else raw.entries.sorted()
         val sortedLaunches = if (raw.launches.isAscending()) raw.launches else raw.launches.sorted()
         val knownUnlocked = raw.unlocked.filterTo(LinkedHashSet()) {
@@ -205,6 +211,7 @@ class AchievementsViewModel(
     }
 
     fun refreshAchievements() {
+        timeRefreshMillis.value = System.currentTimeMillis()
         safeLaunch(ioDispatcher) {
             achievementsCoordinator.checkAndUpdateSuspend()
         }

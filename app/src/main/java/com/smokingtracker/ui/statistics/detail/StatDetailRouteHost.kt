@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -59,6 +60,27 @@ fun StatDetailRouteHost(
     val resistedIntervals by viewModel.resistedIntervals.collectAsStateWithLifecycle()
 
     val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
+    val isInspectionMode = LocalInspectionMode.current
+    var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    if (!isInspectionMode) {
+        LifecycleResumeEffect(Unit) {
+            val freshNow = System.currentTimeMillis()
+            nowMillis = freshNow
+            viewModel.refreshTimeMetrics(freshNow)
+            onPauseOrDispose {}
+        }
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(60_000L)
+                val freshNow = System.currentTimeMillis()
+                nowMillis = freshNow
+                viewModel.refreshTimeMetrics(freshNow)
+            }
+        }
+    }
+    val nonFutureResistedCount = remember(resistedEntities, nowMillis) {
+        resistedEntities.count { it.timestamp in 1L..nowMillis }
+    }
     val symbol = remember(currency) { currencySymbol(currency) }
     val locale = LocalLocale.current.platformLocale
     val noDataStr = stringResource(R.string.stats_no_data)
@@ -77,25 +99,26 @@ fun StatDetailRouteHost(
                 weekStartDay,
                 appMode,
                 quitDateMillis,
+                nowMillis,
             ) {
                 value = withContext(Dispatchers.Default) {
                     StatDetailAnalyticsCalculator.calculateConsumptionDetail(
                         entries = entries,
                         trackingSinceMillis = stats.trackingSince,
                         dailyLimit = dailyLimit,
+                        nowMillis = nowMillis,
                         firstDayOfWeek = weekStartDay,
                         appMode = appMode,
                         quitDateMillis = quitDateMillis,
                     )
                 }
             }
-            val postQuitSlipsCount = remember(isSmokeFreeMode, quitDateMillis, entries, stats.totalCount) {
+            val postQuitSlipsCount = remember(isSmokeFreeMode, quitDateMillis, entries, stats.totalCount, nowMillis) {
                 if (!isSmokeFreeMode) {
                     stats.totalCount
                 } else {
-                    val now = System.currentTimeMillis()
-                    val validQuit = quitDateMillis.takeIf { it in 1L..now }
-                    if (validQuit != null) entries.count { it in validQuit..now } else stats.totalCount
+                    val validQuit = quitDateMillis.takeIf { it in 1L..nowMillis }
+                    if (validQuit != null) entries.count { it in validQuit..nowMillis } else stats.totalCount
                 }
             }
             ConsumptionDetailScreen(
@@ -105,7 +128,7 @@ fun StatDetailRouteHost(
                 trackingSince = trackingSinceStr,
                 isSmokeFreeMode = isSmokeFreeMode,
                 avoidedCigarettes = savingsData.totalAvoidedCigarettes,
-                resistedCount = resistedEntities.size,
+                resistedCount = nonFutureResistedCount,
                 smokeFreeDays = savingsData.currentStreakDays,
                 postQuitSlipsCount = postQuitSlipsCount,
                 onBack = onBack,
@@ -128,6 +151,7 @@ fun StatDetailRouteHost(
                 stats.trackingSince,
                 appMode,
                 quitDateMillis,
+                nowMillis,
             ) {
                 value = withContext(Dispatchers.Default) {
                     StatDetailAnalyticsCalculator.calculateStreakDetail(
@@ -135,6 +159,7 @@ fun StatDetailRouteHost(
                         trackingSinceMillis = stats.trackingSince,
                         appMode = appMode,
                         quitDateMillis = quitDateMillis,
+                        nowMillis = nowMillis,
                     )
                 }
             }
@@ -147,17 +172,6 @@ fun StatDetailRouteHost(
         }
 
         StatDetailKind.WHO_RECOVERY -> {
-            var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
-            LifecycleResumeEffect(Unit) {
-                nowMillis = System.currentTimeMillis()
-                onPauseOrDispose {}
-            }
-            LaunchedEffect(Unit) {
-                while (true) {
-                    delay(60_000L)
-                    nowMillis = System.currentTimeMillis()
-                }
-            }
             val lastCigaretteTime = remember(appMode, quitDateMillis, entries, firstAppLaunchDate, nowMillis) {
                 val validLastSmoked = entries.filter { it in 1L..nowMillis }.maxOrNull()
                 SmokeFreeAnchorResolver.resolveTimerAnchorMillis(
@@ -187,13 +201,12 @@ fun StatDetailRouteHost(
             } else {
                 stats.totalTrackingDays
             }
-            val effectiveDailyAvg = remember(isSmokeFreeMode, quitDateMillis, entries, baselineAnalytics, stats.avgPerDay) {
+            val effectiveDailyAvg = remember(isSmokeFreeMode, quitDateMillis, entries, baselineAnalytics, stats.avgPerDay, nowMillis) {
                 if (isSmokeFreeMode) {
-                    val now = System.currentTimeMillis()
-                    val validQuit = quitDateMillis.takeIf { it in 1L..now }
+                    val validQuit = quitDateMillis.takeIf { it in 1L..nowMillis }
                     if (validQuit != null) {
-                        val fullDays = ((now - validQuit) / SmokeFreeAnchorResolver.DAY_MILLIS).coerceAtLeast(1L)
-                        entries.count { it in validQuit..now }.toFloat() / fullDays.toFloat()
+                        val fullDays = ((nowMillis - validQuit) / SmokeFreeAnchorResolver.DAY_MILLIS).coerceAtLeast(1L)
+                        entries.count { it in validQuit..nowMillis }.toFloat() / fullDays.toFloat()
                     } else {
                         0f
                     }
@@ -246,13 +259,12 @@ fun StatDetailRouteHost(
             } else {
                 stats.totalTrackingDays
             }
-            val effectiveDailyAvg = remember(isSmokeFreeMode, quitDateMillis, entries, baselineAnalytics, stats.avgPerDay) {
+            val effectiveDailyAvg = remember(isSmokeFreeMode, quitDateMillis, entries, baselineAnalytics, stats.avgPerDay, nowMillis) {
                 if (isSmokeFreeMode) {
-                    val now = System.currentTimeMillis()
-                    val validQuit = quitDateMillis.takeIf { it in 1L..now }
+                    val validQuit = quitDateMillis.takeIf { it in 1L..nowMillis }
                     if (validQuit != null) {
-                        val fullDays = ((now - validQuit) / SmokeFreeAnchorResolver.DAY_MILLIS).coerceAtLeast(1L)
-                        entries.count { it in validQuit..now }.toFloat() / fullDays.toFloat()
+                        val fullDays = ((nowMillis - validQuit) / SmokeFreeAnchorResolver.DAY_MILLIS).coerceAtLeast(1L)
+                        entries.count { it in validQuit..nowMillis }.toFloat() / fullDays.toFloat()
                     } else {
                         0f
                     }
@@ -299,10 +311,12 @@ fun StatDetailRouteHost(
                 initialValue = IntervalDetailAnalytics(emptyList(), emptyList()),
                 activeEntries,
                 isSmokeFreeMode,
+                nowMillis,
             ) {
                 value = withContext(Dispatchers.Default) {
                     StatDetailAnalyticsCalculator.calculateIntervalDetail(
                         entries = activeEntries,
+                        nowMillis = nowMillis,
                         applySleepFilter = !isSmokeFreeMode,
                     )
                 }
@@ -319,13 +333,17 @@ fun StatDetailRouteHost(
             val resistedAnalytics by produceState(
                 initialValue = ResistedDetailAnalytics(0, 0, 0, 0, emptyList(), emptyList()),
                 resistedEntities,
+                nowMillis,
             ) {
                 value = withContext(Dispatchers.Default) {
-                    StatDetailAnalyticsCalculator.calculateResistedDetail(resistedEntities = resistedEntities)
+                    StatDetailAnalyticsCalculator.calculateResistedDetail(
+                        resistedEntities = resistedEntities,
+                        nowMillis = nowMillis,
+                    )
                 }
             }
             ResistedCravingsDetailScreen(
-                resistedCount = resistedEntities.size,
+                resistedCount = nonFutureResistedCount,
                 resistedMoneySaved = savingsData.resistedMoneySaved,
                 resistedLifeMinutes = savingsData.resistedLifeMinutes,
                 currencySymbol = symbol,

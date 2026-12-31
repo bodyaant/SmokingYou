@@ -179,6 +179,7 @@ fun GraphScreen(
         activeLaunchDaysCount = activeLaunchDaysCount,
         onDismissSupportBanner = viewModel::snoozeSupportPrompt,
         onSupportEngaged = viewModel::optOutSupportPrompt,
+        onTimeTick = viewModel::refreshTimeMetrics,
         statisticsManager = viewModel.statisticsManager
     )
 }
@@ -221,6 +222,7 @@ fun GraphScreenContent(
     activeLaunchDaysCount: Int = 0,
     onDismissSupportBanner: () -> Unit = {},
     onSupportEngaged: () -> Unit = {},
+    onTimeTick: (Long) -> Unit = {},
     statisticsManager: StatisticsManager = koinInject()
 ) {
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
@@ -237,6 +239,7 @@ fun GraphScreenContent(
     var wasPaused by remember { mutableStateOf(false) }
     if (!isInspectionMode) {
         LifecycleResumeEffect(Unit) {
+            onTimeTick(System.currentTimeMillis())
             if (wasPaused) {
                 wasPaused = false
                 clockTick++
@@ -248,6 +251,7 @@ fun GraphScreenContent(
         LaunchedEffect(Unit) {
             while (true) {
                 delay(60_000L)
+                onTimeTick(System.currentTimeMillis())
                 clockTick++
             }
         }
