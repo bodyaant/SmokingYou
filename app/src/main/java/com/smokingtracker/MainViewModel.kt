@@ -7,19 +7,16 @@ import androidx.lifecycle.viewModelScope
 import com.smokingtracker.data.AppMode
 import com.smokingtracker.data.ColorPreset
 import com.smokingtracker.data.FontPreset
-import com.smokingtracker.data.QuickAddWidgetAction
 import com.smokingtracker.data.ThemePreference
 import com.smokingtracker.data.manager.GitHubUpdateManager
 import com.smokingtracker.data.preferences.AppMetaPreferences
 import com.smokingtracker.data.preferences.ThemePreferences
 import com.smokingtracker.data.preferences.UserPreferences
-import com.smokingtracker.data.repository.SmokingRepository
-import com.smokingtracker.domain.statistics.SmokeFreeAnchorResolver
-import com.smokingtracker.domain.support.SupportPromptContext
-import com.smokingtracker.domain.support.SupportPromptHeadlineKind
-import com.smokingtracker.domain.support.SupportPromptPolicy
+import com.smokingtracker.domain.onboarding.OnboardingCoordinator
+import com.smokingtracker.domain.onboarding.OnboardingRegistrationParams
+import com.smokingtracker.domain.onboarding.OnboardingRestoreOutcome
+import com.smokingtracker.domain.support.ProactiveSupportCoordinator
 import com.smokingtracker.widget.WidgetLaunchAction
-import com.smokingtracker.widget.WidgetUpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,21 +26,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicLong
 
-data class ProactiveSupportPromptState(
-    val headlineKind: SupportPromptHeadlineKind,
-    val totalMoneySaved: Float,
-    val currency: String,
-    val activeDays: Int,
-)
+typealias ProactiveSupportPromptState = com.smokingtracker.domain.support.ProactiveSupportPromptState
 
 data class MainUiState(
     val isRegistered: Boolean? = null,
@@ -64,24 +52,16 @@ data class MainUiState(
 class MainViewModel(
     private val themePreferences: ThemePreferences,
     private val appMetaPreferences: AppMetaPreferences,
-    private val userPreferences: UserPreferences,
     private val updateManager: GitHubUpdateManager,
     private val achievementsCoordinator: AchievementsCoordinator,
-    private val widgetUpdateManager: WidgetUpdateManager? = null,
-    private val achievementsManager: AchievementsManager = AchievementsManager(),
-    private val backupManager: BackupManager? = null,
-    private val repository: SmokingRepository? = null,
-    private val statisticsManager: StatisticsManager = StatisticsManager(),
+    private val onboardingCoordinator: OnboardingCoordinator,
+    private val proactiveSupportCoordinator: ProactiveSupportCoordinator,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
 
-    private val registerMutex = Mutex()
-    private val lastRegisterTimestampNs = AtomicLong(0L)
-
-    private val _onboardingRestoreState = MutableStateFlow<BackupRestoreUiState>(BackupRestoreUiState.Idle)
-    val onboardingRestoreState: StateFlow<BackupRestoreUiState> = _onboardingRestoreState.asStateFlow()
+    val onboardingRestoreState: StateFlow<BackupRestoreUiState> = onboardingCoordinator.restoreState
 
     private val _pendingPostRestoreNotificationPrompt = MutableStateFlow(false)
     val pendingPostRestoreNotificationPrompt: StateFlow<Boolean> = _pendingPostRestoreNotificationPrompt.asStateFlow()
@@ -89,9 +69,7 @@ class MainViewModel(
     private val _pendingWidgetLaunchAction = MutableStateFlow<WidgetLaunchAction?>(null)
     val pendingWidgetLaunchAction: StateFlow<WidgetLaunchAction?> = _pendingWidgetLaunchAction.asStateFlow()
 
-    private val _proactiveSupportPrompt = MutableStateFlow<ProactiveSupportPromptState?>(null)
-    val proactiveSupportPrompt: StateFlow<ProactiveSupportPromptState?> = _proactiveSupportPrompt.asStateFlow()
-    private var proactiveSupportEvaluatedThisSession = false
+    val proactiveSupportPrompt: StateFlow<ProactiveSupportPromptState?> = proactiveSupportCoordinator.prompt
 
     fun requestWidgetLaunchAction(action: WidgetLaunchAction) {
         _pendingWidgetLaunchAction.value = action
@@ -199,87 +177,27 @@ class MainViewModel(
         baselineDailyAvg: Int? = null,
         onFinished: (Boolean) -> Unit = {}
     ) {
-        val nowNs = System.nanoTime()
-        val prevNs = lastRegisterTimestampNs.get()
-        if (prevNs != 0L && (nowNs - prevNs) in 0L until REGISTER_DEBOUNCE_NS) {
-            onFinished(false)
-            return
-        }
-        if (!lastRegisterTimestampNs.compareAndSet(prevNs, nowNs)) {
+        if (!onboardingCoordinator.tryAcquireRegisterDebounce()) {
             onFinished(false)
             return
         }
 
+        val params = OnboardingRegistrationParams(
+            appMode = appMode,
+            quitDateMillis = quitDateMillis,
+            dailyLimit = dailyLimit,
+            taperingPlanEnabled = taperingPlanEnabled,
+            taperingIntervalDays = taperingIntervalDays,
+            packPrice = packPrice,
+            packSize = packSize,
+            currency = currency,
+            baselineStartDate = baselineStartDate,
+            baselineDailyAvg = baselineDailyAvg,
+        )
         safeLaunch(ioDispatcher) {
             var committedResult = false
             try {
-                registerMutex.withLock {
-                    if (appMetaPreferences.isRegistered.first()) {
-                        committedResult = true
-                        return@withLock
-                    }
-                    val now = System.currentTimeMillis()
-                    val validQuit = if (appMode == AppMode.SMOKE_FREE) {
-                        quitDateMillis.takeIf { it in 1L..now } ?: now
-                    } else {
-                        0L
-                    }
-                    val safeLimit = if (appMode == AppMode.TRACKING) dailyLimit.coerceAtLeast(0) else 0
-
-                    val committed = appMetaPreferences.completeOnboardingAtomically(
-                        nowMillis = now,
-                        userPreferences = userPreferences,
-                        appMode = appMode,
-                        quitDateMillis = validQuit,
-                        dailyLimit = safeLimit,
-                        taperingPlanEnabled = taperingPlanEnabled,
-                        taperingIntervalDays = taperingIntervalDays,
-                        packPrice = packPrice,
-                        packSize = packSize,
-                        currency = currency,
-                        baselineStartDate = baselineStartDate,
-                        baselineDailyAvg = baselineDailyAvg,
-                        resolveInitialAchievements = { launches ->
-                            val sortedLaunches = launches.sorted()
-                            val elapsed = SmokeFreeAnchorResolver.resolveElapsedSmokeFreeMillis(
-                                appMode = appMode,
-                                quitDateMillis = validQuit,
-                                lastSmokedTimestamp = null,
-                                firstAppLaunchMillis = sortedLaunches.firstOrNull(),
-                                nowMillis = now
-                            )
-                            val ctx = AchievementContext(
-                                timeWithoutSmoking = elapsed,
-                                entries = emptyList(),
-                                launches = sortedLaunches,
-                                dailyLimit = safeLimit,
-                                nowMillis = now,
-                                appMode = appMode,
-                                quitDateMillis = validQuit,
-                                useLaunchFallbackWhenEmpty = false
-                            )
-                            val unlocked = achievementsManager.calculateUnlockedAchievements(ctx)
-                            val dates = unlocked.associateWith { achievementId ->
-                                achievementsManager.estimateHistoricalUnlockTimestamp(
-                                    achievementId = achievementId,
-                                    entries = emptyList(),
-                                    launches = sortedLaunches,
-                                    dailyLimit = safeLimit,
-                                    nowMillis = now,
-                                    appMode = appMode,
-                                    quitDateMillis = validQuit,
-                                    useLaunchFallbackWhenEmpty = false
-                                ) ?: now
-                            }
-                            unlocked to dates
-                        }
-                    )
-                    committedResult = committed
-                    if (committed) {
-                        achievementsCoordinator.checkAndUpdateSuspend(suppressAlerts = true)
-                        widgetUpdateManager?.updateAllAsync(forceStaticWidgets = true)
-                    }
-                }
+                committedResult = onboardingCoordinator.registerUser(params)
             } finally {
                 withContext(mainDispatcher) {
                     onFinished(committedResult)
@@ -289,7 +207,7 @@ class MainViewModel(
     }
 
     fun resetOnboardingRestoreState() {
-        _onboardingRestoreState.value = BackupRestoreUiState.Idle
+        onboardingCoordinator.resetRestoreState()
     }
 
     fun dismissPostRestoreNotificationPrompt() {
@@ -301,45 +219,27 @@ class MainViewModel(
         onSuccess: () -> Unit = {},
         onError: () -> Unit = {}
     ) {
-        val manager = backupManager
-        if (manager == null) {
-            _onboardingRestoreState.value = BackupRestoreUiState.Error(null)
+        if (!onboardingCoordinator.canRestoreBackup) {
+            onboardingCoordinator.markBackupUnavailable()
             onError()
             return
         }
         viewModelScope.launch(ioDispatcher) {
-            if (!registerMutex.tryLock()) {
-                Log.w(TAG, "Onboarding registration or restore already in progress")
-                withContext(mainDispatcher) {
-                    onError()
+            when (val outcome = onboardingCoordinator.restoreBackup(uri)) {
+                is OnboardingRestoreOutcome.Succeeded -> {
+                    if (outcome.needsNotificationPermission) {
+                        _pendingPostRestoreNotificationPrompt.value = true
+                    }
+                    withContext(mainDispatcher) {
+                        onSuccess()
+                    }
                 }
-                return@launch
-            }
-            _onboardingRestoreState.value = BackupRestoreUiState.Loading
-            try {
-                val result = manager.restore(uri)
-                _onboardingRestoreState.value = BackupRestoreUiState.Done(
-                    requiresActivityRecreate = result.requiresActivityRecreate,
-                    needsNotificationPermission = result.needsNotificationPermission,
-                )
-                if (result.needsNotificationPermission) {
-                    _pendingPostRestoreNotificationPrompt.value = true
+                OnboardingRestoreOutcome.Busy,
+                OnboardingRestoreOutcome.Failed -> {
+                    withContext(mainDispatcher) {
+                        onError()
+                    }
                 }
-                withContext(mainDispatcher) {
-                    onSuccess()
-                }
-            } catch (e: CancellationException) {
-                _onboardingRestoreState.value = BackupRestoreUiState.Idle
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Onboarding restore failed for uri=$uri", e)
-                val errorMessage = e.localizedMessage ?: e.message
-                _onboardingRestoreState.value = BackupRestoreUiState.Error(errorMessage)
-                withContext(mainDispatcher) {
-                    onError()
-                }
-            } finally {
-                registerMutex.unlock()
             }
         }
     }
@@ -355,84 +255,23 @@ class MainViewModel(
     }
 
     fun evaluateProactiveSupportPromptIfNeeded() {
-        if (proactiveSupportEvaluatedThisSession) return
-        proactiveSupportEvaluatedThisSession = true
-
+        if (!proactiveSupportCoordinator.tryMarkEvaluatedThisSession()) return
         safeLaunch(ioDispatcher) {
-            val snapshot = appMetaPreferences.getAchievementMetaSnapshot()
-            if (!snapshot.isRegistered) return@safeLaunch
-
-            val prefs = appMetaPreferences.getSupportPromptState()
-            val entries = repository?.nonResistedTimestamps?.first().orEmpty()
-            val resistedTs = repository?.resistedEntries?.first()?.map { it.timestamp }.orEmpty()
-
-            val appMode = userPreferences.appMode.first()
-            val dailyLimit = userPreferences.dailyLimit.first()
-            val packPrice = userPreferences.packPrice.first()
-            val packSize = userPreferences.packSize.first()
-            val currency = userPreferences.currency.first()
-            val historicalDailyAvg = userPreferences.historicalDailyAvg.first()
-            val quitDateMillis = userPreferences.quitDateMillis.first()
-
-            val now = System.currentTimeMillis()
-            val todayStart = startOfTodayMillis()
-            val smokedTodayCount = entries.count { it in todayStart..now }
-
-            val savings = statisticsManager.calculateSavings(
-                entries = entries,
-                resistedCount = resistedTs.size,
-                dailyLimit = dailyLimit,
-                packPrice = packPrice,
-                packSize = packSize,
-                trackingStartMillis = if (appMode == AppMode.SMOKE_FREE) snapshot.appLaunchDates.minOrNull() else null,
-                appMode = appMode,
-                historicalDailyAvg = historicalDailyAvg,
-                quitDateMillis = quitDateMillis,
-                resistedEntries = resistedTs,
-            )
-
-            val ctx = SupportPromptContext(
-                prefs = prefs,
-                activeDays = snapshot.appLaunchDates.size,
-                totalMoneySaved = savings.totalMoneySaved,
-                packPrice = packPrice,
-                currentStreakDays = savings.currentStreakDays,
-                unlockedAchievementsCount = snapshot.unlockedAchievements.size,
-                smokedTodayCount = smokedTodayCount,
-                dailyLimit = dailyLimit,
-                appMode = appMode,
-                nowMillis = now,
-            )
-
-            if (SupportPromptPolicy.shouldShowProactiveSheet(ctx)) {
-                _proactiveSupportPrompt.value = ProactiveSupportPromptState(
-                    headlineKind = SupportPromptPolicy.resolveProactiveHeadlineKind(
-                        totalMoneySaved = savings.totalMoneySaved,
-                        packPrice = packPrice,
-                    ),
-                    totalMoneySaved = savings.totalMoneySaved,
-                    currency = currency,
-                    activeDays = snapshot.appLaunchDates.size,
-                )
-            }
+            proactiveSupportCoordinator.evaluate()
         }
     }
 
     fun snoozeSupportPrompt() {
-        _proactiveSupportPrompt.value = null
+        proactiveSupportCoordinator.dismissPrompt()
         safeLaunch(ioDispatcher) {
-            val activeDays = appMetaPreferences.appLaunchDates.first().size
-            appMetaPreferences.snoozeSupportPrompt(
-                nowMillis = System.currentTimeMillis(),
-                activeDays = activeDays,
-            )
+            proactiveSupportCoordinator.persistSnooze()
         }
     }
 
     fun optOutSupportPrompt() {
-        _proactiveSupportPrompt.value = null
+        proactiveSupportCoordinator.dismissPrompt()
         safeLaunch(ioDispatcher) {
-            appMetaPreferences.optOutSupportPrompt()
+            proactiveSupportCoordinator.persistOptOut()
         }
     }
 
@@ -469,6 +308,5 @@ class MainViewModel(
 
     companion object {
         private const val TAG = "MainViewModel"
-        private const val REGISTER_DEBOUNCE_NS = 750_000_000L
     }
 }
