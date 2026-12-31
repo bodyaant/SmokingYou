@@ -32,10 +32,9 @@ import com.smokingtracker.ui.components.charts.ChartViewStyle
 import com.smokingtracker.ui.designsystem.AppDatePickerDialog
 import com.smokingtracker.ui.graph.GraphScreenState
 import com.smokingtracker.ui.graph.cards.GraphChartSection
+import com.smokingtracker.ui.graph.cards.GraphChartSectionState
 import com.smokingtracker.ui.graph.cards.GraphKpiRow
 import com.smokingtracker.ui.graph.cards.PeakSmokingHoursCard
-import com.smokingtracker.ui.graph.cards.SelectedSliceData
-import com.smokingtracker.ui.graph.cards.resolveSelectedSliceData
 import com.smokingtracker.ui.graph.components.GraphPeriodControls
 import com.smokingtracker.ui.graph.models.ChartPeriod
 import com.smokingtracker.ui.graph.models.GraphChartDatasets
@@ -45,7 +44,9 @@ import com.smokingtracker.ui.graph.models.GraphOverlayState
 import com.smokingtracker.ui.graph.models.GraphPeriodCalculator
 import com.smokingtracker.ui.graph.models.GraphPeriodFormatter
 import com.smokingtracker.ui.graph.models.GraphPeriodMetrics
+import com.smokingtracker.ui.graph.models.SelectedSliceData
 import com.smokingtracker.ui.graph.models.calculatePeriodMetrics
+import com.smokingtracker.ui.graph.models.resolveSelectedSliceData
 import com.smokingtracker.ui.graph.sheets.PeakSmokingHoursBottomSheet
 import com.smokingtracker.ui.graph.sheets.WeeklyComparisonBottomSheet
 import com.smokingtracker.ui.navigation.LocalBottomBarClearance
@@ -137,34 +138,35 @@ internal fun GraphChartsTab(
         }
         item(key = "graph_chart_group") {
             GraphChartSection(
-                selectedPeriod = selectedPeriod,
-                currentData = viewData.currentData,
-                totalCount = viewData.periodMetrics.totalCount,
-                todayIndex = viewData.todayIndex,
-                cleanDayIndices = viewData.cleanDayIndices,
-                xAxisLabels = viewData.xAxisLabels,
-                selectedIndex = viewData.effectiveSelection,
+                state = GraphChartSectionState(
+                    selectedPeriod = selectedPeriod,
+                    currentData = viewData.currentData,
+                    totalCount = viewData.periodMetrics.totalCount,
+                    todayIndex = viewData.todayIndex,
+                    cleanDayIndices = viewData.cleanDayIndices,
+                    xAxisLabels = viewData.xAxisLabels,
+                    selectedIndex = viewData.effectiveSelection,
+                    chartViewStyle = viewData.effectiveChartStyle,
+                    monthlyYear = viewData.monthlyYear,
+                    monthlyMonth = viewData.monthlyMonth,
+                    monthlyTodayDay = viewData.monthlyTodayDay,
+                    dailyLimit = uiState.dailyLimit,
+                    hasDailyLimit = viewData.hasDailyLimit,
+                    showLimitLine = viewData.showLimitLine,
+                    isSmokeFreeMode = isSmokeFreeMode,
+                    vibrationEnabled = uiState.vibrationEnabled,
+                    tooltipFormatter = viewData.tooltipFormatter,
+                    selectedDayDetail = viewData.selectedDayDetail,
+                    currency = uiState.currency,
+                    weeklyComparison = datasets.weeklyComparison,
+                    hourlyDistribution = datasets.hourlyDistribution,
+                    firstTrackedDate = viewData.firstTrackedDate,
+                    todayDate = snapshot.todayLocalDate,
+                ),
                 onSelectIndex = screenState::selectIndex,
-                chartViewStyle = viewData.effectiveChartStyle,
                 onChartStyleSelected = screenState::selectChartStyle,
-                monthlyYear = viewData.monthlyYear,
-                monthlyMonth = viewData.monthlyMonth,
-                monthlyTodayDay = viewData.monthlyTodayDay,
-                dailyLimit = uiState.dailyLimit,
-                isLimitApplicable = viewData.hasDailyLimit,
-                isSmokeFreeMode = isSmokeFreeMode,
-                vibrationEnabled = uiState.vibrationEnabled,
-                tooltipFormatter = viewData.tooltipFormatter,
-                selectedDayDetail = viewData.selectedDayDetail,
-                currency = uiState.currency,
-                weeklyComparison = datasets.weeklyComparison,
                 onShowWeeklyComparison = screenState::openWeeklyComparison,
-                hourlyDistribution = datasets.hourlyDistribution,
                 onShowPeakHours = screenState::openPeakHours,
-                hasDailyLimit = viewData.hasDailyLimit,
-                showLimitLine = viewData.showLimitLine,
-                firstTrackedDate = viewData.firstTrackedDate,
-                todayDate = snapshot.todayLocalDate,
             )
         }
         item(key = "graph_kpi_row") {
