@@ -61,7 +61,11 @@ fun StreakDetailScreen(
     val locale = LocalLocale.current.platformLocale
     val milestones = remember { listOf(1, 3, 7, 14, 30, 90, 180, 365) }
     val currentTier = remember(currentStreakDays) {
-        milestones.lastOrNull { currentStreakDays >= it } ?: 0
+        if (currentStreakDays >= 365) {
+            (currentStreakDays / 365) * 365
+        } else {
+            milestones.lastOrNull { currentStreakDays >= it } ?: 0
+        }
     }
     val nextMilestone = remember(currentStreakDays) {
         milestones.firstOrNull { currentStreakDays < it } ?: (((currentStreakDays / 365) + 1) * 365)
