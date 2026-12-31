@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -85,7 +86,7 @@ fun TriggersTab(
     onOpenTriggerManagement: () -> Unit = {},
     vibrationEnabled: Boolean = true,
     isSmokeFreeMode: Boolean = false,
-    clockTick: Long = 0L,
+    nowMillis: Long = 0L,
 ) {
     var selectedPeriod by rememberSaveable { mutableStateOf(TriggerPeriod.ALL_TIME) }
     var selectedDetailTriggerKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -150,30 +151,30 @@ fun TriggersTab(
         return
     }
 
-    val analytics by produceState(
-        initialValue = TriggerPeriodAnalytics(
-            period = selectedPeriod,
-            totalEntriesInPeriod = 0,
-            taggedEntriesCount = 0,
-            coveragePercent = 0,
-            filteredTaggedEntities = emptyList(),
-            sortedTriggers = emptyList(),
-            topTrigger = null,
-            topTriggerPeakPeriodResId = null,
-            quadrantDominants = emptyList(),
-        ),
+    val isInspectionMode = LocalInspectionMode.current
+    val analytics by produceState<TriggerPeriodAnalytics?>(
+        initialValue = if (isInspectionMode) {
+            calculateTriggerPeriodAnalytics(
+                allEntities = triggerEntities,
+                period = selectedPeriod,
+                nowMillis = if (nowMillis > 0L) nowMillis else System.currentTimeMillis(),
+            )
+        } else {
+            null
+        },
         triggerEntities,
         selectedPeriod,
-        clockTick,
+        nowMillis,
     ) {
         value = withContext(Dispatchers.Default) {
             calculateTriggerPeriodAnalytics(
                 allEntities = triggerEntities,
                 period = selectedPeriod,
-                nowMillis = if (clockTick > 0L) clockTick else System.currentTimeMillis(),
+                nowMillis = if (nowMillis > 0L) nowMillis else System.currentTimeMillis(),
             )
         }
     }
+    val currentAnalytics = analytics
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -232,7 +233,7 @@ fun TriggersTab(
             }
         }
 
-        if (analytics.taggedEntriesCount == 0) {
+        if (currentAnalytics != null && currentAnalytics.taggedEntriesCount == 0) {
             item(key = "trigger_no_data_card") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -262,15 +263,15 @@ fun TriggersTab(
                     }
                 }
             }
-        } else {
-            analytics.topTrigger?.let { top ->
+        } else if (currentAnalytics != null) {
+            currentAnalytics.topTrigger?.let { top ->
                 item(key = "trigger_top_hero") {
                     TopTriggerHeroCard(
                         triggerKey = top.key,
                         triggerName = resolveTriggerLabel(top.key),
                         count = top.count,
                         percent = top.percent,
-                        peakPeriodResId = analytics.topTriggerPeakPeriodResId,
+                        peakPeriodResId = currentAnalytics.topTriggerPeakPeriodResId,
                         trend = top.trend,
                         onClick = { selectedDetailTriggerKey = top.key },
                         isSmokeFreeMode = isSmokeFreeMode,
@@ -280,16 +281,16 @@ fun TriggersTab(
 
             item(key = "trigger_kpi_row") {
                 TriggerKpiRow(
-                    taggedCount = analytics.taggedEntriesCount,
-                    totalEntriesInPeriod = analytics.totalEntriesInPeriod,
-                    coveragePercent = analytics.coveragePercent,
-                    uniqueTriggersCount = analytics.sortedTriggers.size,
+                    taggedCount = currentAnalytics.taggedEntriesCount,
+                    totalEntriesInPeriod = currentAnalytics.totalEntriesInPeriod,
+                    coveragePercent = currentAnalytics.coveragePercent,
+                    uniqueTriggersCount = currentAnalytics.sortedTriggers.size,
                 )
             }
 
             item(key = "trigger_time_distribution") {
                 TriggerTimeDistributionCard(
-                    dominants = analytics.quadrantDominants,
+                    dominants = currentAnalytics.quadrantDominants,
                     onTriggerSelected = { selectedDetailTriggerKey = it },
                 )
             }
@@ -303,9 +304,9 @@ fun TriggersTab(
                         first = true,
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                        analytics.sortedTriggers.forEachIndexed { index, item ->
+                        currentAnalytics.sortedTriggers.forEachIndexed { index, item ->
                             key(item.key) {
-                                val itemShape = ListItemDefaults.segmentedShapes(index, analytics.sortedTriggers.size).shape
+                                val itemShape = ListItemDefaults.segmentedShapes(index, currentAnalytics.sortedTriggers.size).shape
                                 val triggerName = resolveTriggerLabel(item.key)
 
                                 Card(
@@ -416,18 +417,20 @@ fun TriggersTab(
         }
     }
 
-    selectedDetailTriggerKey?.let { detailKey ->
-        val summary = analytics.sortedTriggers.find { it.key == detailKey }
-        val detailTrend = summary?.trend ?: TriggerTrendData(TriggerTrendType.NONE, 0)
-        TriggerDetailBottomSheet(
-            triggerKey = detailKey,
-            filteredEntities = analytics.filteredTaggedEntities,
-            allFilteredTotalCount = analytics.taggedEntriesCount,
-            trend = detailTrend,
-            vibrationEnabled = vibrationEnabled,
-            onDismissRequest = { selectedDetailTriggerKey = null },
-            isSmokeFreeMode = isSmokeFreeMode,
-        )
+    if (currentAnalytics != null) {
+        selectedDetailTriggerKey?.let { detailKey ->
+            val summary = currentAnalytics.sortedTriggers.find { it.key == detailKey }
+            val detailTrend = summary?.trend ?: TriggerTrendData(TriggerTrendType.NONE, 0)
+            TriggerDetailBottomSheet(
+                triggerKey = detailKey,
+                filteredEntities = currentAnalytics.filteredTaggedEntities,
+                allFilteredTotalCount = currentAnalytics.taggedEntriesCount,
+                trend = detailTrend,
+                vibrationEnabled = vibrationEnabled,
+                onDismissRequest = { selectedDetailTriggerKey = null },
+                isSmokeFreeMode = isSmokeFreeMode,
+            )
+        }
     }
 }
 

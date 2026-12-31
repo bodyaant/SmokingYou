@@ -253,7 +253,9 @@ fun GraphScreenContent(
         }
     }
 
-    val nowMillis = remember(clockTick) { System.currentTimeMillis() }
+    val nowMillis = remember(clockTick, entries, resistedTimestamps, triggerEntities, resistedEntities) {
+        System.currentTimeMillis()
+    }
     val today = remember(nowMillis) { Calendar.getInstance().apply { timeInMillis = nowMillis } }
     val todayLocalDate = remember(today) { toLocalDate(today.timeInMillis, today.timeZone.toZoneId()) }
 
@@ -1028,7 +1030,7 @@ fun GraphScreenContent(
                             onOpenTriggerManagement = onNavigateToTriggers,
                             vibrationEnabled = vibrationEnabled,
                             isSmokeFreeMode = isSmokeFreeMode,
-                            clockTick = clockTick.toLong(),
+                            nowMillis = nowMillis,
                         )
                     }
                 }

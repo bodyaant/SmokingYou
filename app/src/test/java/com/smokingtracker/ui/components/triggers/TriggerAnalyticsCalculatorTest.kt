@@ -181,4 +181,29 @@ class TriggerAnalyticsCalculatorTest {
         assertEquals(3, result.sortedTriggers.first().count)
         assertEquals(3, result.taggedEntriesCount)
     }
+
+    @Test
+    fun `calculateTriggerPeriodAnalytics includes single resisted craving across all periods`() {
+        val dec27 = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 27, 15, 30, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val dec28Now = Calendar.getInstance().apply {
+            set(2026, Calendar.DECEMBER, 28, 17, 42, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        val entries = listOf(
+            SmokingEntryEntity(id = 1, timestamp = dec27, trigger = "Boredom", isResisted = true),
+        )
+
+        listOf(TriggerPeriod.ALL_TIME, TriggerPeriod.MONTH, TriggerPeriod.WEEK).forEach { period ->
+            val result = calculateTriggerPeriodAnalytics(entries, period, nowMillis = dec28Now)
+            assertEquals(1, result.totalEntriesInPeriod, "period=$period total")
+            assertEquals(1, result.taggedEntriesCount, "period=$period tagged")
+            assertEquals(100, result.coveragePercent, "period=$period coverage")
+            assertEquals(1, result.sortedTriggers.size, "period=$period size")
+            assertEquals("Boredom", result.topTrigger?.key, "period=$period top")
+        }
+    }
 }
