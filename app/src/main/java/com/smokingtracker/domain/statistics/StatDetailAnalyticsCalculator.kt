@@ -404,6 +404,25 @@ object StatDetailAnalyticsCalculator {
         )
     }
 
+    fun resolveEffectiveDailyAvgForProjections(
+        appMode: AppMode,
+        quitDateMillis: Long,
+        entries: List<Long>,
+        baselineCurrentAvg7Days: Float?,
+        overallAvgPerDay: Float,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Float = if (appMode == AppMode.SMOKE_FREE) {
+        val validQuit = quitDateMillis.takeIf { it in 1L..nowMillis }
+        if (validQuit != null) {
+            val fullDays = ((nowMillis - validQuit) / SmokeFreeAnchorResolver.DAY_MILLIS).coerceAtLeast(1L)
+            entries.count { it in validQuit..nowMillis }.toFloat() / fullDays.toFloat()
+        } else {
+            0f
+        }
+    } else {
+        baselineCurrentAvg7Days ?: overallAvgPerDay
+    }
+
     fun calculateProjections(
         moneySaved: Float,
         lifeMinutesSaved: Int,

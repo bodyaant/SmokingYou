@@ -252,17 +252,14 @@ val appModule = module {
     viewModel {
         StatisticsViewModel(
             repository = get(),
-            triggerRepository = get(),
             userPreferences = get(),
             themePreferences = get(),
-            notificationPreferences = get(),
             appMetaPreferences = get(),
             achievementsCoordinator = get(),
             statisticsManager = get(),
             widgetUpdateManager = get(),
             ioDispatcher = get(IoDispatcherQualifier),
-            defaultDispatcher = get(DefaultDispatcherQualifier),
-            mainDispatcher = get(MainDispatcherQualifier)
+            defaultDispatcher = get(DefaultDispatcherQualifier)
         )
     }
     viewModel {

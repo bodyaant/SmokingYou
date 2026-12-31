@@ -216,4 +216,95 @@ class StatDetailAnalyticsCalculatorTest {
         )
         assertNull(reached.estimatedDaysToGoal)
     }
+
+    @Test
+    fun `resolveEffectiveDailyAvgForProjections handles tracking and smoke free modes`() {
+        val today = LocalDate.of(2026, 6, 15)
+        val now = at(today, 18)
+
+        assertEquals(
+            7.5f,
+            StatDetailAnalyticsCalculator.resolveEffectiveDailyAvgForProjections(
+                appMode = AppMode.TRACKING,
+                quitDateMillis = 0L,
+                entries = emptyList(),
+                baselineCurrentAvg7Days = 7.5f,
+                overallAvgPerDay = 12f,
+                nowMillis = now,
+            ),
+            0.001f,
+        )
+        assertEquals(
+            12f,
+            StatDetailAnalyticsCalculator.resolveEffectiveDailyAvgForProjections(
+                appMode = AppMode.TRACKING,
+                quitDateMillis = 0L,
+                entries = emptyList(),
+                baselineCurrentAvg7Days = null,
+                overallAvgPerDay = 12f,
+                nowMillis = now,
+            ),
+            0.001f,
+        )
+
+        val quitMillis = at(today.minusDays(4), 18) // exactly 4 full days
+        val entries = listOf(
+            at(today.minusDays(5), 10), // pre-quit ignored
+            at(today.minusDays(3), 9),  // post-quit #1
+            at(today.minusDays(1), 14), // post-quit #2
+            at(today.plusDays(1), 9),   // future ignored
+        )
+        assertEquals(
+            0.5f,
+            StatDetailAnalyticsCalculator.resolveEffectiveDailyAvgForProjections(
+                appMode = AppMode.SMOKE_FREE,
+                quitDateMillis = quitMillis,
+                entries = entries,
+                baselineCurrentAvg7Days = 10f,
+                overallAvgPerDay = 12f,
+                nowMillis = now,
+            ),
+            0.001f,
+        )
+
+        // Sub-day smoke-free clamps denominator to 1 day
+        assertEquals(
+            1f,
+            StatDetailAnalyticsCalculator.resolveEffectiveDailyAvgForProjections(
+                appMode = AppMode.SMOKE_FREE,
+                quitDateMillis = now - 3_600_000L,
+                entries = listOf(now - 1_800_000L),
+                baselineCurrentAvg7Days = 10f,
+                overallAvgPerDay = 12f,
+                nowMillis = now,
+            ),
+            0.001f,
+        )
+
+        // Missing or future quit date yields 0
+        assertEquals(
+            0f,
+            StatDetailAnalyticsCalculator.resolveEffectiveDailyAvgForProjections(
+                appMode = AppMode.SMOKE_FREE,
+                quitDateMillis = 0L,
+                entries = entries,
+                baselineCurrentAvg7Days = 10f,
+                overallAvgPerDay = 12f,
+                nowMillis = now,
+            ),
+            0.001f,
+        )
+        assertEquals(
+            0f,
+            StatDetailAnalyticsCalculator.resolveEffectiveDailyAvgForProjections(
+                appMode = AppMode.SMOKE_FREE,
+                quitDateMillis = at(today.plusDays(1), 12),
+                entries = entries,
+                baselineCurrentAvg7Days = 10f,
+                overallAvgPerDay = 12f,
+                nowMillis = now,
+            ),
+            0.001f,
+        )
+    }
 }
