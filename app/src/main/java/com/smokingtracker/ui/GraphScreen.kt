@@ -266,6 +266,8 @@ fun GraphScreenContent(
     val isSmokeFreeMode = appMode == AppMode.SMOKE_FREE
     val nonFutureEntries = remember(entries, nowMillis) { entries.filter { it in 1L..nowMillis } }
     val nonFutureResisted = remember(resistedTimestamps, nowMillis) { resistedTimestamps.filter { it in 1L..nowMillis } }
+    val nonFutureTriggerEntities = remember(triggerEntities, nowMillis) { triggerEntities.filter { it.timestamp in 1L..nowMillis } }
+    val nonFutureResistedEntities = remember(resistedEntities, nowMillis) { resistedEntities.filter { it.timestamp in 1L..nowMillis } }
     val chartTimestamps = if (isSmokeFreeMode) nonFutureResisted else nonFutureEntries
 
     val firstTrackedDate = remember(
@@ -613,8 +615,9 @@ fun GraphScreenContent(
                                     toLocalDate(weeklyDate.timeInMillis, weeklyDate.timeZone.toZoneId()),
                                     weekStartDay
                                 )
-                                val diff = daysBetween(weekStart, todayLocalDate).toInt()
-                                if (diff in 0..6) diff else null
+                                if (!todayLocalDate.isBefore(weekStart) && !todayLocalDate.isAfter(weekStart.plusDays(6))) {
+                                    daysBetween(weekStart, todayLocalDate).toInt()
+                                } else null
                             }
                             ChartPeriod.MONTH -> {
                                 val selectedMonthDate = toLocalDate(monthlyDate.timeInMillis, monthlyDate.timeZone.toZoneId())
@@ -754,14 +757,14 @@ fun GraphScreenContent(
 
                     val selectedDayDetail = remember(
                         effectiveSelection, todayIndex, selectedPeriod, currentData,
-                        triggerEntities, resistedEntities, periodDate, packPrice, packSize, isSmokeFreeMode, weekStartDay,
+                        nonFutureTriggerEntities, nonFutureResistedEntities, periodDate, packPrice, packSize, isSmokeFreeMode, weekStartDay,
                     ) {
                         resolveSelectedSliceData(
                             selectedIndex = effectiveSelection,
                             todayIndex = todayIndex,
                             selectedPeriod = selectedPeriod,
                             currentData = currentData,
-                            triggerEntities = if (isSmokeFreeMode) resistedEntities else triggerEntities,
+                            triggerEntities = if (isSmokeFreeMode) nonFutureResistedEntities else nonFutureTriggerEntities,
                             periodDate = periodDate,
                             packPrice = packPrice,
                             packSize = packSize,

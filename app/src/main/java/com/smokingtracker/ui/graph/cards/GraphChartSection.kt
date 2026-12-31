@@ -78,6 +78,7 @@ import com.smokingtracker.util.LocalizedDateTimeFormatter
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.util.Calendar
+import java.util.Locale
 
 data class SelectedSliceData(
     val dateFormatted: String,
@@ -162,12 +163,14 @@ fun resolveSelectedSliceData(
     val topTrigKey = sliceEntries
         .mapNotNull { entry ->
             val trimmed = entry.trigger?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-            TriggerItem.canonicalKey(trimmed) to trimmed
+            TriggerItem.canonicalKey(trimmed).takeIf { it.isNotEmpty() }
         }
-        .groupBy({ it.first }, { it.second })
+        .groupBy { it.lowercase(Locale.ROOT) }
         .maxByOrNull { it.value.size }
-        ?.let { (canonical, variants) ->
-            TriggerType.fromKey(canonical)?.key ?: variants.firstOrNull()
+        ?.value
+        ?.firstOrNull()
+        ?.let { canonical ->
+            TriggerType.fromKey(canonical)?.key ?: canonical
         }
 
     return SelectedSliceData(
@@ -539,17 +542,8 @@ fun GraphChartSection(
             cachedDetail?.let { detail ->
                 val trigName = detail.topTriggerKey?.let { key ->
                     TriggerType.fromKey(key)?.let { type ->
-                        stringResource(
-                            when (type) {
-                                TriggerType.STRESS -> R.string.trigger_stress
-                                TriggerType.BOREDOM -> R.string.trigger_boredom
-                                TriggerType.SOCIAL -> R.string.trigger_social
-                                TriggerType.ROUTINE -> R.string.trigger_routine
-                                TriggerType.FOOD_COFFEE -> R.string.trigger_food_coffee
-                                TriggerType.ALCOHOL -> R.string.trigger_alcohol
-                            }
-                        )
-                    } ?: key
+                        stringResource(type.labelResId)
+                    } ?: key.removePrefix(TriggerItem.CUSTOM_KEY_PREFIX)
                 }
 
                 val detailTitle = when (selectedPeriod) {
