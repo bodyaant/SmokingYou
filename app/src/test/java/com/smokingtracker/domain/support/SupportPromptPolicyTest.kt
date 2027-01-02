@@ -37,8 +37,6 @@ class SupportPromptPolicyTest {
         nowMillis = nowMillis,
     )
 
-    // --- Statistics Banner ---
-
     @Test
     fun `statistics banner hidden when neverShow is true`() {
         assertFalse(
@@ -127,8 +125,6 @@ class SupportPromptPolicyTest {
             )
         )
     }
-
-    // --- Proactive Sheet ---
 
     @Test
     fun `proactive sheet hidden when neverShow is true or max prompts reached`() {

@@ -49,18 +49,14 @@ class TriggerDetailModelsTest {
     @Test
     fun `computeStats filters canonical and custom keys and aggregates hours and quadrants`() {
         val entities = listOf(
-            // Night (0..5)
             SmokingEntryEntity(id = 1, timestamp = utcMillis(hour = 0), trigger = "Stress"),
             SmokingEntryEntity(id = 2, timestamp = utcMillis(hour = 5), trigger = "stress"),
-            // Morning (6..11)
             SmokingEntryEntity(id = 3, timestamp = utcMillis(hour = 9), trigger = "STRESS"),
-            // Afternoon (12..17) - tie peak at hour 14 and 15 (2 each), earliest hour wins
+            // Tie peak at hour 14 and 15 (2 each), earliest hour wins
             SmokingEntryEntity(id = 4, timestamp = utcMillis(hour = 14), trigger = "Stress"),
             SmokingEntryEntity(id = 5, timestamp = utcMillis(hour = 14, minute = 40), trigger = "stress"),
-            // Evening (18..23)
             SmokingEntryEntity(id = 6, timestamp = utcMillis(hour = 18), trigger = "Stress"),
             SmokingEntryEntity(id = 7, timestamp = utcMillis(hour = 23), trigger = "Stress"),
-            // Ignored: other trigger and null trigger
             SmokingEntryEntity(id = 8, timestamp = utcMillis(hour = 14), trigger = "Boredom"),
             SmokingEntryEntity(id = 9, timestamp = utcMillis(hour = 14), trigger = null),
             SmokingEntryEntity(id = 10, timestamp = utcMillis(hour = 23), trigger = "${TriggerItem.CUSTOM_KEY_PREFIX}Coffee"),
@@ -130,33 +126,27 @@ class TriggerDetailModelsTest {
 
     @Test
     fun `toggleQuadrant and toggleHour preserve in-quadrant selections and clear cross-quadrant`() {
-        // Select quadrant 1 while hour 8 is inside quadrant 1 -> keeps hour 8
         val keepHour = TriggerDetailAnalytics.toggleQuadrant(
             TriggerDetailSelection(selectedHour = 8, selectedQuadrant = null),
             quadrantIndex = 1,
         )
         assertEquals(TriggerDetailSelection(selectedHour = 8, selectedQuadrant = 1), keepHour)
 
-        // Switch to quadrant 2 while hour 8 is outside -> clears hour
         val clearHour = TriggerDetailAnalytics.toggleQuadrant(keepHour, quadrantIndex = 2)
         assertEquals(TriggerDetailSelection(selectedHour = null, selectedQuadrant = 2), clearHour)
 
-        // Tapping same quadrant deselects it
         val deselectQuad = TriggerDetailAnalytics.toggleQuadrant(clearHour, quadrantIndex = 2)
         assertEquals(TriggerDetailSelection(selectedHour = null, selectedQuadrant = null), deselectQuad)
 
-        // Tapping hour inside selected quadrant keeps quadrant
         val keepQuad = TriggerDetailAnalytics.toggleHour(
             TriggerDetailSelection(selectedHour = null, selectedQuadrant = 2),
             hour = 15,
         )
         assertEquals(TriggerDetailSelection(selectedHour = 15, selectedQuadrant = 2), keepQuad)
 
-        // Tapping hour outside selected quadrant clears quadrant
         val clearQuad = TriggerDetailAnalytics.toggleHour(keepQuad, hour = 3)
         assertEquals(TriggerDetailSelection(selectedHour = 3, selectedQuadrant = null), clearQuad)
 
-        // Tapping same hour deselects it
         val deselectHour = TriggerDetailAnalytics.toggleHour(clearQuad, hour = 3)
         assertEquals(TriggerDetailSelection(selectedHour = null, selectedQuadrant = null), deselectHour)
     }
@@ -223,7 +213,6 @@ class TriggerDetailModelsTest {
                 TriggerDetailSelection(selectedHour = 20, selectedQuadrant = 3),
             ),
         )
-        // Invalid indices fall through cleanly
         assertEquals(
             TriggerDetailHighlight.PeakHour(hour = 14, count = 2),
             TriggerDetailAnalytics.resolveHighlight(

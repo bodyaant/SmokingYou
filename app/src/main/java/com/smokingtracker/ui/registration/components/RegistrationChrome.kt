@@ -88,7 +88,6 @@ internal fun BoxScope.RegistrationBackgroundBlobs(activeStep: OnboardingStep) {
         animationSpec = motion.slowSpatialSpec(),
     )
 
-    // custom: infinite background rotation
     val infiniteTransition = rememberInfiniteTransition(label = "background_rotation")
     val rotation by infiniteTransition.animateFloat(
         initialValue = 0f,

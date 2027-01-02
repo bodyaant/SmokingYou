@@ -275,7 +275,6 @@ fun Modifier.entrance(
 
 @Composable
 fun Modifier.pulse(from: Float = 0.96f, to: Float = 1.05f, durationMs: Int = 1400): Modifier {
-    // custom: infinite pulse
     val transition = rememberInfiniteTransition(label = "pulse")
     val scale by transition.animateFloat(
         initialValue = from,

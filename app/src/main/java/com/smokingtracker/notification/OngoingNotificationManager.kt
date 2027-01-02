@@ -356,8 +356,6 @@ class OngoingNotificationManager(
             }
         }
 
-        // Mirror HeroTimerSection: in TRACKING only run the timer from an actual smoked entry;
-        // in SMOKE_FREE resolve anchor from quit date or post-quit slip timestamp.
         internal fun resolveTimerReferenceTimestamp(
             showTimer: Boolean,
             lastSmokedTimestamp: Long?,
@@ -367,6 +365,8 @@ class OngoingNotificationManager(
             return lastSmokedTimestamp?.takeIf { it in 1L..nowMillis }
         }
 
+        // Mirror HeroTimerSection: in TRACKING only run the timer from an actual smoked entry;
+        // in SMOKE_FREE resolve anchor from quit date or post-quit slip timestamp.
         internal fun resolveTimerReferenceTimestamp(
             showTimer: Boolean,
             appMode: AppMode,

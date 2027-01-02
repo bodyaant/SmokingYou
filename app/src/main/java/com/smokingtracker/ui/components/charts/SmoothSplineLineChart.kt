@@ -73,7 +73,6 @@ fun SmoothSplineLineChart(
         )
     }
 
-    // custom: chart line draw-in
     val lineAnimProgress = remember(dataPoints) { Animatable(0f) }
     LaunchedEffect(dataPoints) {
         lineAnimProgress.snapTo(0f)
@@ -233,7 +232,6 @@ fun SmoothSplineLineChart(
                     val limitY = (geometry.plotBottom - geometry.plotHeight * animatedLimitRatio)
                         .coerceIn(geometry.plotTop, geometry.plotBottom)
 
-                    // Below or at limit
                     clipRect(
                         left = geometry.plotLeft,
                         top = limitY,
@@ -244,7 +242,6 @@ fun SmoothSplineLineChart(
                         drawPath(path = splinePath, color = primaryColor, style = strokeStyle)
                     }
 
-                    // Above limit
                     if (limitY > geometry.plotTop) {
                         val errorFillBrush = Brush.verticalGradient(
                             colors = listOf(

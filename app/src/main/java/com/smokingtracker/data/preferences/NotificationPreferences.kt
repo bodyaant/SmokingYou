@@ -30,10 +30,6 @@ class NotificationPreferences(private val context: Context) {
         val NOTIFICATION_SHOW_ADD_BUTTON = booleanPreferencesKey("notification_show_add_button")
         val NOTIFICATION_SHOW_RESIST_BUTTON = booleanPreferencesKey("notification_show_resist_button")
         val NOTIFICATION_SHOW_PACING = booleanPreferencesKey("notification_show_pacing")
-
-        // Compatibility aliases; canonical ownership moved to UserPreferences.
-        val WIDGET_SHOW_RESIST_BUTTON = UserPreferences.WIDGET_SHOW_RESIST_BUTTON
-        val SHOW_LIMIT_ON_GRAPH = UserPreferences.SHOW_LIMIT_ON_GRAPH
     }
 
     val ongoingNotificationEnabled: Flow<Boolean> = dataFlow.map { preferences ->

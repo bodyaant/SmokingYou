@@ -75,7 +75,6 @@ internal fun AppSheetContent(
     }
 }
 
-// ModalBottomSheet opens its own window, which static previews don't draw: show the body on the sheet surface.
 @OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable

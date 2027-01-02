@@ -21,7 +21,7 @@ import java.io.File
 import java.io.IOException
 
 private const val SHARE_CACHE_DIR = "shared_achievements"
-private const val CACHE_MAX_AGE_MS = 60L * 60L * 1000L // 1 hour
+private const val CACHE_MAX_AGE_MS = 60L * 60L * 1000L
 
 fun ImageBitmap.toSoftwareBitmap(): Pair<Bitmap, Boolean> {
     val raw = asAndroidBitmap()

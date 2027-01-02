@@ -60,8 +60,8 @@ data class DailyWakingWindow(
         const val MINUTES_PER_DAY = 1440
         const val DEFAULT_WAKE_MINUTES = 7 * 60 // 07:00
         const val DEFAULT_SLEEP_MINUTES = 23 * 60 // 23:00
-        const val MIN_WAKING_MINUTES = 60 // 1h
-        const val MAX_WAKING_MINUTES = 23 * 60 // 23h
+        const val MIN_WAKING_MINUTES = 60
+        const val MAX_WAKING_MINUTES = 23 * 60
 
         val DEFAULT = DailyWakingWindow(
             wakeMinutes = DEFAULT_WAKE_MINUTES,

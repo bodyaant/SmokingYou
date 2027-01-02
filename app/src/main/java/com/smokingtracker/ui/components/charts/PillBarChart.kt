@@ -71,7 +71,6 @@ fun PillBarChart(
         )
     }
 
-    // custom: staggered chart bar spring
     val masterProgress = remember(dataPoints) { Animatable(0f) }
     LaunchedEffect(dataPoints) {
         masterProgress.snapTo(0f)

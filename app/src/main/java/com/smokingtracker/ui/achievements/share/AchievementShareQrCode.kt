@@ -84,7 +84,6 @@ fun SmokingYouQrBadge(
             val count = matrix.size
             val module = size.width / count.toFloat()
 
-            // Rounded M3E finder patterns at top-left, top-right, and bottom-left.
             val finderOrigins = listOf(
                 0 to 0,
                 0 to (count - 7),
@@ -113,7 +112,6 @@ fun SmokingYouQrBadge(
                 )
             }
 
-            // Remaining data, timing, alignment, and format modules.
             val moduleCorner = CornerRadius(module * 0.25f, module * 0.25f)
             val overlap = module * 0.02f
             val moduleRectSize = Size(module + overlap, module + overlap)

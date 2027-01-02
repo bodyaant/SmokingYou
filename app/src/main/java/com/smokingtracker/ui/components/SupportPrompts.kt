@@ -54,7 +54,6 @@ import com.smokingtracker.ui.theme.ContainerIcon
 import com.smokingtracker.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
-/** Quiet footer note for Appearance settings: no card container, matching SheetHint style. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppearanceSupportFooter(
@@ -85,7 +84,6 @@ fun AppearanceSupportFooter(
     }
 }
 
-/** Compact dismissible banner for the bottom of the Statistics screen. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StatisticsSupportBanner(
@@ -170,7 +168,6 @@ fun StatisticsSupportBanner(
     }
 }
 
-/** Gentle proactive bottom sheet with clear snooze and permanent opt-out actions. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProactiveSupportBottomSheet(

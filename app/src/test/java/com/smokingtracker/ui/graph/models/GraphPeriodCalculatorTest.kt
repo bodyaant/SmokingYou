@@ -190,7 +190,6 @@ class GraphPeriodCalculatorTest {
                 zoneId = zone,
             ),
         )
-        // Non-zero excluded
         assertEquals(
             setOf(2),
             GraphPeriodCalculator.resolveCleanDayIndices(
@@ -206,7 +205,6 @@ class GraphPeriodCalculatorTest {
                 zoneId = zone,
             ),
         )
-        // Smoke-free mode returns empty set
         assertTrue(
             GraphPeriodCalculator.resolveCleanDayIndices(
                 currentData = weekData,

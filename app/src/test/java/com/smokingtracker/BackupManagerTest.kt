@@ -77,7 +77,6 @@ class BackupManagerTest {
         val entries = BackupSanitizer.sanitizeBackupEntries(data, nowMillis = 1_700_010_000_000L)
 
         assertEquals(2, entries.size)
-        // Sorted ascending
         assertEquals(1_700_001_000_000L, entries[0].timestamp)
         assertEquals("Stress", entries[0].trigger)
         assertFalse(entries[0].isResisted)

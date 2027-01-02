@@ -155,7 +155,6 @@ class BaselineFormStateTest {
         assertEquals(validStartMillis, state.selectedStartDate)
         assertEquals(BaselineDialogState.None, state.dialogState)
 
-        // Clean state syncs from updated source.
         val secondStart = subtractYearsMillis(quitDateMillis, 10, utc)
         state.syncFromSource(
             BaselineFormSource(
@@ -180,7 +179,6 @@ class BaselineFormStateTest {
         assertEquals(secondStart, state.selectedStartDate)
         assertEquals(27, state.dailyAvg)
 
-        // Boundary increments and decrements.
         state.onDailyAvgSelect(BaselineFormState.MIN_DAILY_AVG)
         assertFalse(state.decrementDailyAvg())
         assertTrue(state.incrementDailyAvg())
@@ -190,14 +188,12 @@ class BaselineFormStateTest {
         assertTrue(state.decrementDailyAvg())
         assertEquals(49, state.dailyAvg)
 
-        // Preset selection and date picker callback.
         state.selectDurationPreset(5, quitDateMillis, utc)
         assertEquals(subtractYearsMillis(quitDateMillis, 5, utc), state.selectedStartDate)
         val pickedUtc = LocalDate.of(2020, 3, 15).atStartOfDay(utc).toInstant().toEpochMilli()
         state.onDatePicked(pickedUtc, nowMillis, utc)
         assertEquals(pickedUtc, state.selectedStartDate)
 
-        // Dialog transitions.
         state.openDatePicker()
         assertEquals(BaselineDialogState.DatePicker, state.dialogState)
         state.openResetConfirmation()
@@ -205,7 +201,6 @@ class BaselineFormStateTest {
         state.dismissDialog()
         assertEquals(BaselineDialogState.None, state.dialogState)
 
-        // Save payload respects validity.
         val quitDayStart = startOfDayMillis(quitDateMillis, utc)
         val validPayload = state.buildSavePayload(quitDayStart)
         assertNotNull(validPayload)

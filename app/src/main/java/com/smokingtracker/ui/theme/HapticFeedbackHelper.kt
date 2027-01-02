@@ -338,11 +338,8 @@ object HapticFeedbackHelper {
         try {
             context?.let { getVibrator(it) }?.cancel()
         } catch (_: Exception) {
-            // Ignore hardware cancellation errors
         }
     }
-
-    // --- Layer 1: Standard UI haptics (action-oriented system constants) ---
 
     fun performTick(isVibrationEnabled: Boolean, haptic: HapticFeedback) {
         if (!isVibrationEnabled) return
@@ -464,8 +461,6 @@ object HapticFeedbackHelper {
         }
     }
 
-    // --- Layer 2: Custom Vibrator effects (distinct semantic thud, Mindful Pause) ---
-
     fun performNeutralLog(isVibrationEnabled: Boolean, haptic: HapticFeedback? = null, context: Context? = null) {
         withCapableVibrator(isVibrationEnabled, haptic, context, HapticFeedbackType.ContextClick) { vibrator, caps ->
             when {
@@ -503,7 +498,7 @@ object HapticFeedbackHelper {
             val caps = getCapabilities(vibrator)
             if (!caps.hasVibrator) return
 
-            // Path 1: Android 16+ (API 36+) smooth PWLE / BasicEnvelopeBuilder
+            // Android 16+ (API 36+) smooth PWLE / BasicEnvelopeBuilder
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && caps.supportsEnvelope) {
                 val handled = tryPerformBreathEnvelopeBaklava(
                     vibrator = vibrator,
@@ -515,7 +510,7 @@ object HapticFeedbackHelper {
                 if (handled) return
             }
 
-            // Path 2: Android 12–15 (API 31+) LRA primitives per second
+            // Android 12–15 (API 31+) LRA primitives per second
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val composition = buildBreathCompositionS(caps, phase, step)
                 if (composition != null) {
@@ -524,7 +519,7 @@ object HapticFeedbackHelper {
                 }
             }
 
-            // Path 3: Basic amplitude-scaled or tick fallback (API 26–30)
+            // Basic amplitude-scaled or tick fallback (API 26–30)
             if (caps.hasAmplitudeControl) {
                 val (durationMs, amplitude) = when (phase) {
                     MindfulBreathPhase.INHALE -> 14L to (50 + step * 25).coerceIn(1, 255)
@@ -538,7 +533,6 @@ object HapticFeedbackHelper {
                 vibrator.vibrateTouch(VibrationEffect.createOneShot(8L, VibrationEffect.DEFAULT_AMPLITUDE))
             }
         } catch (_: Exception) {
-            // Ignore hardware vibration failures during breathing timer
         }
     }
 

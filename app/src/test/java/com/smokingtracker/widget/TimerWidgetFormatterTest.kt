@@ -241,7 +241,6 @@ class TimerWidgetFormatterTest {
             TimerWidgetFormatter.resolveSecondaryLineSpec(whoInProgress, WidgetTimerSecondaryMetric.NEXT_MILESTONE),
         )
 
-        // Pacing states
         val waiting = PacingState.Waiting(
             nextAllowedMillis = 123_456L,
             effectiveIntervalMs = 2 * hourMs,
